@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.2.0-18191b?style=flat-square&labelColor=26282d" alt="Version 0.2.0">
+  <img src="https://img.shields.io/badge/version-0.2.1-18191b?style=flat-square&labelColor=26282d" alt="Version 0.2.1">
   <img src="https://img.shields.io/badge/works%20in-HTML%2C%20React%20and%20Vue-18191b?style=flat-square&labelColor=26282d" alt="Works in HTML, React and Vue">
   <img src="https://img.shields.io/badge/node-20%2B-18191b?style=flat-square&labelColor=26282d" alt="Node 20 or newer">
   <img src="https://img.shields.io/badge/MCP-6%20tools-18191b?style=flat-square&labelColor=26282d" alt="6 MCP tools">
@@ -36,7 +36,7 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.2.0/quietdark-0.2.0.tgz
+npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.2.1/quietdark-0.2.1.tgz
 ```
 
 Then put this in a page:
@@ -155,10 +155,10 @@ The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/T
 <!-- bench -->
 | | Drawn after | Downloaded | Files | Typeface |
 | --- | --- | --- | --- | --- |
-| **Quiet Dark** 0.2.0 | 1.2 s | 91 KB | 5 | Lato and Barlow, its own files |
+| **Quiet Dark** 0.2.1 | 1.2 s | 91 KB | 5 | Lato and Barlow, its own files |
 | Web Awesome 3.16.0 | 1.8 s | 49 KB | 5 | the ones on the device |
 | Porsche Design System 4.12.0 | 3.6 s | 124 KB | 13 | Porsche Next, from Porsche |
-| Astro UXDS 8.0.1 | 4.2 s | 125 KB | 12 | Roboto, from Google |
+| Astro UXDS 8.0.1 | 4.1 s | 125 KB | 12 | Roboto, from Google |
 
 The middle of 9 rounds, in turns, in Chromium 161 on AMD Ryzen 5 5600X, 12 threads, Linux. Web Awesome is lighter: it sends no typeface.
 <!-- /bench -->

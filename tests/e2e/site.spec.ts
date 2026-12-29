@@ -127,3 +127,30 @@ test('the settings beside an element never lie over each other', async ({ page }
     expect(over, slug).toEqual([]);
   }
 });
+
+test('a screen among others on a page looks as it does alone', async ({ page }) => {
+  test.slow();
+  const layout = (within: string) =>
+    page.locator(`${within} qd-display`).evaluate((display) => {
+      const screen = display.getBoundingClientRect();
+      return [...display.querySelectorAll('*')].map((node) => {
+        const { left, top, width, height } = node.getBoundingClientRect();
+        // Nothing drawn, such as a gradient or a closed dialog, has no place either.
+        return width && height ? [left - screen.left, top - screen.top, width, height] : [];
+      });
+    });
+  for (const name of ['orbit', 'map', 'forward-view', 'procedure', 'cabin', 'audio', 'vehicle']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/evidence.html');
+    await settled(page);
+    await page.locator(`.pick [data-screen="${name}"]`).click();
+    const { width } = (await page.locator(`[data-for="${name}"] qd-display`).boundingBox())!;
+    const among = await layout(`[data-for="${name}"]`);
+    // Alone at the same width, because a browser rounds small letters.
+    await page.setViewportSize({ width: Math.round(width), height: 900 });
+    await page.goto(`/examples/${name}.html`);
+    await settled(page);
+    const alone = await layout('main >');
+    expect(among.filter((box, i) => box.some((px, side) => Math.abs(px - (alone[i]![side] ?? 0)) > 1)), name).toEqual([]);
+  }
+});

@@ -88,6 +88,13 @@ describe('what it leaves alone', () => {
 
 describe('our own examples', () => {
   const files = (folder: string) => readdirSync(new URL(folder, root)).filter((file) => /\.(html|md)$/.test(file)).map((file) => `${folder}${file}`);
+  // Someone who puts two screens on one page, as our docs do, gets both sets of rules.
+  it.each(files('examples/'))('%s styles nothing outside itself', (file) => {
+    const name = file.match(/([\w-]+)\.html$/)![1]!;
+    const css = readFileSync(new URL(file, root), 'utf8').match(/<style>([\s\S]*?)<\/style>/)?.[1]?.replace(/\/\*[\s\S]*?\*\//g, '') ?? '';
+    const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((rule) => rule[1]!.split(/,(?![^(]*\))/).map((part) => part.trim()));
+    expect(selectors.filter((part) => !new RegExp(`^\\.${name}(?![\\w-])`).test(part))).toEqual([]);
+  });
   it.each([...files('examples/'), ...files('dist/examples/')])('%s has no problems', (file) => expect(said(readFileSync(new URL(file, root), 'utf8'), file)).toBe(''));
 
   const right = meta.pages.flatMap((page) => page.examples.filter((example) => example.kind !== 'wrong').map((example, i) => ({ name: `${page.slug} ${i + 1}`, html: example.html })));

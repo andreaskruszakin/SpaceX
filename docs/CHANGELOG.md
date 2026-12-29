@@ -2,6 +2,17 @@
 
 What changed for people who use Quiet Dark, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
 
+## 0.2.1
+
+29 December 2026
+
+Two finished screens can stand on one page without bending each other.
+
+### Corrected
+
+- The styles of the vehicle, forward view, map, orbit and console screens used names such as `.view` and `.links` that could reach other parts of a page. Each rule starts with the name of its screen now, such as `.vehicle`. If you copied one of these screens, print it again with `npx quietdark screen`.
+- On the docs site, the vehicle screen had lost the words on its Systems and Seats switch for that reason, and the titles inside screens were set too tight.
+
 ## 0.2.0
 
 29 December 2026
@@ -11,7 +22,7 @@ Every screen measured again, this time with the bend of the camera's lens taken 
 ### Corrected
 
 - **The closeness we published for 0.1.0 was wrong.** It came from positions read by hand on photographs nobody had corrected for the lens, and the bar at the foot of every screen was 12 px too high because of it. A script reads the photographs now, seven screens instead of three. 866 words, glyphs and edges are 1.1 px off on average, on a display 1920 px wide, and the worst is 7 px off.
-- The attitude ball had its poles at the top and the bottom. They are at the sides. The 33 figures on the ball in the photograph now land within 2.3 px.
+- The attitude ball had its poles at the top and the bottom. They are at the sides. The 33 figures on the ball in two photographs now land within 2.3 px.
 - The globe looks from as far away as the photographs do, 3.6 times the Earth's radius from its middle, and the ground track runs at 51.4 degrees.
 - Fourteen colors and sizes have new values. The bar is 72 px high, the telemetry strip 100 px, the phase rail 114 px wide, and a frame's corners are cut by 28 px. The fills are darker, the labels lighter. [Tokens](TOKENS.md) has each with its photograph.
 - Every icon with a photograph to follow was compared with it, and nine were redrawn.

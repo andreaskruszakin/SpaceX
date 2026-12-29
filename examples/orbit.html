@@ -72,8 +72,8 @@
   .orbit:has(qd-timeline[expanded]) { grid-template-columns: auto minmax(0, 1fr); }
   .orbit:has(qd-timeline[expanded]) qd-column { display: none; }
   .orbit qd-column { --qd-button-size: calc(60 * var(--qd-u)); border-inline-end: calc(2 * var(--qd-u)) solid var(--qd-color-line-soft); }
-  .earth { position: relative; min-width: 0; }
-  .earth > * { position: absolute; }
+  .orbit .earth { position: relative; min-width: 0; }
+  .orbit .earth > * { position: absolute; }
   /* In the photograph the Earth sits 21 px left of the middle of its area. */
-  .earth qd-globe { inset: calc(5.4 * var(--qd-u)) 0 calc(2.6 * var(--qd-u)) calc(-42.4 * var(--qd-u)); width: auto; height: auto; }
+  .orbit .earth qd-globe { inset: calc(5.4 * var(--qd-u)) 0 calc(2.6 * var(--qd-u)) calc(-42.4 * var(--qd-u)); width: auto; height: auto; }
 </style>

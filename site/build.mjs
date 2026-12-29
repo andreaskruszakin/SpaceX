@@ -151,9 +151,10 @@ const overlay = () => {
       return [name, [...found.values()]];
     }),
   );
-  const titles = Object.fromEntries(screens.map((screen) => [screen.name, screen.title]));
+  // One word each, so all seven stand on one line beside the contents.
+  const short = (name) => `${name[0].toUpperCase()}${name.slice(1).replace('-', ' ')}`;
   return `<div class="readings" data-readings='${escape(JSON.stringify(spots)).replaceAll("'", '&#39;')}'>
-<div class="pick" role="group" aria-label="Screen">${names.map((name, i) => `<button type="button" data-screen="${name}" aria-pressed="${i === 0}">${titles[name]}</button>`).join('')}</div>
+<div class="pick" role="group" aria-label="Screen">${names.map((name, i) => `<button type="button" data-screen="${name}" aria-pressed="${i === 0}">${short(name)}</button>`).join('')}</div>
 <div class="plot">${names.map((name, i) => `<div data-for="${name}"${i ? ' hidden' : ''}>${screens.find((screen) => screen.name === name).html}</div>`).join('')}<div class="spots"></div></div>
 <p class="said" role="status"></p></div>`;
 };
