@@ -1,6 +1,6 @@
 {
   "name": "quietdark",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "An unofficial design system rebuilt from photographs of Crew Dragon's flight displays: web components, tokens with the frame each value was measured from, and docs an agent can follow.",
   "license": "Apache-2.0",
   "author": "Andreas Kruszakin",

@@ -1,5 +1,5 @@
 // The home page: the console first, then the three ideas behind it, then how to start.
-const INSTALL = 'npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.2.0/quietdark-0.2.0.tgz';
+const INSTALL = 'npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.2.1/quietdark-0.2.1.tgz';
 
 const WALL = [
   ['gauge', '<qd-gauge label="PPO2" unit="psia" value="2.69" max="5" caution-low="2.8" warning-low="2.4"></qd-gauge>'],

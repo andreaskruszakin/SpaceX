@@ -11,7 +11,7 @@
     <qd-readout slot="readouts" label="Inclination" value="51.65" unit="°"></qd-readout>
   </qd-strip>
 
-  <div class="flat">
+  <div class="map">
     <qd-timeline value="prep">
       <qd-phase-group label="Nominal Timeline">
         <qd-phase value="trunk" label="Trunk Jettison" state="done"></qd-phase>
@@ -66,19 +66,19 @@
 </qd-display>
 
 <style>
-  .flat { display: grid; grid-template-columns: auto calc(702 * var(--qd-u)) minmax(0, 1fr); height: 100%; }
+  .map { display: grid; grid-template-columns: auto calc(702 * var(--qd-u)) minmax(0, 1fr); height: 100%; }
   /* Open, the timeline takes the place of the column. */
-  .flat:has(qd-timeline[expanded]) { grid-template-columns: auto minmax(0, 1fr); }
-  .flat:has(qd-timeline[expanded]) qd-column { display: none; }
-  .flat qd-column { --qd-button-size: calc(60 * var(--qd-u)); border-inline-end: calc(2 * var(--qd-u)) solid var(--qd-color-line-soft); }
-  .flat ul { margin: calc(6.5 * var(--qd-u)) 0 0; padding-inline-start: calc(18 * var(--qd-u)); list-style: '-  '; display: grid; gap: calc(12 * var(--qd-u)); font-size: calc(20.5 * var(--qd-u)); line-height: 1.17; color: var(--qd-color-text-soft); }
-  .flat .earth { position: relative; min-width: 0; }
-  .flat .earth > * { position: absolute; }
-  .flat .earth qd-globe { inset: calc(5.4 * var(--qd-u)) 0 calc(2.6 * var(--qd-u)); width: auto; height: auto; }
+  .map:has(qd-timeline[expanded]) { grid-template-columns: auto minmax(0, 1fr); }
+  .map:has(qd-timeline[expanded]) qd-column { display: none; }
+  .map qd-column { --qd-button-size: calc(60 * var(--qd-u)); border-inline-end: calc(2 * var(--qd-u)) solid var(--qd-color-line-soft); }
+  .map ul { margin: calc(6.5 * var(--qd-u)) 0 0; padding-inline-start: calc(18 * var(--qd-u)); list-style: '-  '; display: grid; gap: calc(12 * var(--qd-u)); font-size: calc(20.5 * var(--qd-u)); line-height: 1.17; color: var(--qd-color-text-soft); }
+  .map .earth { position: relative; min-width: 0; }
+  .map .earth > * { position: absolute; }
+  .map .earth qd-globe { inset: calc(5.4 * var(--qd-u)) 0 calc(2.6 * var(--qd-u)); width: auto; height: auto; }
   /* In the photograph these two are thinner, and the words get lost over Antarctica. */
-  .flat .target, .flat .camera { background: color-mix(in srgb, var(--qd-color-canvas) 62%, transparent); }
-  .flat .target { display: flex; left: calc(281 * var(--qd-u)); top: calc(777 * var(--qd-u)); width: calc(373 * var(--qd-u)); height: calc(83 * var(--qd-u)); }
-  .flat .target > * { position: absolute; top: calc(16 * var(--qd-u)); left: calc(26.5 * var(--qd-u)); }
-  .flat .target > * + * { left: calc(183.5 * var(--qd-u)); }
-  .flat .camera { display: grid; justify-items: center; right: calc(35 * var(--qd-u)); top: calc(718 * var(--qd-u)); width: calc(236 * var(--qd-u)); height: calc(57 * var(--qd-u)); padding-top: calc(9 * var(--qd-u)); box-sizing: border-box; }
+  .map .target, .map .camera { background: color-mix(in srgb, var(--qd-color-canvas) 62%, transparent); }
+  .map .target { display: flex; left: calc(281 * var(--qd-u)); top: calc(777 * var(--qd-u)); width: calc(373 * var(--qd-u)); height: calc(83 * var(--qd-u)); }
+  .map .target > * { position: absolute; top: calc(16 * var(--qd-u)); left: calc(26.5 * var(--qd-u)); }
+  .map .target > * + * { left: calc(183.5 * var(--qd-u)); }
+  .map .camera { display: grid; justify-items: center; right: calc(35 * var(--qd-u)); top: calc(718 * var(--qd-u)); width: calc(236 * var(--qd-u)); height: calc(57 * var(--qd-u)); padding-top: calc(9 * var(--qd-u)); box-sizing: border-box; }
 </style>

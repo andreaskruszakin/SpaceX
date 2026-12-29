@@ -36,7 +36,8 @@ second one under it.
   page and the source disagree
 - An HTML block in a component's page is a story. The site draws it live, and the browser tests run every one. `html right` and
   `html wrong` are the pair near the end of a page; wrong ones are drawn and never tested
-- `examples/*.html` are whole screens. `bar.html` is the bar they share, filled in by `scripts/examples.mjs`
+- `examples/*.html` are whole screens. `bar.html` is the bar they share, filled in by `scripts/examples.mjs`. Every rule in a screen's
+  styles starts with its name, such as `.orbit`, because our docs put several screens on one page
 - `site/src/flight.js` moves the screens on the site. The package itself has no simulation in it
 - `src/cli/` reads `dist/meta.json` only, so a new element needs no change there
 

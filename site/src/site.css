@@ -15,8 +15,9 @@ html { background: #fff; scroll-padding-top: 88px; -webkit-text-size-adjust: 100
 body { margin: 0; color: var(--ink); font: 400 17px/1.5 var(--qd-font-family); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-variant-numeric: tabular-nums; }
 h1, h2, h3, p, ul, ol, pre, figure { margin: 0; padding: 0; }
 ul { list-style: none; }
-h1, h2, h3 { font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
-p, li { text-wrap: pretty; }
+/* A screen on a page keeps its own type. */
+:is(h1, h2, h3):not(qd-display *) { font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+:is(p, li):not(qd-display *) { text-wrap: pretty; }
 a { color: var(--accent); font-weight: 700; text-decoration: none; border-radius: 4px; }
 @media (hover: hover) { a:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); } }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

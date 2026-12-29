@@ -3,7 +3,7 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.2.0/quietdark-0.2.0.tgz
+npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.2.1/quietdark-0.2.1.tgz
 ```
 
 It needs no build step and no framework. The one dependency is Lit, 6 KB of it.
