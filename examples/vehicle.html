@@ -1,0 +1,71 @@
+<!-- title: Vehicle, bar: at=vehicle; state=Far Field Pointing (Deorbit); mode=Sun + GEO; clock=79/14:31:09Z -->
+<qd-display label="Vehicle">
+  <div class="craft">
+    <h1>Vehicle overview</h1>
+    <ul class="systems">
+      <li><qd-icon name="met" label="fine"></qd-icon>Avionics</li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Propulsion</li>
+      <li><qd-icon name="met" status="caution" label="caution"></qd-icon>Cabin air</li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Power</li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Thermal control</li>
+      <li><qd-icon name="met" status="caution" label="caution"></qd-icon>Cooling loops</li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Navigation</li>
+    </ul>
+    <div class="gauges">
+      <qd-gauge label="PPO2" value="2.69" unit="psia" max="5" caution-low="2.8" warning-low="2.4"></qd-gauge>
+      <qd-gauge label="Cabin temp" value="32.4" unit="°C" min="10" max="40" caution-high="27" warning-high="31" digits="1"></qd-gauge>
+      <qd-gauge label="Cabin pressure" value="14" unit="psia" max="20" caution-low="14.1" warning-low="13"></qd-gauge>
+      <qd-gauge label="CO2" value="0.07" unit="mmHg" max="6" caution-high="3" warning-high="4"></qd-gauge>
+      <qd-gauge label="Loop A" value="26.48" unit="°C" max="60" caution-high="45"></qd-gauge>
+      <qd-gauge label="Loop B" value="20.02" unit="°C" max="60" caution-high="45"></qd-gauge>
+      <qd-gauge label="Net pwr 1" value="0" unit="W" max="2000"></qd-gauge>
+      <qd-gauge label="Net pwr 2" value="0" unit="W" max="2000"></qd-gauge>
+    </div>
+    <svg class="hull" viewBox="0 0 220 470" role="img" aria-label="The craft, nose up">
+      <defs><linearGradient id="skin"><stop offset="0" stop-color="#8f9cc4"/><stop offset=".34" stop-color="#eef1fb"/><stop offset=".62" stop-color="#cfd7ee"/><stop offset="1" stop-color="#56648f"/></linearGradient></defs>
+      <path d="M110 6C126 6 138 18 146 38C162 82 180 154 190 216C191 226 186 232 178 233Q110 246 42 233C34 232 29 226 30 216C40 154 58 82 74 38C82 18 94 6 110 6Z" fill="url(#skin)"/>
+      <path d="M70 50Q110 62 150 50M35 196Q110 216 185 196" fill="none" stroke="#5a688f" stroke-width="1.4"/>
+      <path d="M90 104q7-3 13 0v20q-6 3-13 0zM120 104q6-3 13 0v20q-7 3-13 0zM80 158q6-3 12 0v18q-6 3-12 0zM130 158q6-3 12 0v18q-6 3-12 0z" fill="#0c1330"/>
+      <path d="M34 238H186V430Q110 446 34 430Z" fill="url(#skin)"/>
+      <path d="M34 238H92V438Q58 436 34 430Z" fill="#0c1330" opacity=".78"/>
+      <path d="M26 262L10 300V444L34 430ZM194 262L210 300V444L186 430Z" fill="#7d8bb6"/>
+    </svg>
+    <div class="right">
+      <qd-level label="Battery 1 charge" value="98"></qd-level>
+      <qd-level label="Battery 2 charge" value="97"></qd-level>
+      <qd-level label="Battery 3 charge" value="96"></qd-level>
+      <qd-level label="Battery 4 charge" value="98"></qd-level>
+      <qd-section heading="Connections">
+        <qd-row label="Flight computer 1" value="Connected"></qd-row>
+        <qd-row label="Flight computer 2" value="Connected"></qd-row>
+        <qd-row label="Flight computer 3" value="Connected"></qd-row>
+        <qd-row label="Ground link" value="Connected"></qd-row>
+      </qd-section>
+    </div>
+    <qd-dock value="overview" label="Systems">
+      <qd-dock-item value="overview" icon="overview" label="Overview" status="warning"></qd-dock-item>
+      <qd-dock-item value="air" icon="air" label="Air" status="warning"></qd-dock-item>
+      <qd-dock-item value="comm" icon="comm" label="Comm"></qd-dock-item>
+      <qd-dock-item value="prop" icon="prop" label="Prop"></qd-dock-item>
+      <qd-dock-item value="mech" icon="mech" label="Mech"></qd-dock-item>
+      <qd-dock-item value="power" icon="power" label="Power"></qd-dock-item>
+      <qd-dock-item value="avionics" icon="avionics" label="Avionics"></qd-dock-item>
+      <qd-dock-item value="gnc" icon="gnc" label="GNC"></qd-dock-item>
+      <qd-dock-item value="thermal" icon="thermal" label="Thermal"></qd-dock-item>
+    </qd-dock>
+  </div>
+  {{bar}}
+</qd-display>
+
+<style>
+  .craft { position: relative; height: 100%; }
+  .craft > * { position: absolute; }
+  .craft h1 { inset: calc(36 * var(--qd-u)) 0 auto; margin: 0; text-align: center; font: 700 calc(24 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
+  .craft .systems { left: calc(48 * var(--qd-u)); top: calc(150 * var(--qd-u)); margin: 0; padding: 0; list-style: none; display: grid; gap: calc(44 * var(--qd-u)); font-size: calc(20 * var(--qd-u)); }
+  .craft li { display: flex; align-items: center; gap: calc(14 * var(--qd-u)); --qd-icon-size: calc(20 * var(--qd-u)); }
+  .craft .gauges { left: calc(350 * var(--qd-u)); top: calc(120 * var(--qd-u)); display: grid; grid-template-columns: repeat(2, auto) calc(376 * var(--qd-u)) repeat(2, auto); gap: calc(40 * var(--qd-u)) calc(24 * var(--qd-u)); }
+  .craft .gauges > :nth-child(4n + 3) { grid-column: 4; }
+  .craft .hull { left: 50%; top: calc(130 * var(--qd-u)); width: calc(290 * var(--qd-u)); transform: translateX(-50%); }
+  .craft .right { right: calc(56 * var(--qd-u)); top: calc(140 * var(--qd-u)); width: calc(310 * var(--qd-u)); display: grid; gap: calc(28 * var(--qd-u)); }
+  .craft qd-dock { inset: auto 0 0; }
+</style>

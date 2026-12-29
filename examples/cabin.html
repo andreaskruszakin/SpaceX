@@ -1,0 +1,47 @@
+<!-- title: Cabin settings, bar: at=settings; state=Far Field Pointing (Deorbit); mode=Sun + GEO; clock=79/14:24:14Z -->
+<qd-display label="Cabin settings">
+  <div class="cabin">
+    <h1>Cabin settings</h1>
+    <svg class="room" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+      <defs><linearGradient id="wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#25346c" stop-opacity=".1"/><stop offset="1" stop-color="#4a639f" stop-opacity=".75"/></linearGradient></defs>
+      <path d="M0 0H1200V520H0Z" fill="url(#wall)"/>
+      <path d="M330 0H870L730 210V520H470V210Z" fill="#0c1330" opacity=".85"/>
+      <path d="M400 0Q600 60 800 0V26Q600 84 400 26Z" fill="#1c2858"/>
+      <g fill="#141d44"><path d="M452 74h296l14 54H438z"/><path d="M196 216q74-34 150 6l22 156-46 142H188l-42-150z"/><path d="M1004 216q-74-34-150 6l-22 156 46 142h134l42-150z"/></g>
+      <g fill="#36447c"><path d="M466 82h82v38h-90zM558 82h84v38h-84zM652 82h82l8 38h-90z"/><ellipse cx="106" cy="196" rx="34" ry="86"/><ellipse cx="1094" cy="196" rx="34" ry="86"/></g>
+      <path d="M214 262h110M876 262h110" stroke="#6f7eb4" stroke-width="3"/>
+    </svg>
+    <qd-tray heading="Lighting">
+      <qd-options label="Cabin" value="high">
+        <qd-option value="high">High</qd-option><qd-option value="medium">Medium</qd-option><qd-option value="low">Low</qd-option><qd-option value="off">Off</qd-option>
+      </qd-options>
+      <qd-options label="Lower area" value="off">
+        <qd-option value="high">High</qd-option><qd-option value="medium">Medium</qd-option><qd-option value="low">Low</qd-option><qd-option value="off">Off</qd-option>
+      </qd-options>
+      <qd-options label="Button panel" value="low">
+        <qd-option value="high">High</qd-option><qd-option value="medium">Medium</qd-option><qd-option value="low">Low</qd-option><qd-option value="off">Off</qd-option>
+      </qd-options>
+      <div class="sleep">
+        <qd-options label="Disable displays">
+          <qd-option value="1">Display 1</qd-option><qd-option value="2">Display 2</qd-option><qd-option value="3">Display 3</qd-option>
+        </qd-options>
+        <p>Tap a disabled display to bring it out of sleep</p>
+      </div>
+    </qd-tray>
+    <qd-dock value="cabin" label="Settings">
+      <qd-dock-item value="audio" icon="audio" label="Audio"></qd-dock-item>
+      <qd-dock-item value="cabin" icon="cabin" label="Cabin"></qd-dock-item>
+      <qd-dock-item value="video" icon="video" label="Video"></qd-dock-item>
+    </qd-dock>
+  </div>
+  {{bar}}
+</qd-display>
+
+<style>
+  .cabin { position: relative; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: calc(26 * var(--qd-u)); height: 100%; }
+  .cabin h1 { margin: calc(56 * var(--qd-u)) 0 0; font: 700 calc(24 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
+  .cabin .room { position: absolute; inset: calc(90 * var(--qd-u)) 0 calc(420 * var(--qd-u)); width: 100%; height: calc(480 * var(--qd-u)); mask: linear-gradient(90deg, transparent 21%, #000 38% 62%, transparent 79%), linear-gradient(#000 70%, transparent); mask-composite: intersect; }
+  .cabin > :not(.room) { position: relative; }
+  .cabin .sleep { display: grid; justify-items: center; align-content: start; width: calc(212 * var(--qd-u)); }
+  .cabin p { margin: calc(14 * var(--qd-u)) 0 0; text-align: center; text-wrap: balance; font-size: calc(16 * var(--qd-u)); line-height: 1.4; color: var(--qd-color-text-soft); }
+</style>

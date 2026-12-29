@@ -1,0 +1,64 @@
+<!-- title: Procedure, bar: at=procedures; state=Launch Pad Hold; mode=None; clock=79/13:23:39Z -->
+<qd-display label="Procedure" plain>
+  <div class="procedure">
+    <section class="list">
+      <h2>4.011 - Suit Leak Check</h2>
+      <p>ECLSS</p>
+      <ol>
+        <li><qd-icon name="done" label="done"></qd-icon>1. Prepare suits for leak check</li>
+        <li><qd-icon name="running" label="running"></qd-icon>2. Execute suit leak check</li>
+      </ol>
+      <div class="tools">
+        <qd-button icon="menu" label="All procedures"></qd-button>
+        <qd-button icon="read-only" label="Enter read-only" caption="Enter read-only"></qd-button>
+      </div>
+    </section>
+    <section class="main">
+      <header>
+        <qd-status look="line" state="running" label="Section 2: in progress"></qd-status>
+        <h1>Execute Suit Leak Check</h1>
+      </header>
+      <div class="steps" tabindex="0" role="region" aria-label="Steps">
+        <qd-step number="2.3">On ground GO to pressurize - command:
+          <div slot="body" class="send"><qd-button kind="command">Initiate suit leak check</qd-button></div>
+        </qd-step>
+        <qd-step number="2.4">Monitor suit delta pressures, and continue when all four suit statuses are nominal after time remaining reaches zero:
+          <qd-check slot="body" label="Time remaining in leak check" value="0" unit="s" met></qd-check>
+          <qd-check slot="body" label="Seat 1 delta pressure" value="0.02" unit="psid"></qd-check>
+          <qd-check slot="body" label="Seat 2 delta pressure" value="0.01" unit="psid"></qd-check>
+          <qd-check slot="body" label="Seat 3 delta pressure" value="0.01" unit="psid"></qd-check>
+          <qd-check slot="body" label="Seat 4 delta pressure" value="0.03" unit="psid"></qd-check>
+          <qd-check slot="body" label="Seat 1 suit status" value="Nominal" met></qd-check>
+          <qd-check slot="body" label="Seat 2 suit status" value="Nominal" met></qd-check>
+          <qd-check slot="body" label="Seat 3 suit status" value="Nominal" met></qd-check>
+          <qd-check slot="body" label="Seat 4 suit status" value="Nominal" met></qd-check>
+        </qd-step>
+      </div>
+      <qd-note>It is critical to remain still during final 15 seconds of leak check to ensure accurate automated evaluation of suit delta pressure values.</qd-note>
+      <div class="stop"><qd-button kind="halt">Halt suit leak check</qd-button></div>
+    </section>
+    <qd-dialog heading="4.011 - Suit Leak Check" eyebrow="ECLSS" state="Procedure complete">
+      Crew can open their visors if desired but must not open zippers or disconnect umbilical.
+      <qd-button slot="actions" icon="check" label="Close"></qd-button>
+    </qd-dialog>
+  </div>
+  {{bar}}
+</qd-display>
+
+<style>
+  .procedure { position: relative; display: grid; grid-template-columns: calc(464 * var(--qd-u)) minmax(0, 1fr); height: 100%; padding: calc(12 * var(--qd-u)); gap: calc(20 * var(--qd-u)); box-sizing: border-box; }
+  .procedure > section { position: relative; border: calc(1 * var(--qd-u)) solid var(--qd-color-line-soft); }
+  .procedure h1, .procedure h2, .procedure p, .procedure ol { margin: 0; padding: 0; font-weight: 400; }
+  .procedure .list { padding: calc(74 * var(--qd-u)) calc(40 * var(--qd-u)) calc(30 * var(--qd-u)); display: flex; flex-direction: column; }
+  .procedure h2 { font-size: calc(32 * var(--qd-u)); line-height: 1.2; }
+  .procedure p { margin: calc(16 * var(--qd-u)) 0; font-size: calc(16 * var(--qd-u)); color: var(--qd-color-rate); }
+  .procedure li { display: flex; align-items: center; gap: calc(12 * var(--qd-u)); min-height: calc(56 * var(--qd-u)); border-top: calc(1 * var(--qd-u)) solid var(--qd-color-line-soft); font: 700 calc(16 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
+  .procedure .tools { display: flex; align-items: start; gap: calc(60 * var(--qd-u)); margin-top: auto; padding-top: calc(24 * var(--qd-u)); border-top: calc(1 * var(--qd-u)) solid var(--qd-color-line-soft); }
+  .procedure .main { display: grid; grid-template-columns: minmax(0, 1fr) calc(440 * var(--qd-u)); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: calc(36 * var(--qd-u)); padding: calc(36 * var(--qd-u)) calc(30 * var(--qd-u)) calc(40 * var(--qd-u)) calc(46 * var(--qd-u)); }
+  .procedure header { display: grid; justify-items: start; gap: calc(8 * var(--qd-u)); padding-bottom: calc(26 * var(--qd-u)); border-bottom: calc(2 * var(--qd-u)) solid var(--qd-color-line); }
+  .procedure h1 { font-size: calc(40 * var(--qd-u)); line-height: 1.2; }
+  .procedure .steps { overflow: hidden auto; scrollbar-width: none; padding: calc(32 * var(--qd-u)) calc(30 * var(--qd-u)) 0 calc(38 * var(--qd-u)); display: grid; align-content: start; gap: calc(24 * var(--qd-u)); grid-row: 2 / 4; }
+  .procedure .send { display: flex; justify-content: end; }
+  .procedure qd-note { grid-area: 2 / 2; align-self: start; }
+  .procedure .stop { grid-area: 3 / 2; justify-self: end; }
+</style>

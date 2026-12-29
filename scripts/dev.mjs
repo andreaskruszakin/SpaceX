@@ -1,0 +1,39 @@
+// A static server for dist/, the examples and the built site. No dependencies, no reload: rebuild and refresh.
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { page, readExample } from './examples.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/markdown', '.txt': 'text/plain', '.mp4': 'video/mp4', '.gif': 'image/gif', '.ico': 'image/x-icon' };
+
+export const serve = (port = 0) =>
+  new Promise((done) => {
+    const server = createServer((request, response) => {
+      const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
+      const example = path.match(/^\/examples\/([\w-]+)\/?$/)?.[1];
+      if (example && existsSync(join(root, 'examples', `${example}.html`))) {
+        response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+        response.end(page(readExample(example)));
+        return;
+      }
+      // The site is served from its built folder; the package from its own, so a page can ask for /dist.
+      const folders = [join(root, 'site/out'), root];
+      for (const folder of folders) {
+        for (const file of [path, `${path}.html`, join(path, 'index.html')].map((part) => join(folder, part))) {
+          if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) continue;
+          response.writeHead(200, { 'content-type': `${TYPES[extname(file)] ?? 'application/octet-stream'}; charset=utf-8`, 'cache-control': 'no-cache' });
+          createReadStream(file).pipe(response);
+          return;
+        }
+      }
+      response.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
+    });
+    server.listen(port, '127.0.0.1', () => done({ port: server.address().port, close: () => server.close() }));
+  });
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { port } = await serve(Number(process.env.PORT ?? 4177));
+  console.log(`http://127.0.0.1:${port}`);
+}

@@ -1,0 +1,7 @@
+packages: ["."]
+allowBuilds:
+  bonker-browser: true
+  esbuild: true
+  rs-module-lexer: false
+minimumReleaseAgeExclude:
+  - bonker-browser

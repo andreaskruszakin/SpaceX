@@ -1,0 +1,52 @@
+<!-- title: The whole console -->
+<div class="console">
+  <div class="dash">
+    <div class="screens">
+      {{screen forward-view}}
+      {{screen audio}}
+      {{screen orbit}}
+    </div>
+    <div class="ledge">
+      <qd-keys label="Commander's emergency keys" lip="red" columns="3">
+        <qd-key label="Cancel" icon="cancel" action="cancel"></qd-key>
+        <qd-guard label="Vehicle emergencies" label-below="Cabin emergencies">
+          <qd-key label="Far field pointing"></qd-key><qd-key label="Emergency deorbit"></qd-key><qd-key label="Breakout"></qd-key>
+          <qd-key label="Depress response"></qd-key><qd-key label="Suppress fire"></qd-key><qd-key label="Fire response"></qd-key>
+        </qd-guard>
+        <qd-key label="Execute" icon="execute" action="execute"></qd-key>
+      </qd-keys>
+      <qd-keys label="Flight computers" note="Press and hold to select string for reset">
+        <qd-key label="Power 1" icon="power-key" lamp="on"></qd-key><qd-key label="String 1A" hold="900" lamp="on"></qd-key><qd-key label="String 1B" hold="900" lamp="on"></qd-key><qd-key label="String 1C" hold="900" lamp="on"></qd-key><qd-key label="Reset 1" icon="reset"></qd-key>
+        <qd-key label="Power 2" icon="power-key" lamp="on"></qd-key><qd-key label="String 2A" hold="900" lamp="on"></qd-key><qd-key label="String 2B" hold="900" lamp="on"></qd-key><qd-key label="String 2C" hold="900" lamp="on"></qd-key><qd-key label="Reset 2" icon="reset"></qd-key>
+      </qd-keys>
+      <qd-keys label="Pyrotechnics" lip="red">
+        <qd-key label="Enable backup pyros"></qd-key><qd-key label="Jettison nose cone"></qd-key><qd-key label="Deploy drogues"></qd-key><qd-key label="Deploy mains"></qd-key><span></span>
+        <qd-key label="Enable entry reboot"></qd-key><qd-key label="Cut mains"></qd-key><span class="after">Use only after landing</span><span></span><qd-key label="Fire pyro" icon="fire-pyro"></qd-key>
+      </qd-keys>
+      <div class="blank small"></div>
+      <qd-handle></qd-handle>
+      <qd-keys label="Displays" class="low">
+        <qd-key label="Enable backup lighting"></qd-key><qd-key label="Display 1" icon="screen" lamp="blue"></qd-key><qd-key label="Display 2" icon="screen" lamp="blue"></qd-key><qd-key label="Display 3" icon="screen" lamp="blue"></qd-key><qd-key label="Enable normal lighting"></qd-key>
+      </qd-keys>
+      <div class="blank"></div>
+      <qd-keys label="Pilot's emergency keys" lip="red" columns="3">
+        <qd-key label="Cancel" icon="cancel" action="cancel"></qd-key>
+        <qd-guard label="Vehicle emergencies" label-below="Cabin emergencies">
+          <qd-key label="Far field pointing"></qd-key><qd-key label="Emergency deorbit"></qd-key><qd-key label="Breakout"></qd-key>
+          <qd-key label="Depress response"></qd-key><qd-key label="Suppress fire"></qd-key><qd-key label="Fire response"></qd-key>
+        </qd-guard>
+        <qd-key label="Execute" icon="execute" action="execute"></qd-key>
+      </qd-keys>
+    </div>
+  </div>
+</div>
+
+<style>
+  .console { container-type: inline-size; }
+  .dash { --qd-u: calc(100cqw / 6320); --qd-type-floor: 0px; background: #050608; }
+  .screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(150 * var(--qd-u)); padding: calc(70 * var(--qd-u)) calc(60 * var(--qd-u)) calc(90 * var(--qd-u)); }
+  .ledge { display: flex; align-items: start; justify-content: space-between; gap: calc(30 * var(--qd-u)); padding: calc(48 * var(--qd-u)) calc(60 * var(--qd-u)) calc(66 * var(--qd-u)); background: linear-gradient(var(--qd-color-bezel-edge), var(--qd-color-bezel) 12%, #24262c); }
+  .after { width: calc(136 * var(--qd-u)); align-self: center; font: 600 calc(17 * var(--qd-u)) / 1.2 var(--qd-font-legend, 'Barlow', sans-serif); letter-spacing: .04em; text-align: center; text-transform: uppercase; color: var(--qd-color-legend); opacity: .6; }
+  .blank { width: calc(620 * var(--qd-u)); height: calc(318 * var(--qd-u)); border-radius: calc(12 * var(--qd-u)); background: #0c0d10; box-shadow: inset 0 calc(3 * var(--qd-u)) calc(10 * var(--qd-u)) #000; }
+  .blank.small { width: calc(210 * var(--qd-u)); }
+</style>
