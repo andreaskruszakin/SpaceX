@@ -1,4 +1,4 @@
-import { css, html, nothing, type PropertyValues } from 'lit';
+import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, caps, control, define, QdElement, type, u, wrapsControl } from '../base.ts';
 import { arm, disarm, type Armable } from '../flight/command.ts';
@@ -129,36 +129,50 @@ export class QdButton extends QdElement implements Armable {
     return this.kind === 'command' || this.kind === 'halt';
   }
 
+  /** The kind it was armed as. */
+  private as?: string;
+
+  /** Execute sends what was armed. Switched off, let go or turned into another kind, there is nothing left to send. */
+  private get stands() {
+    return this.armed && this.sends && !this.disabled && this.kind === this.as && this.isConnected;
+  }
+
   override disconnectedCallback() {
     super.disconnectedCallback();
     if (this.armed) disarm(this);
   }
 
-  /** Execute sends what the button says now. Switched off, or turned into another kind, it has nothing left to send. */
-  protected override updated(changed: PropertyValues<this>) {
-    const other = changed.get('kind') !== undefined;
-    if (this.armed && this.sends && !this.disabled && !other && this.isConnected) arm(this);
+  protected override updated() {
+    if (this.armed) this.as ??= this.kind;
+    if (this.stands) arm(this);
     else {
       disarm(this);
       this.armed = false;
+      this.as = undefined;
     }
   }
 
   private press() {
     if (!this.sends) return;
     if (this.armed) disarm(this);
-    else if (this.emit('arm', null, true)) arm(this);
+    else if (this.emit('arm', null, true)) {
+      this.as = this.kind;
+      arm(this);
+    }
   }
 
-  /** Called by the Execute key. */
+  /** Called by the Execute key. The page may have changed the button a moment ago, so it looks once more. */
   confirm() {
+    if (!this.stands) return this.release();
     this.armed = false;
+    this.as = undefined;
     this.emit('execute', null);
   }
 
   /** Called by Cancel, by another command being armed, and after 30 seconds. */
   release() {
     this.armed = false;
+    this.as = undefined;
     this.emit('disarm', null);
   }
 

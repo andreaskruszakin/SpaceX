@@ -19,7 +19,7 @@ const focus = (page: Page) =>
 
 test.describe('a value that is taken away', () => {
   for (const { tag, attributes } of meta.elements) {
-    const own = attributes.filter((item) => !item.managed && ['string', 'number', 'enum'].includes(item.type)).map(({ name, property, type, values }) => ({ name, property: property ?? name, sample: type === 'number' ? '7' : values ? values.at(-1)! : 'x' }));
+    const own = attributes.filter((item) => !item.managed && item.type !== 'boolean').map(({ name, property, type, shape, values }) => ({ name, property: property ?? name, sample: { number: '7', json: shape?.endsWith('[]') ? '[]' : '[1, 2]' }[type] ?? values?.at(-1) ?? 'x' }));
     if (!own.length) continue;
     test(`${tag} goes back to its default`, async ({ page }) => {
       await mount(page, '');
@@ -36,13 +36,14 @@ test.describe('a value that is taken away', () => {
             await element.updateComplete;
             element.removeAttribute(attribute);
             await element.updateComplete;
-            if (element[property] !== fresh[property]) found.push(`${attribute} removed: ${element[property]}, not ${fresh[property]}`);
+            const same = () => JSON.stringify(element[property]) === JSON.stringify(fresh[property]);
+            if (!same()) found.push(`${attribute} removed: ${element[property]}, not ${fresh[property]}`);
             for (const nothing of [null, undefined]) {
               element[property] = nothing;
               await element.updateComplete;
-              if (element[property] !== fresh[property]) found.push(`${property} = ${nothing}: ${element[property]}, not ${fresh[property]}`);
+              if (!same()) found.push(`${property} = ${nothing}: ${element[property]}, not ${fresh[property]}`);
             }
-            const words = element.shadowRoot!.textContent!.match(/NaN|null|undefined/);
+            const words = element.shadowRoot!.innerHTML.match(/NaN|undefined/) ?? element.shadowRoot!.textContent!.match(/null/);
             if (words) found.push(`${attribute} removed: it says ${words[0]}`);
             element.remove();
           }
@@ -79,6 +80,20 @@ test.describe('a command that changes while it waits', () => {
       expect(await heard(page)).toEqual(['arm null', 'disarm null']);
     });
   }
+  test('changed and executed in the same breath, it still sends nothing', async ({ page }) => {
+    await mount(page, pair);
+    await listen(page, 'execute', 'disarm');
+    for (const change of ['disabled = true', 'armed = false', "kind = 'halt'"]) {
+      await page.locator('#burn').evaluate((element) => Object.assign(element, { disabled: false, kind: 'command' }));
+      await page.locator('#burn').click();
+      await page.evaluate((words) => {
+        new Function('burn', `burn.${words}`)(document.querySelector('#burn'));
+        (document.querySelector('qd-key[action=execute]')!.shadowRoot!.querySelector('button') as HTMLButtonElement).click();
+      }, change);
+      await expect(page.locator('#burn')).not.toHaveAttribute('armed', '');
+    }
+    expect(await heard(page)).toEqual(['disarm null', 'disarm null', 'disarm null']);
+  });
   test('armed by the page, it waits like any other: the keys light up and answer it', async ({ page }) => {
     await mount(page, pair.replace('id="burn"', 'id="burn" armed'));
     await listen(page, 'execute', 'disarm');
@@ -189,6 +204,57 @@ test.describe('dialogs', () => {
     await page.evaluate(() => document.querySelector('#right')!.append(document.querySelector('#first')!));
     await expect.poll(() => inert(page)).toEqual(['other']);
   });
+  test('the one that answers is the one on top, whichever stands first in the page', async ({ page }) => {
+    await mount(page, screens);
+    await set(page, '#second', true);
+    await expect.poll(() => inert(page)).toEqual(['opener', 'first']);
+    await set(page, '#first', true);
+    await expect.poll(() => inert(page)).toEqual(['opener', 'second']);
+    const height = (id: string) => page.locator(id).evaluate((element) => Number(getComputedStyle(element).zIndex));
+    expect(await height('#first')).toBeGreaterThan(await height('#second'));
+  });
+  for (const order of ['closed and then opened', 'opened and then closed']) test(`two that take turns, ${order}, still know where the first one came from`, async ({ page }) => {
+    await opened(page);
+    const turn = (from: string, to: string) =>
+      page.evaluate(([a, b, how]) => {
+        const steps = [() => document.querySelector(a!)!.removeAttribute('open'), () => document.querySelector(b!)!.setAttribute('open', '')];
+        for (const step of how!.startsWith('closed') ? steps : steps.reverse()) step();
+      }, [from, to, order]);
+    await page.getByRole('button', { name: 'More' }).focus();
+    await turn('#first', '#second');
+    await expect.poll(() => inert(page)).toEqual(['opener', 'first']);
+    await page.getByRole('button', { name: 'Yes' }).focus();
+    await turn('#second', '#first');
+    await expect.poll(() => inert(page)).toEqual(['opener', 'second']);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => focus(page)).toBe('opener button');
+  });
+  test('at the top of a shadow root it works the same', async ({ page }) => {
+    await mount(page, '<div id="app" style="position:relative;height:400px"></div>');
+    await page.evaluate(() => {
+      const root = document.querySelector('#app')!.attachShadow({ mode: 'open' });
+      root.innerHTML = '<button id="go">Go</button><qd-dialog id="ask" heading="Sure"><qd-button slot="actions">Yes</qd-button></qd-dialog>';
+      root.querySelector('button')!.focus();
+      root.querySelector('qd-dialog')!.setAttribute('open', '');
+    });
+    await expect.poll(() => focus(page)).toBe('app ask div');
+    await expect(page.locator('#go')).toHaveJSProperty('inert', true);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => focus(page)).toBe('app go');
+  });
+  test('opened while its screen is off the page, it takes focus when the screen comes back', async ({ page }) => {
+    await mount(page, screens);
+    await page.evaluate(async () => {
+      const left = document.querySelector('#left')!;
+      const [home, first] = [left.parentElement!, left.querySelector('#first')! as Element & { updateComplete: Promise<unknown> }];
+      left.remove();
+      first.setAttribute('open', '');
+      await first.updateComplete;
+      home.prepend(left);
+    });
+    await expect.poll(() => focus(page)).toBe('first div');
+    expect(await inert(page)).toEqual(['opener', 'second']);
+  });
   test('what is added to a screen under an open dialog is quiet too', async ({ page }) => {
     await opened(page);
     await page.evaluate(() => document.querySelector('#left')!.append(Object.assign(document.createElement('button'), { id: 'late' })));
@@ -271,6 +337,21 @@ test.describe('a stepper whose app keeps the value', () => {
     await page.mouse.up();
     const asked = await heard(page);
     expect(asked).toEqual([...new Set(asked)]);
+  });
+  test('a finger that lifts elsewhere leaves it running, and readonly stops it', async ({ page }) => {
+    await mount(page, '<qd-stepper id="a" label="Left" value="50"></qd-stepper><qd-stepper id="b" label="Right" value="50"></qd-stepper>');
+    const finger = (name: string, pointerId: number, type: string) => page.getByRole('button', { name }).evaluate((element, [id, kind]) => element.dispatchEvent(new PointerEvent(kind as string, { pointerId: id as number, bubbles: true, composed: true })), [pointerId, type] as const);
+    const value = (id: string) => page.locator(id).evaluate((element) => (element as HTMLElement & { value: number }).value);
+    await finger('Raise Left', 11, 'pointerdown');
+    await finger('Raise Right', 12, 'pointerdown');
+    await finger('Raise Left', 11, 'pointerup');
+    const left = await value('#a');
+    await expect.poll(() => value('#b')).toBeGreaterThan(54);
+    expect(await value('#a')).toBe(left);
+    await page.locator('#b').evaluate((element) => Object.assign(element, { readonly: true }));
+    const right = await value('#b');
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 400)));
+    expect(await value('#b')).toBe(right);
   });
   test('and a refusal is asked once', async ({ page }) => {
     await hold(page, 'event.preventDefault()');

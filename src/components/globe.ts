@@ -1,13 +1,10 @@
-import { css, html, nothing, type PropertyValues, svg } from 'lit';
+import { css, html, nothing, svg } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
-import { EARTH } from '../assets.ts';
 import { c, define, grippable, QdElement, u } from '../base.ts';
 import { facing, groundTrack, onSphere, type Vec3 } from '../flight/geometry.ts';
+import { drawGround, EYE, F, ground, watchGround } from '../ground.ts';
 import './button.ts';
 
-/** The camera stands 3.1 radii from the middle of the Earth, solved from eleven points of coast in one photograph. */
-const EYE = 3.14;
-const F = Math.sqrt(EYE * EYE - 1);
 /** Overlays are drawn on a canvas this many display px high, whatever the size on the page. */
 const HIGH = 888;
 const RADIUS = 370;
@@ -20,32 +17,6 @@ const MAX_ZOOM = 8;
 export const GLOBE_VIEWS = ['globe', 'map'] as const;
 export type GlobeView = (typeof GLOBE_VIEWS)[number];
 
-const VERTEX = `attribute vec2 a;varying vec2 p0;void main(){p0=a;gl_Position=vec4(a,0.,1.);}`;
-const FRAGMENT = `precision highp float;
-varying vec2 p0;uniform sampler2D map;uniform mat3 turn;uniform vec3 sun,water,shore,ice;uniform vec2 half_,mid;uniform float px,level;
-const float D=${EYE.toFixed(4)},F=${F.toFixed(5)};
-void main(){
-  vec2 p=p0*half_;
-  if(level>.5){
-    vec2 at=mid+p;
-    if(abs(at.y)>90.){gl_FragColor=vec4(0.);return;}
-    float g=texture2D(map,vec2(at.x/360.+.5,.5-at.y/180.)).r;
-    gl_FragColor=vec4(mix(water*.8,mix(shore*.9,ice,pow(smoothstep(.3,1.,g),1.1)),smoothstep(.1,.42,g)),1.);
-    return;
-  }
-  float r=length(p),edge=1.-smoothstep(1.-px,1.,r);
-  if(edge<=0.){gl_FragColor=vec4(0.);return;}
-  vec2 q=p*min(1.,(1.-px*.5)/max(r,.0001))/F;
-  float k=1.+dot(q,q),t=(D-sqrt(max(0.,D*D-k*(D*D-1.))))/k;
-  vec3 n=vec3(q*t,D-t),w=turn*n;
-  vec2 uv=vec2(atan(w.x,w.z)/6.2831853+.5,.5-asin(clamp(w.y,-1.,1.))/3.1415927);
-  float land=texture2D(map,uv).r,day=smoothstep(-.16,.22,dot(w,sun));
-  float limb=smoothstep(0.,.34,n.z-1./D);
-  vec3 lit=mix(vec3(.13,.16,.28)+land*.1,mix(shore,ice,pow(smoothstep(.36,1.,land),1.25)),day)*mix(.86,1.,limb);
-  vec3 sea=water*mix(.72,1.,day);
-  gl_FragColor=vec4(mix(sea,lit,smoothstep(.1,.42,land)),1.)*edge;
-}`;
-
 export interface Place {
   name: string;
   latitude: number;
@@ -57,7 +28,7 @@ export interface Place {
 /** A stretch of the orbit in degrees along it, counted from the craft. */
 export type Span = readonly [from: number, to: number];
 
-const json = { fromAttribute: (text: string | null) => (text ? JSON.parse(text) : []) };
+const json = { fromAttribute: (text: string | null) => (text ? JSON.parse(text) : undefined) };
 const n = (value: number) => Number(value.toFixed(1));
 /** Any longitude, as −180 to 180. */
 const around = (longitude: number) => ((((longitude + 180) % 360) + 360) % 360) - 180;
@@ -286,22 +257,20 @@ export class QdGlobe extends QdElement {
   @state() private wide = HIGH;
   @query('canvas') private canvas!: HTMLCanvasElement;
 
-  private gl: WebGLRenderingContext | null = null;
-  private program: WebGLProgram | null = null;
-  private ready = false;
-  /** There is no graphics card to draw with, or the picture of the ground didn't come. */
-  @state() private bare = false;
   private sizes?: ResizeObserver;
+  private leave?: () => void;
 
   override connectedCallback() {
     super.connectedCallback();
     this.sizes = new ResizeObserver(() => this.measure());
     this.sizes.observe(this);
+    this.leave = watchGround(() => this.requestUpdate());
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.sizes?.disconnect();
+    this.leave?.();
   }
 
   private measure() {
@@ -327,94 +296,38 @@ export class QdGlobe extends QdElement {
     return this.zoom * (this.flat ? Math.max(DEGREE, this.wide / 360) : Math.min(RADIUS, this.wide * 0.44));
   }
 
-  protected override firstUpdated() {
-    this.start();
-    // A browser takes the oldest picture away when a page draws too many. This one draws again when it comes back.
-    this.canvas.addEventListener('webglcontextlost', (event) => {
-      event.preventDefault();
-      this.gl = null;
-      this.ready = false;
-    });
-    this.canvas.addEventListener('webglcontextrestored', () => this.start());
-  }
-
-  private start() {
-    const gl = this.canvas.getContext('webgl', { antialias: false, premultipliedAlpha: true });
-    this.bare = !gl;
-    if (!gl) return;
-    const program = gl.createProgram();
-    for (const [kind, source] of [
-      [gl.VERTEX_SHADER, VERTEX],
-      [gl.FRAGMENT_SHADER, FRAGMENT],
-    ] as const) {
-      const shader = gl.createShader(kind);
-      if (!shader) return;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      this.bare = true;
-      return;
-    }
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.bindAttribLocation(program, 0, 'a');
-    gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0);
-    this.gl = gl;
-    this.program = program;
-    const picture = new Image();
-    picture.crossOrigin = 'anonymous';
-    picture.onload = () => {
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, picture);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      this.ready = true;
-      this.setAttribute('ready', '');
-      this.paint();
-    };
-    picture.onerror = () => {
-      this.bare = true;
-      console.warn(`qd-globe draws lines, because the picture of the ground didn't load from ${EARTH}. With Vite 7 or older, add optimizeDeps: { exclude: ['quietdark'] } to vite.config.js.`);
-    };
-    picture.src = EARTH;
-  }
-
-  protected override updated(_changed: PropertyValues<this>) {
+  protected override updated() {
     this.paint();
   }
 
   private paint() {
-    const { gl, program, canvas } = this;
-    if (!gl || !program || !this.ready) return;
+    const { canvas } = this;
     const dots = Math.min(2, devicePixelRatio || 1);
     const [across, down] = [canvas.clientWidth, canvas.clientHeight].map((side) => Math.max(1, Math.round(side * dots))) as [number, number];
-    if (canvas.width !== across) canvas.width = across;
-    if (canvas.height !== down) canvas.height = down;
-    gl.viewport(0, 0, across, down);
-    const at = (name: string) => gl.getUniformLocation(program, name);
     // The shader needs the turn the other way, from the screen to the ground: the transpose, which is what column order gives.
     const { latitude, longitude } = this.middle;
     const go = facing(latitude, longitude, this.tilt);
     const [x, y, z] = [go([1, 0, 0]), go([0, 1, 0]), go([0, 0, 1])];
-    gl.uniformMatrix3fv(at('turn'), false, [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]);
-    gl.uniform3fv(at('sun'), onSphere(this.sunLatitude, this.sunLongitude) as unknown as number[]);
-    gl.uniform2f(at('half_'), this.wide / 2 / this.scale, HIGH / 2 / this.scale);
-    gl.uniform2f(at('mid'), longitude, latitude);
-    gl.uniform1f(at('level'), this.flat ? 1 : 0);
-    gl.uniform1f(at('px'), HIGH / this.scale / down);
-    const style = getComputedStyle(this);
-    const color = (name: string, spare: string) => rgb(style.getPropertyValue(`--qd-color-${name}`) || spare) as unknown as number[];
-    gl.uniform3fv(at('water'), color('canvas', '#0a1029'));
-    gl.uniform3fv(at('shore'), [0.4, 0.45, 0.58]);
-    gl.uniform3fv(at('ice'), [0.87, 0.9, 0.97]);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const water = getComputedStyle(this).getPropertyValue('--qd-color-canvas') || '#0a1029';
+    const picture = drawGround(across, down, {
+      turn: [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]],
+      sun: onSphere(this.sunLatitude, this.sunLongitude),
+      half_: [this.wide / 2 / this.scale, HIGH / 2 / this.scale],
+      mid: [longitude, latitude],
+      level: [this.flat ? 1 : 0],
+      px: [HIGH / this.scale / down],
+      water: rgb(water),
+      shore: [0.4, 0.45, 0.58],
+      ice: [0.87, 0.9, 0.97],
+    });
+    this.toggleAttribute('ready', picture !== undefined);
+    const paper = canvas.getContext('2d');
+    if (!paper) return;
+    if (canvas.width !== across) canvas.width = across;
+    if (canvas.height !== down) canvas.height = down;
+    paper.globalCompositeOperation = 'copy';
+    if (picture) paper.drawImage(picture, 0, 0, across, down, 0, 0, across, down);
+    else paper.clearRect(0, 0, across, down);
   }
 
   /** From the ground to the overlay, or nothing when the Earth is in the way. */
@@ -574,7 +487,7 @@ export class QdGlobe extends QdElement {
       <canvas></canvas>
       <svg viewBox="0 0 ${this.wide} ${HIGH}" role="img" aria-label=${this.said}>
         ${svg`
-          ${this.bare ? this.grid() : nothing}
+          ${ground === 'none' ? this.grid() : nothing}
           <path class="path later" d=${this.run([bright, this.ahead])}/>
           <path class="path ahead" d=${this.run([-this.behind, bright])}/>
           ${this.windows.map((span) => this.window(span))}

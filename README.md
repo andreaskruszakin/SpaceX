@@ -149,8 +149,8 @@ The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/T
 | --- | --- | --- | --- | --- |
 | **Quiet Dark** 0.1.0 | 1.2 s | 90 KB | 5 | Lato and Barlow, its own files |
 | Web Awesome 3.16.0 | 1.9 s | 49 KB | 5 | the ones on the device |
-| Porsche Design System 4.12.0 | 3.8 s | 124 KB | 13 | Porsche Next, from Porsche |
-| Astro UXDS 8.0.1 | 4.2 s | 125 KB | 12 | Roboto, from Google |
+| Porsche Design System 4.12.0 | 3.7 s | 124 KB | 13 | Porsche Next, from Porsche |
+| Astro UXDS 8.0.1 | 4.3 s | 125 KB | 12 | Roboto, from Google |
 
 The middle of 9 rounds, in turns, in Chromium 161 on AMD Ryzen 5 5600X, 12 threads, Linux. Web Awesome is lighter: it sends no typeface.
 <!-- /bench -->

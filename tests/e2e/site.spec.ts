@@ -14,6 +14,8 @@ const settled = async (page: Page) => {
 
 for (const file of pages) {
   test(`${file}: loads, fits a phone and a desk, and passes axe`, async ({ page }) => {
+    // axe reads all eight screens on this one, 12 seconds of work on a busy machine.
+    if (file === 'screens.html') test.slow();
     // Nothing is caught halfway through a fade.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of [390, 1440]) {

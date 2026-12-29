@@ -73,6 +73,14 @@ test('handle: pulled down, then twisted right, and let go half way it springs ba
   expect(await heard(page)).toEqual(['pull null', 'release null']);
 });
 
+/** The most red in the middle of what a globe has drawn: land is over 100, an empty canvas 0. */
+const brightest = (globe: Locator) =>
+  globe.evaluate((element) => {
+    const canvas = element.shadowRoot!.querySelector('canvas')!;
+    const { data } = canvas.getContext('2d')!.getImageData(canvas.width / 4, canvas.height / 4, canvas.width / 2, canvas.height / 2);
+    return data.reduce((most, value, i) => (i % 4 ? most : Math.max(most, value)), 0);
+  });
+
 /** Firefox has no WebGL on a machine without a graphics card. The globe then draws lines, and the test below covers that. */
 const drawn = (page: Page) => page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl')));
 
@@ -83,6 +91,33 @@ test('globe: without a graphics card it draws the edge of the Earth and its grid
   expect(edge!.width).toBeGreaterThan(box!.width * 0.7);
   expect(edge!.width).toBeLessThan(box!.width);
   await expect(page.locator('qd-globe .grid')).toHaveCount(1);
+});
+
+test('globe: one that stays keeps its picture while forty others come and go, and one that comes back is drawn again', async ({ page }) => {
+  test.skip(!(await drawn(page)), 'no WebGL here');
+  await mount(page, '<div style="width:300px;height:300px"><qd-globe id="stays"></qd-globe></div><div style="width:300px;height:300px"><qd-globe id="moves"></qd-globe></div><div id="visit" style="width:300px;height:300px"></div>');
+  const [stays, moves] = [page.locator('#stays'), page.locator('#moves')];
+  await expect(moves).toHaveAttribute('ready', '');
+  await page.evaluate(async () => {
+    const visit = document.querySelector('#visit')!;
+    const [moves, home] = [document.querySelector('#moves')!, document.querySelector('#moves')!.parentElement!];
+    visit.append(moves);
+    home.append(moves);
+    for (let i = 0; i < 40; i++) {
+      const globe = document.createElement('qd-globe') as Element & { updateComplete: Promise<unknown> };
+      visit.replaceChildren(globe);
+      await globe.updateComplete;
+      await new Promise((done) => setTimeout(done, 10));
+    }
+    visit.replaceChildren();
+    moves.remove();
+    await new Promise((done) => setTimeout(done, 100));
+    home.append(moves);
+  });
+  await expect(moves).toHaveAttribute('ready', '');
+  await expect(stays).toHaveAttribute('ready', '');
+  expect(await brightest(stays)).toBeGreaterThan(100);
+  expect(await brightest(moves)).toBeGreaterThan(100);
 });
 
 test('globe: what is under the pointer stays under it, and a drag leaves the craft', async ({ page }) => {
@@ -118,30 +153,46 @@ test('map: the pad moves it, goes closer to a limit and back to the craft', asyn
   await expect(globe).toHaveJSProperty('zoom', 1);
 });
 
-test('globe: it draws again after the browser took its picture away', async ({ page }) => {
+test('globe: when the browser takes its graphics away it draws lines, and the ground again afterwards', async ({ page }) => {
+  // Every globe draws from one canvas that isn't on the page, so it is caught where it is made.
+  await page.addInitScript(() => {
+    const own = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      const context = (own as (...all: unknown[]) => unknown).call(this, kind, ...rest);
+      if (kind === 'webgl' && context) Object.assign(window, { card: context });
+      return context;
+    } as typeof own;
+  });
+  await page.goto('/tests/e2e/blank.html');
   test.skip(!(await drawn(page)), 'no WebGL here');
   await mount(page, '<div style="width:600px;height:600px"><qd-globe></qd-globe></div>');
   const globe = page.locator('qd-globe');
   await expect(globe).toHaveAttribute('ready', '');
-  const lit = () =>
-    globe.evaluate(async (element) => {
-      await (element as unknown as { updateComplete: Promise<unknown> }).updateComplete;
-      const canvas = element.shadowRoot!.querySelector('canvas')!;
-      (element as unknown as { requestUpdate(): void }).requestUpdate();
-      await (element as unknown as { updateComplete: Promise<unknown> }).updateComplete;
-      const gl = canvas.getContext('webgl')!;
-      const dot = new Uint8Array(4);
-      gl.readPixels(canvas.width / 2, canvas.height / 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);
-      return dot[3];
-    });
-  expect(await lit()).toBe(255);
-  await globe.evaluate((element) => {
-    const canvas = element.shadowRoot!.querySelector('canvas')!;
-    const tool = canvas.getContext('webgl')!.getExtension('WEBGL_lose_context')!;
+  await page.evaluate(() => {
+    const tool = (window as unknown as { card: WebGLRenderingContext }).card.getExtension('WEBGL_lose_context')!;
+    Object.assign(window, { tool });
     tool.loseContext();
-    setTimeout(() => tool.restoreContext(), 50);
   });
-  await expect.poll(lit).toBe(255);
+  await expect(page.locator('qd-globe .grid')).toHaveCount(1);
+  await expect(globe).not.toHaveAttribute('ready', '');
+  expect(await brightest(globe)).toBe(0);
+  await page.evaluate(() => (window as unknown as { tool: WEBGL_lose_context }).tool.restoreContext());
+  await expect(page.locator('qd-globe .grid')).toHaveCount(0);
+  await expect(globe).toHaveAttribute('ready', '');
+  expect(await brightest(globe)).toBeGreaterThan(100);
+});
+
+test('globe: two of different sizes each get their own picture', async ({ page }) => {
+  test.skip(!(await drawn(page)), 'no WebGL here');
+  await mount(page, '<div style="width:300px;height:300px"><qd-globe id="small"></qd-globe></div><div style="width:700px;height:500px"><qd-globe id="large" view="map"></qd-globe></div>');
+  for (const id of ['#small', '#large']) await expect(page.locator(id)).toHaveAttribute('ready', '');
+  // The ball leaves the corners empty and the map fills the middle from edge to edge.
+  const at = (id: string, x: number, y: number) => page.locator(id).evaluate((element, [x, y]) => {
+    const canvas = element.shadowRoot!.querySelector('canvas')!;
+    return canvas.getContext('2d')!.getImageData(Math.floor(canvas.width * x!), Math.floor(canvas.height * y!), 1, 1).data[3];
+  }, [x, y]);
+  expect([await at('#small', 0.02, 0.02), await at('#small', 0.98, 0.98), await at('#small', 0.5, 0.5), await at('#small', 0.5, 0.1)]).toEqual([0, 0, 255, 255]);
+  expect([await at('#large', 0.01, 0.5), await at('#large', 0.99, 0.5)]).toEqual([255, 255]);
 });
 
 test('guard: the keys under a closed cover don’t answer, and the cover closes again', async ({ page }) => {

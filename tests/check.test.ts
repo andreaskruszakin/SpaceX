@@ -28,6 +28,8 @@ describe('what it finds', () => {
     ['a value after three levels of braces', '<qd-button onexecute={() => { if (a) { send({ to: { id: 1 } }); } }} kind="danger">Go</qd-button>', /It takes outline/],
     ['a value after a spread', "<qd-button {...(busy ? { disabled: true } : {})} kind='danger'>Go</qd-button>", /It takes outline/],
     ['a value after a tag in braces', '<qd-panel heading={ok ? "A > B" : `${a}}`} size="large"></qd-panel>', /<qd-panel> has no attribute size/],
+    ['a value after a note between the attributes', '<qd-button // "the main one\n  kind="danger">Go</qd-button>', /It takes outline/],
+    ['a list that is not JSON', "<qd-globe windows='[[0,30]'></qd-globe>", /windows takes JSON/],
     ['what stands behind a glob', "export const files = ['src/*.ts'];\nexport const A = () => <qd-card />;\nexport const more = ['*/notes.md'];", /<qd-card> doesn't exist/],
     ['what stands behind an address in a page', '<p>GET /api/* answers</p><qd-card></qd-card><p>*/</p>', /<qd-card> doesn't exist/],
   ])('%s', (_, markup, message) => expect(said(markup)).toMatch(message));
@@ -38,6 +40,7 @@ describe('what it finds', () => {
     expect(said(`<!doctype html>${icon}`)).toMatch(/HTML has no <qd-icon \/>/);
     expect(said(icon, 'a.tsx')).toBe('');
     expect(said(icon, 'a.vue')).toBe('');
+    expect(said(`<!doctype html>${icon}`, 'layout.astro')).toBe('');
   });
   it('names the line and the column', () => {
     expect(check('<main>\n  <qd-card></qd-card>\n</main>', meta)[0]).toMatchObject({ line: 2, column: 3 });
@@ -54,6 +57,13 @@ describe('what it leaves alone', () => {
     ['a comment', '<!-- <qd-card> would be wrong here -->\n<qd-panel heading="A"></qd-panel>'],
     ['a comment in JSX', 'export const A = () => <main>{/* <qd-card /> was here */}<qd-panel heading="A" /></main>;'],
     ['a comment in a style sheet', '<style>/* <qd-card> */ p { color: red }</style><qd-panel heading="A"></qd-panel>'],
+    ['a part inside a tag that is hard to read', '<qd-bar // don\'t `\n onupdate={() => /["`]/g.test(x)}><qd-tab value="a" icon="orbit" label="A" /></qd-bar>'],
+    ['a pattern with a quote in a handler', '<qd-bar onupdate={(e) => go(e.replace(/"/g, ""))}><qd-tab value="a" icon="orbit" label="A" /></qd-bar>'],
+    ['a note with a quote in a handler', '<qd-bar onupdate={() => {\n  // the "old way, `once\n  go();\n}}><qd-tab value="a" icon="orbit" label="A" /></qd-bar>'],
+    ['a part inside a tag nobody can read', '<qd-bar label="A" <qd-tab value="a" icon="orbit" label="A"></qd-tab></qd-bar>'],
+    ['an address in braces', '<qd-panel heading={<a href={base}>https://example.org</a>} size-note={1}></qd-panel>'.replace(' size-note={1}', '')],
+    ['the long forms of Vue', '<qd-globe v-bind:latitude="a" :windows.prop="x" @update.once="go"></qd-globe><qd-button icon="menu" v-bind:label="name"></qd-button>'],
+    ['Angular', '<qd-button icon="menu" [label]="name" [attr.kind]="kind" (arm)="go()"></qd-button>'],
     ['a name that may come from a spread', '<qd-button icon="menu" {...rest} />'],
     ['a name in the short form of Svelte', '<qd-button icon="menu" {label} />'],
     ['a switch that is on', '<qd-dialog heading="A" open></qd-dialog><qd-dialog heading="A" open="" ></qd-dialog><qd-dialog heading="A" open={false} />'],
@@ -62,6 +72,18 @@ describe('what it leaves alone', () => {
     ['an apostrophe in braces', '<qd-panel heading={ok ? "It\'s {fine" : "A"} />'],
     ['an arrow function with a tag in it', '<qd-button onexecute={() => { if (a > b) go(); }}>Go</qd-button>'],
   ])('%s', (_, markup) => expect(said(markup)).toBe(''));
+
+  it('code inside quotes and directives, in Svelte', () => {
+    const markup = '<qd-button kind="{kind}" class:busy={x} use:tip bind:this={el} on:arm={go}>Go</qd-button><qd-gauge label="A" value="{v ? "1" : "2"}"></qd-gauge>';
+    expect(said(markup, 'a.svelte')).toBe('');
+    expect(said('<qd-button kind="{kind}">Go</qd-button>', 'a.html')).toMatch(/doesn't exist/);
+  });
+  it('directives in Astro', () => expect(said('<qd-panel heading="A" class:list={["a"]} client:load />', 'a.astro')).toBe(''));
+  it('is quick with a long file that never closes a tag', () => {
+    const start = performance.now();
+    said('<qd-button onclick={() => { '.repeat(300));
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });
 
 describe('our own examples', () => {

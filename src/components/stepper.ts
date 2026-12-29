@@ -110,6 +110,7 @@ export class QdStepper extends QdElement {
   @property({ type: Boolean, reflect: true }) readonly = false;
 
   private timer?: ReturnType<typeof setTimeout>;
+  private finger?: number;
 
   override disconnectedCallback() {
     super.disconnectedCallback();
@@ -124,10 +125,11 @@ export class QdStepper extends QdElement {
   private start(event: PointerEvent, direction: 1 | -1) {
     if (event.button !== 0) return;
     this.stop();
+    this.finger = event.pointerId;
     let asked = Number.NaN;
     const go = () => {
       const { value } = this;
-      if (direction < 0 ? value <= this.min : value >= this.max) return;
+      if (this.readonly || (direction < 0 ? value <= this.min : value >= this.max)) return;
       // An app that keeps the value itself may need a moment, or say no. The next step waits until the last one shows.
       if (value !== asked) this.set(value + direction * this.step);
       this.timer = setTimeout(go, Number.isNaN(asked) ? HOLD : REPEAT);
@@ -135,15 +137,20 @@ export class QdStepper extends QdElement {
     };
     go();
     // A finger can lift anywhere, and a button that has just been switched off hears nothing.
-    addEventListener('pointerup', this.stop, true);
-    addEventListener('pointercancel', this.stop, true);
+    addEventListener('pointerup', this.lift, true);
+    addEventListener('pointercancel', this.lift, true);
   }
+
+  /** Another finger may be on another stepper. */
+  private lift = (event: PointerEvent) => {
+    if (event.pointerId === this.finger) this.stop();
+  };
 
   private stop = () => {
     clearTimeout(this.timer);
     this.timer = undefined;
-    removeEventListener('pointerup', this.stop, true);
-    removeEventListener('pointercancel', this.stop, true);
+    removeEventListener('pointerup', this.lift, true);
+    removeEventListener('pointercancel', this.lift, true);
   };
 
   /** Enter and Space arrive as a click with no pointer behind it. A finger has already been counted on the way down. */
@@ -179,7 +186,7 @@ export class QdStepper extends QdElement {
       aria-label="${direction < 0 ? 'Lower' : 'Raise'} ${this.label}"
       ?disabled=${end}
       @pointerdown=${(event: PointerEvent) => this.start(event, direction)}
-      @pointerleave=${this.stop}
+      @pointerleave=${this.lift}
       @contextmenu=${(event: Event) => event.preventDefault()}
       @click=${(event: MouseEvent) => this.press(event, direction)}
     >

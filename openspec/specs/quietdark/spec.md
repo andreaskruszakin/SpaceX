@@ -81,6 +81,11 @@ A `qd-globe` SHALL show the Earth's edge, a grid, the craft and its path when th
 - **WHEN** a page with a `qd-globe` opens in a browser without WebGL
 - **THEN** the Earth is a dark ball with lines every 30 degrees, the craft and its path are in the right place, and dragging still turns it
 
+#### Scenario: Screens come and go all day
+
+- **WHEN** an app has shown and removed forty globes while one stayed on the page
+- **THEN** the one that stayed still shows its picture of the ground
+
 ### Requirement: Color is never the only sign of a state
 
 An element SHALL show a caution, a warning or a check with a word or a glyph as well as a color, and a screen reader MUST hear the state.

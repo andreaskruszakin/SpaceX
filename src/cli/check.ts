@@ -7,9 +7,11 @@ export interface Problem {
 }
 
 /** Any element may carry these. */
-const GLOBAL = /^(id|class|className|style|slot|key|ref|hidden|title|tabindex|tabIndex|role|part|dir|lang|inert|is|children|suppressHydrationWarning|data-.+|aria-.+|v-.+|on[A-Z]?.+)$/;
+const GLOBAL = /^(id|class|className|style|slot|key|ref|hidden|title|tabindex|tabIndex|role|part|dir|lang|inert|is|this|children|autofocus|autoFocus|accesskey|contenteditable|draggable|exportparts|nonce|popover|translate|suppressHydrationWarning|dangerouslySetInnerHTML|data-.+|aria-.+|v-.+|on[A-Z]?.+)$/;
 /** Vue, Svelte, Lit and Angular bindings: the name is ours, the value is code. */
-const BOUND = /^(?::|\.|\?|bind:|\[)([\w-]+)\]?$/;
+const BOUND = /^(?::|\.|\?|v-bind:|bind:|prop:|attr:|\[)(?:attr\.)?([\w-]+)(?:\.[\w.-]+)?\]?$/;
+/** Directives, which have names of their own: `class:busy`, `use:tooltip`, `client:load`. */
+const DIRECTIVE = /^[@(#]|^[a-z-]+:/;
 /** Variables that aren't tokens and are still meant to be set. */
 const VARIABLES = ['--qd-u', '--qd-type-floor', '--qd-font-legend'];
 
@@ -28,6 +30,16 @@ const nearest = (word: string, options: string[]): string => {
   return best && best[0] <= Math.max(2, word.length / 3) ? ` Did you mean ${best[1]}?` : '';
 };
 
+/** A regular expression, which only stands where a value can. */
+const PATTERN = /\/(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\//y;
+/** Where a note or a pattern in code ends, or `at` when there is neither. Quotes and braces inside don't count. */
+const aside = (text: string, at: number): number => {
+  if (text[at] !== '/') return at;
+  if (text[at + 1] === '/' && text[at - 1] !== ':') return Math.max(text.indexOf('\n', at), 0) || text.length;
+  PATTERN.lastIndex = at;
+  return /[(,=:[!&|?{;>]\s*$/.test(text.slice(Math.max(0, at - 20), at)) && PATTERN.test(text) ? PATTERN.lastIndex : at;
+};
+
 /** Where the string, the template or the braces that open at `at` end. A quote with no partner on its line is an apostrophe. */
 const past = (text: string, at: number): number => {
   const mark = text[at]!;
@@ -41,7 +53,9 @@ const past = (text: string, at: number): number => {
   for (let i = at + 1; i < text.length; ) {
     const here = text[i]!;
     if (here === (mark === '{' ? '}' : mark)) return i + 1;
-    if (mark === '{' ? '"\'`{'.includes(here) : here === '{' && text[i - 1] === '$') i = past(text, i);
+    const next = mark === '{' ? aside(text, i) : i;
+    if (next > i) i = next;
+    else if (mark === '{' ? '"\'`{'.includes(here) : here === '{' && text[i - 1] === '$') i = past(text, i);
     else i += here === '\\' ? 2 : 1;
   }
   return text.length;
@@ -54,8 +68,11 @@ interface Given {
   value?: string;
 }
 
-/** Reads a tag from the end of its name to its `>`. Quotes and braces may hold anything, another tag included. */
-const readTag = (text: string, from: number): { given: Given[]; end: number; closed: boolean; open: boolean } | undefined => {
+/**
+ * Reads a tag from the end of its name to its `>`. Quotes and braces may hold anything, another tag included. In Svelte
+ * braces are code inside quotes too.
+ */
+const readTag = (text: string, from: number, svelte: boolean): { given: Given[]; end: number; closed: boolean; open: boolean } | undefined => {
   const given: Given[] = [];
   let open = false;
   for (let i = from; i < text.length; ) {
@@ -65,6 +82,10 @@ const readTag = (text: string, from: number): { given: Given[]; end: number; clo
     i += space.length;
     if (end) return { given, end: i, closed: end === '/>', open };
 
+    if (text.startsWith('//', i)) {
+      i = aside(text, i);
+      continue;
+    }
     // Braces on their own bring attributes nobody can see from here: a spread, Svelte's {label}, a directive.
     const braces = text.startsWith('${', i) ? i + 1 : i;
     if (text[braces] === '{') {
@@ -90,11 +111,11 @@ const readTag = (text: string, from: number): { given: Given[]; end: number; clo
     const start = i;
     const quote = text[i] === '"' || text[i] === "'" ? text[i] : undefined;
     if (quote) i++;
-    while (i < text.length && (quote ? text[i] !== quote : !/\s|>/.test(text[i]!) && !text.startsWith('/>', i))) i = text[i] === '{' && (!quote || text[i - 1] === '$') ? past(text, i) : i + 1;
+    while (i < text.length && (quote ? text[i] !== quote : !/\s|>/.test(text[i]!) && !text.startsWith('/>', i))) i = text[i] === '{' && (!quote || svelte || text[i - 1] === '$') ? past(text, i) : i + 1;
     const raw = text.slice(quote ? start + 1 : start, i);
     if (quote) i++;
     const value = quote ? raw : (/^\{\s*(["'`])([^"'`$]*)\1\s*\}$/.exec(raw)?.[2] ?? (raw.includes('{') ? undefined : raw));
-    given.push({ name, at, ...(value !== undefined && !/\{\{|\$\{/.test(value) && { value }) });
+    given.push({ name, at, ...(value !== undefined && !(svelte ? /\{/ : /\{\{|\$\{/).test(value) && { value }) });
   }
   return undefined;
 };
@@ -104,6 +125,7 @@ interface Open {
   at: number;
   end: number;
   children: Map<string, number>;
+  unread?: boolean;
 }
 
 /** Blanked at the same length, so every line and column stays right. */
@@ -121,7 +143,8 @@ const uncommented = (text: string, code: boolean) => {
  * `file` is the name it came from, when there is one. Its ending tells a page from code.
  */
 export const check = (source: string, meta: Meta, file = ''): Problem[] => {
-  const page = /\.html?$/i.test(file) || /<!doctype html/i.test(source);
+  const page = file ? /\.html?$/i.test(file) : /<!doctype html/i.test(source);
+  const svelte = /\.svelte$/i.test(file);
   const code = /\.([cm]?[jt]sx?|css)$/i.test(file) || (!file && !page && /^(import|export|const|function) /m.test(source));
   const text = uncommented(source, code);
   const problems: { at: number; message: string }[] = [];
@@ -131,6 +154,7 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
   const open: Open[] = [];
 
   const close = (item: Open, at: number) => {
+    if (item.unread) return;
     const inside = text.slice(item.end, at);
     // A loop or a template fills in the rest, so there is nothing to count.
     if (/[{]|v-for|<slot/.test(inside)) return;
@@ -144,8 +168,8 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
   const attributes = (element: ElementMeta, list: Given[], open: boolean, at: number) => {
     const given = new Map<string, string | undefined>();
     for (const { name: raw, at: place, value: written } of list) {
-      if (/^[@(#]/.test(raw)) continue;
       const bound = raw.match(BOUND)?.[1];
+      if (!bound && DIRECTIVE.test(raw)) continue;
       const name = bound ?? raw;
       const value = bound ? undefined : written;
       const known = element.attributes.find((item) => item.name === name || item.property === name);
@@ -163,6 +187,13 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
       if (known.values && !known.values.includes(value)) {
         const list = known.values.length > 12 ? `Run \`npx quietdark icons\` for the list.` : `It takes ${known.values.join(', ')}.`;
         say(place, `${name}="${value}" doesn't exist on <${element.tag}>.${nearest(value, known.values)} ${list}`);
+      }
+      if (known.type === 'json' && value.trim()) {
+        try {
+          JSON.parse(value);
+        } catch {
+          say(place, `${name} takes JSON, and this isn't valid: ${known.shape}.`);
+        }
       }
       if (known.type === 'boolean' && value.trim().toLowerCase() === 'false') say(place, `${name}="false" switches it on, because an attribute counts by being there. Leave ${name} off.`);
       if (known.type === 'number' && value.trim() && Number.isNaN(Number(value))) say(place, `${name} takes a number, and "${value}" isn't one.`);
@@ -188,8 +219,12 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
       if (index >= 0) close(open.splice(index)[0]!, at);
       continue;
     }
-    const parts = readTag(text, at + whole.length);
-    if (!parts) continue;
+    const parts = readTag(text, at + whole.length, svelte);
+    if (!parts) {
+      // Nothing is known about it, so what stands inside isn't judged by it either.
+      open.push({ tag, at, end: at + whole.length, children: new Map(), unread: true });
+      continue;
+    }
     const { closed, end } = parts;
     read = end;
     const element = elements.get(tag);
@@ -207,7 +242,7 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
 
     const slot = given.get('slot');
     const slots = parent && elements.get(parent.tag)?.slots;
-    if (slot && slots && !slots.some((item) => item.name === slot)) say(at, `<${parent.tag}> has no slot "${slot}". It has ${slots.map((item) => item.name || 'the default one').join(', ')}.`);
+    if (slot && slots && !parent.unread && !slots.some((item) => item.name === slot)) say(at, `<${parent.tag}> has no slot "${slot}". It has ${slots.map((item) => item.name || 'the default one').join(', ')}.`);
 
     if (tag === 'qd-button' && given.has('icon') && !given.has('label') && !parts.open && (closed || /^\s*<\/qd-button>/.test(text.slice(end)))) say(at, 'A button with only a glyph needs label, or nobody using a screen reader knows what it does.');
     if (!closed) open.push({ tag, at, end, children: new Map() });

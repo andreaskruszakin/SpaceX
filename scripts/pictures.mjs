@@ -12,6 +12,8 @@ const { rows } = JSON.parse(readFileSync(new URL('../fidelity/results.json', imp
 const server = await serve();
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+// The bar shows the time of day. Held still, a picture changes only when the screen does.
+await page.clock.setFixedTime(new Date('2026-12-29T14:31:09Z'));
 
 /** A PNG drawn as WebP by the browser itself: a third of the bytes, and no tool to install. */
 const save = async (name, png) => {

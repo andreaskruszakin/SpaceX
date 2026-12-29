@@ -10,7 +10,7 @@ export interface Example {
 }
 export const meta = JSON.parse(readFileSync(new URL('dist/meta.json', root), 'utf8')) as {
   pages: { slug: string; title: string; examples: Example[] }[];
-  elements: { tag: string; attributes: { name: string; property?: string; type: string; values?: string[]; managed?: boolean }[] }[];
+  elements: { tag: string; attributes: { name: string; property?: string; type: string; shape?: string; values?: string[]; managed?: boolean }[] }[];
   screens: Record<string, string>;
 };
 

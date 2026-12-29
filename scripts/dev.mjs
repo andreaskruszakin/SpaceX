@@ -11,7 +11,13 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 export const serve = (port = 0) =>
   new Promise((done) => {
     const server = createServer((request, response) => {
-      const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
+      let path;
+      try {
+        path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
+      } catch {
+        response.writeHead(400, { 'content-type': 'text/plain' }).end('Not an address');
+        return;
+      }
       const example = path.match(/^\/examples\/([\w-]+)\/?$/)?.[1];
       if (example && existsSync(join(root, 'examples', `${example}.html`))) {
         response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
@@ -24,7 +30,8 @@ export const serve = (port = 0) =>
         for (const file of [path, `${path}.html`, join(path, 'index.html')].map((part) => join(folder, part))) {
           if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) continue;
           response.writeHead(200, { 'content-type': `${TYPES[extname(file)] ?? 'application/octet-stream'}; charset=utf-8`, 'cache-control': 'no-cache' });
-          createReadStream(file).pipe(response);
+          // A build can take the file away between the look and the read.
+          createReadStream(file).on('error', () => response.destroy()).pipe(response);
           return;
         }
       }

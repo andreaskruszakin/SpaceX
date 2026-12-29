@@ -9,19 +9,25 @@ const focused = () => {
   return at as HTMLElement | null;
 };
 
+/** Whether something is inside an element, a shadow root on the way included. */
+const inside = (outer: Node, node: Node | null) => {
+  while (node && node !== outer) node = node.parentNode ?? (node as Partial<ShadowRoot>).host ?? null;
+  return node === outer;
+};
+
 /** Every open dialog on the page, the newest last. */
 const waiting: QdDialog[] = [];
 
 /** What each screen has switched off, so that nothing else is switched on again. */
-const quiet = new WeakMap<Element, Set<HTMLElement>>();
+const quiet = new WeakMap<ParentNode, Set<HTMLElement>>();
 
 /** On a screen with an open dialog only the newest one answers. */
-const settle = (screen: Element) => {
-  const top = waiting.findLast((dialog) => dialog.parentElement === screen);
+const settle = (screen: ParentNode) => {
+  const top = waiting.findLast((dialog) => dialog.parentNode === screen);
   const off = quiet.get(screen) ?? new Set();
   quiet.set(screen, off);
   for (const child of off) {
-    if (top && child !== top && child.parentElement === screen) continue;
+    if (top && child !== top && child.parentNode === screen) continue;
     child.inert = false;
     off.delete(child);
   }
@@ -58,6 +64,10 @@ export class QdDialog extends QdElement {
       }
       :host([open]) {
         display: grid;
+      }
+      /* Under the one that answers, wherever it stands in the page. */
+      :host([inert]) {
+        z-index: 9;
       }
       :host([open]) .box {
         animation: enter ${m('enter')} ${m('ease')};
@@ -117,7 +127,7 @@ export class QdDialog extends QdElement {
   /** The outcome in a few words, for example "Procedure complete". */
   @property() state = '';
 
-  private screen: Element | null = null;
+  private screen: ParentNode | null = null;
   private back: HTMLElement | null = null;
   private watch?: MutationObserver;
 
@@ -126,7 +136,7 @@ export class QdDialog extends QdElement {
     this.role = 'dialog';
     this.ariaModal = 'true';
     this.addEventListener('keydown', this.key);
-    // Moved to another screen while open. The first time round `updated` does this.
+    // Moved to another screen while open, or opened while it was off the page. The first time round `updated` does this.
     if (this.hasUpdated && this.open) this.enter();
   }
 
@@ -143,8 +153,8 @@ export class QdDialog extends QdElement {
   };
 
   private enter() {
-    const screen = this.parentElement;
-    if (this.screen || !screen) return;
+    const screen = this.parentNode;
+    if (this.screen || !screen || !this.isConnected) return;
     this.screen = screen;
     this.back = focused();
     waiting.push(this);
@@ -160,6 +170,8 @@ export class QdDialog extends QdElement {
     this.watch?.disconnect();
     this.screen = this.back = null;
     waiting.splice(waiting.indexOf(this), 1);
+    // One that was opened from inside this one goes back to where this one came from.
+    for (const dialog of waiting) if (inside(this, dialog.back)) dialog.back = back;
     settle(screen);
     // Someone who has gone on to another screen meanwhile stays there.
     if (this.matches(':focus-within') || !document.activeElement || document.activeElement === document.body) back?.focus();
