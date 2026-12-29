@@ -1,0 +1,215 @@
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/mark-dark.svg">
+    <img src="assets/mark.svg" width="72" alt="">
+  </picture>
+  <br>
+  Quiet Dark
+</h1>
+
+<p align="center">
+  <strong>The flight displays of SpaceX's Crew Dragon, rebuilt from photographs as an open-source design system. 43 web components, 58 tokens that name the picture each value was read from, and docs that a person and a coding agent can both build from. Unofficial, made by a fan.</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.1.0-18191b?style=flat-square&labelColor=26282d" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/works%20in-HTML%2C%20React%20and%20Vue-18191b?style=flat-square&labelColor=26282d" alt="Works in HTML, React and Vue">
+  <img src="https://img.shields.io/badge/node-20%2B-18191b?style=flat-square&labelColor=26282d" alt="Node 20 or newer">
+  <img src="https://img.shields.io/badge/MCP-6%20tools-18191b?style=flat-square&labelColor=26282d" alt="6 MCP tools">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-18191b?style=flat-square&labelColor=26282d" alt="Apache License 2.0"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> |
+  <a href="#give-it-to-your-agent">For agents</a> |
+  <a href="#how-close-is-it">How close is it</a> |
+  <a href="#what-is-in-it">What is in it</a> |
+  <a href="docs/DESIGN.md">Design rules</a> |
+  <a href="docs/EVIDENCE.md">Evidence</a> |
+  <a href="#what-it-doesnt-do">Limits</a>
+</p>
+
+<p align="center">
+  <img src="assets/demo.gif" alt="The three displays of the console running. A command is armed on the glass, Execute is pressed on the panel below, and the craft turns">
+</p>
+
+## Install
+
+```sh
+npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.1.0/quietdark-0.1.0.tgz
+```
+
+Then put this in a page:
+
+```html
+<link rel="stylesheet" href="node_modules/quietdark/dist/quietdark.css">
+<script type="module" src="node_modules/quietdark/dist/quietdark.js"></script>
+
+<body class="qd qd-desk">
+  <qd-gauge label="Cabin pressure" unit="psia" value="13.2" max="20" caution-low="13.9" warning-low="12"></qd-gauge>
+</body>
+```
+
+The gauge is yellow, because 13.2 is under its caution limit. It needs no build step and no framework. [Get started](docs/START.md) has bundlers, React, Vue and Tailwind.
+
+Or start from a whole screen. Eight come with it:
+
+```sh
+npx quietdark screen orbit > orbit.html
+```
+
+## Give it to your agent
+
+```sh
+npx quietdark init
+```
+
+That writes a short section into `AGENTS.md` and adds a server to `.mcp.json`. Start a new session with your agent in that folder and ask for a screen:
+
+```
+Build a screen for our water tanks with Quiet Dark. Four tanks, each with a level and a pressure, and one of them is low.
+```
+
+It gets six tools over [MCP](https://modelcontextprotocol.io): the design rules, the list of elements, one element with its examples, a finished screen, the tokens, and a checker. The checker matters most, because a made-up attribute on a web component fails without a message:
+
+```text
+$ npx quietdark check src
+src/cabin.html:4:7  kind="danger" doesn't exist on <qd-button>. It takes outline, command, halt, pill.
+
+1 problem in 1 file.
+```
+
+An agent without MCP gets the same answers from the command, and there is a [skill](skills/quietdark/SKILL.md) in the package.
+
+## How close is it
+
+![The orbit screen with a yellow ring at each place read off the photograph, and a white dot where Quiet Dark drew that part. The dots sit inside the rings](docs/images/measured.webp)
+
+A yellow ring is where a part sits in the photograph. The white dot in it is where Quiet Dark draws that part. `pnpm fidelity` opens three of our screens at 1920 by 1080 and measures the distance:
+
+<!-- fidelity -->
+
+| Screen | Photograph | Positions | Mean | Median | Worst |
+| --- | --- | --- | --- | --- | --- |
+| [orbit](examples/orbit.html) | discovery7 | 95 | 1 px | 0.5 px | 7.6 px |
+| [forward-view](examples/forward-view.html) | discovery9 | 30 | 5.3 px | 2.3 px | 20 px |
+| [map](examples/map.html) | discovery10 | 46 | 1.6 px | 1.2 px | 5 px |
+| **All three** | | **171** | **1.9 px** | **1 px** | **20 px** |
+
+24 of the readings on the map screen come from a photograph that was never used to place them. They are off by 2.1 px on average and 5 px at worst.
+
+<!-- /fidelity -->
+
+The Forward View scores worst because its photograph was taken from the side, and nothing published shows it flat.
+
+SpaceX has never published this design, so there is no original to copy from. Every value here was read from thirteen pictures and two NASA videos, or taken from what SpaceX's engineers wrote in public. Of the 58 tokens, 31 were measured, 21 are judgements because glare or blur hid the number, 4 come from a NASA standard and 2 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
+
+## What is in it
+
+![The console: three displays side by side over the panel of physical keys](docs/images/console.webp)
+
+### Screens that stay quiet
+
+SpaceX's Asher Dunn [called the idea "quiet-dark"](https://web.archive.org/web/20210604070016/https://www.reddit.com/r/spacex/comments/ncj4vz/we_are_the_spacex_software_team_ask_us_anything/): while the vehicle is fine, the interface is minimal. So a healthy value is white. Blue is a rate or progress, green an error inside its limit, yellow asks for a look and red asks for action. A gauge knows its own limits and changes color by itself.
+
+![The vehicle screen: gauges, batteries and tanks, nearly all of it white on dark blue](docs/images/vehicle.webp)
+
+### Commands that take two presses
+
+A button on the glass arms a command. A key on the panel sends it. One waits at a time, for 30 seconds, and there is no "Are you sure?" to press without reading. `qd-button`, `qd-key` and `qd-bar` do this together with no code from you.
+
+![A procedure for a suit leak check, with its steps, their checks and the button that starts it](docs/images/procedure.webp)
+
+### A Forward View with a camera in it
+
+The figures round the ring aren't placed by hand. They are directions in space, seen through a camera we worked out from the photograph. You give `qd-forward-view` an attitude in degrees and it draws the rest.
+
+![The Forward View, with the ring, the attitude ball, the thrusters and the acceleration dial](docs/images/forward-view.webp)
+
+### A globe and a flat map
+
+`qd-globe` draws the Earth, the craft, the path ahead of it and the stretches where a ground station can see it. The ground is NASA's Blue Marble in gray, 64 KB of it.
+
+![The flat map of the world with the craft's path going round it more than once](docs/images/map.webp)
+
+### The rest
+
+Clocks, levels, steppers, timelines, step lists with checks, alerts, dialogs, seats, a docking ring, signal passes, thruster maps and a panel of physical keys. `npx quietdark components` lists them all, and [each has a page](docs/components) with when to use it, what to use instead, and one right and one wrong example.
+
+The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/TOKENS.md).
+
+## What a page pays
+
+<!-- bench/report.mjs writes everything between these two lines -->
+<!-- bench -->
+<!-- /bench -->
+
+![Seconds until the page is drawn and kilobytes downloaded, for four design systems](assets/weight.svg)
+
+A button, four tabs and a warning, on a cheap phone with one bar: 400 ms there and back, 50 KB a second, a processor slowed four times. [How it was measured](bench/README.md), and [every round](bench/rows.jsonl).
+
+## What it doesn't do
+
+- **It isn't SpaceX's design system.** Nobody there made it, checked it or gave us anything. Don't use it to look like them.
+- **It isn't for flying anything.** Nothing here is certified, and no part of it was tested for safety.
+- **It has one theme, and that is dark.** Every color was read against that ground, so there is no light one.
+- **It has no text field, date picker or data table.** Nothing we could find shows one on these displays. For a whole admin app in this mood, [Astro UXDS](https://github.com/RocketCommunicationsInc/astro) has them. It is made for space apps too, though its readme says nobody maintains it at the moment.
+- **It has no simulation.** The elements draw the numbers you give them. The orbit and the attitude on the site move because the site has a small one of its own.
+- **Its typeface is our best match.** Lato fits the letters in the photographs better than the nine others we tried, and SpaceX's public [docking simulator](https://iss-sim.spacex.com) loads it. We found nothing from SpaceX that names the typeface of the real displays.
+- **Nobody has tried it in Safari itself.** Every example runs in Chromium, Firefox and WebKit on Linux, and WebKit is the closest thing to Safari there.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  PHOTO["Photographs and videos"] -->|"read by hand"| TOKENS["src/tokens"]
+  PHOTO -->|"positions"| FIT["fidelity/"]
+  TOKENS --> ELEMENTS["src/components"]
+  TOKENS --> CSS["CSS, JSON, Tailwind"]
+  ELEMENTS --> META["meta.json"]
+  PAGES["docs/components"] --> META
+  META --> SITE["The site"]
+  META --> TYPES["React types"]
+  META --> AGENT["The checker and the agent's tools"]
+  PAGES -->|"every example"| TESTS["Browser tests"]
+  ELEMENTS --> FIT
+```
+
+An element is described once, in its source. Its page, the types, the checker and the agent's tools are written from that, and the build stops when a page and the source disagree. This way of working comes from the [Porsche Design System](https://github.com/porsche-design-system/porsche-design-system), which is the base for how the repo is organised. None of its looks, fonts or icons are here.
+
+| Folder | What it holds |
+| --- | --- |
+| [`src/tokens/`](src/tokens) | Every value, how sure we are of it, and the frame it came from |
+| [`src/components/`](src/components) | The elements, written with [Lit](https://lit.dev), the only dependency |
+| [`src/flight/`](src/flight) | The math: the camera, the orbit, the clock, and the two steps of a command |
+| [`src/cli/`](src/cli) | `quietdark`, its checker and the six tools |
+| [`docs/`](docs) | The design rules, a page per element, the evidence |
+| [`examples/`](examples) | Eight whole screens |
+| [`fidelity/`](fidelity) | The positions read from the photographs, and the script that compares |
+| [`bench/`](bench) | What a page pays, with the raw rows |
+| [`site/`](site) | The documentation site |
+| [`tests/`](tests) | Unit tests, and every example in three browsers |
+
+## Build it yourself
+
+Node 24 and pnpm.
+
+```sh
+pnpm install
+pnpm site
+pnpm dev
+```
+
+The site is on http://127.0.0.1:4177, with every element live. `pnpm test` runs the unit tests and `pnpm e2e` the browser tests.
+
+A better photograph is the most useful thing you can send. [Contributing](CONTRIBUTING.md) says how.
+
+[Contributing](CONTRIBUTING.md) | [Getting help](SUPPORT.md) | [Security](SECURITY.md) | [Code of conduct](CODE_OF_CONDUCT.md) | [Decisions](docs/DECISIONS.md) | [Spec](openspec/specs/quietdark/spec.md) | [Changelog](docs/CHANGELOG.md)
+
+## Thanks
+
+To [Shane Mielke](https://shanemielke.com/work/spacex/crew-dragon-displays/), who led the design of the real displays and shows them on his site, and to the SpaceX engineers who answered questions about them on Reddit. To NASA for the videos and the Earth. [Notice](NOTICE) names the open-source work Quiet Dark is built on.
+
+## License
+
+[Apache License 2.0](LICENSE). Quiet Dark is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp.

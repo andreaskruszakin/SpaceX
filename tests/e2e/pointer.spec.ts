@@ -69,7 +69,20 @@ test('handle: pulled down, then twisted right, and let go half way it springs ba
   expect(await heard(page)).toEqual(['pull null', 'release null']);
 });
 
+/** Firefox has no WebGL on a machine without a graphics card. The globe then draws lines, and the test below covers that. */
+const drawn = (page: Page) => page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl')));
+
+test('globe: without a graphics card it draws the edge of the Earth and its grid', async ({ page }) => {
+  await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
+  await mount(page, '<div style="width:600px;height:600px"><qd-globe inclination="51.6" along="40"></qd-globe></div>');
+  const [edge, box] = await Promise.all([page.locator('qd-globe .edge').boundingBox(), page.locator('qd-globe').boundingBox()]);
+  expect(edge!.width).toBeGreaterThan(box!.width * 0.7);
+  expect(edge!.width).toBeLessThan(box!.width);
+  await expect(page.locator('qd-globe .grid')).toHaveCount(1);
+});
+
 test('globe: what is under the pointer stays under it, and a drag leaves the craft', async ({ page }) => {
+  test.skip(!(await drawn(page)), 'no WebGL here');
   await mount(page, '<div style="width:888px;height:888px"><qd-globe turnable follow inclination="51.6" along="40"></qd-globe></div>');
   const globe = page.locator('qd-globe');
   await expect(globe).toHaveAttribute('ready', '');
@@ -102,6 +115,7 @@ test('map: the pad moves it, goes closer to a limit and back to the craft', asyn
 });
 
 test('globe: it draws again after the browser took its picture away', async ({ page }) => {
+  test.skip(!(await drawn(page)), 'no WebGL here');
   await mount(page, '<div style="width:600px;height:600px"><qd-globe></qd-globe></div>');
   const globe = page.locator('qd-globe');
   await expect(globe).toHaveAttribute('ready', '');

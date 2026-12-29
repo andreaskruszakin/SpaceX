@@ -20,6 +20,16 @@ Each token carries the same information in a form a program can read: `quietdark
 `node fidelity/run.mjs` opens our screens at 1920 by 1080 and measures how far each part sits from the same part in the photograph, after the photograph was flattened to the same size.
 
 <!-- fidelity -->
+
+| Screen | Photograph | Positions | Mean | Median | Worst |
+| --- | --- | --- | --- | --- | --- |
+| [orbit](../examples/orbit.html) | discovery7 | 95 | 1 px | 0.5 px | 7.6 px |
+| [forward-view](../examples/forward-view.html) | discovery9 | 30 | 5.3 px | 2.3 px | 20 px |
+| [map](../examples/map.html) | discovery10 | 46 | 1.6 px | 1.2 px | 5 px |
+| **All three** | | **171** | **1.9 px** | **1 px** | **20 px** |
+
+24 of the readings on the map screen come from a photograph that was never used to place them. They are off by 2.1 px on average and 5 px at worst.
+
 <!-- /fidelity -->
 
 The Forward View scores worst because its photograph was taken from the side. The four corner instruments miss in four different directions, which is what a camera at an angle does. They stay symmetric here.

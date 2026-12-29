@@ -149,6 +149,16 @@ export class QdGlobe extends QdElement {
         pointer-events: none;
         font-family: var(--qd-font-family, 'Lato', sans-serif);
       }
+      .grid,
+      .edge {
+        fill: none;
+        stroke: ${c('line-soft')};
+        stroke-width: 1.5;
+      }
+      .edge {
+        stroke: ${c('line')};
+        stroke-width: 2.5;
+      }
       .path {
         fill: none;
         stroke: ${c('rate')};
@@ -279,6 +289,8 @@ export class QdGlobe extends QdElement {
   private gl: WebGLRenderingContext | null = null;
   private program: WebGLProgram | null = null;
   private ready = false;
+  /** There is no graphics card to draw with, or the picture of the ground didn't come. */
+  @state() private bare = false;
   private sizes?: ResizeObserver;
 
   override connectedCallback() {
@@ -328,6 +340,7 @@ export class QdGlobe extends QdElement {
 
   private start() {
     const gl = this.canvas.getContext('webgl', { antialias: false, premultipliedAlpha: true });
+    this.bare = !gl;
     if (!gl) return;
     const program = gl.createProgram();
     for (const [kind, source] of [
@@ -363,6 +376,7 @@ export class QdGlobe extends QdElement {
       this.setAttribute('ready', '');
       this.paint();
     };
+    picture.onerror = () => (this.bare = true);
     picture.src = EARTH;
   }
 
@@ -427,6 +441,25 @@ export class QdGlobe extends QdElement {
       last = p?.[0];
     }
     return d;
+  }
+
+  /** What stands in for the ground when it can't be drawn: the edge of the Earth and a line every 30°. */
+  private grid() {
+    const lines: string[] = [];
+    const add = (points: [number, number][]) => {
+      let last: number | undefined;
+      let d = '';
+      for (const [latitude, longitude] of points) {
+        const p = this.spot(latitude, longitude);
+        d += p ? `${last !== undefined && Math.abs(p[0] - last) < 90 * this.scale ? 'L' : 'M'}${n(p[0])} ${n(p[1])}` : '';
+        last = p?.[0];
+      }
+      lines.push(d);
+    };
+    const steps = (from: number, to: number, by: number) => Array.from({ length: (to - from) / by + 1 }, (_, i) => from + i * by);
+    for (const longitude of steps(-180, 150, 30)) add(steps(-90, 90, 5).map((latitude) => [latitude, longitude]));
+    for (const latitude of steps(-60, 60, 30)) add(steps(-180, 180, 5).map((longitude) => [latitude, longitude]));
+    return svg`<path class="grid" d=${lines.join('')}/>${this.flat ? nothing : svg`<circle class="edge" cx=${this.wide / 2} cy=${HIGH / 2} r=${n(this.scale)}/>`}`;
   }
 
   private window(span: Span) {
@@ -535,6 +568,7 @@ export class QdGlobe extends QdElement {
       <canvas></canvas>
       <svg viewBox="0 0 ${this.wide} ${HIGH}" role="img" aria-label=${this.said}>
         ${svg`
+          ${this.bare ? this.grid() : nothing}
           <path class="path later" d=${this.run([bright, this.ahead])}/>
           <path class="path ahead" d=${this.run([-this.behind, bright])}/>
           ${this.windows.map((span) => this.window(span))}

@@ -80,7 +80,7 @@
       { "check": true, "name": "Apogee, value", "text": "425.8", "left": 1308, "y": 70 },
       { "check": true, "name": "Perigee, value", "text": "389.9", "left": 1517, "y": 70 },
       { "check": true, "name": "Inclination, value", "text": "51.65", "left": 1721, "y": 70 },
-      { "check": true, "name": "Phase title", "box": "qd-column >> h2", "left": 279, "y": 163 },
+      { "check": true, "name": "Phase title", "box": "qd-column >> .heading", "left": 279, "y": 163 },
       { "check": true, "name": "Back button", "box": "qd-column >> qd-button:nth-of-type(1)", "left": 136, "right": 194, "top": 133, "bottom": 193 },
       { "check": true, "name": "Forward button", "box": "qd-column >> qd-button:nth-of-type(2)", "left": 203, "right": 262, "top": 133, "bottom": 193 },
       { "name": "Bermuda", "place": "Bermuda", "x": 903, "y": 402 },

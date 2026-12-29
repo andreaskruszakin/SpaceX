@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How do I use it?
+    url: https://github.com/andreaskruszakin/quietdark/blob/main/SUPPORT.md
+    about: The guides, the commands, and what to check when something looks wrong.
+  - name: A security problem
+    url: https://github.com/andreaskruszakin/quietdark/security/advisories/new
+    about: This form is private. Please don't open an issue for it.

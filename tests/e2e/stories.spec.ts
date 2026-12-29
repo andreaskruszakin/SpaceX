@@ -28,7 +28,7 @@ for (const { name, html } of stories) {
       return found;
     });
     expect(small).toEqual([]);
-// These three are drawn for a screen 1920 wide and scale with the unit. Everything else fits a page.
+    // These three are drawn for a screen 1920 wide and scale with the unit. Everything else fits a page.
     if (!/<qd-(bar|strip|forward-view)\b/.test(html)) expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }

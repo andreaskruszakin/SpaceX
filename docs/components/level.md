@@ -43,7 +43,7 @@ Below 30% a level turns yellow and below 15% red, unless you set other limits.
 
 ## Accessibility
 
-A `meter` from 0 to 100, named by its label.
+A `meter` from 0 to 100, named by its label. Below a limit it is read as "27%, caution" or "9%, warning".
 
 ## Where it comes from
 

@@ -48,7 +48,7 @@ const link = (href) => {
   return `${base}/${target}${hash ? `#${hash}` : ''}`;
 };
 
-export const mark = `<svg class="s-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0a1029"/><path d="M6.5 7.5h19v12.6l-4.4 4.4H10.9l-4.4-4.4z" fill="none" stroke="#dfe5fb" stroke-width="2" stroke-linejoin="miter"/><path d="M12.1 17.2a4.6 4.6 0 1 1 5.6 2.7" fill="none" stroke="#5fb4ff" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+export const mark = read('assets/mark.svg').trim().replace('<svg xmlns="http://www.w3.org/2000/svg"', '<svg class="s-mark"');
 
 const shell = ({ title, description, body, at = '', side = '', heads = [], wide = false }) => `<!doctype html>
 <html lang="en">
@@ -194,7 +194,7 @@ write('index.html', shell({ title: 'Quiet Dark, the flight displays of Crew Drag
 write('404.html', shell({ title: 'No page here, Quiet Dark', description: 'No page here.', body: `<h1>No page here</h1><p class="lead">The address leads nowhere. The components are the most likely place.</p><p><a class="button" href="${base}/components">See the components</a></p>` }));
 
 write('llms.txt', llms({ version: meta.version, pageList: meta.pages, elements: meta.elements }, `${base}/docs/`));
-write('icon.svg', mark.replace('<svg class="s-mark"', '<svg xmlns="http://www.w3.org/2000/svg"'));
+write('icon.svg', read('assets/mark.svg'));
 write('.nojekyll', '');
 cpSync(`${root}site/src/site.css`, `${out}site.css`);
 for (const file of ['quietdark.css', 'quietdark.js', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });

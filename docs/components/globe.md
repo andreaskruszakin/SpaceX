@@ -56,6 +56,8 @@ The views are `globe` and `map`. The map is equirectangular, a degree the same s
 
 An image that says where the craft is, in whole degrees. When it can be turned it takes focus, the arrow keys turn it, and the pad's buttons each have a name.
 
+The ground is drawn on the graphics card. A browser that has none, or a page where the picture didn't arrive, shows the edge of the Earth and a line every 30° instead, with the path and the places where they belong.
+
 ## Where it comes from
 
 The ball in `discovery7`: eleven points of coast put the camera 3.14 Earth radii from the center, facing 21° N 18° E, with a mean error of 14.4 px. The map in `discovery10`: 4.64 px for a degree both ways. The Earth is NASA's Blue Marble.

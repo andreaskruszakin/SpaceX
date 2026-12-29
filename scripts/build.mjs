@@ -22,6 +22,7 @@ write('quietdark.css', mainCss(parts));
 write('tailwind.css', tailwindCss(parts));
 write('tokens.json', tokensJson(parts));
 for (const font of FONTS) cpSync(require.resolve(font.from), `${dist}fonts/${font.file}.woff2`);
+for (const family of ['lato', 'barlow']) cpSync(require.resolve(`@fontsource/${family}/LICENSE`), `${dist}fonts/${family}-license.txt`);
 cpSync(`${root}assets/earth.webp`, `${dist}earth.webp`);
 
 /** Lines inside a css`` template are only indented for us. */

@@ -168,9 +168,9 @@ export class QdPhase extends QdElement {
       }
       .name {
         ${type('label', 'bold', 1.12)}
-        /* "Procedures" is as wide as the rail, so the name may use the button's side padding too. */
-        width: calc(100% + ${u(12)});
-        margin-inline: ${u(-6)};
+        /* A little wider than the frame's inside: "Intervention" has to fit, and "Deorbit Burn" has to break, as in discovery10. */
+        width: calc(100% + ${u(5)});
+        margin-inline: ${u(-2.5)};
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;

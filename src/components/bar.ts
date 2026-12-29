@@ -69,7 +69,7 @@ export class QdBar extends QdPicker {
       .end {
         display: flex;
         align-items: center;
-        gap: ${u(40)};
+        gap: ${u(38)};
         padding-inline-end: ${u(27)};
       }
       .links {

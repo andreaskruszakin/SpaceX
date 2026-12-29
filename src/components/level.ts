@@ -70,7 +70,7 @@ export class QdLevel extends QdElement {
   protected override render() {
     const value = Math.min(100, Math.max(0, this.value));
     return html`<span class="label" id="label">${this.label}</span><span class="value">${value.toFixed(0)}%</span>
-      <div class="track" role="meter" aria-labelledby="label" aria-valuenow=${value} aria-valuemin="0" aria-valuemax="100">
+      <div class="track" role="meter" aria-labelledby="label" aria-valuenow=${value} aria-valuemin="0" aria-valuemax="100" aria-valuetext="${value.toFixed(0)}%${this.status === 'rate' ? '' : `, ${this.status}`}">
         <div class="fill" style="transform:translateX(${value - 100}%)"></div>
       </div>`;
   }

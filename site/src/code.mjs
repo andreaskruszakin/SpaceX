@@ -39,7 +39,8 @@ export const code = (source, language) => {
   html += escape(source.slice(at));
   const lines = html.split('\n').map((line) => {
     const indent = line.match(/^(?:<span class="c-\w+">)?( *)/)[1].length;
-    return `<span class="line" style="--in:${indent}">${line || ' '}</span>`;
+    // Firefox needs to be told that a line may break between two tags with no space between them.
+    return `<span class="line" style="--in:${indent}">${line.replaceAll('&gt;</span><span class="c-tag">&lt;', '&gt;</span><wbr><span class="c-tag">&lt;') || ' '}</span>`;
   });
   return `<div class="code"><pre><code>${lines.join('')}</code></pre><button class="copy" type="button" data-copy="${escape(source)}">Copy</button></div>`;
 };

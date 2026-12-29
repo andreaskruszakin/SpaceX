@@ -13,6 +13,7 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' }, testIgnore: /touch\.spec\.ts/ },
     { name: 'webkit', use: { browserName: 'webkit' }, testIgnore: /touch\.spec\.ts/ },
+    { name: 'firefox', use: { browserName: 'firefox' }, testIgnore: /touch\.spec\.ts/ },
     { name: 'touch', use: { ...devices['Pixel 7'], browserName: 'chromium' }, testMatch: /touch\.spec\.ts/ },
   ],
 });
