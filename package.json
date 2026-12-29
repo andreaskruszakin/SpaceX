@@ -1,0 +1,126 @@
+{
+  "name": "quietdark",
+  "version": "0.1.0",
+  "description": "An unofficial design system rebuilt from photographs of Crew Dragon's flight displays: web components, tokens with the frame each value was measured from, and docs an agent can follow.",
+  "license": "Apache-2.0",
+  "author": "Andreas Kruszakin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andreaskruszakin/quietdark.git"
+  },
+  "bugs": "https://github.com/andreaskruszakin/quietdark/issues",
+  "homepage": "https://github.com/andreaskruszakin/quietdark#readme",
+  "keywords": [
+    "design-system",
+    "web-components",
+    "design-tokens",
+    "lit",
+    "hud",
+    "cockpit",
+    "mission-control",
+    "space",
+    "telemetry",
+    "mcp",
+    "agent"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/components/*.js",
+    "./dist/quietdark.js",
+    "**/*.css"
+  ],
+  "bin": {
+    "quietdark": "./dist/cli/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    },
+    "./components/*.js": {
+      "types": "./dist/components/*.d.ts",
+      "default": "./dist/components/*.js"
+    },
+    "./components/*": {
+      "types": "./dist/components/*.d.ts",
+      "default": "./dist/components/*.js"
+    },
+    "./flight": {
+      "types": "./dist/flight/index.d.ts",
+      "default": "./dist/flight/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts"
+    },
+    "./quietdark.css": "./dist/quietdark.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./meta.json": "./dist/meta.json",
+    "./custom-elements.json": "./dist/custom-elements.json",
+    "./quietdark.js": "./dist/quietdark.js",
+    "./package.json": "./package.json"
+  },
+  "customElements": "./dist/custom-elements.json",
+  "files": [
+    "dist",
+    "skills",
+    "docs/START.md",
+    "docs/DESIGN.md",
+    "docs/design",
+    "docs/EVIDENCE.md",
+    "docs/TOKENS.md",
+    "docs/components",
+    "docs/CHANGELOG.md",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "site": "node scripts/build.mjs && node site/build.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tests/frameworks",
+    "test": "vitest run",
+    "e2e": "bonker test",
+    "fidelity": "node fidelity/run.mjs",
+    "bench": "node bench/run.mjs",
+    "check:pack": "node scripts/check-pack.mjs",
+    "prepack": "pnpm build",
+    "prepublishOnly": "pnpm typecheck && pnpm build && pnpm test && pnpm check:pack"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "devDependencies": {
+    "@custom-elements-manifest/analyzer": "^0.11.0",
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/lato": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "bonker-browser": "0.4.13",
+    "esbuild": "^0.28.2",
+    "marked": "^18.4.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
+  }
+}

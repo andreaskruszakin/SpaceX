@@ -1,0 +1,41 @@
+name: Checks
+
+# Every pull request and every push to main. The browser tests run in Chromium, Firefox and WebKit, which stands in for Safari.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build the package and the site
+        run: pnpm site
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
+      - name: Spec
+        run: npx --yes @fission-ai/openspec@1.14.3 validate --specs --strict
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: What a stranger gets
+        run: node scripts/check-pack.mjs
+      - name: Every example, in three browsers
+        run: pnpm e2e
+      - name: How close it is to the photographs
+        run: pnpm fidelity

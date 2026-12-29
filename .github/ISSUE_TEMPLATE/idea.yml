@@ -1,0 +1,24 @@
+name: An idea to work through
+description: An element, a screen or a tool you miss
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What were you building?
+      description: The screen, and the moment nothing here fitted. This matters more than the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should exist instead?
+      description: If the real displays have it, link to where it can be seen. If they don't, say so. Those are welcome too, and get marked as ours.
+    validations:
+      required: true
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build this myself

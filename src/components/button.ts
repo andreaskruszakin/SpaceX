@@ -1,0 +1,202 @@
+import { css, html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
+import { c, caps, control, define, QdElement, type, u, wrapsControl } from '../base.ts';
+import { arm, disarm, type Armable } from '../flight/command.ts';
+import type { IconName } from '../icons/icons.ts';
+import { shape } from '../tokens/index.ts';
+import './icon.ts';
+
+/**
+ * Something to press. A command to the craft is a kind of its own: pressing it only arms it, and nothing is sent until
+ * someone presses Execute.
+ *
+ * @element qd-button
+ * @slot - The words. Say what happens: "Initiate suit leak check".
+ * @cssprop [--qd-button-size=68 display px] - Side of a glyph-only button.
+ * @fires {CustomEvent<null>} arm - Emitted when a `command` or a `halt` is pressed and starts waiting for Execute. Cancel it to refuse.
+ * @fires {CustomEvent<null>} execute - Emitted when an Execute key confirms an armed command. Send the command here.
+ * @fires {CustomEvent<null>} disarm - Emitted when Cancel, a second press or 30 seconds without an answer lets an armed command go.
+ */
+export class QdButton extends QdElement implements Armable {
+  static override shadowRootOptions = wrapsControl;
+  static override styles = [
+    ...QdElement.styles,
+    css`
+      :host {
+        display: inline-grid;
+        justify-items: center;
+        gap: ${u(12)};
+        --qd-icon-size: ${u(30)};
+      }
+      button {
+        ${control}
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: ${u(12)};
+        width: 100%;
+        min-width: ${u(shape.target)};
+        min-height: ${u(72)};
+        padding: ${u(8)} ${u(28)};
+        ${type('label', 'bold', 1.2)}
+        ${caps}
+        text-align: center;
+      }
+      :host([kind='command']) button {
+        border-color: ${c('line-strong')};
+      }
+      :host([kind='halt']) button {
+        border-color: ${c('warning')};
+      }
+      :host([kind='halt']) qd-icon {
+        color: ${c('warning')};
+      }
+      :host([kind='pill']) button {
+        border-radius: 999px;
+        border-color: ${c('line')};
+        background: transparent;
+      }
+      .bare {
+        width: var(--qd-button-size, ${u(68)});
+        min-width: 0;
+        min-height: var(--qd-button-size, ${u(68)});
+        padding: 0;
+      }
+      @media (hover: hover) {
+        button:hover:not(:disabled) {
+          background: ${c('field')};
+        }
+      }
+      button:active:not(:disabled) {
+        background: ${c('raised')};
+        transform: scale(0.98);
+      }
+      :host([selected]) button,
+      :host([armed]) button {
+        border-color: ${c('text')};
+        background: ${c('text')};
+        color: ${c('text-invert')};
+      }
+      :host([armed][kind='halt']) button {
+        border-color: ${c('warning')};
+        color: ${c('guard')};
+      }
+      :host([armed][kind='halt']) qd-icon {
+        color: inherit;
+      }
+      button:disabled {
+        border-color: ${c('line-soft')};
+        color: ${c('text-faint')};
+      }
+      button:disabled qd-icon {
+        color: inherit;
+      }
+      .caption {
+        ${type('label', 'bold')}
+        ${caps}
+        white-space: nowrap;
+      }
+    `,
+  ];
+
+  /**
+   * - `outline`: works on the screen itself. The default.
+   * - `command`: goes to the craft. Four dots, and it waits for Execute.
+   * - `halt`: stops something that is running. Red outline, and it waits for Execute.
+   * - `pill`: opens settings for what is on the screen.
+   */
+  @property({ reflect: true }) kind: 'outline' | 'command' | 'halt' | 'pill' = 'outline';
+
+  /** A glyph before the words, or alone when there are no words. `command` and `halt` bring their own. */
+  @property() icon?: IconName;
+
+  /** Names a button that has a glyph and no words. */
+  @property() label = '';
+
+  /** Words under a glyph-only button, when the glyph can't carry the meaning alone. */
+  @property() caption = '';
+
+  /** On, for a button that stays on. Drawn white. */
+  @property({ type: Boolean, reflect: true }) selected = false;
+
+  /** Pressed, and waiting for Execute. Set it to false to let the command go, for example when what it is about has changed. */
+  @property({ type: Boolean, reflect: true }) armed = false;
+
+  /** Can't be used now. Say why beside it. */
+  @property({ type: Boolean, reflect: true }) disabled = false;
+
+  private get sends() {
+    return this.kind === 'command' || this.kind === 'halt';
+  }
+
+  /** The kind it was armed as. */
+  private as?: string;
+
+  /** Execute sends what was armed. Switched off, let go or turned into another kind, there is nothing left to send. */
+  private get stands() {
+    return this.armed && this.sends && !this.disabled && this.kind === this.as && this.isConnected;
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this.armed) disarm(this);
+  }
+
+  protected override updated() {
+    if (this.armed) this.as ??= this.kind;
+    if (this.stands) arm(this);
+    else {
+      disarm(this);
+      this.armed = false;
+      this.as = undefined;
+    }
+  }
+
+  private press() {
+    if (!this.sends) return;
+    if (this.armed) disarm(this);
+    else if (this.emit('arm', null, true)) {
+      this.as = this.kind;
+      arm(this);
+    }
+  }
+
+  /** Called by the Execute key. The page may have changed the button a moment ago, so it looks once more. */
+  confirm() {
+    if (!this.stands) return this.release();
+    this.armed = false;
+    this.as = undefined;
+    this.emit('execute', null);
+  }
+
+  /** Called by Cancel, by another command being armed, and after 30 seconds. */
+  release() {
+    this.armed = false;
+    this.as = undefined;
+    this.emit('disarm', null);
+  }
+
+  protected override render() {
+    const icon = this.sends ? 'command' : this.icon;
+    const bare = Boolean(icon) && Boolean(this.label);
+    return html`<button
+        class=${bare ? 'bare' : nothing}
+        ?disabled=${this.disabled}
+        aria-label=${this.label || nothing}
+        aria-pressed=${this.sends ? this.armed : this.selected || nothing}
+        @click=${this.press}
+      >
+        ${icon ? html`<qd-icon name=${icon}></qd-icon>` : nothing}${bare ? nothing : html`<slot></slot>`}
+      </button>
+      ${this.caption ? html`<span class="caption" aria-hidden="true">${this.caption}</span>` : nothing}
+      <span class="sr" role="status">${this.armed ? 'Armed. Press Execute to send, or Cancel.' : ''}</span>`;
+  }
+}
+
+define('qd-button', QdButton);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'qd-button': QdButton;
+  }
+}

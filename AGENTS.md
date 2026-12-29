@@ -1,33 +1,59 @@
-# quietdark
+# Quiet Dark
 
-Facts about this project only. How Andreas works comes from agent-config and is already
-loaded, so do not repeat preferences here. When a fact stops being true, change the line.
-Do not add a second one under it.
+An open-source design system rebuilt from photographs of Crew Dragon's flight displays: web components, tokens that name the frame each
+value was read from, and docs an agent can follow. It must never look official: no SpaceX or NASA logo, no photograph of theirs in the
+repo, and "unofficial" wherever Crew Dragon is named.
 
-## What this is
-
-One or two sentences. Who it is for, what it has to do, what it must never do.
+Facts about this project, for the people and the agents that work on it. When a fact stops being true, change the line. Don't add a
+second one under it.
 
 ## Run
 
-- dev: `pnpm dev`, http://localhost:3000
-- build: `pnpm build`
+- build: `pnpm build`; checks: `pnpm typecheck`, `pnpm test`. The unit tests read `dist/`, so build first
+- site: `pnpm site` builds the package and the site, `pnpm dev` serves both on http://127.0.0.1:4177 without a reload. Run `pnpm site` again
+  after a change. `/examples/orbit` is one screen alone
+- browser tests: `pnpm e2e` (Bonker, in `chromium`, `firefox`, `webkit` and `touch`). They start a server of their own on port 4179 and read `dist/`
+  and `site/out/`, so run `pnpm site` first
+- closeness: `pnpm fidelity` prints how far each landmark is from the photograph, and fails when one has moved more than 2 px further away
+  than last time. With `--write` it saves `fidelity/results.json` and the numbers in the README and `docs/EVIDENCE.md`, so never type one
+  there by hand
+- size: `node bench/run.mjs 9` loads the same three things in four design systems on a slow phone, then `node bench/report.mjs` writes
+  the README's table and `assets/weight.svg`. `bench/README.md` has the method
+- what a stranger gets: `pnpm check:pack` packs the package, installs it into an empty folder, and runs the README's lines there
+- pictures: after a change someone can see, `node scripts/pictures.mjs` draws the README's screens again and `node film/film.mjs` the film and
+  its GIF. The film takes about five minutes, so look at `DRAFT=1 node film/film.mjs` first
+- spec: `npx --yes @fission-ai/openspec@1.14.3 validate --specs --strict`
+- release: raise `version`, give it an entry in `docs/CHANGELOG.md`, change the badge and the install line in `README.md` and the one in
+  `docs/START.md`, run `pnpm fidelity --write` and the bench, then push a tag `vX.Y.Z`. `.github/workflows/publish.yml` makes the GitHub
+  release from that entry. It publishes to npm only while the repository's variable `NPM_PUBLISH` is `yes`, which waits for Andreas's go
 
-## Decisions that hold
+## How it fits together
 
-Choices later sessions must not undo. Stack picks outside the defaults, a rejected
-direction and why, a client rule. One line each, dated when it matters.
+- `src/tokens/*.ts` is the one place a value lives. `scripts/css.mjs` writes the CSS, the JSON and the Tailwind theme from it
+- `src/components/*.ts` holds the elements. The comment above an attribute is its documentation everywhere: `scripts/meta.mjs` reads the
+  source and `docs/components/*.md` and writes `dist/meta.json`, `custom-elements.json`, `react.d.ts` and `llms.txt`. The build fails when a
+  page and the source disagree
+- An HTML block in a component's page is a story. The site draws it live, and the browser tests run every one. `html right` and
+  `html wrong` are the pair near the end of a page; wrong ones are drawn and never tested
+- `examples/*.html` are whole screens. `bar.html` is the bar they share, filled in by `scripts/examples.mjs`
+- `site/src/flight.js` moves the screens on the site. The package itself has no simulation in it
+- `src/cli/` reads `dist/meta.json` only, so a new element needs no change there
 
-## Gotchas
+## Rules that are easy to break
 
-Things that broke once and will break again if forgotten. Say what happened and what the fix
-was, in the same line.
+- Lengths go through `u()`, colors through `c()`, durations through `m()`. A px or a hex in a component is a bug
+- A property comment that starts with "Written by" or "Set from" marks an attribute the parent writes. The checker tells people not to set it
+- Lit writes a default `''` as an empty attribute. Give the property `useDefault: true` when CSS asks for `[attr]`
+- `armed` is written to the attribute after the event, so read the property in a handler
+- An event is sent before the value changes and can be cancelled: `update` on everything a person sets. `qd-globe`'s can't be
+- Anything pressed, held or dragged takes `grippable` from `src/base.ts`, or Safari selects a word and starts a text drag
+- Words from outside go through `clamp()` or break. `tests/e2e/edges.spec.ts` fills every story with long ones
+- Don't name a member after one `HTMLElement` has, such as `title`, `hidden` or `prefix`
+- `src/cli` runs on Node 20, so no `Object.groupBy` there
 
-## Links
+## Where the rest is
 
-- repo: https://github.com/andreaskruszakin/quietdark
-- production:
-- Figma:
-- Linear:
-
-Fact-dense examples of this file are listed in agent-config `docs/EXEMPLARS.md`.
+- [Decisions](docs/DECISIONS.md): what was tried and what settled it
+- [Evidence](docs/EVIDENCE.md): every frame, and what is a guess
+- [Spec](openspec/specs/quietdark/spec.md): what it promises
+- [Contributing](CONTRIBUTING.md): which tests a change needs

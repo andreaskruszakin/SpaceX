@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, relative } from 'node:path';
+import { check } from './check.ts';
+import { findPage, listText, pageText, tokensText } from './docs.ts';
+import { init } from './init.ts';
+import { serve } from './mcp.ts';
+import { readMeta, readScreen } from './meta.ts';
+
+const HELP = `quietdark <command>
+
+  rules [topic]         how to design with it: color, type, layout, commands, words
+  components            every element and what it is for
+  component <tag>       when to use one, examples, and its attributes
+  screen [name]         a finished screen to start from
+  icons                 the names of the glyphs
+  tokens [category]     the CSS variables: color, font, size, space, line, shape, motion
+  check <files...>      finds tags, attributes, values and variables that don't exist
+  init                  tells the agents in this project about Quiet Dark
+  mcp                   the same answers as tools, over the Model Context Protocol`;
+
+const CHECKED = new Set(['.html', '.htm', '.jsx', '.tsx', '.js', '.ts', '.vue', '.svelte', '.astro', '.mdx', '.css']);
+
+/** A folder means every file in it that can hold markup. */
+const files = (path: string): string[] => {
+  if (!statSync(path).isDirectory()) return [path];
+  return readdirSync(path, { withFileTypes: true })
+    .filter((entry) => !entry.name.startsWith('.') && !['node_modules', 'dist', 'build', 'out'].includes(entry.name))
+    .flatMap((entry) => (entry.isDirectory() ? files(join(path, entry.name)) : CHECKED.has(extname(entry.name)) ? [join(path, entry.name)] : []));
+};
+
+/** Short for a file in this project, whole for one outside it. */
+const name = (file: string) => {
+  const short = relative(process.cwd(), file);
+  return short.startsWith('..') ? file : short;
+};
+
+const fail = (message: string) => {
+  console.error(message);
+  process.exitCode = 1;
+};
+
+const [command, ...rest] = process.argv.slice(2);
+const meta = readMeta();
+
+/** Prints one entry of a list, or says what the list holds. */
+const pick = (list: Record<string, string>, name: string, what: string, read: (name: string) => string) => {
+  if (Object.hasOwn(list, name)) console.log(read(name));
+  else fail(`No ${what} called "${name}". They are ${Object.keys(list).join(', ')}.`);
+};
+
+if (command === 'rules') pick(meta.rules, rest[0] ?? 'overview', 'topic', (name) => meta.rules[name]!);
+else if (command === 'screen' && !rest[0]) console.log(Object.entries(meta.screens).map(([name, title]) => `${name}: ${title}`).join('\n'));
+else if (command === 'screen') pick(meta.screens, rest[0]!, 'screen', readScreen);
+else if (command === 'components') console.log(listText(meta));
+else if (command === 'component') {
+  const page = findPage(meta, rest[0] ?? '');
+  if (page) console.log(pageText(meta, page));
+  else fail(`No element called "${rest[0] ?? ''}". Run \`npx quietdark components\` for the list.`);
+} else if (command === 'icons') console.log(meta.icons.join('\n'));
+else if (command === 'tokens') {
+  if (rest[0] && !Object.hasOwn(meta.tokens, rest[0])) fail(`No category called "${rest[0]}". They are ${Object.keys(meta.tokens).join(', ')}.`);
+  else console.log(tokensText(meta, rest[0]));
+} else if (command === 'check') {
+  if (!rest.length) fail('Name a file or a folder: npx quietdark check src');
+  else {
+    try {
+      const list = rest.flatMap(files);
+      let count = 0;
+      for (const file of list) {
+        for (const { line, column, message } of check(readFileSync(file, 'utf8'), meta, file)) {
+          count++;
+          console.log(`${name(file)}:${line}:${column}  ${message}`);
+        }
+      }
+      const read = `${list.length} ${list.length === 1 ? 'file' : 'files'}`;
+      if (count) fail(`\n${count} ${count === 1 ? 'problem' : 'problems'} in ${read}.`);
+      else console.log(`No problems in ${read}.`);
+    } catch (error) {
+      fail((error as Error).message);
+    }
+  }
+} else if (command === 'init') {
+  try {
+    const done = init(process.cwd());
+    console.log(done.length ? done.join('\n') : 'Nothing to do. This project already knows.');
+  } catch (error) {
+    fail((error as Error).message);
+  }
+} else if (command === 'mcp') serve(meta);
+else if (command === '--version' || command === '-v') console.log(meta.version);
+else if (!command || command === 'help' || command === '--help' || command === '-h') console.log(HELP);
+else fail(`No command called "${command}".\n\n${HELP}`);

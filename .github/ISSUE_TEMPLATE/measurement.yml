@@ -1,0 +1,27 @@
+name: A value doesn't match the real displays
+description: You have a photograph, a video or first-hand knowledge that says a size, a color or a behavior is different
+labels: [evidence]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is different?
+      description: Name the element or the token, what we have, and what it should be.
+      placeholder: The dock's glyphs are 48 display px, and in this photograph they are closer to 56.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where can it be seen?
+      description: A public link, with the time for a video. Please link to a photograph and don't upload one that belongs to somebody else.
+    validations:
+      required: true
+  - type: textarea
+    id: reading
+    attributes:
+      label: How did you read it?
+      description: The positions or the color you measured, if you did. docs/EVIDENCE.md has our method.
+  - type: markdown
+    attributes:
+      value: If you know this from working on the displays, please send only what your employer lets you share.

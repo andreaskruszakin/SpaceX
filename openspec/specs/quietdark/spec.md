@@ -1,0 +1,231 @@
+# quietdark Specification
+
+## Purpose
+
+Lets a person or an agent build screens that look and behave like the flight displays of Crew Dragon, and shows for every value where it was read, so nobody has to take the likeness on trust.
+
+## Requirements
+
+### Requirement: A page works without a build step or a framework
+
+The package SHALL draw its elements on a plain HTML page that loads one stylesheet and one script, and it MUST NOT fetch anything from outside its own folder.
+
+#### Scenario: Two tags in a plain page
+
+- **WHEN** a page loads `quietdark.css` and `quietdark.js` and holds a `qd-readout`
+- **THEN** the readout shows its label, its value and its unit in the package's own typeface
+
+#### Scenario: Only one element is wanted
+
+- **WHEN** an app imports `quietdark/components/gauge.js`
+- **THEN** the gauge and what it needs are loaded, and the other elements are not
+
+### Requirement: A command is never sent by one press
+
+A `qd-button` of kind `command` SHALL arm on the first press and send `execute` only when a `qd-key` with `action="execute"` is pressed. One command waits at a time, for 30 seconds.
+
+#### Scenario: Armed and sent
+
+- **WHEN** someone presses a command and then the Execute key
+- **THEN** `arm` is sent for the first press and `execute` for the second
+
+#### Scenario: Nobody presses Execute
+
+- **WHEN** 30 seconds pass after a command was armed
+- **THEN** it lets go by itself, sends `disarm`, and Execute does nothing
+
+#### Scenario: Enter is held down
+
+- **WHEN** someone holds Enter on the Execute key while two commands are pressed one after the other
+- **THEN** the held key sends at most one of them
+
+#### Scenario: The command is switched off while it waits
+
+- **WHEN** a command is armed and the app sets `disabled`, sets `armed` to false or changes its `kind`
+- **THEN** it sends `disarm`, and Execute does nothing
+
+### Requirement: An app can refuse a change
+
+Every element a person can set SHALL send a cancelable `update` before its value changes, and MUST keep the old value when the event is cancelled.
+
+#### Scenario: Nothing listens
+
+- **WHEN** someone presses the plus of a `qd-stepper` on a page without a script
+- **THEN** the number goes up by one step
+
+#### Scenario: The app says no
+
+- **WHEN** a listener calls `preventDefault()` on the `update` of a `qd-bar`
+- **THEN** the tab that was on stays on
+
+#### Scenario: The app answers later
+
+- **WHEN** a listener cancels the `update` of a `qd-stepper`, sets `value` after a moment, and the finger stays on plus
+- **THEN** the number goes on to the end of its range, and each step is asked for once
+
+### Requirement: A value that is taken away goes back to its default
+
+An element SHALL use the documented default of a property when its attribute is removed or the property is set to `null` or `undefined`, and MUST NOT read a limit that is missing as zero.
+
+#### Scenario: A limit is lifted
+
+- **WHEN** a page removes `caution-high` from a yellow `qd-gauge`
+- **THEN** the gauge turns blue again
+
+### Requirement: The globe draws without a graphics card
+
+A `qd-globe` SHALL show the Earth's edge, a grid, the craft and its path when the browser has no WebGL or the picture of the ground doesn't load.
+
+#### Scenario: WebGL is switched off
+
+- **WHEN** a page with a `qd-globe` opens in a browser without WebGL
+- **THEN** the Earth is a dark ball with lines every 30 degrees, the craft and its path are in the right place, and dragging still turns it
+
+#### Scenario: Screens come and go all day
+
+- **WHEN** an app has shown and removed forty globes while one stayed on the page
+- **THEN** the one that stayed still shows its picture of the ground
+
+### Requirement: Color is never the only sign of a state
+
+An element SHALL show a caution, a warning or a check with a word or a glyph as well as a color, and a screen reader MUST hear the state.
+
+#### Scenario: A value crosses its limit
+
+- **WHEN** the value of a `qd-gauge` falls below `warning-low`
+- **THEN** the arc turns red and the gauge announces a warning together with the value
+
+#### Scenario: Nothing is wrong
+
+- **WHEN** every value on a screen is inside its limits
+- **THEN** no yellow and no red is on it
+
+### Requirement: Everything works from the keyboard
+
+Every control SHALL be reachable by Tab, show where focus is, and answer the keys its role has: arrows, Home and End in a set, Enter and Space on a button, Escape on a dialog that may be dismissed.
+
+#### Scenario: The end of a set
+
+- **WHEN** focus is on the first option of a `qd-options` and someone presses End
+- **THEN** the last option takes focus and is picked
+
+#### Scenario: Enter twice on a cover
+
+- **WHEN** someone lifts the cover of a `qd-guard` with Enter and presses Enter again
+- **THEN** the cover closes, and no key under it is pressed
+
+#### Scenario: A dialog closes
+
+- **WHEN** an open `qd-dialog` closes or is taken off the page
+- **THEN** focus returns to what had it before, and the rest of its screen answers again
+
+#### Scenario: Two dialogs on one screen
+
+- **WHEN** a second `qd-dialog` opens over the first and then closes
+- **THEN** the first answers again, and the screen behind it stays quiet
+
+### Requirement: A screen scales like a picture
+
+A `qd-display` SHALL draw everything inside it in proportion to its own width, from a phone to a wall, and MUST keep 16 to 9.
+
+#### Scenario: Half the width
+
+- **WHEN** a display is drawn 960 px wide instead of 1920
+- **THEN** every position, size and line inside is half as large
+
+#### Scenario: An element outside a display
+
+- **WHEN** an element stands on a page with `qd-desk`
+- **THEN** it is drawn at three quarters, and none of its text is smaller than 11 px
+
+### Requirement: Words from outside stay in their box
+
+An element SHALL hold a long name, one unbroken word, an empty value and right-to-left text without spilling out of its own box or its page.
+
+#### Scenario: One word with nowhere to break
+
+- **WHEN** a gauge is labelled "Donaudampfschifffahrtsgesellschaftskapitän"
+- **THEN** the label breaks, ends in an ellipsis after its second line, and stays inside the arc
+
+#### Scenario: Nothing to show
+
+- **WHEN** a panel has no heading
+- **THEN** it draws no heading and no empty space for one
+
+### Requirement: A press lands with a glove
+
+Every press target SHALL be at least 60 display px high and wide, and at least 44 CSS px at the size a phone gets.
+
+#### Scenario: On a phone
+
+- **WHEN** a stepper is drawn on a phone outside a display
+- **THEN** its minus and its plus are each at least 44 CSS px on both sides
+
+### Requirement: Motion stops when someone asks for less
+
+Under `prefers-reduced-motion` the elements SHALL NOT animate, flash or glide, and MUST still show every state.
+
+#### Scenario: An alert nobody has seen
+
+- **WHEN** a `qd-alert` appears for someone who asked for less motion
+- **THEN** its glyph stands still in the alert's color, and a screen reader hears the word for it
+
+### Requirement: Every value names its source
+
+Every token SHALL carry a value, a use, a basis (`measured`, `inferred`, `standard` or `ours`) and the evidence for it, in the TypeScript, in `tokens.json` and in the docs.
+
+#### Scenario: Someone doubts a color
+
+- **WHEN** they look up `--qd-color-caution` in `docs/TOKENS.md`
+- **THEN** they read which photograph it came from and whether it was measured or judged
+
+#### Scenario: Something was made up
+
+- **WHEN** no photograph shows a value
+- **THEN** its basis is `ours`, and `docs/EVIDENCE.md` lists it under what is a guess
+
+### Requirement: Closeness is a number anyone can repeat
+
+`node fidelity/run.mjs` SHALL compare the position of every landmark in `fidelity/landmarks.json` with the same thing in our screens and print the distance in display px. It MUST exit with 1 when one has moved more than 2 px further from its photograph than `fidelity/results.json` says.
+
+#### Scenario: A change moves something
+
+- **WHEN** a change moves the bar by 6 px
+- **THEN** the mean for that screen rises, the row that moved shows 6, and the check fails with the name of the part
+
+### Requirement: The checker finds names that don't exist
+
+`npx quietdark check` SHALL name the file, line and column of every tag, attribute, value, slot and `--qd-` variable that the package doesn't have, and of a hex color written on one of its tags, and exit with 1. It MUST exit with 0 on every example the package ships.
+
+#### Scenario: An agent invents a kind
+
+- **WHEN** a file holds `<qd-button kind="danger">`
+- **THEN** the checker prints its place and the four kinds that exist
+
+#### Scenario: A comment talks about a tag
+
+- **WHEN** the wrong markup is inside a comment
+- **THEN** nothing is reported
+
+### Requirement: An agent can read everything a person can
+
+The `quietdark` command and its MCP server SHALL give the design rules, each element with its examples, and each finished screen as text, from the same source as the site.
+
+#### Scenario: A project is set up
+
+- **WHEN** someone runs `npx quietdark init` in a project
+- **THEN** `AGENTS.md` gains one section and `.mcp.json` one server, and running it again changes nothing
+
+#### Scenario: The file can't be read
+
+- **WHEN** `.mcp.json` isn't valid JSON
+- **THEN** the command says so and leaves both files as they were
+
+### Requirement: Nothing claims to be official
+
+The package, its docs and its site SHALL say that Quiet Dark is unofficial wherever they name Crew Dragon as the source, and MUST NOT hold a SpaceX or NASA logo or a photograph that belongs to somebody else.
+
+#### Scenario: Someone finds the package
+
+- **WHEN** they read the first screen of the README, the site or the npm page
+- **THEN** they see that SpaceX didn't make it

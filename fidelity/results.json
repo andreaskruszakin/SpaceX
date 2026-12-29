@@ -1,0 +1,1607 @@
+{
+ "all": {
+  "readings": 171,
+  "mean": 1.9,
+  "median": 1,
+  "worst": 20,
+  "within5": 156
+ },
+ "check": {
+  "readings": 24,
+  "mean": 2.1,
+  "median": 2,
+  "worst": 5,
+  "within5": 24
+ },
+ "screens": {
+  "orbit": {
+   "photo": "discovery7",
+   "readings": 95,
+   "mean": 1,
+   "median": 0.5,
+   "worst": 7.6,
+   "within5": 92
+  },
+  "forward-view": {
+   "photo": "discovery9",
+   "readings": 30,
+   "mean": 5.3,
+   "median": 2.3,
+   "worst": 20,
+   "within5": 18
+  },
+  "map": {
+   "photo": "discovery10",
+   "readings": 46,
+   "mean": 1.6,
+   "median": 1.2,
+   "worst": 5,
+   "within5": 46
+  }
+ },
+ "rows": [
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Active phase, label",
+   "side": "left",
+   "photoAt": 105,
+   "oursAt": 106,
+   "off": 1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Active phase, label",
+   "side": "y",
+   "photoAt": 33,
+   "oursAt": 33.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Splashdown time, label",
+   "side": "left",
+   "photoAt": 377,
+   "oursAt": 377,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Splashdown time, label",
+   "side": "y",
+   "photoAt": 33,
+   "oursAt": 33.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Inertial velocity, label",
+   "side": "left",
+   "photoAt": 888,
+   "oursAt": 888,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Inertial velocity, label",
+   "side": "y",
+   "photoAt": 33,
+   "oursAt": 33.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Altitude, label",
+   "side": "left",
+   "photoAt": 1100,
+   "oursAt": 1097,
+   "off": -3
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Altitude, label",
+   "side": "y",
+   "photoAt": 33,
+   "oursAt": 33.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Apogee, label",
+   "side": "left",
+   "photoAt": 1312,
+   "oursAt": 1306,
+   "off": -6
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Apogee, label",
+   "side": "y",
+   "photoAt": 33,
+   "oursAt": 33.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Perigee, label",
+   "side": "left",
+   "photoAt": 1520,
+   "oursAt": 1515,
+   "off": -5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Perigee, label",
+   "side": "y",
+   "photoAt": 33,
+   "oursAt": 33.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Inclination, label",
+   "side": "left",
+   "photoAt": 1725,
+   "oursAt": 1724,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Inclination, label",
+   "side": "y",
+   "photoAt": 33,
+   "oursAt": 33.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Altitude, value",
+   "side": "left",
+   "photoAt": 1100,
+   "oursAt": 1097,
+   "off": -3
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Altitude, value",
+   "side": "y",
+   "photoAt": 68,
+   "oursAt": 67.2,
+   "off": -0.8
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Back button",
+   "side": "left",
+   "photoAt": 136,
+   "oursAt": 136,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Back button",
+   "side": "right",
+   "photoAt": 196,
+   "oursAt": 196,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Back button",
+   "side": "top",
+   "photoAt": 131,
+   "oursAt": 131,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Back button",
+   "side": "bottom",
+   "photoAt": 190,
+   "oursAt": 191,
+   "off": 1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Forward button",
+   "side": "left",
+   "photoAt": 205,
+   "oursAt": 205,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Forward button",
+   "side": "right",
+   "photoAt": 265,
+   "oursAt": 265,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Forward button",
+   "side": "top",
+   "photoAt": 131,
+   "oursAt": 131,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Forward button",
+   "side": "bottom",
+   "photoAt": 190,
+   "oursAt": 191,
+   "off": 1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Phase title",
+   "side": "left",
+   "photoAt": 279,
+   "oursAt": 279,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Phase title",
+   "side": "y",
+   "photoAt": 160,
+   "oursAt": 160.9,
+   "off": 0.9
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Selected phase",
+   "side": "left",
+   "photoAt": 20,
+   "oursAt": 18,
+   "off": -2
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Selected phase",
+   "side": "right",
+   "photoAt": 106,
+   "oursAt": 106,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Selected phase",
+   "side": "top",
+   "photoAt": 240,
+   "oursAt": 238.8,
+   "off": -1.2
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Selected phase",
+   "side": "bottom",
+   "photoAt": 330,
+   "oursAt": 329.6,
+   "off": -0.4
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Phase 1, glyph",
+   "side": "y",
+   "photoAt": 167,
+   "oursAt": 168,
+   "off": 1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Phase 2, glyph",
+   "side": "y",
+   "photoAt": 259,
+   "oursAt": 261.8,
+   "off": 2.8
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Phase 3, glyph",
+   "side": "y",
+   "photoAt": 357,
+   "oursAt": 355.6,
+   "off": -1.4
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Phase 4, glyph",
+   "side": "y",
+   "photoAt": 504,
+   "oursAt": 496.4,
+   "off": -7.6
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Phase 5, glyph",
+   "side": "y",
+   "photoAt": 642,
+   "oursAt": 636.4,
+   "off": -5.6
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Phase 6, glyph",
+   "side": "y",
+   "photoAt": 732,
+   "oursAt": 729.4,
+   "off": -2.6
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Phase 7, glyph",
+   "side": "y",
+   "photoAt": 872,
+   "oursAt": 870.3,
+   "off": -1.7
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Group 1, label",
+   "side": "y",
+   "photoAt": 122,
+   "oursAt": 121,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Group 2, label",
+   "side": "y",
+   "photoAt": 450,
+   "oursAt": 449.4,
+   "off": -0.6
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Group 3, label",
+   "side": "y",
+   "photoAt": 588,
+   "oursAt": 589.4,
+   "off": 1.4
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Group 4, label",
+   "side": "y",
+   "photoAt": 826,
+   "oursAt": 823.3,
+   "off": -2.7
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 1",
+   "side": "left",
+   "photoAt": 136,
+   "oursAt": 136,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 1",
+   "side": "right",
+   "photoAt": 800,
+   "oursAt": 799,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 1",
+   "side": "top",
+   "photoAt": 236,
+   "oursAt": 236,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 1",
+   "side": "bottom",
+   "photoAt": 428,
+   "oursAt": 428,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 2",
+   "side": "left",
+   "photoAt": 136,
+   "oursAt": 136,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 2",
+   "side": "right",
+   "photoAt": 800,
+   "oursAt": 799,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 2",
+   "side": "top",
+   "photoAt": 447,
+   "oursAt": 446,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 2",
+   "side": "bottom",
+   "photoAt": 717,
+   "oursAt": 718,
+   "off": 1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 3",
+   "side": "left",
+   "photoAt": 136,
+   "oursAt": 136,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Panel 3",
+   "side": "top",
+   "photoAt": 735,
+   "oursAt": 736,
+   "off": 1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Condition 1",
+   "side": "left",
+   "photoAt": 168,
+   "oursAt": 168,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Condition 1",
+   "side": "y",
+   "photoAt": 337,
+   "oursAt": 336,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Condition 2",
+   "side": "left",
+   "photoAt": 168,
+   "oursAt": 168,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Condition 2",
+   "side": "y",
+   "photoAt": 377,
+   "oursAt": 376,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Preparation 1",
+   "side": "left",
+   "photoAt": 168,
+   "oursAt": 168,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Preparation 1",
+   "side": "y",
+   "photoAt": 546,
+   "oursAt": 546,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Preparation 2",
+   "side": "left",
+   "photoAt": 168,
+   "oursAt": 168,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Preparation 2",
+   "side": "y",
+   "photoAt": 586,
+   "oursAt": 586,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Preparation 3",
+   "side": "left",
+   "photoAt": 168,
+   "oursAt": 168,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Preparation 3",
+   "side": "y",
+   "photoAt": 626,
+   "oursAt": 626,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Preparation 4",
+   "side": "left",
+   "photoAt": 168,
+   "oursAt": 168,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Preparation 4",
+   "side": "y",
+   "photoAt": 665,
+   "oursAt": 666,
+   "off": 1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Step 1",
+   "side": "left",
+   "photoAt": 168,
+   "oursAt": 168.3,
+   "off": 0.3
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Step 1",
+   "side": "y",
+   "photoAt": 768,
+   "oursAt": 769.5,
+   "off": 1.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Step 2",
+   "side": "left",
+   "photoAt": 168,
+   "oursAt": 168.3,
+   "off": 0.3
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Step 2",
+   "side": "y",
+   "photoAt": 838,
+   "oursAt": 837.5,
+   "off": -0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Check, label",
+   "side": "left",
+   "photoAt": 175,
+   "oursAt": 176.3,
+   "off": 1.3
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Check, label",
+   "side": "y",
+   "photoAt": 895,
+   "oursAt": 893.9,
+   "off": -1.1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Check, expected",
+   "side": "left",
+   "photoAt": 435,
+   "oursAt": 435.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Check, expected",
+   "side": "y",
+   "photoAt": 895,
+   "oursAt": 893.9,
+   "off": -1.1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Check, value",
+   "side": "left",
+   "photoAt": 590,
+   "oursAt": 590.4,
+   "off": 0.4
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Check, value",
+   "side": "y",
+   "photoAt": 895,
+   "oursAt": 893.4,
+   "off": -1.6
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Check, dot",
+   "side": "x",
+   "photoAt": 783,
+   "oursAt": 783,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Check, dot",
+   "side": "y",
+   "photoAt": 895,
+   "oursAt": 894,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Target latitude",
+   "side": "left",
+   "photoAt": 1132,
+   "oursAt": 1132,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Target latitude",
+   "side": "y",
+   "photoAt": 900,
+   "oursAt": 898.5,
+   "off": -1.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Target longitude",
+   "side": "left",
+   "photoAt": 1292,
+   "oursAt": 1292,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Target longitude",
+   "side": "y",
+   "photoAt": 900,
+   "oursAt": 898.5,
+   "off": -1.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Camera",
+   "side": "x",
+   "photoAt": 1752,
+   "oursAt": 1751.8,
+   "off": -0.2
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Camera",
+   "side": "y",
+   "photoAt": 843,
+   "oursAt": 842.5,
+   "off": -0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Settings button",
+   "side": "left",
+   "photoAt": 1642,
+   "oursAt": 1640,
+   "off": -2
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Settings button",
+   "side": "right",
+   "photoAt": 1873,
+   "oursAt": 1872,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Settings button",
+   "side": "top",
+   "photoAt": 900,
+   "oursAt": 899,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Settings button",
+   "side": "bottom",
+   "photoAt": 972,
+   "oursAt": 971,
+   "off": -1
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Bar",
+   "side": "top",
+   "photoAt": 996,
+   "oursAt": 996,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Tab 1",
+   "side": "x",
+   "photoAt": 63,
+   "oursAt": 62.5,
+   "off": -0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Tab 2",
+   "side": "x",
+   "photoAt": 141,
+   "oursAt": 141.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Tab 3",
+   "side": "x",
+   "photoAt": 220,
+   "oursAt": 220.5,
+   "off": 0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Tab 4",
+   "side": "x",
+   "photoAt": 300,
+   "oursAt": 299.5,
+   "off": -0.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Tab 5",
+   "side": "x",
+   "photoAt": 380,
+   "oursAt": 378.5,
+   "off": -1.5
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Current state",
+   "side": "right",
+   "photoAt": 815,
+   "oursAt": 815,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "Pointing mode",
+   "side": "left",
+   "photoAt": 1100,
+   "oursAt": 1100,
+   "off": 0
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "SPX link, ring",
+   "side": "x",
+   "photoAt": 1435,
+   "oursAt": 1435.4,
+   "off": 0.4
+  },
+  {
+   "screen": "orbit",
+   "photo": "discovery7",
+   "name": "ISS link, ring",
+   "side": "x",
+   "photoAt": 1677,
+   "oursAt": 1674.9,
+   "off": -2.1
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Field",
+   "side": "left",
+   "photoAt": 295,
+   "oursAt": 295,
+   "off": 0
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Field",
+   "side": "right",
+   "photoAt": 1570,
+   "oursAt": 1570,
+   "off": 0
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Field",
+   "side": "top",
+   "photoAt": 45,
+   "oursAt": 45,
+   "off": 0
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Field",
+   "side": "bottom",
+   "photoAt": 960,
+   "oursAt": 960,
+   "off": 0
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Acceleration dial",
+   "side": "x",
+   "photoAt": 435,
+   "oursAt": 437,
+   "off": 2
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Acceleration dial",
+   "side": "y",
+   "photoAt": 195,
+   "oursAt": 183,
+   "off": -12
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Thrusters",
+   "side": "x",
+   "photoAt": 1423,
+   "oursAt": 1428,
+   "off": 5
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Thrusters",
+   "side": "y",
+   "photoAt": 181,
+   "oursAt": 183,
+   "off": 2
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Attitude ball",
+   "side": "x",
+   "photoAt": 457,
+   "oursAt": 437,
+   "off": -20
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Attitude ball",
+   "side": "y",
+   "photoAt": 822,
+   "oursAt": 828,
+   "off": 6
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Docking ring",
+   "side": "x",
+   "photoAt": 1436,
+   "oursAt": 1428,
+   "off": -8
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Docking ring",
+   "side": "y",
+   "photoAt": 826,
+   "oursAt": 828,
+   "off": 2
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Mode chip",
+   "side": "left",
+   "photoAt": 830,
+   "oursAt": 845.5,
+   "off": 15.5
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Mode chip",
+   "side": "right",
+   "photoAt": 1005,
+   "oursAt": 1019.5,
+   "off": 14.5
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Mode chip",
+   "side": "top",
+   "photoAt": 73,
+   "oursAt": 73,
+   "off": 0
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Mode chip",
+   "side": "bottom",
+   "photoAt": 112,
+   "oursAt": 113,
+   "off": 1
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Frame chip",
+   "side": "left",
+   "photoAt": 595,
+   "oursAt": 582.5,
+   "off": -12.5
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Frame chip",
+   "side": "right",
+   "photoAt": 767,
+   "oursAt": 756.5,
+   "off": -10.5
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Frame chip",
+   "side": "top",
+   "photoAt": 884,
+   "oursAt": 889.7,
+   "off": 5.7
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Frame chip",
+   "side": "bottom",
+   "photoAt": 935,
+   "oursAt": 937.3,
+   "off": 2.3
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Camera chip",
+   "side": "left",
+   "photoAt": 1118,
+   "oursAt": 1108.5,
+   "off": -9.5
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Camera chip",
+   "side": "right",
+   "photoAt": 1298,
+   "oursAt": 1282.5,
+   "off": -15.5
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Camera chip",
+   "side": "top",
+   "photoAt": 888,
+   "oursAt": 889.7,
+   "off": 1.7
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Camera chip",
+   "side": "bottom",
+   "photoAt": 940,
+   "oursAt": 937.3,
+   "off": -2.7
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Side column",
+   "side": "left",
+   "photoAt": 1600,
+   "oursAt": 1600,
+   "off": 0
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Side column",
+   "side": "right",
+   "photoAt": 1882,
+   "oursAt": 1884,
+   "off": 2
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Timer",
+   "side": "left",
+   "photoAt": 1565,
+   "oursAt": 1571,
+   "off": 6
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Timer",
+   "side": "right",
+   "photoAt": 1880,
+   "oursAt": 1880,
+   "off": 0
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Timer",
+   "side": "top",
+   "photoAt": 785,
+   "oursAt": 787,
+   "off": 2
+  },
+  {
+   "screen": "forward-view",
+   "photo": "discovery9",
+   "name": "Timer",
+   "side": "bottom",
+   "photoAt": 955,
+   "oursAt": 955,
+   "off": 0
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Inertial velocity, value",
+   "side": "left",
+   "check": true,
+   "photoAt": 887,
+   "oursAt": 888,
+   "off": 1
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Inertial velocity, value",
+   "side": "y",
+   "check": true,
+   "photoAt": 70,
+   "oursAt": 67.2,
+   "off": -2.8
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Altitude, value",
+   "side": "left",
+   "check": true,
+   "photoAt": 1097,
+   "oursAt": 1097,
+   "off": 0
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Altitude, value",
+   "side": "y",
+   "check": true,
+   "photoAt": 70,
+   "oursAt": 67.2,
+   "off": -2.8
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Apogee, value",
+   "side": "left",
+   "check": true,
+   "photoAt": 1308,
+   "oursAt": 1306,
+   "off": -2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Apogee, value",
+   "side": "y",
+   "check": true,
+   "photoAt": 70,
+   "oursAt": 67.2,
+   "off": -2.8
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Perigee, value",
+   "side": "left",
+   "check": true,
+   "photoAt": 1517,
+   "oursAt": 1515,
+   "off": -2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Perigee, value",
+   "side": "y",
+   "check": true,
+   "photoAt": 70,
+   "oursAt": 67.2,
+   "off": -2.8
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Inclination, value",
+   "side": "left",
+   "check": true,
+   "photoAt": 1721,
+   "oursAt": 1724,
+   "off": 3
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Inclination, value",
+   "side": "y",
+   "check": true,
+   "photoAt": 70,
+   "oursAt": 67.2,
+   "off": -2.8
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Phase title",
+   "side": "left",
+   "check": true,
+   "photoAt": 279,
+   "oursAt": 279,
+   "off": 0
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Phase title",
+   "side": "y",
+   "check": true,
+   "photoAt": 163,
+   "oursAt": 161,
+   "off": -2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Back button",
+   "side": "left",
+   "check": true,
+   "photoAt": 136,
+   "oursAt": 136,
+   "off": 0
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Back button",
+   "side": "right",
+   "check": true,
+   "photoAt": 194,
+   "oursAt": 196,
+   "off": 2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Back button",
+   "side": "top",
+   "check": true,
+   "photoAt": 133,
+   "oursAt": 131,
+   "off": -2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Back button",
+   "side": "bottom",
+   "check": true,
+   "photoAt": 193,
+   "oursAt": 191,
+   "off": -2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Forward button",
+   "side": "left",
+   "check": true,
+   "photoAt": 203,
+   "oursAt": 205,
+   "off": 2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Forward button",
+   "side": "right",
+   "check": true,
+   "photoAt": 262,
+   "oursAt": 265,
+   "off": 3
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Forward button",
+   "side": "top",
+   "check": true,
+   "photoAt": 133,
+   "oursAt": 131,
+   "off": -2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Forward button",
+   "side": "bottom",
+   "check": true,
+   "photoAt": 193,
+   "oursAt": 191,
+   "off": -2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Bermuda",
+   "side": "x",
+   "photoAt": 903,
+   "oursAt": 902.5,
+   "off": -0.5
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Bermuda",
+   "side": "y",
+   "photoAt": 402,
+   "oursAt": 400.8,
+   "off": -1.2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Mauritius",
+   "side": "x",
+   "photoAt": 1472,
+   "oursAt": 1472,
+   "off": 0
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Mauritius",
+   "side": "y",
+   "photoAt": 645,
+   "oursAt": 645.2,
+   "off": 0.2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "The craft",
+   "side": "x",
+   "photoAt": 1658,
+   "oursAt": 1658.4,
+   "off": 0.4
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "The craft",
+   "side": "y",
+   "photoAt": 618,
+   "oursAt": 618.3,
+   "off": 0.3
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "The ring on the path",
+   "side": "x",
+   "photoAt": 1803,
+   "oursAt": 1800.2,
+   "off": -2.8
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "The ring on the path",
+   "side": "y",
+   "photoAt": 752,
+   "oursAt": 751.4,
+   "off": -0.6
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, up",
+   "side": "x",
+   "photoAt": 1764,
+   "oursAt": 1760.8,
+   "off": -3.2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, up",
+   "side": "y",
+   "photoAt": 172,
+   "oursAt": 172,
+   "off": 0
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, center",
+   "side": "x",
+   "photoAt": 1762,
+   "oursAt": 1760.8,
+   "off": -1.2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, center",
+   "side": "y",
+   "photoAt": 252,
+   "oursAt": 251,
+   "off": -1
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, left",
+   "side": "x",
+   "photoAt": 1686,
+   "oursAt": 1681.8,
+   "off": -4.2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, left",
+   "side": "y",
+   "photoAt": 252,
+   "oursAt": 251,
+   "off": -1
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, right",
+   "side": "x",
+   "photoAt": 1839,
+   "oursAt": 1839.8,
+   "off": 0.8
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, right",
+   "side": "y",
+   "photoAt": 252,
+   "oursAt": 251,
+   "off": -1
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, down",
+   "side": "x",
+   "photoAt": 1761,
+   "oursAt": 1760.8,
+   "off": -0.2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, down",
+   "side": "y",
+   "photoAt": 331,
+   "oursAt": 330,
+   "off": -1
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, plus",
+   "side": "x",
+   "photoAt": 1721,
+   "oursAt": 1721.3,
+   "off": 0.3
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, plus",
+   "side": "y",
+   "photoAt": 439,
+   "oursAt": 439,
+   "off": 0
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, minus",
+   "side": "x",
+   "photoAt": 1800,
+   "oursAt": 1800.3,
+   "off": 0.3
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Pad, minus",
+   "side": "y",
+   "photoAt": 440,
+   "oursAt": 439,
+   "off": -1
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Settings button",
+   "side": "left",
+   "check": true,
+   "photoAt": 1642,
+   "oursAt": 1640,
+   "off": -2
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Settings button",
+   "side": "right",
+   "check": true,
+   "photoAt": 1868,
+   "oursAt": 1872,
+   "off": 4
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Settings button",
+   "side": "top",
+   "check": true,
+   "photoAt": 904,
+   "oursAt": 899,
+   "off": -5
+  },
+  {
+   "screen": "map",
+   "photo": "discovery10",
+   "name": "Settings button",
+   "side": "bottom",
+   "check": true,
+   "photoAt": 970,
+   "oursAt": 971,
+   "off": 1
+  }
+ ]
+}

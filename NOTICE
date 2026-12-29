@@ -1,0 +1,61 @@
+Quiet Dark
+Copyright 2026 Andreas Kruszakin
+
+Quiet Dark is a fan project. SpaceX and NASA did not make it, did not endorse it and are not connected with it. SpaceX, Dragon
+and Crew Dragon are trademarks of Space Exploration Technologies Corp. and are used here only to say what the photographs show.
+The package holds no SpaceX logo, no photograph and no code from SpaceX.
+
+It is built on the open-source work below.
+
+Porsche Design System (https://github.com/porsche-design-system/porsche-design-system), Apache License 2.0, copyright (c) 2022
+Dr. Ing. h.c. F. Porsche AG. How this repository is organized follows it: one typed source for tokens and metadata, a page per
+component with its examples as data, and tests that loop over that data. None of its fonts, icons or marks is used here.
+
+Lit (https://lit.dev), BSD 3-Clause, copyright (c) 2017 Google LLC. Every element is written with it, and dist/quietdark.js
+holds a copy. Its license is at the end of this file.
+
+Lato, copyright (c) 2010-2014 tyPoland Lukasz Dziedzic, with Reserved Font Name "Lato", and Barlow, copyright 2017 The Barlow
+Project Authors, both under the SIL Open Font License 1.1. The files in dist/fonts come unchanged from Fontsource
+(https://fontsource.org), and each license lies beside them.
+
+Blue Marble Next Generation, NASA Earth Observatory (https://visibleearth.nasa.gov/collection/1484/blue-marble). The ground of
+the globe and the map in dist/earth.webp, reduced and turned gray here. NASA imagery is in the public domain.
+
+These are in the repository and not in the package:
+
+assets/geist.woff2, the typeface of the README's chart, is a part of Geist (https://github.com/vercel/geist-font), copyright
+2024 The Geist Project Authors, under the SIL Open Font License 1.1.
+
+The positions in fidelity/landmarks.json were read from photographs that belong to their owners. docs/EVIDENCE.md links to each
+one. None is copied here.
+
+
+Lit: BSD 3-Clause License
+=========================
+
+Copyright (c) 2017 Google LLC. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

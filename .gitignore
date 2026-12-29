@@ -1,18 +1,15 @@
 # dependencies
-node_modules
-.pnp
-.pnp.*
+node_modules/
 
 # builds and caches
-.next
-out
-build
-dist
-coverage
+dist/
+out/
+site/out/
+.bonker/
+test-results/
+coverage/
+*.tgz
 *.tsbuildinfo
-next-env.d.ts
-.turbo
-.vercel
 
 # secrets. Never commit these; put a .env.example beside them instead.
 .env
@@ -23,11 +20,10 @@ next-env.d.ts
 
 # machine noise
 .DS_Store
+favicon.png
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 .pnpm-debug.log*
 
 # python
-__pycache__
-.venv
+__pycache__/
+.venv/

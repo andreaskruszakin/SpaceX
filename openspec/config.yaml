@@ -1,0 +1,16 @@
+schema: spec-driven
+
+context: |
+  Quiet Dark is an open-source npm package: web components, tokens and docs rebuilt from photographs of Crew Dragon's flight
+  displays. It is unofficial, and nothing in it may look official.
+  Stack: TypeScript and Lit, built with tsc and esbuild. Values live in src/tokens, elements in src/components, their pages in
+  docs/components. scripts/meta.mjs writes the metadata that the checker, the agent's tools and the site read.
+  Checks: pnpm typecheck, pnpm build && pnpm test, pnpm site && pnpm e2e, pnpm fidelity, pnpm check:pack.
+  Every change goes through a pull request. A commit reads `type: what changed and why`.
+
+rules:
+  specs:
+    - A requirement is one behavior a person using the package can see. Its title is a sentence they could agree or disagree with.
+    - SHALL or MUST goes in the body. The body stays under 500 characters.
+    - Every requirement has a scenario, and the case where it goes wrong is usually the second one.
+    - Name the test that holds it where there is one.
