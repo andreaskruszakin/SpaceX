@@ -53,6 +53,15 @@ Every element a person can set SHALL send a cancelable `update` before its value
 - **WHEN** a listener calls `preventDefault()` on the `update` of a `qd-bar`
 - **THEN** the tab that was on stays on
 
+### Requirement: The globe draws without a graphics card
+
+A `qd-globe` SHALL show the Earth's edge, a grid, the craft and its path when the browser has no WebGL or the picture of the ground doesn't load.
+
+#### Scenario: WebGL is switched off
+
+- **WHEN** a page with a `qd-globe` opens in a browser without WebGL
+- **THEN** the Earth is a dark ball with lines every 30 degrees, the craft and its path are in the right place, and dragging still turns it
+
 ### Requirement: Color is never the only sign of a state
 
 An element SHALL show a caution, a warning or a check with a word or a glyph as well as a color, and a screen reader MUST hear the state.

@@ -22,7 +22,7 @@ So a screen where all is well is dark blue, white and nearly still. Color arrive
 2. **Color never carries a state alone.** Put a word or a glyph beside it. About one man in twelve has trouble telling red from green.
 3. **Colors are `var(--qd-color-*)`.** Never a hex, never a color of your own. `npx quietdark check` fails on a variable that doesn't exist.
 4. **Lengths are a number times `var(--qd-u)`.** `calc(var(--qd-space-row) * var(--qd-u))`. A px value breaks as soon as the display scales.
-5. **A command that reaches the craft takes two actions.** `<qd-button kind="command">` arms it and `<qd-key action="execute">` sends it. Never send on one press, and never ask "Are you sure?" in a dialog instead.
+5. **A command that reaches the craft takes two actions.** `<qd-button kind="command">` arms it and `<qd-key action="execute">` answers it. The button then emits `execute`, and your listener does the sending. Never send on one press, and never ask "Are you sure?" in a dialog instead.
 6. **Every number has a unit, in `unit`.** `value="393.3" unit="km"`, never `value="393.3 km"`.
 7. **Nothing you press is smaller than 60 display px, and the default is 64.** The crew wears gloves.
 8. **The bar stays at the bottom, with the same places in the same order on every screen.** People find it without looking.

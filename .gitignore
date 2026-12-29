@@ -3,6 +3,7 @@ node_modules/
 
 # builds and caches
 dist/
+out/
 site/out/
 .bonker/
 test-results/

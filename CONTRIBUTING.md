@@ -40,8 +40,10 @@ docs/
 examples/      eight whole screens
 fidelity/      the positions read from the photographs, and the script that compares them with ours
 scripts/       the build. meta.mjs turns the source and the pages into what the checker, the agent and the site read
+assets/        the mark, the Earth, the GIF and the chart in the README
 site/          the documentation site
 bench/         what a page pays to load this, beside three other systems
+film/          draws the film frame by frame. Its master is in exports/, through Git LFS
 tests/         unit tests, and e2e/ for the browser
 openspec/      the spec: what Quiet Dark promises, as scenarios
 ```

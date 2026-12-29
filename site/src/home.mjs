@@ -42,7 +42,7 @@ export const home = ({ base, meta, results, screens, code }) => {
 </section>
 
 <section class="idea s-wrap">
-  <div><h2>Every value names its photograph</h2><p>${results ? `We measured ${results.all.readings} positions on three screens against the photographs. They are off by ${results.all.mean} px on average, on a display 1920 px wide.` : 'Positions, sizes and colors were read from photographs.'} What glare hid is marked as a judgement, and what nobody has photographed is marked as ours.</p><p><a href="${base}/evidence">See the readings</a></p></div>
+  <div><h2>Every value names its photograph</h2><p>${results ? `We measured ${results.all.readings} positions on three screens against the photographs. They are off by ${results.all.mean} px on average, on a display 1920 px wide.` : 'Positions, sizes and colors were read from photographs.'} What glare hid is marked as a judgment, and what nobody has photographed is marked as ours.</p><p><a href="${base}/evidence">See the readings</a></p></div>
   <ul class="proof">
     ${[['size', 'readout'], ['shape', 'chamfer'], ['color', 'rate'], ['motion', 'flash-slow']].map(([category, key]) => {
       const token = meta.tokens[category][key];

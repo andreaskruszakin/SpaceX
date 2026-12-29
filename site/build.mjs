@@ -74,7 +74,7 @@ const shell = ({ title, description, body, at = '', side = '', heads = [], wide 
   <button class="s-menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" aria-label="Site">${NAV.map(([href, words]) => `<a href="${base}/${href}"${at === href ? ' aria-current="page"' : ''}>${words}</a>`).join('')}<a class="out" href="${REPO}">GitHub</a></nav>
 </header>
-${wide ? `<main id="main">${body}</main>` : `<div class="s-frame">${side ? `<aside class="s-side"><details${' open'}><summary>In this section</summary>${side}</details></aside>` : '<div class="s-side"></div>'}<main id="main" class="doc">${body}</main>${heads.length > 1 ? `<nav class="s-here" aria-label="On this page"><p>On this page</p>${heads.map((head) => `<a href="#${head.id}">${head.words}</a>`).join('')}</nav>` : '<div class="s-here"></div>'}</div>`}
+${wide ? `<main id="main">${body}</main>` : `<div class="s-frame">${side ? `<aside class="s-side"><details open><summary>${at === 'design' ? 'All design rules' : 'All components'}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>${side}</details><script>/* Closed on a phone before it is ever drawn. */ if (matchMedia('(max-width: 1000px)').matches) document.currentScript.previousElementSibling.open = false</script></aside>` : '<div class="s-side"></div>'}<main id="main" class="doc">${body}</main>${heads.length > 1 ? `<nav class="s-here" aria-label="On this page"><p>On this page</p>${heads.map((head) => `<a href="#${head.id}">${head.words}</a>`).join('')}</nav>` : '<div class="s-here"></div>'}</div>`}
 <footer class="s-foot">
   <p>Quiet Dark is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp.</p>
   <p>Version ${meta.version}. Apache 2.0. The structure follows <a href="https://github.com/porsche-design-system/porsche-design-system">Porsche Design System</a>, and the typeface is <a href="https://www.latofonts.com">Lato</a>.</p>
@@ -105,7 +105,7 @@ ${html}
 <h2 id="api">API</h2>
 <div class="api">${reference.html}</div>
 ${related.length ? `<h2 id="related">Related</h2><ul class="cards">${related.map((item) => `<li><a href="${base}/components/${item.slug}"><b>${item.title}</b><span>${escape(item.summary.split(/(?<=\.) /)[0])}</span></a></li>`).join('')}</ul>` : ''}`;
-  write(`components/${page.slug}.html`, shell({ title: `${page.title} · Quiet Dark`.replace(' · ', ', '), description: page.summary, body, at: 'components', side: sideList(componentGroups, `components/${page.slug}`), heads: [...heads, { id: 'api', words: 'API' }] }));
+  write(`components/${page.slug}.html`, shell({ title: `${page.title}, Quiet Dark`, description: page.summary, body, at: 'components', side: sideList(componentGroups, `components/${page.slug}`), heads: [...heads, { id: 'api', words: 'API' }] }));
   write(`docs/components/${page.slug}.md`, `# ${page.title}\n\n${page.body}\n\n## API\n\n${page.elements.map((tag) => api(meta.elements.find((element) => element.tag === tag))).join('\n')}`);
 }
 /** The first example of a page, without ids or names, since the same page holds many of them. */

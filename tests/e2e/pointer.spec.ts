@@ -8,11 +8,15 @@ const middle = async (target: Locator) => {
 const pause = (page: Page, ms: number) => page.evaluate((time) => new Promise((done) => setTimeout(done, time)), ms);
 
 test('stepper: one press is one step, a hold repeats and stops when the finger leaves', async ({ page }) => {
+  // The clock stands still for the first press. On a crowded machine the press itself can take longer than a hold.
+  await page.clock.install();
   await mount(page, '<qd-stepper label="Main" value="50"></qd-stepper>');
   const plus = page.getByRole('button', { name: 'Raise Main' });
   const value = () => page.locator('qd-stepper').evaluate((element) => (element as HTMLElement & { value: number }).value);
+  await page.clock.pauseAt(Date.now() + 60_000);
   await plus.click();
   expect(await value()).toBe(51);
+  await page.clock.resume();
   const at = await middle(plus);
   await page.mouse.move(at.x, at.y);
   await page.mouse.down();
@@ -169,4 +173,24 @@ test('display: asleep it is one button, and a touch wakes it', async ({ page }) 
   await page.getByRole('button', { name: 'Wake Center' }).click();
   await expect(page.locator('qd-display')).not.toHaveAttribute('asleep', '');
   await expect(page.getByRole('button', { name: 'Inside' })).toBeVisible();
+});
+
+test('stepper: a tap on a page that hangs is still one step', async ({ page }) => {
+  await mount(page, '<qd-stepper label="Main" value="50"></qd-stepper>');
+  // The app redraws for 700 ms after the change, so the finger is up again long before the page can notice.
+  await page.locator('qd-stepper').evaluate((element) => {
+    const redraw = () => {
+      const start = performance.now();
+      while (performance.now() - start < 700);
+    };
+    element.addEventListener('update', () => setTimeout(redraw), { once: true });
+  });
+  const at = await middle(page.getByRole('button', { name: 'Raise Main' }));
+  await page.mouse.move(at.x, at.y);
+  const down = page.mouse.down();
+  await new Promise((done) => setTimeout(done, 60));
+  await page.mouse.up();
+  await down;
+  await pause(page, 300);
+  await expect(page.getByRole('spinbutton')).toHaveAttribute('aria-valuenow', '51');
 });

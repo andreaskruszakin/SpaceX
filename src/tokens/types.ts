@@ -2,7 +2,7 @@
  * How a value got here.
  *
  * - `measured`: read off a flattened photograph of the real displays.
- * - `inferred`: the photograph shows it, but glare, blur or grading makes the exact number a judgement.
+ * - `inferred`: the photograph shows it, but glare, blur or grading makes the exact number a judgment.
  * - `standard`: taken from NASA-STD-3001 Volume 2.
  * - `ours`: nothing in the footage answers it, so we chose it.
  */

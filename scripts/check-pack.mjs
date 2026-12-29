@@ -77,6 +77,7 @@ try {
     createReadStream(path).pipe(response);
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  writeFileSync(join(work, 'orbit.html'), must('npx', ['quietdark', 'screen', 'orbit']));
   const browser = await chromium.launch();
   const tab = await browser.newPage();
   const wrong = [];
@@ -89,6 +90,9 @@ try {
     return { font: document.fonts.check('400 20px Lato'), ground: getComputedStyle(document.body).backgroundColor };
   });
   check(!wrong.length && seen.font && seen.ground !== 'rgba(0, 0, 0, 0)', `the guide's page draws, in Lato, on the dark ground${wrong.length ? `\n${wrong.join('\n')}` : ''}`);
+  await tab.goto(`http://127.0.0.1:${server.address().port}/orbit.html`);
+  await tab.waitForFunction(() => document.querySelector('qd-strip qd-readout')?.shadowRoot && document.querySelector('qd-globe')?.hasAttribute('ready'));
+  check(!wrong.length, `a printed screen opens in the project's own folder${wrong.length ? `\n${wrong.join('\n')}` : ''}`);
   await browser.close();
   server.close();
 

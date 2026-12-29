@@ -51,7 +51,7 @@ ${tokensCss(parts)}
   color-scheme: dark;
 }
 
-/* Three quarters of flight size, for a mouse and a screen half a metre away. */
+/* Three quarters of flight size, for a mouse and a screen half a meter away. */
 .qd-desk {
   --qd-u: 0.75px;
 }

@@ -23,8 +23,8 @@ closed set of values, and a wrong one fails without a message.
 
 - **Too much color.** A value that is fine is white. Blue is a rate or progress, green an error inside its limit, yellow a caution, red a
   warning. A healthy screen has no yellow and no red.
-- **A command on one press.** What reaches the craft is `<qd-button kind="command">`, and `<qd-key action="execute">` sends it. Listen for
-  `execute`, never for `click`. No "Are you sure?" dialog.
+- **A command on one press.** Anything that changes the real world is a `<qd-button kind="command">`, answered by a `<qd-key action="execute">`.
+  The button then emits `execute`, and your listener does the sending. Never listen for `click`. No "Are you sure?" dialog.
 - **px and hex.** Lengths are `calc(57 * var(--qd-u))` or `calc(var(--qd-space-row) * var(--qd-u))`. Colors are `var(--qd-color-*)`.
 - **A unit in the value.** `value="393.3" unit="km"`.
 - **The wrong size on a page.** A whole screen goes in `qd-display` and scales by itself. Loose elements on a page for a mouse need

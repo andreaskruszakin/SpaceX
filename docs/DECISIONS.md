@@ -6,7 +6,7 @@ What Quiet Dark does a certain way, and why. Several of these had a wrong versio
 
 - **It is called Quiet Dark and never "SpaceX design system".** The name is SpaceX's own word for the idea, said in public in 2021. A name with their trademark in it would claim a connection that isn't there. Every page that names Crew Dragon also says the project is unofficial.
 - **No photograph is in the repository.** The ones we measured belong to Shane Mielke, Discovery, SpaceX and NASA. `docs/EVIDENCE.md` links to each. What we keep are positions, which are facts.
-- **Every value says where it came from.** A token has a `basis` and an `evidence` as well as a value (`src/tokens/`). Two of them are ours, 21 are judgements, and saying so is what makes the other 35 worth anything.
+- **Every value says where it came from.** A token has a `basis` and an `evidence` as well as a value (`src/tokens/`). Two of them are ours, 21 are judgments, and saying so is what makes the other 35 worth anything.
 - **Closeness is measured by a script.** `fidelity/run.mjs` finds each landmark in our own screens and prints how many px it sits from the same thing in the photograph. An eye can't tell 3 px from 12 on a picture taken at an angle.
 - **Porsche Design System's structure is the base, and none of its looks.** One typed source writes everything else, examples are data, and tests loop over that data. Its fonts, icons and marks have a license of their own and aren't used.
 

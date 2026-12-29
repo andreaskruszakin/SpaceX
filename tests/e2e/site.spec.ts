@@ -27,7 +27,8 @@ for (const file of pages) {
     expect(await problems(page, 'html', ['landmark-unique', 'heading-order'])).toEqual([]);
   });
 
-  test(`${file}: every link goes somewhere`, async ({ page, request }) => {
+  test(`${file}: every link goes somewhere`, async ({ page, request, browserName }) => {
+    test.skip(browserName !== 'chromium', 'the links are the same in every browser');
     await page.goto(`/${file}`);
     const links = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map((a) => (a as HTMLAnchorElement).href))].filter((href) => href.startsWith(location.origin)));
     const dead: string[] = [];
@@ -92,4 +93,21 @@ test('a key under the glass puts one display to sleep and wakes it', async ({ pa
   await expect.poll(asleep).toBe(1);
   await page.locator('.dash qd-key[label="Display 3"]').click();
   await expect.poll(asleep).toBe(0);
+});
+
+test('picking one moves none of the others', async ({ page }) => {
+  const places = (selector: string) => page.locator(selector).evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left * 10) / 10));
+  await page.goto('/');
+  await settled(page);
+  const tabs = '.flight .pick button';
+  const before = await places(tabs);
+  await page.locator(tabs).nth(2).click();
+  await expect(page.locator(tabs).nth(2)).toHaveAttribute('aria-pressed', 'true');
+  expect(await places(tabs)).toEqual(before);
+
+  const nav = '.s-top nav a';
+  await page.goto('/components/');
+  const there = await places(nav);
+  await page.goto('/tokens');
+  expect(await places(nav)).toEqual(there);
 });

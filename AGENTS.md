@@ -19,6 +19,8 @@ second one under it.
 - size: `node bench/run.mjs 9` loads the same three things in four design systems on a slow phone, then `node bench/report.mjs` writes
   the README's table and `assets/weight.svg`. `bench/README.md` has the method
 - what a stranger gets: `pnpm check:pack` packs the package, installs it into an empty folder, and runs the README's lines there
+- pictures: after a change someone can see, `node scripts/pictures.mjs` draws the README's screens again and `node film/film.mjs` the film and
+  its GIF. The film takes about five minutes, so look at `DRAFT=1 node film/film.mjs` first
 - spec: `npx --yes @fission-ai/openspec@1.14.3 validate --specs --strict`
 - release: raise `version`, give it an entry in `docs/CHANGELOG.md`, change the badge and the install line in `README.md` and the one in
   `docs/START.md`, run `pnpm fidelity --write` and the bench, then push a tag `vX.Y.Z`. `.github/workflows/publish.yml` makes the GitHub

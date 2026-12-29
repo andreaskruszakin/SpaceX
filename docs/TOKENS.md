@@ -2,7 +2,7 @@
 
 Written by `scripts/meta.mjs` from `src/tokens`. Edit the source, then run `pnpm build`.
 
-`basis` says how far to trust a value. `measured` was read off a photograph. `inferred` is in the photograph, but glare or blur made the number a judgement. `standard` comes from NASA-STD-3001 Volume 2. `ours` was chosen by us, because nothing shows it. Frames named discovery1 to discovery15 and ui1 are listed in [EVIDENCE.md](EVIDENCE.md).
+`basis` says how far to trust a value. `measured` was read off a photograph. `inferred` is in the photograph, but glare or blur made the number a judgment. `standard` comes from NASA-STD-3001 Volume 2. `ours` was chosen by us, because nothing shows it. Frames named discovery1 to discovery15 and ui1 are listed in [EVIDENCE.md](EVIDENCE.md).
 
 Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multiply them by `var(--qd-u)`.
 
@@ -64,7 +64,7 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 | `--qd-space-hair` | `4` | A label and the value under it. | measured | discovery7, ALTITUDE over 393.3km |
 | `--qd-space-tight` | `8` | Two buttons that belong together; an icon and its word. | measured | discovery7, the back and forward buttons, 9 px apart |
 | `--qd-space-row` | `16` | Rows in a panel. | measured | discovery7, rows 40 px apart at 20 px type |
-| `--qd-space-inset` | `32` | From a panel’s edge to its text. | measured | discovery7, 136 to 168 |
+| `--qd-space-inset` | `32` | From a panel's edge to its text. | measured | discovery7, 136 to 168 |
 | `--qd-space-group` | `40` | Between one step and the next. | inferred | discovery7, steps 1 and 2 |
 | `--qd-space-panel` | `16` | Between two panels. | measured | discovery7, 428 to 447 |
 
@@ -81,9 +81,9 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 
 | Variable | Value | Use | Basis | Read from |
 | --- | --- | --- | --- | --- |
-| `--qd-shape-chamfer` | `36` | The 45° cut in a frame’s lower corners. | measured | discovery7 and discovery9, lower right |
+| `--qd-shape-chamfer` | `36` | The 45° cut in a frame's lower corners. | measured | discovery7 and discovery9, lower right |
 | `--qd-shape-control` | `3` | Corner of a control. | measured | discovery1, INITIATE SUIT LEAK CHECK |
-| `--qd-shape-well` | `32` | Corner of the Forward View’s field. | measured | discovery9, upper right of the field |
+| `--qd-shape-well` | `32` | Corner of the Forward View's field. | measured | discovery9, upper right of the field |
 | `--qd-shape-target` | `64` | Smallest thing a gloved finger is asked to press. | measured | discovery7, buttons 60 to 68 px; SpaceX says a minimum exists and gives no number |
 | `--qd-shape-bar` | `84` | Height of the bar along the bottom. | measured | discovery7, 996 to 1080 |
 | `--qd-shape-top` | `92` | Height of the telemetry strip, inside the frame. | measured | discovery7, 10 to 102 |

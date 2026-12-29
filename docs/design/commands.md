@@ -34,7 +34,7 @@ What does pressing it change?
 
 1. The button is pressed. It emits `arm`, which you can refuse, and then waits. `qd-armed` goes out on `document` with `detail.armed`.
 2. The lamp over Execute lights. Nothing has been sent.
-3. Execute sends it: the button emits `execute`. Put your code there.
+3. Execute is pressed, and the button emits `execute`. The element has sent nothing itself: your listener does that, as below. Without one, nothing happens.
 4. Cancel, a second press on the button, or 30 seconds without an answer lets it go: the button emits `disarm`.
 
 ```js

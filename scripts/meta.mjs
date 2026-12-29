@@ -140,7 +140,7 @@ const tokensDoc = ({ tokens }) => {
 
 Written by \`scripts/meta.mjs\` from \`src/tokens\`. Edit the source, then run \`pnpm build\`.
 
-\`basis\` says how far to trust a value. \`measured\` was read off a photograph. \`inferred\` is in the photograph, but glare or blur made the number a judgement. \`standard\` comes from NASA-STD-3001 Volume 2. \`ours\` was chosen by us, because nothing shows it. Frames named discovery1 to discovery15 and ui1 are listed in [EVIDENCE.md](EVIDENCE.md).
+\`basis\` says how far to trust a value. \`measured\` was read off a photograph. \`inferred\` is in the photograph, but glare or blur made the number a judgment. \`standard\` comes from NASA-STD-3001 Volume 2. \`ours\` was chosen by us, because nothing shows it. Frames named discovery1 to discovery15 and ui1 are listed in [EVIDENCE.md](EVIDENCE.md).
 
 Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multiply them by \`var(--qd-u)\`.
 
@@ -166,7 +166,7 @@ const writeScreens = (dist) => {
 
 const BASIS = {
   measured: 'Read off a photograph, with a number behind it',
-  inferred: 'Visible in a photograph, but glare, blur or exposure made the number a judgement',
+  inferred: 'Visible in a photograph, but glare, blur or exposure made the number a judgment',
   standard: 'From NASA-STD-3001 Volume 2',
   ours: 'Chosen here, because nothing shows it',
 };

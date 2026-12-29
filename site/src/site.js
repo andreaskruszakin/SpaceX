@@ -5,7 +5,6 @@ import { readings } from './readings.js';
 
 const menu = document.querySelector('.s-menu');
 menu?.addEventListener('click', () => menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true')));
-if (matchMedia('(max-width: 1000px)').matches) document.querySelector('.s-side details')?.removeAttribute('open');
 
 document.addEventListener('click', async ({ target }) => {
   const button = target.closest?.('[data-copy]');

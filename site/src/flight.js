@@ -183,7 +183,11 @@ const stopwatch = (timer, words) => {
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 let last;
-const frame = (now) => {
+let pace = 1;
+/** Makes the flight run faster than it would. The film does, because a craft takes a quarter of a minute to turn. */
+export const hurry = (times) => (pace = times);
+const frame = (real) => {
+  const now = real * pace;
   const gap = last === undefined ? 0 : (now - last) / 1000;
   // Under reduced motion the numbers change once a second and nothing glides.
   if (last === undefined || gap >= (still.matches ? 1 : 1 / 32)) {

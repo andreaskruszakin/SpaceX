@@ -19,7 +19,15 @@ It needs no build step and no framework. The one dependency is Lit, 6 KB of it.
 </body>
 ```
 
+Open it through a server, such as `npx vite`. A browser doesn't load modules from a file you double-click.
+
 `class="qd"` gives the ground, the type and the size of one display px. Add `qd-desk` for a page people use with a mouse: everything is drawn at three quarters.
+
+Or start from a finished screen. `npx quietdark screen` lists eight, and this writes one as a whole page:
+
+```sh
+npx quietdark screen orbit > orbit.html
+```
 
 ## With a bundler
 

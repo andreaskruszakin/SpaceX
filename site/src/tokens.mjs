@@ -62,7 +62,7 @@ export const tokensPage = (tokens) => {
   return {
     heads,
     body: `<h1>Tokens</h1><p class="lead">Every value, what it is for and which photograph it was read from. Press a name to copy it.</p>
-<ul class="key"><li><b class="basis measured">Measured</b> read off a photograph</li><li><b class="basis inferred">Inferred</b> visible, but glare made it a judgement</li><li><b class="basis standard">Standard</b> from NASA-STD-3001</li><li><b class="basis ours">Ours</b> nothing shows it</li></ul>
+<ul class="key"><li><b class="basis measured">Measured</b> read off a photograph</li><li><b class="basis inferred">Inferred</b> visible, but glare made it a judgment</li><li><b class="basis standard">Standard</b> from NASA-STD-3001</li><li><b class="basis ours">Ours</b> nothing shows it</li></ul>
 ${heads.map(({ id, words }) => `<h2 id="${id}">${words}</h2><p>${INTRO[id]}</p>${id === 'color' ? colors.map(([name, keys]) => `<h3>${name}</h3><ul class="swatches">${keys.map(swatch).join('')}</ul>`).join('') : rows(id)}`).join('')}`,
   };
 };

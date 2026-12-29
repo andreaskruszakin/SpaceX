@@ -56,7 +56,10 @@ Or start from a whole screen. Eight come with it:
 
 ```sh
 npx quietdark screen orbit > orbit.html
+npx vite
 ```
+
+Vite prints a link. Add `/orbit.html` to it. Any server will do, but a browser doesn't load modules from a file you double-click.
 
 ## Give it to your agent
 
@@ -102,7 +105,7 @@ A yellow ring is where a part sits in the photograph. The white dot in it is whe
 
 The Forward View scores worst because its photograph was taken from the side, and nothing published shows it flat.
 
-SpaceX has never published this design, so there is no original to copy from. Every value here was read from thirteen pictures and two NASA videos, or taken from what SpaceX's engineers wrote in public. Of the 58 tokens, 31 were measured, 21 are judgements because glare or blur hid the number, 4 come from a NASA standard and 2 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
+SpaceX has never published this design, so there is no original to copy from. Every value here was read from thirteen pictures and two NASA videos, or taken from what SpaceX's engineers wrote in public. Of the 58 tokens, 31 were measured, 21 are judgments because glare or blur hid the number, 4 come from a NASA standard and 2 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
 
 ## What is in it
 
@@ -116,7 +119,7 @@ SpaceX's Asher Dunn [called the idea "quiet-dark"](https://web.archive.org/web/2
 
 ### Commands that take two presses
 
-A button on the glass arms a command. A key on the panel sends it. One waits at a time, for 30 seconds, and there is no "Are you sure?" to press without reading. `qd-button`, `qd-key` and `qd-bar` do this together with no code from you.
+A button on the glass arms a command. A key on the panel sends it. One waits at a time, for 30 seconds, and there is no "Are you sure?" to press without reading. `qd-button`, `qd-key` and `qd-bar` arrange this between them. You listen for `execute` and send the command.
 
 ![A procedure for a suit leak check, with its steps, their checks and the button that starts it](docs/images/procedure.webp)
 
@@ -142,6 +145,14 @@ The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/T
 
 <!-- bench/report.mjs writes everything between these two lines -->
 <!-- bench -->
+| | Drawn after | Downloaded | Files | Typeface |
+| --- | --- | --- | --- | --- |
+| **Quiet Dark** 0.1.0 | 1.2 s | 90 KB | 5 | Lato and Barlow, its own files |
+| Web Awesome 3.16.0 | 1.9 s | 49 KB | 5 | the ones on the device |
+| Porsche Design System 4.12.0 | 3.8 s | 124 KB | 13 | Porsche Next, from Porsche |
+| Astro UXDS 8.0.1 | 4.2 s | 125 KB | 12 | Roboto, from Google |
+
+The middle of 9 rounds, in turns, in Chromium 161 on AMD Ryzen 5 5600X, 12 threads, Linux. Web Awesome is lighter: it sends no typeface.
 <!-- /bench -->
 
 ![Seconds until the page is drawn and kilobytes downloaded, for four design systems](assets/weight.svg)
@@ -175,7 +186,7 @@ flowchart LR
   ELEMENTS --> FIT
 ```
 
-An element is described once, in its source. Its page, the types, the checker and the agent's tools are written from that, and the build stops when a page and the source disagree. This way of working comes from the [Porsche Design System](https://github.com/porsche-design-system/porsche-design-system), which is the base for how the repo is organised. None of its looks, fonts or icons are here.
+An element is described once, in its source. Its page, the types, the checker and the agent's tools are written from that, and the build stops when a page and the source disagree. This way of working comes from the [Porsche Design System](https://github.com/porsche-design-system/porsche-design-system), which is the base for how the repo is organized. None of its looks, fonts or icons are here.
 
 | Folder | What it holds |
 | --- | --- |

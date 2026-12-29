@@ -47,6 +47,19 @@ A lighter ground for rows that belong together. A row joins a condition to its a
 </qd-panel>
 ```
 
+### Something other than rows
+
+A row brings its own space. Anything else starts right under the line, so give it room of its own.
+
+```html
+<qd-panel heading="Tank 3">
+  <div style="display: grid; gap: calc(var(--qd-space-inset) * var(--qd-u)); padding-top: calc(var(--qd-space-panel) * var(--qd-u))">
+    <qd-level label="Level" value="18" caution-low="30" warning-low="15"></qd-level>
+    <qd-level label="Reserve" value="64"></qd-level>
+  </div>
+</qd-panel>
+```
+
 ## Right and wrong
 
 ```html right

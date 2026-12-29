@@ -24,9 +24,9 @@ for (const file of ['react.tsx', 'vue.ts']) {
     const state = async () => JSON.parse((await page.locator('output').textContent()) ?? '{}');
     await expect.poll(state).toEqual({ trim: 0, sent: 0, screen: 'orbit' });
 
-    const up = page.locator('qd-stepper button').last();
-    for (let press = 0; press < 3; press++) await up.click();
-    await expect(up, 'stops at max').toBeDisabled();
+    // With keys, because a slow click counts as a hold and goes further. pointer.spec.ts has the clicks.
+    for (let press = 0; press < 3; press++) await page.getByRole('spinbutton').press('ArrowUp');
+    await expect(page.locator('qd-stepper button').last(), 'stops at max').toBeDisabled();
     expect((await state()).trim).toBe(3);
     expect(await page.evaluate(() => (document.querySelector('qd-gauge') as unknown as { value: number }).value)).toBeCloseTo(15);
     expect(await page.evaluate(() => (document.querySelector('qd-gauge') as unknown as { warningLow: number }).warningLow)).toBe(12);

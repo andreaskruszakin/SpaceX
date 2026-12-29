@@ -9,7 +9,7 @@ Each token carries the same information in a form a program can read: `quietdark
 | Basis | Means | Tokens |
 | --- | --- | --- |
 | `measured` | Read off a photograph, with a number behind it | 31 |
-| `inferred` | Visible in a photograph, but glare, blur or exposure made the number a judgement | 21 |
+| `inferred` | Visible in a photograph, but glare, blur or exposure made the number a judgment | 21 |
 | `standard` | From NASA-STD-3001 Volume 2 | 4 |
 | `ours` | Chosen here, because nothing shows it | 2 |
 

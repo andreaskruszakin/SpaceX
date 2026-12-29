@@ -7,14 +7,14 @@ const END = '<!-- /quietdark -->';
 const SECTION = `${START}
 ## Quiet Dark
 
-Flight display screens in this project are built from \`qd-\` elements (the \`quietdark\` package).
+Screens in this project are built from \`qd-\` elements (the \`quietdark\` package), whether they show a spacecraft or a water plant.
 
 - Before a new screen run \`npx quietdark rules\`, and start from \`npx quietdark screen <name>\` when one is close.
 - Pick an element with \`npx quietdark components\`, then read \`npx quietdark component <tag>\` before writing it. Attributes take only the values listed there.
 - After every change run \`npx quietdark check <files>\` and fix what it prints.
 - Colors are \`var(--qd-color-*)\`. Lengths are \`calc(var(--qd-space-*) * var(--qd-u))\`. Never a hex or a bare px.
 - Color means something is happening. A value that is fine is white.
-- What reaches the craft is \`<qd-button kind="command">\`, and \`<qd-key action="execute">\` sends it.
+- Anything that changes the real world is a \`<qd-button kind="command">\`, answered by a \`<qd-key action="execute">\`. The button then emits \`execute\`, and your listener does the sending.
 ${END}`;
 
 /** The servers file, or a sentence about why it can't be read. Nothing is written over a file that has a mistake in it. */
