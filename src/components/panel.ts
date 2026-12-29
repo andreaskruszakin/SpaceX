@@ -1,10 +1,10 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, QdElement, type, u } from '../base.ts';
+import { c, define, QdElement, type Status, type, u } from '../base.ts';
 import { line, space } from '../tokens/index.ts';
 import './icon.ts';
 
-/** The kinds a panel's heading can announce, with a glyph and a colour for each. */
+/** The kinds a panel's heading can announce, with a glyph and a color for each. */
 export const PANEL_KINDS = { interrupt: 'caution', preparation: 'rate', emergency: 'warning' } as const;
 export type PanelKind = keyof typeof PANEL_KINDS;
 
@@ -58,9 +58,12 @@ export class QdPanel extends QdElement {
    */
   @property({ reflect: true }) kind?: PanelKind;
 
+  /** Overrides the color of `kind`. The interrupt conditions are yellow in a coast and red right before a burn. */
+  @property({ reflect: true }) status?: Status;
+
   protected override render() {
     return html`${this.heading
-        ? html`<header>${this.kind ? html`<qd-icon name=${this.kind} status=${PANEL_KINDS[this.kind]}></qd-icon>` : nothing}<h3>${this.heading}</h3></header>`
+        ? html`<header>${this.kind ? html`<qd-icon name=${this.kind} status=${this.status ?? PANEL_KINDS[this.kind]}></qd-icon>` : nothing}<h3>${this.heading}</h3></header>`
         : nothing}<slot></slot>`;
   }
 }

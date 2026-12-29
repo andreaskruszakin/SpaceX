@@ -1,0 +1,50 @@
+---
+title: Stepper
+group: Controls
+order: 3
+elements: qd-stepper
+related: options, tray, seat
+---
+
+A level with a minus and a plus under it. The number moves one step per press and keeps moving while the finger stays down.
+
+## Use it for
+
+- A level someone sets by ear or by eye: volume, brightness, a trim in dB.
+
+## Use something else when
+
+- There are two to six fixed levels. Use `qd-options`.
+- Someone only reads it. Set `readonly`, or use `qd-readout`.
+
+## Examples
+
+### A radio with a transmit button, and a plain level
+
+```html
+<qd-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit transmitting></qd-stepper>
+<qd-stepper label="Alerts" value="50" step="5"></qd-stepper>
+<qd-stepper label="Main" value="100" readonly></qd-stepper>
+```
+
+## Right and wrong
+
+```html right
+<qd-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></qd-stepper>
+```
+
+`signed` shows +9dB, for a value around a middle.
+
+```html wrong
+<input type="range" min="-30" max="12" value="9">
+```
+
+A slider needs a finger that can stop on the spot. A pressurized glove can't.
+
+## Accessibility
+
+A `spinbutton`. Arrow keys move one step, Page Up and Page Down move ten, Home and End go to the limits. The two buttons are left out of the tab order because the number does the same job.
+
+## Where it comes from
+
+`discovery5` and `discovery15`: 72 px numbers over 60 px buttons. Holding to repeat is ours.

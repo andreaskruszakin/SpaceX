@@ -1,6 +1,6 @@
 import { css, html, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, type, u } from '../base.ts';
+import { c, define, m, QdElement, QdPicker, type, u } from '../base.ts';
 
 /** Our own drawing of a reclined crew seat from above. Nothing here was traced. */
 const SEAT = svg`
@@ -121,13 +121,13 @@ export class QdSeat extends QdElement {
   /** Who sits there. */
   @property() occupant = '';
 
-  /** What to pass on when this one is picked. */
+  /** What the set's `value` becomes when this one is picked. */
   @property() value = '';
 
   /** `seat` for a person, `speakers` for the whole cabin. */
   @property({ reflect: true }) kind: 'seat' | 'speakers' = 'seat';
 
-  /** The controls are about this one. */
+  /** Written by the set. */
   @property({ type: Boolean, reflect: true }) selected = false;
 
   protected override render() {
@@ -142,8 +142,44 @@ export class QdSeat extends QdElement {
 
 define('qd-seat', QdSeat);
 
+/**
+ * The places in the cabin side by side, in the order they stand in the craft. One is picked, and the controls under it
+ * are about that one.
+ *
+ * @element qd-seats
+ * @slot - `qd-seat` elements, five at most.
+ * @fires {CustomEvent<{ value: string }>} update - Emitted when someone picks another place. Cancel it to keep the current one.
+ */
+export class QdSeats extends QdPicker {
+  static override styles = [
+    ...QdElement.styles,
+    css`
+      :host {
+        display: block;
+      }
+      div {
+        display: flex;
+        justify-content: center;
+        gap: ${u(64)};
+      }
+    `,
+  ];
+
+  protected readonly item = 'qd-seat';
+
+  /** Names the set for a screen reader. */
+  @property() label = 'Places';
+
+  protected override render() {
+    return html`<div role="group" aria-label=${this.label}><slot @slotchange=${this.sync}></slot></div>`;
+  }
+}
+
+define('qd-seats', QdSeats);
+
 declare global {
   interface HTMLElementTagNameMap {
     'qd-seat': QdSeat;
+    'qd-seats': QdSeats;
   }
 }

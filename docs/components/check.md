@@ -1,0 +1,50 @@
+---
+title: Check
+group: Procedures
+order: 2
+elements: qd-check
+related: step, panel
+---
+
+One value to verify: what it is, what it should be, what it is now, and a dot that fills when the two agree.
+
+## Use it for
+
+- A condition inside a step that the craft can read by itself.
+
+## Use something else when
+
+- A person has to judge it. Write it as a `qd-step`.
+- Nothing is expected of the value. Use `qd-readout`.
+
+## Examples
+
+### Waiting, then met
+
+```html
+<qd-check label="Entry enabled" expected="True" value="False"></qd-check>
+<qd-check label="Entry enabled" expected="True" value="True" met></qd-check>
+<qd-check label="Seat 1 delta pressure" value="0.02" unit="psid"></qd-check>
+```
+
+## Right and wrong
+
+```html right
+<qd-check label="Entry enabled" expected="True" value="False"></qd-check>
+```
+
+A value that isn't there yet stays white. It is early, and early isn't wrong.
+
+```html wrong
+<qd-check label="Entry enabled" expected="True" value="False" status="warning"></qd-check>
+```
+
+A check has no `status`. When a value stays wrong past its time, raise a `qd-alert`.
+
+## Accessibility
+
+A group named by its label. It reads "expected True, now False, not met".
+
+## Where it comes from
+
+`discovery7`: the row for ENTRY ENABLED, with the label at x = 175, the expected value at 435, the live one at 590 and the dot at 783.

@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
+import { c, caps, define, m, QdElement, statusTones, type, u } from '../base.ts';
 import { clock } from '../flight/format.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line } from '../tokens/index.ts';
@@ -129,7 +129,7 @@ export class QdAlert extends QdElement {
   ];
 
   /** How bad it is. `warning` means act now, `caution` means look soon, `rate` is advice. */
-  @property({ reflect: true }) status: Status = 'caution';
+  @property({ reflect: true }) status: 'warning' | 'caution' | 'rate' = 'caution';
 
   /** Since when, already formatted. */
   @property() time = '';

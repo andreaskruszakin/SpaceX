@@ -1,0 +1,39 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const START = '<!-- quietdark -->';
+const END = '<!-- /quietdark -->';
+
+const SECTION = `${START}
+## Quiet Dark
+
+Flight display screens in this project are built from \`qd-\` elements (the \`quietdark\` package).
+
+- Pick an element with \`npx quietdark components\`, then read \`npx quietdark component <tag>\` before writing it. Attributes take only the values listed there.
+- After every change run \`npx quietdark check <files>\` and fix what it prints.
+- Colors are \`var(--qd-color-*)\`. Lengths are \`calc(var(--qd-space-*) * var(--qd-u))\`. Never a hex or a bare px.
+- Color means something is happening. A value that is fine is white.
+- What reaches the craft is \`<qd-button kind="command">\`, and \`<qd-key action="execute">\` sends it.
+${END}`;
+
+/** Tells the agents in a project about the package: a section in AGENTS.md and a server in .mcp.json. Safe to run twice. */
+export const init = (folder: string): string[] => {
+  const done: string[] = [];
+  const guide = join(folder, 'AGENTS.md');
+  const before = existsSync(guide) ? readFileSync(guide, 'utf8') : '';
+  const from = before.indexOf(START);
+  const after = from >= 0 ? before.slice(0, from) + SECTION + before.slice(before.indexOf(END) + END.length) : `${before.trimEnd()}${before.trim() ? '\n\n' : ''}${SECTION}\n`;
+  if (after !== before) {
+    writeFileSync(guide, after);
+    done.push(`${before ? 'Updated' : 'Made'} AGENTS.md`);
+  }
+
+  const servers = join(folder, '.mcp.json');
+  const config = (existsSync(servers) ? JSON.parse(readFileSync(servers, 'utf8')) : {}) as { mcpServers?: Record<string, unknown> };
+  if (!config.mcpServers?.quietdark) {
+    config.mcpServers = { ...config.mcpServers, quietdark: { command: 'npx', args: ['quietdark', 'mcp'] } };
+    writeFileSync(servers, `${JSON.stringify(config, null, 2)}\n`);
+    done.push('Added the quietdark server to .mcp.json');
+  }
+  return done;
+};

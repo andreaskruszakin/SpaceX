@@ -36,6 +36,6 @@ const tight = {
 };
 await build({ entryPoints: [`${dist}index.js`], outfile: `${dist}quietdark.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', legalComments: 'none', plugins: [tight], logLevel: 'warning' });
 
-if (!quick && existsSync(`${root}scripts/meta.mjs`)) await (await import('./meta.mjs')).writeMeta({ root, dist, parts });
+if (!quick) await (await import('./meta.mjs')).writeMeta({ root, dist, parts });
 if (existsSync(`${dist}cli/index.js`)) execFileSync('chmod', ['+x', `${dist}cli/index.js`]);
 console.log('dist/ is ready');

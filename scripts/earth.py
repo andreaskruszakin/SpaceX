@@ -17,4 +17,11 @@ water = np.clip((b - r - 0.03) / 0.05, 0, 1) * (light < 0.55)
 land = 1 - np.asarray(Image.fromarray((water * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(0.6))).astype(float) / 255
 shade = 0.42 + 0.58 * np.clip((light - 0.08) / 0.62, 0, 1) ** 0.62
 out = np.clip(land * shade, 0, 1)
+# The north pole is sea ice, which the displays draw as water. Greenland, the last land, ends at 83.7 degrees north,
+# and everything outside 95 to 10 degrees west ends at 82.
+row = lambda latitude: round((90 - latitude) / 180 * 1024)
+column = lambda longitude: round((longitude + 180) / 360 * 2048)
+out[: row(83.8)] = 0
+out[: row(82), : column(-95)] = 0
+out[: row(82), column(-10) :] = 0
 Image.fromarray((out * 255).astype("uint8")).save(target, quality=58, method=6)

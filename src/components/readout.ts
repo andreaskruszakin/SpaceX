@@ -90,7 +90,7 @@ export class QdReadout extends QdElement {
   protected override render() {
     return html`${this.label ? html`<span class="label">${this.label}</span>` : nothing}
       <span class="value"
-        ><slot>${this.value}</slot>${this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}${this.stale ? html`<span class="sr">, not updating</span>` : nothing}</span
+        ><slot>${this.value}</slot>${this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}${['caution', 'degraded', 'warning'].includes(this.status) ? html`<span class="sr">, ${this.status}</span>` : nothing}${this.stale ? html`<span class="sr">, not updating</span>` : nothing}</span
       >`;
   }
 }

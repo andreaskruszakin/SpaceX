@@ -1,8 +1,28 @@
+# dependencies
 node_modules/
+
+# builds and caches
 dist/
 site/out/
 .bonker/
 test-results/
+coverage/
 *.tgz
+*.tsbuildinfo
+
+# secrets. Never commit these; put a .env.example beside them instead.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# machine noise
 .DS_Store
 favicon.png
+npm-debug.log*
+.pnpm-debug.log*
+
+# python
+__pycache__/
+.venv/

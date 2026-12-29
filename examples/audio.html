@@ -2,13 +2,13 @@
 <qd-display label="Audio settings">
   <div class="audio">
     <h1>Audio settings</h1>
-    <div class="places">
+    <qd-seats class="places" label="Audio for" value="2">
       <qd-seat value="1" label="Seat 1"></qd-seat>
-      <qd-seat value="2" label="Seat 2" occupant="Commander" selected></qd-seat>
+      <qd-seat value="2" label="Seat 2" occupant="Commander"></qd-seat>
       <qd-seat value="cabin" label="Cabin" kind="speakers"></qd-seat>
       <qd-seat value="3" label="Seat 3" occupant="Pilot"></qd-seat>
       <qd-seat value="4" label="Seat 4"></qd-seat>
-    </div>
+    </qd-seats>
     <qd-tray heading="Seat 2 audio" roomy>
       <qd-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit transmitting></qd-stepper>
       <qd-stepper label="ISS" value="0" min="-30" max="12" unit="dB" signed can-transmit></qd-stepper>
@@ -28,6 +28,6 @@
 <style>
   .audio { position: relative; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: calc(16 * var(--qd-u)); height: 100%; }
   .audio h1 { position: absolute; top: calc(62 * var(--qd-u)); margin: 0; font: 700 calc(24 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
-  .audio .places { display: flex; gap: calc(64 * var(--qd-u)); margin-top: calc(90 * var(--qd-u)); }
+  .audio .places { margin-top: calc(90 * var(--qd-u)); }
   .audio .level { display: grid; justify-items: center; gap: calc(8 * var(--qd-u)); }
 </style>

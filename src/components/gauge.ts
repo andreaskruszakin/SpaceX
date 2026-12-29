@@ -98,6 +98,7 @@ export class QdGauge extends QdElement {
   /** Names the number. */
   @property() label = '';
 
+  /** The number now. */
   @property({ type: Number }) value = 0;
 
   /** The value at the start of the arc. */

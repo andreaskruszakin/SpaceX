@@ -82,6 +82,7 @@ export class QdStepper extends QdElement {
   /** Names the level. */
   @property() label = '';
 
+  /** The level now. */
   @property({ type: Number }) value = 0;
 
   /** The lowest value. Minus switches off there. */

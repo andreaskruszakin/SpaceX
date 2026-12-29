@@ -34,6 +34,12 @@ export const icons = {
   menu: f('M7 8.6H25V11.6H7ZM7 14.5H25V17.5H7ZM7 20.4H25V23.4H7Z'),
   back: f('M14.8 7.2L17 9.4L12 14.4H25.6V17.6H12L17 22.6L14.8 24.8L6 16Z'),
   forward: f('M17.2 7.2L15 9.4L20 14.4H6.4V17.6H20L15 22.6L17.2 24.8L26 16Z'),
+  up: f('M16 11.6L21 18.6H11Z'),
+  down: f('M16 20.4L11 13.4H21Z'),
+  left: f('M11.6 16L18.6 11V21Z'),
+  right: f('M20.4 16L13.4 21V11Z'),
+  /** Four arrowheads that point at the middle. */
+  center: f('M15 15H7.6L10 12.6L6.4 9L9 6.4L12.6 10L15 7.6ZM17 15V7.6L19.4 10L23 6.4L25.6 9L22 12.6L24.4 15ZM15 17V24.4L12.6 22L9 25.6L6.4 23L10 19.4L7.6 17ZM17 17H24.4L22 19.4L25.6 23L23 25.6L19.4 22L17 24.4Z'),
   minus: f('M8 14.6H24V17.4H8Z'),
   plus: f('M14.6 8H17.4V14.6H24V17.4H17.4V24H14.6V17.4H8V14.6H14.6Z'),
   command: [10.4, 21.6].flatMap((y) => [10.4, 21.6].map((x) => f(`M${x - 3.4} ${y - 3.4}H${x + 3.4}V${y + 3.4}H${x - 3.4}Z`))).join('') + dot(16, 16, 1.4),
