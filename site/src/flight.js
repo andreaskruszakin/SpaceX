@@ -1,0 +1,205 @@
+// A small flight for the screens on the site: a coast in orbit, a slew when someone sends one, and a suit leak check.
+import { fixed } from '../../dist/flight/index.js';
+
+const EARTH = 6371;
+const GRAVITY = 398600.4;
+const PERIGEE = EARTH + 379.4;
+const APOGEE = EARTH + 416.2;
+const HALF = (PERIGEE + APOGEE) / 2;
+const ECCENTRICITY = (APOGEE - PERIGEE) / (APOGEE + PERIGEE);
+const PER_SECOND = 360 / (2 * Math.PI * Math.sqrt(HALF ** 3 / GRAVITY));
+
+/** A coast to start from, with the numbers of the photograph. */
+const flight = {
+  at: 0,
+  attitude: { pitch: 5.9, yaw: -48, roll: 4.3 },
+  aim: { pitch: 4.9, yaw: -40, roll: 3.7 },
+  rate: { pitch: -7.6, yaw: 123.4, roll: -6.2 },
+  push: { pitch: 0, yaw: 0, roll: 0 },
+  target: { yaw: -35.8, pitch: 4.2 },
+  mode: 'Align for Burn',
+  state: 'Deorbit Burn Slew',
+};
+const AXES = ['pitch', 'yaw', 'roll'];
+const FASTEST = { pitch: 150, yaw: 240, roll: 90 };
+const turn = (from, to) => ((((to - from) % 360) + 540) % 360) - 180;
+
+/** Far field pointing turns towards the sun, and the next one turns back, so it can be sent again. */
+const AIMS = [
+  { pitch: -14, yaw: 12, roll: 0, state: 'Far Field Pointing', mode: 'Sun + GEO' },
+  { pitch: 4.9, yaw: -40, roll: 3.7, state: 'Deorbit Burn Slew', mode: 'Align for Burn' },
+];
+let next = 0;
+const point = () => {
+  const { state, mode, ...aim } = AIMS[next];
+  next = (next + 1) % AIMS.length;
+  Object.assign(flight, { aim, state, mode });
+};
+
+const steer = (dt) => {
+  for (const axis of AXES) {
+    const error = turn(flight.attitude[axis], flight.aim[axis]);
+    // Thrusters are on or off, so inside a tenth of a degree the craft drifts and nothing fires.
+    const quiet = Math.abs(error) < 0.4 && Math.abs(flight.rate[axis]) < 5;
+    const wanted = Math.max(-FASTEST[axis], Math.min(FASTEST[axis], error * 26));
+    const change = quiet ? 0 : Math.max(-95 * dt, Math.min(95 * dt, wanted - flight.rate[axis]));
+    flight.push[axis] = Math.abs(change) > 0.6 * dt ? Math.sign(change) : 0;
+    flight.rate[axis] += change;
+    if (quiet) flight.rate[axis] += (Math.sin(flight.at * 0.21 + AXES.indexOf(axis) * 2) * 2.2 + error * 3 - flight.rate[axis]) * Math.min(1, dt);
+    flight.attitude[axis] += (flight.rate[axis] / 60) * dt;
+  }
+};
+
+const FIRING = { pitch: { 1: 'f1 a1 c1', '-1': 'f3 a3 c3' }, yaw: { 1: 'f2 b1 b2', '-1': 'f4 d1 d2' }, roll: { 1: 'a2 b3 c2 d3', '-1': 'a3 b1 c3 d1' } };
+
+const two = (n) => String(n).padStart(2, '0');
+const started = new WeakMap();
+
+/** Writes the state of the flight into one screen. */
+const show = (display) => {
+  const find = (selector) => display.querySelector(selector);
+  if (!started.has(display)) {
+    const [, day = '79', h = '14', m = '0', s = '0'] = find('[slot=clock]')?.textContent.match(/(\d+)\/(\d+):(\d+):(\d+)Z/) ?? [];
+    started.set(display, { day, clock: Number(h) * 3600 + Number(m) * 60 + Number(s), at: flight.at, phase: find('qd-status[slot=status]')?.seconds, splash: find('qd-strip qd-clock')?.seconds, along: find('qd-globe')?.along });
+  }
+  const begin = started.get(display);
+  const passed = flight.at - begin.at;
+  const seconds = Math.floor(begin.clock + passed);
+  const clock = find('[slot=clock]');
+  if (clock) clock.textContent = `${begin.day}/${two(Math.floor(seconds / 3600) % 24)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}Z`;
+
+  const view = find('qd-forward-view');
+  if (view) {
+    const { attitude, aim, rate, push, target } = flight;
+    const error = Object.fromEntries(AXES.map((axis) => [axis, turn(attitude[axis], aim[axis])]));
+    Object.assign(view, { ...attitude, pitchError: error.pitch, yawError: error.yaw, rollError: error.roll, pitchRate: rate.pitch, yawRate: rate.yaw, rollRate: rate.roll, targetRight: turn(attitude.yaw, target.yaw), targetUp: target.pitch - attitude.pitch });
+    const ball = find('qd-attitude-ball');
+    if (ball) Object.assign(ball, { ...attitude, pitchError: error.pitch, yawError: error.yaw });
+    const thrusters = find('qd-thrusters');
+    if (thrusters) thrusters.firing = AXES.flatMap((axis) => FIRING[axis][push[axis]] ?? []).join(' ');
+    const state = find('[slot=state]');
+    if (state) state.value = flight.state;
+    const mode = find('qd-readout[slot=mode]');
+    if (mode) mode.value = flight.mode;
+  }
+
+  const globe = find('qd-globe');
+  if (globe) {
+    globe.along = begin.along + passed * PER_SECOND;
+    const anomaly = ((begin.along + 122 + passed * PER_SECOND) * Math.PI) / 180;
+    const radius = (HALF * (1 - ECCENTRICITY ** 2)) / (1 + ECCENTRICITY * Math.cos(anomaly));
+    const readouts = Object.fromEntries([...display.querySelectorAll('qd-strip qd-readout')].map((item) => [item.label, item]));
+    if (readouts.Altitude) readouts.Altitude.value = fixed(radius - EARTH, 1);
+    if (readouts['Inertial velocity']) readouts['Inertial velocity'].value = fixed(Math.sqrt(GRAVITY * (2 / radius - 1 / HALF)), 2);
+  }
+  const splash = find('qd-strip qd-clock');
+  if (splash && begin.splash) splash.seconds = Math.round(begin.splash + passed);
+  const status = find('qd-status[slot=status]');
+  if (status && begin.phase) {
+    const left = Math.max(0, Math.round(begin.phase - passed));
+    status.seconds = left;
+    const phase = find('qd-phase[state=running]');
+    if (phase?.seconds !== undefined) phase.seconds = left;
+  }
+  for (const pass of display.querySelectorAll('qd-pass')) {
+    if (!started.has(pass)) started.set(pass, { seconds: pass.seconds, whole: pass.seconds / (pass.left || 1), at: flight.at });
+    const { seconds: full, whole, at } = started.get(pass);
+    const left = full - (flight.at - at);
+    pass.seconds = Math.max(0, Math.round(left > 0 ? left : (left % whole) + whole));
+    pass.left = pass.seconds / whole;
+  }
+};
+
+/** The leak check on the procedure screen. Four minutes in the craft, 24 seconds here. */
+const LENGTH = 24;
+const checks = new Map();
+const leakCheck = (display, dt) => {
+  const run = checks.get(display);
+  if (!run) return;
+  run.left = Math.max(0, run.left - dt);
+  const items = [...display.querySelectorAll('qd-check')];
+  items[0].value = String(Math.ceil((run.left / LENGTH) * 240));
+  items[0].met = run.left === 0;
+  items.filter((item) => item.unit === 'psid').forEach((item, i) => (item.value = fixed(Math.max(0, 0.02 + 0.06 * Math.sin(run.left * 0.9 + i * 1.7) * (run.left / LENGTH)), 2)));
+  items.filter((item) => item.label.endsWith('suit status')).forEach((item, i) => {
+    item.met = run.left < 9 - i * 2;
+    item.value = item.met ? 'Nominal' : 'Checking';
+  });
+  if (run.left === 0) {
+    checks.delete(display);
+    const dialog = display.querySelector('qd-dialog');
+    if (dialog) dialog.open = true;
+  }
+};
+
+const live = new Set();
+const seen = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => (isIntersecting ? live.add(target) : live.delete(target))));
+
+/** Connects a screen to the flight. It stops when the screen leaves the window. */
+export const fly = (display) => {
+  seen.observe(display);
+  display.addEventListener('execute', ({ target }) => {
+    const words = target.textContent.trim().toLowerCase();
+    if (words.startsWith('far field')) point();
+    if (words.startsWith('initiate')) checks.set(display, { left: LENGTH });
+    if (words.startsWith('halt')) checks.delete(display);
+  });
+  display.addEventListener('click', ({ target }) => {
+    if (target.closest?.('[data-timeline]')) {
+      const timeline = display.querySelector('qd-timeline');
+      timeline.expanded = !timeline.expanded;
+    }
+    if (target.closest?.('qd-dialog [slot=actions]')) display.querySelector('qd-dialog').open = false;
+    const timer = target.closest?.('.timer');
+    if (timer && target.closest('qd-button')) stopwatch(timer, target.textContent.trim());
+  });
+  display.addEventListener('update', ({ target, detail }) => {
+    if (target.localName === 'qd-seats') {
+      const seat = target.querySelector(`[value="${detail.value}"]`);
+      display.querySelector('qd-tray').heading = `${seat.label} audio`;
+    }
+    if (target.localName === 'qd-options' && target.label === 'Cabin') display.querySelector('.room')?.style.setProperty('opacity', { high: 1, medium: 0.7, low: 0.42, off: 0.14 }[detail.value]);
+  });
+};
+export const land = (display) => {
+  seen.unobserve(display);
+  live.delete(display);
+  checks.delete(display);
+};
+export const pointFar = point;
+
+const watches = new Map();
+const stopwatch = (timer, words) => {
+  const watch = watches.get(timer) ?? { seconds: 0, on: false };
+  if (words === 'Reset') watch.seconds = 0;
+  else watch.on = !watch.on;
+  watches.set(timer, watch);
+  timer.querySelector('qd-readout').value = String(Math.floor(watch.seconds));
+  const button = timer.querySelectorAll('qd-button')[1];
+  button.textContent = watch.on ? 'Stop' : 'Start';
+};
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let last;
+const frame = (now) => {
+  const gap = last === undefined ? 0 : (now - last) / 1000;
+  // Under reduced motion the numbers change once a second and nothing glides.
+  if (last === undefined || gap >= (still.matches ? 1 : 1 / 32)) {
+    last = now;
+    let dt = Math.min(gap, 1.5);
+    flight.at += dt;
+    for (; dt > 0; dt -= 0.05) steer(Math.min(dt, 0.05));
+    for (const display of live) {
+      if (display.asleep) continue;
+      show(display);
+      leakCheck(display, Math.min(gap, 1.5));
+    }
+    for (const [timer, watch] of watches) {
+      if (!watch.on) continue;
+      watch.seconds += Math.min(gap, 1.5);
+      timer.querySelector('qd-readout').value = String(Math.floor(watch.seconds));
+    }
+  }
+  requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);

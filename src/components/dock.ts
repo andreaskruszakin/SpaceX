@@ -44,7 +44,7 @@ export class QdDock extends QdPicker {
 define('qd-dock', QdDock);
 
 /**
- * One place in a dock. Its glyph takes the colour of the worst thing happening there.
+ * One place in a dock. Its glyph takes the color of the worst thing happening there.
  *
  * @element qd-dock-item
  */

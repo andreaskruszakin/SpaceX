@@ -81,7 +81,7 @@ export class QdReadout extends QdElement {
   /** Which edge the label and the value share. */
   @property({ reflect: true }) align: 'start' | 'center' | 'end' = 'start';
 
-  /** Colours the value. Leave it off while the value is fine: a quiet screen is a healthy one. */
+  /** Colors the value. Leave it off while the value is fine: a quiet screen is a healthy one. */
   @property({ reflect: true }) status: Status = 'neutral';
 
   /** The number stopped updating. It dims and says so. */

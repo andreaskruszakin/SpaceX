@@ -5,7 +5,7 @@ import { c, define, QdElement, type Status, u } from '../base.ts';
 import { type IconName, icons } from '../icons/icons.ts';
 
 /**
- * One glyph from the set, in the colour of the text around it.
+ * One glyph from the set, in the color of the text around it.
  *
  * @element qd-icon
  * @cssprop [--qd-icon-size=32 display px] - Width and height.

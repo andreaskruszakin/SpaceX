@@ -16,7 +16,7 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 | `--qd-color-bar` | `#141d44` | The bar along the bottom and the phase rail. | inferred | discovery7, #23365d in the bar and #27355f in the rail before glare |
 | `--qd-color-surface` | `#1c2858` | A panel of procedures, a tray of tabs, anything that groups rows. | inferred | discovery7, #344a6e before glare |
 | `--qd-color-field` | `#25346c` | The outer area of the Forward View, lighter than the ring it surrounds. | inferred | discovery9, the four quadrants outside the ring |
-| `--qd-color-raised` | `#4a639f` | The next state in the bar and a caution note. The lightest fill that still carries white text. | inferred | discovery1, the caution note; discovery15, the next state |
+| `--qd-color-raised` | `#40578f` | The next state in the bar and a caution note. The lightest fill that still carries white text. | inferred | discovery1, the caution note; discovery15, the next state |
 | `--qd-color-text` | `#ffffff` | Values, actions and the line someone acts on. | measured | discovery7, clips to white in every frame |
 | `--qd-color-text-soft` | `#aebbe0` | Labels, units, conditions: whatever names a value. | inferred | discovery7, ACTIVE PHASE beside Deorbit Coast |
 | `--qd-color-text-faint` | `#8391be` | A choice that is off, a link that is down. Never the only copy of a fact. | inferred | discovery9, the station link while it has no signal |
@@ -94,7 +94,7 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 | Variable | Value | Use | Basis | Read from |
 | --- | --- | --- | --- | --- |
 | `--qd-motion-press` | `80ms` | A control answering a finger. | standard | NASA-STD-3001 V2 Table 10.2-1, 0.1 s for a press |
-| `--qd-motion-change` | `180ms` | A selection moving, a value changing colour. | ours | No footage shows it |
+| `--qd-motion-change` | `180ms` | A selection moving, a value changing color. | ours | No footage shows it |
 | `--qd-motion-enter` | `260ms` | A dialog, a guard or a rail opening. | standard | Table 10.2-1, 0.5 s for a popup, and this stays well inside it |
 | `--qd-motion-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` | Everything that moves. | ours | No footage shows it |
 | `--qd-motion-flash-slow` | `1250ms` | A caution that nobody has seen yet. 0.8 Hz, lit 70% of the time. | standard | NASA-STD-3001 V2 F.5.11 |

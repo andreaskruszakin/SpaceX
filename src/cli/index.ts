@@ -29,6 +29,12 @@ const files = (path: string): string[] => {
     .flatMap((entry) => (entry.isDirectory() ? files(join(path, entry.name)) : CHECKED.has(extname(entry.name)) ? [join(path, entry.name)] : []));
 };
 
+/** Short for a file in this project, whole for one outside it. */
+const name = (file: string) => {
+  const short = relative(process.cwd(), file);
+  return short.startsWith('..') ? file : short;
+};
+
 const fail = (message: string) => {
   console.error(message);
   process.exitCode = 1;
@@ -64,7 +70,7 @@ else if (command === 'tokens') {
       for (const file of list) {
         for (const { line, column, message } of check(readFileSync(file, 'utf8'), meta)) {
           count++;
-          console.log(`${relative(process.cwd(), file)}:${line}:${column}  ${message}`);
+          console.log(`${name(file)}:${line}:${column}  ${message}`);
         }
       }
       const read = `${list.length} ${list.length === 1 ? 'file' : 'files'}`;

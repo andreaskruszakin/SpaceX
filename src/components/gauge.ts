@@ -8,7 +8,7 @@ const START = -135;
 const SWEEP = 270;
 
 /**
- * A number on an arc that starts at the lower left. Give it limits and it colours itself: blue inside them, yellow at a
+ * A number on an arc that starts at the lower left. Give it limits and it colors itself: blue inside them, yellow at a
  * caution, red at a warning.
  *
  * @element qd-gauge
@@ -70,7 +70,16 @@ export class QdGauge extends QdElement {
         ${type('label')}
         ${caps}
         color: ${c('text-soft')};
-        max-width: ${u(150)};
+        /* A long name wraps upwards, so it stays inside the arc and the numbers of a row of gauges stay on one line. */
+        display: flex;
+        align-items: end;
+        height: 1lh;
+        max-width: ${u(116)};
+        text-wrap: balance;
+        line-height: 1.1;
+      }
+      :host([look='well']) .label {
+        max-width: ${u(170)};
       }
       .number {
         ${type('heading', 'regular', 1.1)}

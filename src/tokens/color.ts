@@ -1,7 +1,7 @@
 import type { TokenGroup } from './types.ts';
 
 /**
- * Colours, as sRGB. The photographs disagree on hue because the panels are LCDs seen from an angle, so
+ * Colors, as sRGB. The photographs disagree on hue because the panels are LCDs seen from an angle, so
  * relative steps come from the two frames taken head on (discovery6 and discovery7), corrected against the
  * bezel for black and the brightest text for white. docs/EVIDENCE.md has the method and the readings.
  */
@@ -12,7 +12,7 @@ export const color = {
   bar: { value: '#141d44', use: 'The bar along the bottom and the phase rail.', basis: 'inferred', evidence: 'discovery7, #23365d in the bar and #27355f in the rail before glare' },
   surface: { value: '#1c2858', use: 'A panel of procedures, a tray of tabs, anything that groups rows.', basis: 'inferred', evidence: 'discovery7, #344a6e before glare' },
   field: { value: '#25346c', use: 'The outer area of the Forward View, lighter than the ring it surrounds.', basis: 'inferred', evidence: 'discovery9, the four quadrants outside the ring' },
-  raised: { value: '#4a639f', use: 'The next state in the bar and a caution note. The lightest fill that still carries white text.', basis: 'inferred', evidence: 'discovery1, the caution note; discovery15, the next state' },
+  raised: { value: '#40578f', use: 'The next state in the bar and a caution note. The lightest fill that still carries white text.', basis: 'inferred', evidence: 'discovery1, the caution note; discovery15, the next state' },
 
   text: { value: '#ffffff', use: 'Values, actions and the line someone acts on.', basis: 'measured', evidence: 'discovery7, clips to white in every frame' },
   'text-soft': { value: '#aebbe0', use: 'Labels, units, conditions: whatever names a value.', basis: 'inferred', evidence: 'discovery7, ACTIVE PHASE beside Deorbit Coast' },

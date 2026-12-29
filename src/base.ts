@@ -19,7 +19,7 @@ if (typeof CSS !== 'undefined' && 'registerProperty' in CSS) {
 /** A length in display px: `u(size.body)` or `u(57)`. */
 export const u = (n: number | Token): CSSResult => unsafeCSS(`calc(${typeof n === 'number' ? n : n.value} * var(--qd-u, 1px))`);
 
-/** A colour as its CSS variable, with the token's own value behind it for a page that never loaded quietdark.css. */
+/** A color as its CSS variable, with the token's own value behind it for a page that never loaded quietdark.css. */
 export const c = (name: keyof typeof color): CSSResult => unsafeCSS(`var(--qd-color-${name}, ${color[name].value})`);
 
 /** A duration or curve as its CSS variable. */

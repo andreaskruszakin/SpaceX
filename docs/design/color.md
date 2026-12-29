@@ -61,4 +61,4 @@ The one thing on is filled white with dark words: a light level, an open microph
 
 ## Contrast
 
-NASA-STD-3001 Volume 2, F.5.10 asks for 6:1 or more, and prefers 10:1. `text`, `text-soft`, `rate`, `nominal`, `caution`, `degraded` and `warning-text` all meet 6:1 on `canvas`, `well`, `bar` and `surface`. `warning` is for lines and glyphs, where 3:1 is enough, and it measures 4.3:1 or more. On `raised` only white is allowed, at 5.9:1. `tests/tokens.test.ts` measures every pair and fails when one drops.
+NASA-STD-3001 Volume 2, F.5.10 asks for 6:1 or more, and prefers 10:1. `text`, `text-soft`, `rate`, `nominal`, `caution`, `degraded` and `warning-text` all meet 6:1 on `canvas`, `well`, `bar` and `surface`. `warning` is for lines and glyphs, where 3:1 is enough, and it measures 4.3:1 or more. On `raised` only white and `caution` are allowed, at 7:1 and 4.6:1. `tests/tokens.test.ts` measures every pair and fails when one drops.

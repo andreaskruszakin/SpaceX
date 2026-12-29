@@ -21,7 +21,7 @@ export class QdBar extends QdPicker {
     css`
       :host {
         display: grid;
-        grid-template-columns: ${u(828)} ${u(252)} minmax(0, 1fr) auto;
+        grid-template-columns: ${u(828)} ${u(252)} minmax(max-content, 1fr) auto;
         align-items: center;
         height: ${u(shape.bar)};
         background: ${c('bar')};
@@ -64,7 +64,7 @@ export class QdBar extends QdPicker {
         box-shadow: 0 0 ${u(18)} ${c('raised')};
       }
       .mode {
-        padding-inline-start: ${u(20)};
+        padding-inline: ${u(20)} ${u(32)};
       }
       .end {
         display: flex;

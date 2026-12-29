@@ -379,8 +379,8 @@ export class QdGlobe extends QdElement {
     gl.uniform1f(at('level'), this.flat ? 1 : 0);
     gl.uniform1f(at('px'), HIGH / this.scale / down);
     const style = getComputedStyle(this);
-    const colour = (name: string, spare: string) => rgb(style.getPropertyValue(`--qd-color-${name}`) || spare) as unknown as number[];
-    gl.uniform3fv(at('water'), colour('canvas', '#0a1029'));
+    const color = (name: string, spare: string) => rgb(style.getPropertyValue(`--qd-color-${name}`) || spare) as unknown as number[];
+    gl.uniform3fv(at('water'), color('canvas', '#0a1029'));
     gl.uniform3fv(at('shore'), [0.4, 0.45, 0.58]);
     gl.uniform3fv(at('ice'), [0.87, 0.9, 0.97]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

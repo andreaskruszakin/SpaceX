@@ -155,7 +155,9 @@ export class QdPhase extends QdElement {
       }
       .name {
         ${type('label', 'bold', 1.12)}
-        width: 100%;
+        /* "Procedures" is as wide as the rail, so the name may use the button's side padding too. */
+        width: calc(100% + ${u(12)});
+        margin-inline: ${u(-6)};
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
@@ -208,6 +210,8 @@ export class QdPhase extends QdElement {
       }
       :host([expanded]) .name {
         ${type('body', 'bold', 1.15)}
+        width: auto;
+        margin-inline: 0;
         grid-area: 1 / 1;
       }
       :host([expanded]) qd-icon {

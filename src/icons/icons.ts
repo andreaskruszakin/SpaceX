@@ -1,6 +1,6 @@
 /**
  * Our own drawings on a 32 px grid, 2 px strokes, in the manner of the glyphs on the displays. No path here was
- * traced from a SpaceX file. `s` strokes and `f` fills with the current text colour.
+ * traced from a SpaceX file. `s` strokes and `f` fills with the current text color.
  */
 const s = (d: string, w = 2) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="butt" stroke-linejoin="round"/>`;
 const f = (d: string) => `<path d="${d}" fill="currentColor" fill-rule="evenodd"/>`;

@@ -37,7 +37,7 @@ const ring = AXES.map((axis) => arc(0, 0, RING, axis + NOTCH, axis + 90 - NOTCH)
 const heavy = AXES.map((axis) => `${arc(0, 0, RING, axis + NOTCH, axis + HEAVY)}${notch(axis)}${arc(0, 0, RING, axis - HEAVY, axis - NOTCH)}`).join('');
 
 /**
- * The edges of the two corridors the scales run in. They open by 0.128 px for every px away from the centre, measured at
+ * The edges of the two corridors the scales run in. They open by 0.128 px for every px away from the center, measured at
  * the ring and at the edge of the field in two frames.
  */
 const corridor = (d: number) => 76 + 0.128 * d;
@@ -294,9 +294,9 @@ export class QdForwardView extends QdElement {
   @property({ type: Number, attribute: 'target-up' }) targetUp?: number;
 
   private scale(axis: 'pitch' | 'yaw'): SVGTemplateResult[] {
-    const centre = axis === 'pitch' ? this.pitch : this.yaw;
+    const center = axis === 'pitch' ? this.pitch : this.yaw;
     const place = (value: number) => {
-      const off = axis === 'pitch' ? value - centre : turn(centre, value);
+      const off = axis === 'pitch' ? value - center : turn(center, value);
       return axis === 'pitch' ? project(0, off, this.roll) : project(off, 0, this.roll);
     };
     // The numbers near the ring and the reticle are left out: the readouts are there.
@@ -305,14 +305,14 @@ export class QdForwardView extends QdElement {
     // Dim beside the ring and bright at the edge, so the scale never competes with the readouts.
     const glow = (r: number) => (r < RING ? 0.4 : n2(Math.min(1, Math.max(0.35, (r - RING) / 150))));
     const wrap = (value: number) => (axis === 'yaw' ? turn(0, value) : value);
-    for (const value of marks(centre, 24, 4)) {
+    for (const value of marks(center, 24, 4)) {
       const p = place(value);
       if (!p) continue;
       const r = Math.hypot(...p);
       if (hidden(r) || Math.abs(p[0]) > W || Math.abs(p[1]) > H) continue;
       out.push(svg`<text opacity=${glow(r)} x=${n(p[0])} y=${n(p[1] + 5.6)}>${fixed(wrap(value))}</text>`);
     }
-    for (const value of marks(centre, 24, 4, 2)) {
+    for (const value of marks(center, 24, 4, 2)) {
       const p = place(value);
       if (!p) continue;
       const r = Math.hypot(...p);

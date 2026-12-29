@@ -193,7 +193,7 @@ export class QdNote extends QdElement {
       }
       :host([kind='warning']) b,
       :host([kind='note']) b {
-        /* Red and blue are too close to the note's own ground to read, so the word stays white and the bar carries the colour. */
+        /* Red and blue are too close to the note's own ground to read, so the word stays white and the bar carries the color. */
         color: ${c('text')};
         font-weight: 700;
       }
