@@ -44,7 +44,7 @@ A quiet screen says that by staying quiet.
 
 ## Accessibility
 
-The heading is an `h3`, set in capitals by CSS, so a screen reader hears words and not letters.
+The heading is announced at level 3. Set `heading-level` when your page needs another. CSS sets the capitals, so a screen reader hears words and not letters.
 
 ## Where it comes from
 

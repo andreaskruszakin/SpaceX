@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, QdElement, type Status, type, u } from '../base.ts';
+import { c, define, headline, QdElement, type Status, type, u } from '../base.ts';
 import { line, space } from '../tokens/index.ts';
 import './icon.ts';
 
@@ -28,7 +28,7 @@ export class QdPanel extends QdElement {
       :host([heading]) {
         padding-block-start: ${u(34)};
       }
-      header {
+      .head {
         display: flex;
         align-items: center;
         gap: ${u(space.tight)};
@@ -37,8 +37,7 @@ export class QdPanel extends QdElement {
         border-block-end: ${u(line.control)} solid ${c('line-strong')};
         --qd-icon-size: ${u(34)};
       }
-      h3 {
-        margin: 0;
+      .heading {
         ${type('heading', 'bold', 1.15)}
         text-wrap: balance;
         overflow-wrap: anywhere;
@@ -49,6 +48,9 @@ export class QdPanel extends QdElement {
 
   /** The title. Leave it off for a panel of plain steps. */
   @property({ reflect: true, useDefault: true }) heading = '';
+
+  /** How deep the heading sits on your page, 1 to 6, for a screen reader. It changes nothing you see. */
+  @property({ type: Number, attribute: 'heading-level' }) headingLevel = 3;
 
   /**
    * What the heading announces.
@@ -63,7 +65,7 @@ export class QdPanel extends QdElement {
 
   protected override render() {
     return html`${this.heading
-        ? html`<header>${this.kind ? html`<qd-icon name=${this.kind} status=${this.status ?? PANEL_KINDS[this.kind]}></qd-icon>` : nothing}<h3>${this.heading}</h3></header>`
+        ? html`<div class="head">${this.kind ? html`<qd-icon name=${this.kind} status=${this.status ?? PANEL_KINDS[this.kind]}></qd-icon>` : nothing}${headline(this.heading, this.headingLevel)}</div>`
         : nothing}<slot></slot>`;
   }
 }

@@ -8,7 +8,7 @@ const HEAD = /^<!--\s*title:\s*([^,]+?)(?:,\s*bar:\s*(.*?))?\s*-->\n/;
 export const readExample = (name) => {
   const text = readFileSync(`${folder}${name}.html`, 'utf8');
   const [head, title, settings] = text.match(HEAD) ?? ['', name, ''];
-  const fill = Object.fromEntries((settings ?? '').split(';').map((pair) => pair.split('=').map((part) => part.trim())));
+  const fill = { title, ...Object.fromEntries((settings ?? '').split(';').map((pair) => pair.split('=').map((part) => part.trim()))) };
   const bar = readFileSync(`${folder}bar.html`, 'utf8')
     .replace('{{next}}', fill.next ? ` next="${fill.next}"` : '')
     .replace(/\{\{(\w+)\}\}/g, (_, key) => fill[key] ?? '')
@@ -33,7 +33,10 @@ export const page = ({ title, html, wide }, { css, js } = { css: '/dist/quietdar
 <title>${title}</title>
 <link rel="stylesheet" href="${css}">
 <script type="module" src="${js}"></script>
-<style>html{background:#000}body{margin:0}${wide ? '' : 'body>qd-display{width:100%;max-width:calc(100vh*16/9);margin:auto}'}</style>
+<style>html{background:#000}body{margin:0}${wide ? '' : 'main>qd-display{width:100%;max-width:calc(100vh*16/9);margin:auto}'}h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}</style>
+<main>
+<h1>${title}</h1>
 ${html}
+</main>
 </html>
 `;

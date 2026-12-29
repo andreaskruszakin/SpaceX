@@ -66,6 +66,7 @@
   "files": [
     "dist",
     "skills",
+    "docs/START.md",
     "docs/DESIGN.md",
     "docs/design",
     "docs/EVIDENCE.md",
@@ -87,7 +88,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
     "site": "node scripts/build.mjs && node site/build.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tests/frameworks",
     "test": "vitest run",
     "e2e": "bonker test",
     "fidelity": "node fidelity/run.mjs",
@@ -106,11 +107,16 @@
     "@fontsource/lato": "^6.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.1",
     "bonker-browser": "0.4.13",
     "esbuild": "^0.28.2",
     "marked": "^18.4.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
   }
 }

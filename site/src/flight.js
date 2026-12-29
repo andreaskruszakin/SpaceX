@@ -52,6 +52,8 @@ const steer = (dt) => {
 
 const FIRING = { pitch: { 1: 'f1 a1 c1', '-1': 'f3 a3 c3' }, yaw: { 1: 'f2 b1 b2', '-1': 'f4 d1 d2' }, roll: { 1: 'a2 b3 c2 d3', '-1': 'a3 b1 c3 d1' } };
 
+/** When each screen was last written. */
+const shown = new WeakMap();
 const two = (n) => String(n).padStart(2, '0');
 const started = new WeakMap();
 
@@ -191,7 +193,11 @@ const frame = (now) => {
     for (; dt > 0; dt -= 0.05) steer(Math.min(dt, 0.05));
     for (const display of live) {
       if (display.asleep) continue;
-      show(display);
+      // Only the view from the front moves fast enough to see. The rest is numbers and a slow orbit, four times a second.
+      if (display.querySelector('qd-forward-view') || now - (shown.get(display) ?? -Infinity) > 250) {
+        shown.set(display, now);
+        show(display);
+      }
       leakCheck(display, Math.min(gap, 1.5));
     }
     for (const [timer, watch] of watches) {

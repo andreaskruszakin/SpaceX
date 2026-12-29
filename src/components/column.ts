@@ -1,6 +1,6 @@
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
-import { c, define, QdElement, type, u } from '../base.ts';
+import { c, clamp, define, headline, QdElement, type, u } from '../base.ts';
 
 /**
  * A column of panels with its title on top. The title stays while the panels scroll, and a thick thumb shows how much is
@@ -23,7 +23,7 @@ export class QdColumn extends QdElement {
         height: 100%;
         min-height: 0;
       }
-      header {
+      .head {
         display: flex;
         align-items: center;
         gap: ${u(14)};
@@ -35,16 +35,11 @@ export class QdColumn extends QdElement {
         gap: ${u(9)};
         --qd-icon-size: ${u(36)};
       }
-      h2 {
+      .heading {
         flex: 1;
         min-width: 0;
-        margin: 0;
         ${type('title', 'regular', 1.1)}
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-        overflow-wrap: anywhere;
+        ${clamp(2)}
       }
       .scroll {
         overflow: hidden auto;
@@ -76,6 +71,9 @@ export class QdColumn extends QdElement {
   /** The name of what the column shows. Two lines at most, then it is cut. */
   @property() heading = '';
 
+  /** How deep the heading sits on your page, 1 to 6, for a screen reader. It changes nothing you see. */
+  @property({ type: Number, attribute: 'heading-level' }) headingLevel = 2;
+
   @query('.scroll') private box!: HTMLElement;
   @state() private thumb = { size: 1, at: 0 };
   private sizes?: ResizeObserver;
@@ -104,8 +102,8 @@ export class QdColumn extends QdElement {
   protected override render() {
     const { size, at } = this.thumb;
     const more = size < 0.998;
-    return html`<header><div class="nav"><slot name="nav"></slot></div><h2>${this.heading}</h2><slot name="status"></slot></header>
-      <div class="scroll" role="region" aria-label=${this.heading} tabindex=${more ? 0 : -1} @scroll=${this.measure}><div class="stack"><slot></slot></div></div>
+    return html`<div class="head"><div class="nav"><slot name="nav"></slot></div>${headline(this.heading, this.headingLevel)}<slot name="status"></slot></div>
+      <div class="scroll" role=${this.heading ? 'region' : nothing} aria-label=${this.heading || nothing} tabindex=${more ? 0 : -1} @scroll=${this.measure}><div class="stack"><slot></slot></div></div>
       ${more ? html`<div class="thumb" style="height:calc((100% - ${u(130)}) * ${size});transform:translateY(${(at / size) * 100}%)"></div>` : ''}`;
   }
 }

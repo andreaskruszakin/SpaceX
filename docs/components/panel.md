@@ -63,7 +63,7 @@ The kinds are `interrupt`, `preparation` and `emergency`. There are no others.
 
 ## Accessibility
 
-The heading is an `h3`. The glyph beside it is decoration, because the heading already says what it announces.
+The heading is announced at level 3. Set `heading-level` when your page needs another. The glyph beside it is decoration, because the heading already says what it announces.
 
 ## Where it comes from
 

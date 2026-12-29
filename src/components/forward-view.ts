@@ -20,6 +20,8 @@ const WORM = 0.116;
 /** The target rides here when it is outside the ring. */
 const RIM = 336;
 
+const BOX = `${-W} ${-H} ${W * 2} ${H * 2}`;
+
 const n = (value: number) => Number(value.toFixed(1));
 const n2 = (value: number) => Number(value.toFixed(2));
 const at = (r: number, degrees: number) => polar(0, 0, r, degrees).map(n).join(' ');
@@ -115,6 +117,10 @@ export class QdForwardView extends QdElement {
         height: 100%;
         font-family: var(--qd-font-family, 'Lato', sans-serif);
         font-variant-numeric: lining-nums tabular-nums;
+      }
+      /* The ground, the ring and the corridors change only with the roll. On a layer of their own they are not painted again for every number. */
+      .still {
+        will-change: transform;
       }
       .corners {
         fill: ${c('raised')};
@@ -367,7 +373,7 @@ export class QdForwardView extends QdElement {
     const reach = wanted ? Math.hypot(...wanted) : 0;
     const held = wanted && reach > 246 ? wanted.map((v) => (v * 246) / reach) : wanted;
     return html`<div class="camera"><slot name="camera"></slot></div>
-      <svg viewBox="${-W} ${-H} ${W * 2} ${H * 2}" role="img" aria-label=${this.said}>
+      <svg class="still" viewBox=${BOX} aria-hidden="true">
         ${svg`<defs>
           <radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="780">
             <stop offset="0" stop-color="var(--qd-color-well)" stop-opacity=".78"/>
@@ -401,7 +407,9 @@ export class QdForwardView extends QdElement {
         <path class="ring" d=${ring}/>
         <path class="heavy" d=${heavy}/>
         <path class="inner" d="${arc(0, 0, 182, 58, 87)}L172 0L${at(182, 93)}${arc(0, 0, 182, 93, 122)}${arc(0, 0, 182, 238, 267)}L-172 0L${at(182, 273)}${arc(0, 0, 182, 273, 302)}"/>
-        <g class="scale">${this.scale('pitch')}${this.scale('yaw')}</g>
+        `}</svg>
+      <svg viewBox=${BOX} role="img" aria-label=${this.said}>
+        ${svg`<g class="scale">${this.scale('pitch')}${this.scale('yaw')}</g>
         ${this.worm(0, this.rollRate)}${this.worm(90, -this.pitchRate)}${this.worm(180, -this.yawRate)}
         <text class="axis" x="0" y="-279">ROLL</text>
         <text class="axis" x="0" y="288">YAW</text>

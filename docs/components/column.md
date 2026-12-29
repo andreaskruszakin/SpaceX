@@ -55,7 +55,7 @@ The name goes in `heading`. `title` would leave the top of the column empty.
 
 ## Accessibility
 
-The scrolling part is a region with the heading's name. It takes focus only when there is something to scroll, and then the arrow keys move it.
+The heading is announced at level 2. Set `heading-level` when your page needs another. The scrolling part is a region with the heading's name. It takes focus only when there is something to scroll, and then the arrow keys move it.
 
 ## Where it comes from
 

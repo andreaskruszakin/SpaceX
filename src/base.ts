@@ -1,4 +1,4 @@
-import { css, type CSSResult, LitElement, unsafeCSS } from 'lit';
+import { css, type CSSResult, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { color, font, line, motion, shape, size } from './tokens/index.ts';
 import { property } from 'lit/decorators.js';
 import type { Token } from './tokens/types.ts';
@@ -56,6 +56,9 @@ export const clamp = (lines: number) => css`
   overflow-wrap: anywhere;
 `;
 
+/** A real heading for a screen reader, at the level its page needs. Nothing at all without words, so no page has an empty one. */
+export const headline = (words: string, level: number) => (words ? html`<div class="heading" role="heading" aria-level=${level}>${words}</div>` : nothing);
+
 const shared = css`
   :host {
     box-sizing: border-box;
@@ -97,7 +100,7 @@ const shared = css`
     *,
     *::before,
     *::after {
-      transition-duration: 0.01ms !important;
+      transition: none !important;
       animation: none !important;
     }
   }

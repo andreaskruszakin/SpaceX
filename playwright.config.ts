@@ -11,8 +11,8 @@ export default defineConfig({
   use: { baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1280, height: 800 } },
   webServer: { command: 'node scripts/dev.mjs', url: `http://127.0.0.1:${PORT}/tests/e2e/blank.html`, env: { PORT: String(PORT) }, reuseExistingServer: !process.env.CI },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
-    { name: 'webkit', use: { browserName: 'webkit' } },
+    { name: 'chromium', use: { browserName: 'chromium' }, testIgnore: /touch\.spec\.ts/ },
+    { name: 'webkit', use: { browserName: 'webkit' }, testIgnore: /touch\.spec\.ts/ },
     { name: 'touch', use: { ...devices['Pixel 7'], browserName: 'chromium' }, testMatch: /touch\.spec\.ts/ },
   ],
 });

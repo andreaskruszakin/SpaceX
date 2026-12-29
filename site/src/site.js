@@ -62,11 +62,18 @@ const shrink = (face) => {
     unit *= by;
   }
 };
-const sizes = new ResizeObserver((entries) => entries.forEach(({ target }) => target.lastWidth !== target.clientWidth && ((target.lastWidth = target.clientWidth), fit(target))));
+// Fitting changes a stage's height, so it waits for the next frame: Safari reports a loop when an observed box resizes itself.
+const sizes = new ResizeObserver((entries) =>
+  requestAnimationFrame(() => entries.forEach(({ target }) => target.lastWidth !== target.clientWidth && ((target.lastWidth = target.clientWidth), fit(target)))),
+);
 customElements.whenDefined('qd-button').then(() => {
-  document.querySelectorAll('.doc .stage').forEach((stage) => sizes.observe(stage));
+  document.querySelectorAll('.doc .stage').forEach((stage) => {
+    stage.lastWidth = stage.clientWidth;
+    fit(stage);
+    sizes.observe(stage);
+  });
   // A card on the index holds the real component, small enough to fit both ways.
-  const faces = new ResizeObserver((entries) => entries.forEach(({ target }) => shrink(target)));
+  const faces = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach(({ target }) => shrink(target))));
   document.querySelectorAll('.face').forEach((face) => faces.observe(face));
 });
 document.querySelectorAll('[data-readings]').forEach(readings);

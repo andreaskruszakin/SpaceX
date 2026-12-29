@@ -355,5 +355,5 @@ button.draw { width: 100%; cursor: pointer; }
   th, td { min-width: 110px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  *, *::before, *::after { transition: none !important; }
 }

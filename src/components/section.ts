@@ -1,6 +1,6 @@
 import { css, html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, QdElement, type, u } from '../base.ts';
+import { c, caps, define, headline, QdElement, type, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
@@ -18,8 +18,7 @@ export class QdSection extends QdElement {
         grid-template-columns: minmax(0, 1fr);
         gap: ${u(12)};
       }
-      h3 {
-        margin: 0;
+      .heading {
         padding-block-end: ${u(7)};
         border-block-end: ${u(line.hair)} solid ${c('line')};
         ${type('body', 'regular', 1.1)}
@@ -33,8 +32,11 @@ export class QdSection extends QdElement {
   /** Names the section. */
   @property() heading = '';
 
+  /** How deep the heading sits on your page, 1 to 6, for a screen reader. It changes nothing you see. */
+  @property({ type: Number, attribute: 'heading-level' }) headingLevel = 3;
+
   protected override render() {
-    return html`<h3>${this.heading}</h3><slot></slot>`;
+    return html`${headline(this.heading, this.headingLevel)}<slot></slot>`;
   }
 }
 
