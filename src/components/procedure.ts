@@ -19,7 +19,7 @@ export class QdStep extends QdElement {
         display: grid;
         grid-template-columns: minmax(${u(18)}, auto) minmax(0, 1fr);
         /* The number hangs in the panel's margin, so every sentence starts on the panel's own edge. */
-        margin-inline: ${u(-18)} ${u(-20)};
+        margin-inline: ${u(-18)} ${u(-28)};
         ${type('heading', 'bold', 1.5)}
       }
       :host(:not(:first-child)) {
@@ -85,11 +85,11 @@ export class QdCheck extends QdElement {
     css`
       :host {
         display: grid;
-        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.2fr) ${u(24)};
+        grid-template-columns: minmax(0, 1.73fr) minmax(0, 1fr) minmax(0, 1.18fr) ${u(24)};
         align-items: center;
         gap: ${u(12)};
         min-height: ${u(44)};
-        padding: ${u(4)} ${u(8)};
+        padding: ${u(4)} 0 ${u(4)} ${u(8)};
         border-block: ${u(line.hair)} solid ${c('line-soft')};
         margin-block-end: ${u(-1)};
         --qd-icon-size: ${u(24)};

@@ -33,7 +33,7 @@ export class QdPanel extends QdElement {
         align-items: center;
         gap: ${u(space.tight)};
         padding-block-end: ${u(14)};
-        margin-block-end: ${u(-7)};
+        margin-block-end: ${u(-12)};
         border-block-end: ${u(line.control)} solid ${c('line-strong')};
         --qd-icon-size: ${u(34)};
       }
@@ -48,7 +48,7 @@ export class QdPanel extends QdElement {
   ];
 
   /** The title. Leave it off for a panel of plain steps. */
-  @property({ reflect: true }) heading = '';
+  @property({ reflect: true, useDefault: true }) heading = '';
 
   /**
    * What the heading announces.

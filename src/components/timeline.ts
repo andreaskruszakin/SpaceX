@@ -36,7 +36,7 @@ export class QdTimeline extends QdPicker {
       }
       nav {
         display: grid;
-        gap: ${u(11)};
+        gap: ${u(17)};
       }
     `,
   ];
@@ -77,7 +77,7 @@ export class QdPhaseGroup extends QdElement {
       :host {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: ${u(5)};
+        gap: ${u(3)};
       }
       :host([expanded]) {
         gap: ${u(10)};
@@ -86,7 +86,7 @@ export class QdPhaseGroup extends QdElement {
         ${type('label', 'regular', 1.2)}
         font-size: max(${u(15)}, var(--qd-type-floor, 11px));
         color: ${c('text-soft')};
-        margin-block-end: ${u(9)};
+        margin-block-end: ${u(12)};
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;

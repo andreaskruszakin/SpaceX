@@ -27,8 +27,8 @@ export class QdColumn extends QdElement {
         display: flex;
         align-items: center;
         gap: ${u(14)};
-        min-height: ${u(130)};
-        padding: 0 ${u(24)} ${u(12)} ${u(20)};
+        min-height: ${u(134)};
+        padding: 0 ${u(24)} ${u(16)} ${u(20)};
       }
       .nav {
         display: flex;
@@ -64,7 +64,7 @@ export class QdColumn extends QdElement {
       }
       .thumb {
         position: absolute;
-        top: ${u(130)};
+        top: ${u(134)};
         right: ${u(4)};
         width: ${u(10)};
         background: ${c('line')};

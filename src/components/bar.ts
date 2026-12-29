@@ -74,7 +74,7 @@ export class QdBar extends QdPicker {
       }
       .links {
         display: flex;
-        gap: ${u(44)};
+        gap: ${u(22)};
       }
       .clock {
         ${type('label')}

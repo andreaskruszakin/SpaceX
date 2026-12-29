@@ -113,8 +113,8 @@ export class QdGlobe extends QdElement {
       .pad {
         --qd-button-size: ${u(66)};
         position: absolute;
-        right: ${u(28)};
-        top: ${u(24)};
+        right: ${u(34)};
+        top: ${u(37)};
         display: grid;
         grid-template-columns: repeat(6, ${u(33)});
         column-gap: ${u(6.5)};
@@ -135,10 +135,10 @@ export class QdGlobe extends QdElement {
       }
       .pad .in {
         grid-column: 2 / span 2;
-        margin-block-start: ${u(20)};
+        margin-block-start: ${u(30)};
       }
       .pad .out {
-        margin-block-start: ${u(20)};
+        margin-block-start: ${u(30)};
       }
       svg {
         position: absolute;
