@@ -186,12 +186,12 @@ Every token SHALL carry a value, a use, a basis (`measured`, `inferred`, `standa
 
 ### Requirement: Closeness is a number anyone can repeat
 
-`node fidelity/run.mjs` SHALL compare the position of every landmark in `fidelity/landmarks.json` with the same thing in our screens and print the distance in display px.
+`node fidelity/run.mjs` SHALL compare the position of every landmark in `fidelity/landmarks.json` with the same thing in our screens and print the distance in display px. It MUST exit with 1 when one has moved more than 2 px further from its photograph than `fidelity/results.json` says.
 
 #### Scenario: A change moves something
 
 - **WHEN** a change moves the bar by 6 px
-- **THEN** the mean for that screen rises, and the row that moved shows 6
+- **THEN** the mean for that screen rises, the row that moved shows 6, and the check fails with the name of the part
 
 ### Requirement: The checker finds names that don't exist
 

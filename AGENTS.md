@@ -14,8 +14,9 @@ second one under it.
   after a change. `/examples/orbit` is one screen alone
 - browser tests: `pnpm e2e` (Bonker, in `chromium`, `firefox`, `webkit` and `touch`). They start a server of their own on port 4179 and read `dist/`
   and `site/out/`, so run `pnpm site` first
-- closeness: `pnpm fidelity` prints how far each landmark is from the photograph. With `--write` it saves `fidelity/results.json` and the
-  numbers in the README and `docs/EVIDENCE.md`, so never type one there by hand
+- closeness: `pnpm fidelity` prints how far each landmark is from the photograph, and fails when one has moved more than 2 px further away
+  than last time. With `--write` it saves `fidelity/results.json` and the numbers in the README and `docs/EVIDENCE.md`, so never type one
+  there by hand
 - size: `node bench/run.mjs 9` loads the same three things in four design systems on a slow phone, then `node bench/report.mjs` writes
   the README's table and `assets/weight.svg`. `bench/README.md` has the method
 - what a stranger gets: `pnpm check:pack` packs the package, installs it into an empty folder, and runs the README's lines there

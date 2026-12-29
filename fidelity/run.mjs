@@ -1,5 +1,6 @@
 // How far each part of our screens sits from the same part of the photograph, in px on a 1920 wide display.
-// Usage: node fidelity/run.mjs [--write]. --write saves results.json and the lines in README.md and docs/EVIDENCE.md.
+// Usage: node fidelity/run.mjs [--write]. Fails when a part has moved further from its photograph than results.json says.
+// --write saves results.json and the lines in README.md and docs/EVIDENCE.md, for a move that is meant.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'bonker-browser';
 import { serve } from '../scripts/dev.mjs';
@@ -7,6 +8,8 @@ import { serve } from '../scripts/dev.mjs';
 const here = new URL('.', import.meta.url);
 const landmarks = JSON.parse(readFileSync(new URL('landmarks.json', here), 'utf8'));
 const SIDES = ['left', 'right', 'x', 'top', 'bottom', 'y'];
+/** Text is a hair wider or narrower on another system. */
+const SLACK = 2;
 
 /** Runs in the page. Finds a landmark through shadow roots and gives its box. */
 const find = ({ text, box, place, in: inside }) => {
@@ -74,4 +77,10 @@ if (process.argv.includes('--write')) {
     const text = readFileSync(path, 'utf8');
     writeFileSync(path, text.replace(/(<!-- fidelity -->\n)[\s\S]*?(<!-- \/fidelity -->)/, `$1\n${table.replaceAll('{examples}', examples)}\n\n$2`));
   }
+} else {
+  const saved = JSON.parse(readFileSync(new URL('results.json', here), 'utf8')).rows;
+  const before = new Map(saved.map((row) => [`${row.screen} ${row.name} ${row.side}`, Math.abs(row.off)]));
+  const moved = rows.filter((row) => Math.abs(row.off) > (before.get(`${row.screen} ${row.name} ${row.side}`) ?? Infinity) + SLACK);
+  for (const row of moved) console.error(`${row.screen}: ${row.name} (${row.side}) was ${before.get(`${row.screen} ${row.name} ${row.side}`)} px off and is now ${Math.abs(row.off)}`);
+  if (moved.length) process.exitCode = 1;
 }
