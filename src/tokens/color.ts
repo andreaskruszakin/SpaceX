@@ -16,7 +16,7 @@ export const color = {
 
   text: { value: '#ffffff', use: 'Values, actions and the line someone acts on.', basis: 'measured', evidence: 'discovery7, clips to white in every frame' },
   'text-soft': { value: '#aebbe0', use: 'Labels, units, conditions: whatever names a value.', basis: 'inferred', evidence: 'discovery7, ACTIVE PHASE beside Deorbit Coast' },
-  'text-faint': { value: '#8290bd', use: 'A choice that is off, a link that is down. Never the only copy of a fact.', basis: 'inferred', evidence: 'discovery9, the station link while it has no signal' },
+  'text-faint': { value: '#8391be', use: 'A choice that is off, a link that is down. Never the only copy of a fact.', basis: 'inferred', evidence: 'discovery9, the station link while it has no signal' },
   'text-invert': { value: '#141d44', use: 'Text on a selected, white control.', basis: 'inferred', evidence: 'discovery7, the picked light level on the cabin screen' },
 
   line: { value: '#6f7eb4', use: 'Control outlines, dividers and leaders.', basis: 'inferred', evidence: 'discovery7, the outline of the Settings button' },
@@ -29,7 +29,7 @@ export const color = {
   degraded: { value: '#ff9d2e', use: 'A subsystem that lost redundancy. Icons only, with a word beside them.', basis: 'inferred', evidence: 'jsc2022e068617, the Power and GNC icons' },
   warning: { value: '#ff4a55', use: 'Act now, and the outline of a command that stops something.', basis: 'inferred', evidence: 'discovery1, the outline of HALT SUIT LEAK CHECK; F.5.10 uses red for warning' },
   /** Red text needs a lighter red than a red line: 6:1 on the canvas, which F.5.10 asks of text. */
-  'warning-text': { value: '#ff7b81', use: 'Red words. The plain warning red is too dark to read at 16 px.', basis: 'standard', evidence: 'NASA-STD-3001 V2 F.5.10 f, contrast of 6:1 or more' },
+  'warning-text': { value: '#ff8a8f', use: 'Red words. The plain warning red is too dark to read at 16 px.', basis: 'standard', evidence: 'NASA-STD-3001 V2 F.5.10 f, contrast of 6:1 or more' },
 
   bezel: { value: '#2e3138', use: 'The dash that holds the screens and the keys.', basis: 'inferred', evidence: 'discovery7, the ledge under the screens' },
   'bezel-edge': { value: '#4b505a', use: 'The lit edge of the dash.', basis: 'inferred', evidence: 'jsc2022e068617, the ledge in daylight' },

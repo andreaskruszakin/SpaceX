@@ -19,7 +19,7 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 | `--qd-color-raised` | `#4a639f` | The next state in the bar and a caution note. The lightest fill that still carries white text. | inferred | discovery1, the caution note; discovery15, the next state |
 | `--qd-color-text` | `#ffffff` | Values, actions and the line someone acts on. | measured | discovery7, clips to white in every frame |
 | `--qd-color-text-soft` | `#aebbe0` | Labels, units, conditions: whatever names a value. | inferred | discovery7, ACTIVE PHASE beside Deorbit Coast |
-| `--qd-color-text-faint` | `#8290bd` | A choice that is off, a link that is down. Never the only copy of a fact. | inferred | discovery9, the station link while it has no signal |
+| `--qd-color-text-faint` | `#8391be` | A choice that is off, a link that is down. Never the only copy of a fact. | inferred | discovery9, the station link while it has no signal |
 | `--qd-color-text-invert` | `#141d44` | Text on a selected, white control. | inferred | discovery7, the picked light level on the cabin screen |
 | `--qd-color-line` | `#6f7eb4` | Control outlines, dividers and leaders. | inferred | discovery7, the outline of the Settings button |
 | `--qd-color-line-soft` | `#36447c` | Hairlines inside a panel and unlit gauge tracks. | inferred | discovery9, the outline of the thruster map |
@@ -29,7 +29,7 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 | `--qd-color-caution` | `#ffcb3d` | Off nominal, look soon. Also the worm on the ring when a rate climbs. | inferred | discovery9, the arc beside YAW; NASA-STD-3001 V2 F.5.10 uses yellow for caution |
 | `--qd-color-degraded` | `#ff9d2e` | A subsystem that lost redundancy. Icons only, with a word beside them. | inferred | jsc2022e068617, the Power and GNC icons |
 | `--qd-color-warning` | `#ff4a55` | Act now, and the outline of a command that stops something. | inferred | discovery1, the outline of HALT SUIT LEAK CHECK; F.5.10 uses red for warning |
-| `--qd-color-warning-text` | `#ff7b81` | Red words. The plain warning red is too dark to read at 16 px. | standard | NASA-STD-3001 V2 F.5.10 f, contrast of 6:1 or more |
+| `--qd-color-warning-text` | `#ff8a8f` | Red words. The plain warning red is too dark to read at 16 px. | standard | NASA-STD-3001 V2 F.5.10 f, contrast of 6:1 or more |
 | `--qd-color-bezel` | `#2e3138` | The dash that holds the screens and the keys. | inferred | discovery7, the ledge under the screens |
 | `--qd-color-bezel-edge` | `#4b505a` | The lit edge of the dash. | inferred | jsc2022e068617, the ledge in daylight |
 | `--qd-color-key` | `#0d0e11` | A physical key and the tray it sits in. | measured | jsc2022e068617, the EXECUTE key |

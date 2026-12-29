@@ -66,6 +66,11 @@
   "files": [
     "dist",
     "skills",
+    "docs/DESIGN.md",
+    "docs/design",
+    "docs/EVIDENCE.md",
+    "docs/TOKENS.md",
+    "docs/components",
     "docs/CHANGELOG.md",
     "README.md",
     "LICENSE",

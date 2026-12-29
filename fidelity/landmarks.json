@@ -73,16 +73,16 @@
   },
   "map": {
     "photo": "discovery10",
-    "note": "Not used while building, apart from the map itself: a check on positions taken from discovery7.",
+    "note": "Points marked check sit where discovery7 put them. This frame was never used to place them, so they test the measuring itself. The map and its pad were fitted to this frame.",
     "points": [
-      { "name": "Inertial velocity, value", "text": "7.65", "left": 887, "y": 70 },
-      { "name": "Altitude, value", "text": "421.6", "left": 1097, "y": 70 },
-      { "name": "Apogee, value", "text": "425.8", "left": 1308, "y": 70 },
-      { "name": "Perigee, value", "text": "389.9", "left": 1517, "y": 70 },
-      { "name": "Inclination, value", "text": "51.65", "left": 1721, "y": 70 },
-      { "name": "Phase title", "box": "qd-column >> h2", "left": 279, "y": 163 },
-      { "name": "Back button", "box": "qd-column >> qd-button:nth-of-type(1)", "left": 136, "right": 194, "top": 133, "bottom": 193 },
-      { "name": "Forward button", "box": "qd-column >> qd-button:nth-of-type(2)", "left": 203, "right": 262, "top": 133, "bottom": 193 },
+      { "check": true, "name": "Inertial velocity, value", "text": "7.65", "left": 887, "y": 70 },
+      { "check": true, "name": "Altitude, value", "text": "421.6", "left": 1097, "y": 70 },
+      { "check": true, "name": "Apogee, value", "text": "425.8", "left": 1308, "y": 70 },
+      { "check": true, "name": "Perigee, value", "text": "389.9", "left": 1517, "y": 70 },
+      { "check": true, "name": "Inclination, value", "text": "51.65", "left": 1721, "y": 70 },
+      { "check": true, "name": "Phase title", "box": "qd-column >> h2", "left": 279, "y": 163 },
+      { "check": true, "name": "Back button", "box": "qd-column >> qd-button:nth-of-type(1)", "left": 136, "right": 194, "top": 133, "bottom": 193 },
+      { "check": true, "name": "Forward button", "box": "qd-column >> qd-button:nth-of-type(2)", "left": 203, "right": 262, "top": 133, "bottom": 193 },
       { "name": "Bermuda", "place": "Bermuda", "x": 903, "y": 402 },
       { "name": "Mauritius", "place": "Mauritius", "x": 1472, "y": 645 },
       { "name": "The craft", "box": "qd-globe >> .craft circle", "x": 1658, "y": 618 },
@@ -94,7 +94,7 @@
       { "name": "Pad, down", "box": "qd-globe >> .down", "x": 1761, "y": 331 },
       { "name": "Pad, plus", "box": "qd-globe >> .in", "x": 1721, "y": 439 },
       { "name": "Pad, minus", "box": "qd-globe >> .out", "x": 1800, "y": 440 },
-      { "name": "Settings button", "box": "qd-button[kind=pill]", "left": 1642, "right": 1868, "top": 904, "bottom": 970 }
+      { "check": true, "name": "Settings button", "box": "qd-button[kind=pill]", "left": 1642, "right": 1868, "top": 904, "bottom": 970 }
     ]
   }
 }

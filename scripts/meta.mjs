@@ -1,8 +1,9 @@
 // Reads the source once and writes everything that describes it: the custom elements manifest, meta.json for the agent
 // tools and the site, React types, and llms.txt.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { create, ts } from '@custom-elements-manifest/analyzer/index.js';
 import { litPlugin } from '@custom-elements-manifest/analyzer/src/features/framework-plugins/lit/lit.js';
+import { examples, page } from './examples.mjs';
 import { GROUPS, pages } from './pages.mjs';
 
 const clean = (text) => text?.replace(/^'(.*)'$/, '$1');
@@ -146,15 +147,47 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 ${Object.entries(tokens).map(table).join('\n')}`;
 };
 
+/** The design rules, for `quietdark rules` and the MCP server. Links to other files read as commands there. */
+const rules = (root) => {
+  const read = (file) => readFileSync(`${root}docs/${file}`, 'utf8').trim();
+  return Object.fromEntries([['overview', read('DESIGN.md')], ...['color', 'type', 'layout', 'commands', 'words'].map((topic) => [topic, read(`design/${topic}.md`)])].map(([topic, text]) => [topic, text.replace(/\[design\/(\w+)\.md\]\([^)]*\)/g, '`npx quietdark rules $1`')]));
+};
+
+/** Every example as a whole page in dist/examples, with its bar filled in. Returns the name and title of each. */
+const writeScreens = (dist) => {
+  mkdirSync(`${dist}examples`, { recursive: true });
+  return Object.fromEntries(
+    examples().map((example) => {
+      writeFileSync(`${dist}examples/${example.name}.html`, page(example, { css: '../quietdark.css', js: '../quietdark.js' }));
+      return [example.name, example.title];
+    }),
+  );
+};
+
+const BASIS = {
+  measured: 'Read off a photograph, with a number behind it',
+  inferred: 'Visible in a photograph, but glare, blur or exposure made the number a judgement',
+  standard: 'From NASA-STD-3001 Volume 2',
+  ours: 'Chosen here, because nothing shows it',
+};
+
+/** The table at the top of docs/EVIDENCE.md: how many tokens stand on each kind of evidence. */
+const basisTable = ({ tokens }) => {
+  const all = Object.values(tokens).flatMap((group) => Object.values(group));
+  return ['| Basis | Means | Tokens |', '| --- | --- | --- |', ...Object.entries(BASIS).map(([basis, means]) => `| \`${basis}\` | ${means} | ${all.filter((token) => token.basis === basis).length} |`)].join('\n');
+};
+
 export const writeMeta = async ({ root, dist, parts }) => {
   const { version } = JSON.parse(readFileSync(`${root}package.json`, 'utf8'));
   const found = { version, ...(await describe(root)) };
   const { manifest, elements, pageList, icons } = found;
   writeFileSync(`${dist}custom-elements.json`, `${JSON.stringify(manifest, null, 1)}\n`);
-  writeFileSync(`${dist}meta.json`, `${JSON.stringify({ version, elements, pages: pageList, icons, tokens: parts.tokens }, null, 1)}\n`);
+  writeFileSync(`${dist}meta.json`, `${JSON.stringify({ version, elements, pages: pageList, icons, tokens: parts.tokens, rules: rules(root), screens: writeScreens(dist) }, null, 1)}\n`);
   writeFileSync(`${dist}react.d.ts`, reactTypes(elements));
   writeFileSync(`${dist}llms.txt`, llms(found));
   writeFileSync(`${root}docs/TOKENS.md`, tokensDoc(parts));
+  const evidence = readFileSync(`${root}docs/EVIDENCE.md`, 'utf8');
+  writeFileSync(`${root}docs/EVIDENCE.md`, evidence.replace(/(<!-- basis -->\n)[\s\S]*?(<!-- \/basis -->)/, `$1\n${basisTable(parts)}\n\n$2`));
   const homeless = elements.filter((element) => !element.page).map((element) => element.tag);
   if (homeless.length) console.warn(`No page in docs/components for ${homeless.join(', ')}`);
   return found;

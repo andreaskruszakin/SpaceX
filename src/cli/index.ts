@@ -5,12 +5,14 @@ import { check } from './check.ts';
 import { findPage, listText, pageText, tokensText } from './docs.ts';
 import { init } from './init.ts';
 import { serve } from './mcp.ts';
-import { readMeta } from './meta.ts';
+import { readMeta, readScreen } from './meta.ts';
 
 const HELP = `quietdark <command>
 
+  rules [topic]         how to design with it: color, type, layout, commands, words
   components            every element and what it is for
   component <tag>       when to use one, examples, and its attributes
+  screen [name]         a finished screen to start from
   icons                 the names of the glyphs
   tokens [category]     the CSS variables: color, font, size, space, line, shape, motion
   check <files...>      finds tags, attributes, values and variables that don't exist
@@ -35,7 +37,16 @@ const fail = (message: string) => {
 const [command, ...rest] = process.argv.slice(2);
 const meta = readMeta();
 
-if (command === 'components') console.log(listText(meta));
+/** Prints one entry of a list, or says what the list holds. */
+const pick = (list: Record<string, string>, name: string, what: string, read: (name: string) => string) => {
+  if (name in list) console.log(read(name));
+  else fail(`No ${what} called "${name}". They are ${Object.keys(list).join(', ')}.`);
+};
+
+if (command === 'rules') pick(meta.rules, rest[0] ?? 'overview', 'topic', (name) => meta.rules[name]!);
+else if (command === 'screen' && !rest[0]) console.log(Object.entries(meta.screens).map(([name, title]) => `${name}: ${title}`).join('\n'));
+else if (command === 'screen') pick(meta.screens, rest[0]!, 'screen', readScreen);
+else if (command === 'components') console.log(listText(meta));
 else if (command === 'component') {
   const page = findPage(meta, rest[0] ?? '');
   if (page) console.log(pageText(meta, page));

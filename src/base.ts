@@ -44,6 +44,8 @@ const shared = css`
   :host {
     box-sizing: border-box;
     -webkit-font-smoothing: antialiased;
+    /* A display is a scaled picture. Hinted glyph widths would open gaps between letters at small sizes. */
+    text-rendering: geometricPrecision;
   }
   :host([hidden]) {
     display: none !important;

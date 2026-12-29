@@ -26,13 +26,13 @@ export const examples = () =>
     .map((file) => readExample(file.replace('.html', '')));
 
 /** One screen alone on a page, at the size a photograph is compared with. */
-export const page = ({ title, html, wide }, base = '') => `<!doctype html>
+export const page = ({ title, html, wide }, { css, js } = { css: '/dist/quietdark.css', js: '/dist/quietdark.js' }) => `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>${title}</title>
-<link rel="stylesheet" href="${base}/dist/quietdark.css">
-<script type="module" src="${base}/dist/quietdark.js"></script>
+<link rel="stylesheet" href="${css}">
+<script type="module" src="${js}"></script>
 <style>html{background:#000}body{margin:0}${wide ? '' : 'body>qd-display{width:100%;max-width:calc(100vh*16/9);margin:auto}'}</style>
 ${html}
 </html>

@@ -42,7 +42,14 @@ export interface Meta {
   pages: Page[];
   icons: string[];
   tokens: Record<string, Record<string, Token>>;
+  /** docs/DESIGN.md as `overview`, and each file in docs/design under its own name. */
+  rules: Record<string, string>;
+  /** The finished screens in dist/examples, with the title of each. */
+  screens: Record<string, string>;
 }
+
+/** One finished screen as a whole page. */
+export const readScreen = (name: string): string => readFileSync(new URL(`../examples/${name}.html`, import.meta.url), 'utf8');
 
 /** Everything the package knows about itself, written by scripts/meta.mjs. */
 export const readMeta = (): Meta => JSON.parse(readFileSync(new URL('../meta.json', import.meta.url), 'utf8')) as Meta;

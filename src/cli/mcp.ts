@@ -1,7 +1,7 @@
 import { createInterface } from 'node:readline';
 import { check } from './check.ts';
 import { findPage, listText, pageText, tokensText } from './docs.ts';
-import type { Meta } from './meta.ts';
+import { type Meta, readScreen } from './meta.ts';
 
 interface Request {
   id?: number | string;
@@ -11,12 +11,22 @@ interface Request {
 
 const text = (description: string) => ({ type: 'string', description });
 
-const TOOLS = [
+const tools = (meta: Meta) => [
+  {
+    name: 'rules',
+    description: 'How to design with Quiet Dark: which element to pick, what each color means, sizes, layout, commands and words. Read the overview before the first screen, then the topic you need.',
+    inputSchema: { type: 'object', properties: { topic: { ...text('Leave it off for the overview.'), enum: Object.keys(meta.rules) } } },
+  },
   { name: 'components', description: 'Lists every Quiet Dark element with what it is for. Start here to pick one.', inputSchema: { type: 'object', properties: {} } },
   {
     name: 'component',
     description: 'The full page for one element: when to use it and what to use otherwise, examples that work, right and wrong pairs, and every attribute, slot and event. Read it before writing the tag.',
     inputSchema: { type: 'object', properties: { name: text('A tag such as qd-button, or a page such as button.') }, required: ['name'] },
+  },
+  {
+    name: 'screen',
+    description: 'A finished screen as a whole HTML page. Start from the nearest one and change it.',
+    inputSchema: { type: 'object', properties: { name: { ...text('Which screen.'), enum: Object.keys(meta.screens) } }, required: ['name'] },
   },
   {
     name: 'tokens',
@@ -32,6 +42,15 @@ const TOOLS = [
 
 const call = (meta: Meta, name: string, input: Record<string, string>): string => {
   if (name === 'components') return listText(meta);
+  if (name === 'rules') {
+    const topic = input.topic ?? 'overview';
+    if (!(topic in meta.rules)) throw new Error(`No topic called "${topic}". They are ${Object.keys(meta.rules).join(', ')}.`);
+    return meta.rules[topic]!;
+  }
+  if (name === 'screen') {
+    if (!input.name || !(input.name in meta.screens)) throw new Error(`No screen called "${input.name ?? ''}". They are ${Object.keys(meta.screens).join(', ')}.`);
+    return readScreen(input.name);
+  }
   if (name === 'tokens') return tokensText(meta, input.category);
   if (name === 'component') {
     const page = findPage(meta, input.name ?? '');
@@ -51,11 +70,11 @@ const answer = (meta: Meta, { method, params }: Request): unknown => {
       protocolVersion: params?.protocolVersion ?? '2025-06-18',
       capabilities: { tools: {} },
       serverInfo: { name: 'quietdark', version: meta.version },
-      instructions: 'Quiet Dark is a design system of web components for flight displays. Pick with components, read component before you write a tag, and run check on what you wrote.',
+      instructions: 'Quiet Dark is a design system of web components for flight displays. Read rules first, pick with components, read component before you write a tag, and run check on what you wrote.',
     };
   }
   if (method === 'ping') return {};
-  if (method === 'tools/list') return { tools: TOOLS };
+  if (method === 'tools/list') return { tools: tools(meta) };
   if (method === 'tools/call') {
     try {
       return { content: [{ type: 'text', text: call(meta, params?.name ?? '', params?.arguments ?? {}) }] };

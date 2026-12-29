@@ -9,6 +9,7 @@ const SECTION = `${START}
 
 Flight display screens in this project are built from \`qd-\` elements (the \`quietdark\` package).
 
+- Before a new screen run \`npx quietdark rules\`, and start from \`npx quietdark screen <name>\` when one is close.
 - Pick an element with \`npx quietdark components\`, then read \`npx quietdark component <tag>\` before writing it. Attributes take only the values listed there.
 - After every change run \`npx quietdark check <files>\` and fix what it prints.
 - Colors are \`var(--qd-color-*)\`. Lengths are \`calc(var(--qd-space-*) * var(--qd-u))\`. Never a hex or a bare px.
@@ -22,7 +23,8 @@ export const init = (folder: string): string[] => {
   const guide = join(folder, 'AGENTS.md');
   const before = existsSync(guide) ? readFileSync(guide, 'utf8') : '';
   const from = before.indexOf(START);
-  const after = from >= 0 ? before.slice(0, from) + SECTION + before.slice(before.indexOf(END) + END.length) : `${before.trimEnd()}${before.trim() ? '\n\n' : ''}${SECTION}\n`;
+  const to = before.indexOf(END, from);
+  const after = from >= 0 ? before.slice(0, from) + SECTION + (to >= 0 ? before.slice(to + END.length) : '\n') : `${before.trimEnd()}${before.trim() ? '\n\n' : ''}${SECTION}\n`;
   if (after !== before) {
     writeFileSync(guide, after);
     done.push(`${before ? 'Updated' : 'Made'} AGENTS.md`);
