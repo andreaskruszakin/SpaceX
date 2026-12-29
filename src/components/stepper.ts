@@ -56,7 +56,6 @@ export class QdStepper extends QdElement {
         width: ${u(68)};
         height: ${u(68)};
         --qd-icon-size: ${u(30)};
-        user-select: none;
       }
       @media (hover: hover) {
         button:hover:not(:disabled) {

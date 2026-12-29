@@ -40,6 +40,22 @@ export const focusRing = css`
   outline-offset: ${u(3)};
 `;
 
+/** For anything pressed, held or dragged. Without it Safari reads two quick presses as a double click, selects a word and drags the text. */
+export const grippable = css`
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+`;
+
+/** Words that have a box to stay in: a long word breaks, and what is over `lines` ends in an ellipsis. */
+export const clamp = (lines: number) => css`
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: ${lines};
+  overflow: hidden;
+  overflow-wrap: anywhere;
+`;
+
 const shared = css`
   :host {
     box-sizing: border-box;
@@ -61,6 +77,7 @@ const shared = css`
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
+    ${grippable}
   }
   button:focus-visible {
     ${focusRing}

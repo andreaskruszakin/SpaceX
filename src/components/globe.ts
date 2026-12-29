@@ -1,7 +1,7 @@
 import { css, html, nothing, type PropertyValues, svg } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { EARTH } from '../assets.ts';
-import { c, define, QdElement, u } from '../base.ts';
+import { c, define, grippable, QdElement, u } from '../base.ts';
 import { facing, groundTrack, onSphere, type Vec3 } from '../flight/geometry.ts';
 import './button.ts';
 
@@ -100,6 +100,7 @@ export class QdGlobe extends QdElement {
       :host([turnable]) .hold {
         cursor: grab;
         touch-action: none;
+        ${grippable}
       }
       :host([turnable]) .hold:active {
         cursor: grabbing;
@@ -315,6 +316,17 @@ export class QdGlobe extends QdElement {
   }
 
   protected override firstUpdated() {
+    this.start();
+    // A browser takes the oldest picture away when a page draws too many. This one draws again when it comes back.
+    this.canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      this.gl = null;
+      this.ready = false;
+    });
+    this.canvas.addEventListener('webglcontextrestored', () => this.start());
+  }
+
+  private start() {
     const gl = this.canvas.getContext('webgl', { antialias: false, premultipliedAlpha: true });
     if (!gl) return;
     const program = gl.createProgram();
@@ -352,7 +364,6 @@ export class QdGlobe extends QdElement {
       this.paint();
     };
     picture.src = EARTH;
-    this.canvas.addEventListener('webglcontextlost', () => (this.gl = null));
   }
 
   protected override updated(_changed: PropertyValues<this>) {

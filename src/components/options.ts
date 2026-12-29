@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, focusRing, m, QdElement, QdPicker, type, u } from '../base.ts';
+import { c, caps, define, focusRing, grippable, m, QdElement, QdPicker, type, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
@@ -118,7 +118,7 @@ export class QdOption extends QdElement {
         ${caps}
         color: ${c('text')};
         cursor: pointer;
-        user-select: none;
+        ${grippable}
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
         transition:

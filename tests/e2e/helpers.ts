@@ -1,0 +1,70 @@
+import { readFileSync } from 'node:fs';
+import { expect, type Page, test as base } from '@playwright/test';
+
+const root = new URL('../../', import.meta.url);
+
+export interface Example {
+  title: string;
+  kind: string;
+  html: string;
+}
+export const meta = JSON.parse(readFileSync(new URL('dist/meta.json', root), 'utf8')) as {
+  pages: { slug: string; title: string; examples: Example[] }[];
+  screens: Record<string, string>;
+};
+
+/** Fails a test when the page it opened logs an error or throws. */
+export const test = base.extend<{ quiet: void }>({
+  quiet: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(String(error)));
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+      await use();
+      expect(errors).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+export { expect };
+
+/** Puts markup on an empty page that has the package loaded, and waits until every element has drawn itself. */
+export const mount = async (page: Page, html: string) => {
+  if (!page.url().endsWith('/tests/e2e/blank.html')) await page.goto('/tests/e2e/blank.html');
+  await page.evaluate(async (markup) => {
+    await customElements.whenDefined('qd-timeline');
+    document.querySelector('#stage')!.innerHTML = markup;
+    const drawn = async (node: ParentNode): Promise<void> => {
+      for (const element of node.querySelectorAll('*')) {
+        await (element as Element & { updateComplete?: Promise<unknown> }).updateComplete;
+        if (element.shadowRoot) await drawn(element.shadowRoot);
+      }
+    };
+    await drawn(document);
+    await document.fonts.ready;
+  }, html);
+};
+
+/** Writes down every event of these names, so a test can read what was sent and in which order. */
+export const listen = (page: Page, ...names: string[]) =>
+  page.evaluate((list) => {
+    const log: string[] = [];
+    Object.assign(window, { log });
+    for (const name of list) document.addEventListener(name, (event) => log.push(`${name} ${JSON.stringify((event as CustomEvent).detail)}`));
+  }, names);
+export const heard = (page: Page) => page.evaluate(() => (window as unknown as { log: string[] }).log);
+
+const axe = readFileSync(new URL('node_modules/axe-core/axe.min.js', root), 'utf8');
+
+/** What axe finds, one line a rule, with the element it found it on. */
+export const problems = async (page: Page, selector = '#stage', off: string[] = []): Promise<string[]> => {
+  await page.evaluate(axe);
+  return page.evaluate(
+    async ([where, rules]) => {
+      const { axe } = window as unknown as { axe: { run: (node: Element, options: object) => Promise<{ violations: { id: string; help: string; nodes: { target: unknown[]; failureSummary: string }[] }[] }> } };
+      const { violations } = await axe.run(document.querySelector(where as string)!, { resultTypes: ['violations'], rules: Object.fromEntries((rules as string[]).map((rule) => [rule, { enabled: false }])) });
+      return violations.map(({ id, help, nodes }) => `${id}: ${help}. ${nodes.slice(0, 3).map((node) => `${JSON.stringify(node.target)} ${node.failureSummary.split('\n')[1] ?? ''}`).join(' | ')}`);
+    },
+    [selector, off] as const,
+  );
+};

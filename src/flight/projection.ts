@@ -31,7 +31,7 @@ export const project = (right: number, up: number, roll = 0): [number, number] |
   return [x * k - y * s, x * s + y * k];
 };
 
-/** Every multiple of `step` a scale shows when it is centerd on `at` and `half` degrees wide each way. */
+/** Every multiple of `step` a scale shows when it is centered on `at` and `half` degrees wide each way. */
 export const marks = (at: number, half: number, step: number, offset = 0): number[] => {
   const out: number[] = [];
   for (let n = Math.ceil((at - half - offset) / step); n * step + offset <= at + half; n++) out.push(n * step + offset);

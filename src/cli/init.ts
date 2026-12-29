@@ -17,9 +17,21 @@ Flight display screens in this project are built from \`qd-\` elements (the \`qu
 - What reaches the craft is \`<qd-button kind="command">\`, and \`<qd-key action="execute">\` sends it.
 ${END}`;
 
+/** The servers file, or a sentence about why it can't be read. Nothing is written over a file that has a mistake in it. */
+const readServers = (file: string): { mcpServers?: Record<string, unknown> } => {
+  if (!existsSync(file)) return {};
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as { mcpServers?: Record<string, unknown> };
+  } catch {
+    throw new Error('.mcp.json is not valid JSON, so nothing was changed. Fix it and run init again.');
+  }
+};
+
 /** Tells the agents in a project about the package: a section in AGENTS.md and a server in .mcp.json. Safe to run twice. */
 export const init = (folder: string): string[] => {
   const done: string[] = [];
+  const servers = join(folder, '.mcp.json');
+  const config = readServers(servers);
   const guide = join(folder, 'AGENTS.md');
   const before = existsSync(guide) ? readFileSync(guide, 'utf8') : '';
   const from = before.indexOf(START);
@@ -30,8 +42,6 @@ export const init = (folder: string): string[] => {
     done.push(`${before ? 'Updated' : 'Made'} AGENTS.md`);
   }
 
-  const servers = join(folder, '.mcp.json');
-  const config = (existsSync(servers) ? JSON.parse(readFileSync(servers, 'utf8')) : {}) as { mcpServers?: Record<string, unknown> };
   if (!config.mcpServers?.quietdark) {
     config.mcpServers = { ...config.mcpServers, quietdark: { command: 'npx', args: ['quietdark', 'mcp'] } };
     writeFileSync(servers, `${JSON.stringify(config, null, 2)}\n`);

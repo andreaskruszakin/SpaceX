@@ -45,7 +45,7 @@ const meta = readMeta();
 
 /** Prints one entry of a list, or says what the list holds. */
 const pick = (list: Record<string, string>, name: string, what: string, read: (name: string) => string) => {
-  if (name in list) console.log(read(name));
+  if (Object.hasOwn(list, name)) console.log(read(name));
   else fail(`No ${what} called "${name}". They are ${Object.keys(list).join(', ')}.`);
 };
 
@@ -59,7 +59,7 @@ else if (command === 'component') {
   else fail(`No element called "${rest[0] ?? ''}". Run \`npx quietdark components\` for the list.`);
 } else if (command === 'icons') console.log(meta.icons.join('\n'));
 else if (command === 'tokens') {
-  if (rest[0] && !(rest[0] in meta.tokens)) fail(`No category called "${rest[0]}". They are ${Object.keys(meta.tokens).join(', ')}.`);
+  if (rest[0] && !Object.hasOwn(meta.tokens, rest[0])) fail(`No category called "${rest[0]}". They are ${Object.keys(meta.tokens).join(', ')}.`);
   else console.log(tokensText(meta, rest[0]));
 } else if (command === 'check') {
   if (!rest.length) fail('Name a file or a folder: npx quietdark check src');
@@ -81,8 +81,12 @@ else if (command === 'tokens') {
     }
   }
 } else if (command === 'init') {
-  const done = init(process.cwd());
-  console.log(done.length ? done.join('\n') : 'Nothing to do. This project already knows.');
+  try {
+    const done = init(process.cwd());
+    console.log(done.length ? done.join('\n') : 'Nothing to do. This project already knows.');
+  } catch (error) {
+    fail((error as Error).message);
+  }
 } else if (command === 'mcp') serve(meta);
 else if (command === '--version' || command === '-v') console.log(meta.version);
 else if (!command || command === 'help' || command === '--help' || command === '-h') console.log(HELP);

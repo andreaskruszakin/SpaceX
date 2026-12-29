@@ -1,6 +1,6 @@
 import { css, html, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
+import { c, caps, clamp, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
 import { arc } from '../flight/geometry.ts';
 import { fixed } from '../flight/format.ts';
 
@@ -77,6 +77,9 @@ export class QdGauge extends QdElement {
         max-width: ${u(116)};
         text-wrap: balance;
         line-height: 1.1;
+      }
+      .label span {
+        ${clamp(2)}
       }
       :host([look='well']) .label {
         max-width: ${u(170)};
@@ -161,7 +164,7 @@ export class QdGauge extends QdElement {
         <path class="value-arc" d=${arc(50, 50, r, START, end)}/>`}
       </svg>
       <div class="text" role="meter" aria-label=${this.label} aria-valuenow=${this.value} aria-valuemin=${this.min} aria-valuemax=${this.max} aria-valuetext="${number} ${this.unit}${words}">
-        <span class="label">${this.label}</span>
+        <span class="label" title=${this.label}><span>${this.label}</span></span>
         <span class="number">${number}${well && this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}</span>
         ${!well && this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}
       </div>`;

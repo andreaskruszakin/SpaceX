@@ -1,6 +1,6 @@
 import { css, html, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, QdPicker, type, u } from '../base.ts';
+import { c, clamp, define, m, QdElement, QdPicker, type, u } from '../base.ts';
 
 /** Our own drawing of a reclined crew seat from above. Nothing here was traced. */
 const SEAT = svg`
@@ -49,6 +49,8 @@ export class QdSeat extends QdElement {
       }
       .name {
         ${type('heading', 'bold', 1.1)}
+        ${clamp(2)}
+        text-align: center;
       }
       .role {
         ${type('label', 'regular', 1.1)}
@@ -159,6 +161,7 @@ export class QdSeats extends QdPicker {
       }
       div {
         display: flex;
+        align-items: flex-end;
         justify-content: center;
         gap: ${u(64)};
       }

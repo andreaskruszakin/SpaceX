@@ -38,8 +38,12 @@ interface Open {
   children: Map<string, number>;
 }
 
+/** A tag inside a comment is a note to a person. Blanked at the same length, so every line and column stays right. */
+const uncommented = (text: string) => text.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+
 /** Finds what a type checker can't see in HTML: tags, attributes and values that don't exist, and parts out of place. */
-export const check = (text: string, meta: Meta): Problem[] => {
+export const check = (source: string, meta: Meta): Problem[] => {
+  const text = uncommented(source);
   const problems: { at: number; message: string }[] = [];
   const say = (at: number, message: string) => problems.push({ at, message });
   const elements = new Map(meta.elements.map((element) => [element.tag, element]));

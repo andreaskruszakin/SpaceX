@@ -25,6 +25,7 @@ export class QdSection extends QdElement {
         ${type('body', 'regular', 1.1)}
         ${caps}
         color: ${c('text-soft')};
+        overflow-wrap: anywhere;
       }
     `,
   ];

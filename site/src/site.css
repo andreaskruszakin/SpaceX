@@ -340,6 +340,7 @@ button.draw { width: 100%; cursor: pointer; }
   .pair { grid-template-columns: minmax(0, 1fr); }
   .end .go { --qd-u: 0.4px; gap: 12px; }
   .end .line { display: none; }
+  .end .go qd-button { --qd-button-size: 48px; }
   .wall { --qd-u: 0.6px; }
   .wall ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wall li { padding-inline: 0; }

@@ -1,9 +1,10 @@
 import { css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { c, caps, define, m, QdElement, u } from '../base.ts';
+import { c, caps, clamp, define, m, QdElement, u } from '../base.ts';
 import { cancel, execute, isArmed } from '../flight/command.ts';
 import type { IconName } from '../icons/icons.ts';
 import './icon.ts';
+import { shape } from '../tokens/index.ts';
 
 /** Engraved words on hardware are set in a road-sign face and not in Lato: the keys come from a different shop. */
 const legend = css`
@@ -46,7 +47,6 @@ export class QdKey extends QdElement {
           inset 0 ${u(-3)} ${u(5)} rgb(0 0 0 / 0.7),
           0 ${u(2)} ${u(3)} rgb(0 0 0 / 0.8);
         transition: transform ${m('press')} ${m('ease')};
-        user-select: none;
       }
       button:active,
       .down {
@@ -56,6 +56,8 @@ export class QdKey extends QdElement {
         ${legend}
         font-size: max(${u(19)}, var(--qd-type-floor, 10px));
         line-height: 1.12;
+        max-width: 100%;
+        ${clamp(3)}
         text-align: center;
         text-wrap: balance;
         text-shadow: 0 0 ${u(8)} rgb(233 238 219 / 0.35);
@@ -137,6 +139,7 @@ export class QdKey extends QdElement {
   override connectedCallback() {
     super.connectedCallback();
     document.addEventListener('qd-armed', this.hear);
+    this.hear();
   }
 
   override disconnectedCallback() {
@@ -153,7 +156,8 @@ export class QdKey extends QdElement {
 
   private start = (event: Event) => {
     if (!this.hold || this.down) return;
-    if (event instanceof KeyboardEvent && event.key !== ' ' && event.key !== 'Enter') return;
+    // A key that stays down repeats. Without this, holding Space would fire again and again.
+    if (event instanceof KeyboardEvent && (event.repeat || (event.key !== ' ' && event.key !== 'Enter'))) return;
     this.down = true;
     this.timer = setTimeout(() => {
       this.up();
@@ -338,10 +342,10 @@ export class QdGuard extends QdElement {
       }
       .close {
         position: absolute;
-        inset: ${u(-16)} 50% auto;
+        inset: ${u(-44)} 50% auto;
         z-index: 2;
         width: ${u(120)};
-        height: ${u(30)};
+        height: ${u(shape.target)};
         margin-inline: ${u(-60)};
       }
     `,

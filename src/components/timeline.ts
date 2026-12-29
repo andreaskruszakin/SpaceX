@@ -55,7 +55,20 @@ export class QdTimeline extends QdPicker {
       item.expanded = this.expanded;
     }
     for (const group of this.querySelectorAll<QdPhaseGroup>('qd-phase-group')) group.expanded = this.expanded;
+    void this.reveal();
   };
+
+  private shown = '';
+
+  /** A long flight has more phases than fit. The current one is brought to the middle once, and scrolling away after that is left alone. */
+  private async reveal() {
+    const phase = [...this.querySelectorAll<QdPhase>('qd-phase')].find((item) => item.selected);
+    if (!phase || this.shown === this.value) return;
+    this.shown = this.value;
+    await phase.updateComplete;
+    const [box, own] = [phase.getBoundingClientRect(), this.getBoundingClientRect()];
+    if (box.top < own.top || box.bottom > own.bottom) this.scrollTop += box.top + box.height / 2 - own.top - own.height / 2;
+  }
 
   protected override render() {
     return html`<nav aria-label=${this.label}><slot @slotchange=${this.sync}></slot></nav>`;

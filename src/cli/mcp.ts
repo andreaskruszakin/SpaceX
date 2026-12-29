@@ -44,11 +44,11 @@ const call = (meta: Meta, name: string, input: Record<string, string>): string =
   if (name === 'components') return listText(meta);
   if (name === 'rules') {
     const topic = input.topic ?? 'overview';
-    if (!(topic in meta.rules)) throw new Error(`No topic called "${topic}". They are ${Object.keys(meta.rules).join(', ')}.`);
+    if (!Object.hasOwn(meta.rules, topic)) throw new Error(`No topic called "${topic}". They are ${Object.keys(meta.rules).join(', ')}.`);
     return meta.rules[topic]!;
   }
   if (name === 'screen') {
-    if (!input.name || !(input.name in meta.screens)) throw new Error(`No screen called "${input.name ?? ''}". They are ${Object.keys(meta.screens).join(', ')}.`);
+    if (!input.name || !Object.hasOwn(meta.screens, input.name)) throw new Error(`No screen called "${input.name ?? ''}". They are ${Object.keys(meta.screens).join(', ')}.`);
     return readScreen(input.name);
   }
   if (name === 'tokens') return tokensText(meta, input.category);

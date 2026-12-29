@@ -18,8 +18,8 @@ export const serve = (port = 0) =>
         response.end(page(readExample(example)));
         return;
       }
-      // The site is served from its built folder; the package from its own, so a page can ask for /dist.
-      const folders = [join(root, 'site/out'), root];
+      // The site is served from its built folder. It holds a copy of the package too, so /dist asks the fresh one first.
+      const folders = path.startsWith('/dist/') ? [root] : [join(root, 'site/out'), root];
       for (const folder of folders) {
         for (const file of [path, `${path}.html`, join(path, 'index.html')].map((part) => join(folder, part))) {
           if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) continue;

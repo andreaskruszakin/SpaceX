@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { c, define, m, QdElement, u } from '../base.ts';
+import { c, define, grippable, m, QdElement, u } from '../base.ts';
 
 const PULL = 56;
 const TWIST = 90;
@@ -21,6 +21,7 @@ export class QdHandle extends QdElement {
         display: inline-block;
         width: ${u(740)};
         max-width: 100%;
+        ${grippable}
       }
       .recess {
         position: relative;
