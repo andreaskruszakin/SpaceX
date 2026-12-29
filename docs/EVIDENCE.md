@@ -1,6 +1,6 @@
 # Where the values come from
 
-SpaceX has never published the design of these displays. Everything here was read from photographs, two NASA videos, and what SpaceX's engineers wrote in public. This page says what was measured, how, how far off the result is, and what is a guess.
+SpaceX has never published the design of these displays. Everything here was read from photographs, a NASA video, and what SpaceX's engineers wrote in public. This page says what was measured, how, how far off the result is, and what is a guess.
 
 Each token carries the same information in a form a program can read: `quietdark/tokens.json` holds a `basis` and an `evidence` for every one.
 
@@ -9,7 +9,7 @@ Each token carries the same information in a form a program can read: `quietdark
 | Basis | Means | Tokens |
 | --- | --- | --- |
 | `measured` | Read off a photograph, with a number behind it | 31 |
-| `inferred` | Visible in a photograph, but glare, blur or exposure made the number a judgment | 21 |
+| `inferred` | Visible in a photograph, but glare, blur or exposure made the number a judgment | 23 |
 | `standard` | From NASA-STD-3001 Volume 2 | 4 |
 | `ours` | Chosen here, because nothing shows it | 2 |
 
@@ -17,24 +17,34 @@ Each token carries the same information in a form a program can read: `quietdark
 
 ## How close it is
 
-`node fidelity/run.mjs` opens our screens at 1920 by 1080 and measures how far each part sits from the same part in the photograph, after the photograph was flattened to the same size.
+`node fidelity/run.mjs` opens seven of our screens at 1920 by 1080 and measures how far each word, glyph and edge sits from the same one in the photograph, after the photograph was laid flat at the same size.
 
 <!-- fidelity -->
 
-| Screen | Photograph | Positions | Mean | Median | Worst |
+| Screen | Photograph | Parts | Mean | Median | Worst |
 | --- | --- | --- | --- | --- | --- |
-| [orbit](../examples/orbit.html) | discovery7 | 95 | 1 px | 0.5 px | 7.6 px |
-| [forward-view](../examples/forward-view.html) | discovery9 | 30 | 5.3 px | 2.3 px | 20 px |
-| [map](../examples/map.html) | discovery10 | 46 | 1.6 px | 1.2 px | 5 px |
-| **All three** | | **171** | **1.9 px** | **1 px** | **20 px** |
+| [orbit](../examples/orbit.html) | discovery7 | 123 | 0.7 px | 0.6 px | 3.4 px |
+| [orbit](../examples/orbit.html) | discovery6 | 125 | 0.8 px | 0.6 px | 3.4 px |
+| [map](../examples/map.html) | discovery10 | 102 | 1.7 px | 1.4 px | 4.5 px |
+| [map](../examples/map.html) | discovery11 | 105 | 1.5 px | 1.2 px | 5 px |
+| [forward-view](../examples/forward-view.html) | discovery9 | 83 | 1.4 px | 1.1 px | 4.9 px |
+| [procedure](../examples/procedure.html) | discovery1 | 63 | 1.1 px | 0.9 px | 3 px |
+| [procedure](../examples/procedure.html) | discovery2 | 57 | 1.6 px | 1 px | 7 px |
+| [cabin](../examples/cabin.html) | discovery7 | 45 | 0.9 px | 0.6 px | 5.1 px |
+| [audio](../examples/audio.html) | discovery6 | 73 | 1.1 px | 0.9 px | 4.8 px |
+| [audio](../examples/audio.html) | discovery11 | 42 | 1.1 px | 0.8 px | 5.6 px |
+| [vehicle](../examples/vehicle.html) | ui1 | 48 | 0.9 px | 0.7 px | 5.6 px |
+| **All seven** |  | **866** | **1.1 px** | **0.9 px** | **7 px** |
 
-24 of the readings on the map screen come from a photograph that was never used to place them. They are off by 2.1 px on average and 5 px at worst.
+745 of the 866 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
 
 <!-- /fidelity -->
 
-The Forward View scores worst because its photograph was taken from the side. The four corner instruments miss in four different directions, which is what a camera at an angle does. They stay symmetric here.
+The worst rows have reasons. discovery2 shows another revision of the leak check, with its rows 6 to 7 px lower, and we drew the one in discovery1. The edges of the camera buttons on the map read 4 to 5 px too wide, because they shine over bright land.
 
-`fidelity/landmarks.json` holds every position we read. If you have a better photograph, change the number there, run it again and send a pull request.
+`fidelity/landmarks.json` holds every position a photograph gave. `node fidelity/run.mjs --all` prints each part with its distance. If you have a better photograph, `fidelity/read.py` reads it.
+
+Version 0.1.0 said its parts were 1.9 px off on average over 171 of them. Those positions were read by hand from pictures flattened by four corners, without the bend of the lens, so the bar came out 84 px high where it is 72, and the Forward View seemed skewed. Every screen has been drawn again since.
 
 ## The frames
 
@@ -44,10 +54,12 @@ Shane Mielke led the interface design from 2018 to 2020 and [shows the displays 
 | --- | --- | --- |
 | [discovery1](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery1.jpg), [2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery2.jpg) | A suit leak check, on the center screen | `procedure.html`, the command and halt buttons, the caution note |
 | [discovery3](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery3.jpg) | "Procedure complete" over one screen | The dialog |
-| [discovery5](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery5.jpg), [6](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery6.jpg) | Audio settings, close and from the front | `audio.html`, seats, steppers |
-| [discovery7](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery7.jpg) | All three screens, almost square on | `orbit.html`, `cabin.html`, most sizes and spaces |
+| [discovery4](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery4.jpg), [8](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery8.jpg) | All three screens, with a hand over part of them | The bend of the lens, the strip and the rail |
+| [discovery5](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery5.jpg) | Audio settings, close and from the side | The words on `audio.html`, the seats |
+| [discovery6](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery6.jpg) | All three screens, audio settings on the right | `audio.html`, and a second reading of `orbit.html` |
+| [discovery7](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery7.jpg) | All three screens, cabin settings on the right | `orbit.html`, `cabin.html`, most sizes and spaces |
 | [discovery9](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery9.jpg), [16](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery16.jpg) | The Forward View, close | `forward-view.html`, the ring, the ball, the thrusters |
-| [discovery10](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery10.jpg) | The flat map | `map.html`, and the check on positions taken from discovery7 |
+| [discovery10](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery10.jpg), [11](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery11.jpg) | The flat map | `map.html`, and a second reading of `audio.html` |
 | [discovery15](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery15.jpg) | Manual chute deploy | The next state in the bar |
 | [ui1](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/ui1.jpg) | The vehicle screen | `vehicle.html`, gauges, levels, the dock |
 | [jsc2022e068616](https://images.nasa.gov/details/jsc2022e068616), [jsc2022e068617](https://images.nasa.gov/details/jsc2022e068617) | The console with its keys, in daylight | Keys, trays, the guard, the handle |
@@ -55,31 +67,55 @@ Shane Mielke led the interface design from 2018 to 2020 and [shows the displays 
 
 ## How a number was read
 
-**Position.** Four corners of the screen's frame give the projection of the photograph. Undoing it puts the screen flat at 1920 by 1080, and positions are read there. The ring of the Forward View comes out round only at 16 by 9, which settled the shape of the screens.
+**Position.** Eight of the frames come from one wide camera, and a wide lens bends straight lines. The frames and hairlines of the screens are straight, so they give the bend: a point at distance r from the middle of the picture moves to r (1 + 0.358 r² + 0.265 r⁴), with r counted in half widths. Once that is undone, the outline of a screen is straight to between 0.05 and 0.3 px, and four corners are enough to lay it flat at 1920 by 1080. The two numbers and the matrix for every photograph are in `fidelity/cameras.json`.
 
-**Type size.** 35 strings were measured from their first letter to their last. Setting the same words in Lato gives a width per px of size, and the division gives the size. The results fall on seven values: 11, 16, 20, 24, 32, 40 and 72.
+The two outer screens stand at an angle, and glare hides one of their corners. We laid those flat with the words and glyphs on them. One part in the wrong place still shows up there, but a whole outer screen shifted by the same amount would not.
+
+**A part.** `fidelity/read.py` takes a word, a glyph or an edge from our screen, blurs it as much as the photograph is blurred, and slides it over the photograph until the two shapes agree best. A part counts when they agree by 0.8 or more and when no other place within 14 px does nearly as well. Edges next to burned-out white are left out, because light spills over them. So are edges with another edge close by.
+
+**Type size.** 35 strings were measured from their first letter to their last. Setting the same words in Lato gives a width per px of size, and the division gives the size. The results fall on seven values: 11, 16, 20, 24, 32, 40 and 72. A few parts use a size between two of them, such as the next state in the bar at 14 px and the number in the acceleration dial at 28 px. The elements set those themselves.
 
 **Typeface.** Words were cut from the photographs and compared with the same words set in ten typefaces, by the overlap of their shapes. Lato came first with 0.83, then Nunito Sans 0.81 and Open Sans 0.73. Raleway, which most fan versions use, scored 0.64. SpaceX's [public docking simulator](https://iss-sim.spacex.com) loads Lato in 300, 400 and 700, and Mielke writes that it was "designed & built based upon the actual UI/UX designs I created". Someone who writes on Hacker News that they used to work at SpaceX answered a question about the typefaces of future spaceships with ["If SpaceX has anything to say about it, it'll be Lato"](https://news.ycombinator.com/item?id=28157696) (12 August 2021). We can't check who they are, and SpaceX itself has never named the typeface.
 
-**Color.** A photograph of a lit screen adds glare. We took the darkest point beside each color as the glare and subtracted it. What is left still depends on the camera's exposure, so most colors are marked `inferred`. Trust which color is lighter than which, and don't trust the last digit.
+**Color.** A photograph of a lit screen is blurred, brighter than the screen, and has a haze of stray light over it. We fitted those three things on words whose color is known to be white, one color channel at a time, and then ran them backwards. That takes the haze out, and it says what our own screen would look like through the same camera, so the two can be compared side by side. What is left still depends on the camera's exposure, so most colors are marked `inferred`. Trust which color is lighter than which, and don't trust the last digit.
+
+There are two blues. The path, the live links and the rates are a cyan, `rate`. The arc of a gauge and the bar of a level are closer to violet, `fill`: beside white numbers in ui1 they read (120 to 147, 164 to 191, 255).
 
 ## The Forward View is a camera
 
-The figures around the ring aren't placed by hand. They are directions in the world seen through a pinhole camera with a focal length of 1600 display px. With the attitude shown in discovery9 (pitch 5.9°, yaw −48.0°, roll 4.3°), that camera puts every figure within 24 px of where the photograph has it. So `qd-forward-view` takes an attitude and draws the rest.
+The figures around the ring aren't placed by hand. They are directions in the world seen through a pinhole camera with a focal length of 1650 display px. `qd-forward-view` takes an attitude and draws the rest.
 
 - A figure stands every 4°, and a chevron halfway between two figures points towards zero.
 - The green mark sits at the yaw error and the pitch error through the same camera. That held in two frames.
-- The yellow or blue arc on the ring is a rate: 0.116° of arc for every degree a minute.
-- The target rides the rim, 336 px from the center, while it is out of view.
+- The yellow or blue arc on the ring is a rate: 0.111° of arc for every degree a minute.
+- The target rides the rim, 338 px from the center, while it is out of view.
+- The four corridors that hold the scales get wider towards the edge. Eight of their edges, followed from 310 to 630 px out, lie within a pixel of one parabola: 99.2 + d² ÷ 6400 px either side of the middle.
 - The four thruster blocks hold sixteen dots. Dragon has sixteen Draco thrusters, so we read one dot as one thruster.
+
+The small ball at the lower left has its poles at the sides, like the one Apollo flew with. Pitch goes all the way round it and yaw stops at 90° either way. Two photographs show the ball with the attitude written on the same screen: 5.9°, −48.0°, 4.3° and 101.3°, 30.4°, 45.5°. We fitted where each ball sits in its photograph and how it tilts. With that and the three angles, `onBall` puts all 33 figures within 2.3 px of the photographs, and half of them within 0.9 px. In 0.1.0 the poles were at the top and bottom, which was wrong.
 
 ## The globe, the map and the orbit
 
-Eleven points on the coast in discovery7 give the camera over the globe: 3.14 Earth radii out, over 21.2° N 18.3° E, turned by −10.5°. Its mean error is 14 px. Six points on the path give an orbit inclined 51.62°, which is also the number the strip shows, with its node at −82°.
+**The globe.** Sliding NASA's picture of the Earth over discovery7 until the coasts agree gives the camera: 3.6 Earth radii from the center, over 19.9° N 20.5° E, turned by −13.9°. Four different amounts of blur gave 3.54 to 3.61 radii. Six stretches of coast, checked one by one, sit 0.4 to 4.6 px from the photograph.
 
-The flat map in discovery10 is equirectangular, 4.64 px to a degree. Its craft and its figures give a node of −81.4°, from a different photograph and a different projection. The two agree to 0.6°, which is the best evidence we have that both readings are right.
+**The orbit.** 72 points on the path in discovery7 lie 1.2 px from an orbit inclined 51.4°, 427 km up, and 3.4 px at worst. The strip on that screen says 51.62° and 393.3 km. The station flies at about 420.
 
-The Earth's surface is NASA's Blue Marble, turned gray.
+**The map.** It is equirectangular, 4.6 px to a degree both ways, and it ends at the poles. The path on it fits an orbit inclined 52.0° with the same node as the globe, −80.2°.
+
+**One check on both.** The clocks on the two screens read 14:23:55 and 14:54:51, 30 min 56 s apart. Between the photographs the craft went 119.8° further round. Something at the station's height goes 120.1° in that time.
+
+**The night side.** The clock gives the day and the hour, which gives the place where the sun is overhead. The shadow that follows from it falls where the photograph has it.
+
+**The ground.** It is NASA's Blue Marble in gray. Its tones agree with the photograph's better than those of the newer Blue Marble Next Generation do. NASA's picture has sea ice on it and the screens don't, so the ice was cut along the outlines of land and ice shelves from Natural Earth. The southern coast on the map follows them bay by bay.
+
+## The vehicle screen
+
+ui1 is the only photograph of it, taken from the side and out of focus at one end. The gauges are sharp, and they say more than their numbers do.
+
+- An arc runs from the lower left to the lower right, 280° in all, and a thin needle marks where it has got to. The dial over the Forward View is another kind, and it runs 230°.
+- Small ticks stand where the limits are. On the cabin temperature, with a scale from 0 to 33 °C, they stand at 6, 18, 27 and 30.
+- A number stays white when its arc turns yellow or red.
+- The list on the left is too blurred to read. The names in it are ours.
 
 ## What SpaceX has said
 
@@ -106,11 +142,22 @@ No frame shows these. They follow the rest, and they may be wrong.
 - The shape of an alert. The heading "Alert activity" is in discovery9 with nothing under it.
 - The `warning` and `note` kinds of a note. Only a caution is visible.
 - The `contact` and `latched` states of the docking ring.
-- The limits on the gauges in `vehicle.html`. The photograph shows which values were yellow or red, never where the limit is.
+- The scale of most gauges in `vehicle.html`. A tick shows how far round a limit is, and which value that is depends on where the scale starts and ends.
+- The rows under the fold. Steps 2.1, 2.2, 2.5 and 2.6 of the leak check, and the list on the vehicle screen, are our words.
 - What the two small arrows beside a radio link mean, and the red part of the path on the globe.
 - The label of the ring on the flat map. It can't be read, and "Burn" is our word.
 - The face on the physical keys. Barlow is close, and it isn't the same.
 - Every duration and easing that isn't from the standard.
+
+## Where we differ on purpose, and where we know we are off
+
+- **Names.** The words on the screens that say SpaceX or Dragon say "ground" and "the craft" here.
+- **Pictures.** The seats, the cabin and the craft are our own simple drawings, set to the proportions in the photographs. The craft carries no name, flag or badge.
+- **Faint text.** It is lighter than in the photographs, so that it reaches 4.5:1 on a panel.
+- **Chips over the map.** Their ground covers 62% of what is behind it. The photograph has about 38%, and white words over the ice are hard to read there.
+- **Arrows.** Back and forward sit in the middle of their buttons. In two photographs they sit 2.5 px to the left.
+- **Not drawn.** The range box at the left edge of the Forward View in discovery10, and the 0 on the pitch line of the ball.
+- **A little off.** Three place names on the map by about 3 px, and the minus and plus glyphs, which are a bit larger and thinner than the real ones.
 
 ## What nobody has published
 

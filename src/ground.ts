@@ -1,7 +1,7 @@
 import { EARTH } from './assets.ts';
 
-/** The camera stands 3.1 radii from the middle of the Earth, solved from eleven points of coast in one photograph. */
-export const EYE = 3.14;
+/** The camera stands 3.6 radii from the middle of the Earth. It is the distance at which our coast lies on the photographed one, from Greenland to Mauritius. */
+export const EYE = 3.6;
 export const F = Math.sqrt(EYE * EYE - 1);
 
 const VERTEX = `attribute vec2 a;varying vec2 p0;void main(){p0=a;gl_Position=vec4(a,0.,1.);}`;
@@ -14,7 +14,7 @@ void main(){
     vec2 at=mid+p;
     if(abs(at.y)>90.){gl_FragColor=vec4(0.);return;}
     float g=texture2D(map,vec2(at.x/360.+.5,.5-at.y/180.)).r;
-    gl_FragColor=vec4(mix(water*.8,mix(shore*.9,ice,pow(smoothstep(.3,1.,g),1.1)),smoothstep(.1,.42,g)),1.);
+    gl_FragColor=vec4(mix(water,mix(shore,ice,clamp(g*2.-1.,0.,1.)),smoothstep(.1,.42,g)),1.);
     return;
   }
   float r=length(p),edge=1.-smoothstep(1.-px,1.,r);
@@ -23,11 +23,10 @@ void main(){
   float k=1.+dot(q,q),t=(D-sqrt(max(0.,D*D-k*(D*D-1.))))/k;
   vec3 n=vec3(q*t,D-t),w=turn*n;
   vec2 uv=vec2(atan(w.x,w.z)/6.2831853+.5,.5-asin(clamp(w.y,-1.,1.))/3.1415927);
-  float land=texture2D(map,uv).r,day=smoothstep(-.16,.22,dot(w,sun));
+  float land=texture2D(map,uv).r,day=smoothstep(-.04,.1,dot(w,sun));
   float limb=smoothstep(0.,.34,n.z-1./D);
-  vec3 lit=mix(vec3(.13,.16,.28)+land*.1,mix(shore,ice,pow(smoothstep(.36,1.,land),1.25)),day)*mix(.86,1.,limb);
-  vec3 sea=water*mix(.72,1.,day);
-  gl_FragColor=vec4(mix(sea,lit,smoothstep(.1,.42,land)),1.)*edge;
+  vec3 lit=mix(vec3(.07,.11,.23)+land*.13,mix(shore,ice,clamp(land*2.-1.,0.,1.)),day)*mix(.86,1.,limb);
+  gl_FragColor=vec4(mix(water,lit,smoothstep(.1,.42,land)),1.)*edge;
 }`;
 
 /** `none` when there is no graphics card to draw with, or the picture of the ground didn't come. */

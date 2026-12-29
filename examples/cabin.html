@@ -1,15 +1,47 @@
-<!-- title: Cabin settings, bar: at=settings; state=Far Field Pointing (Deorbit); mode=Sun + GEO; clock=79/14:24:14Z -->
+<!-- title: Cabin settings, bar: at=settings; state=Far Field Pointing Deorbit; mode=Sun + GEO; clock=79/14:24:14Z -->
 <qd-display label="Cabin settings">
   <div class="cabin">
     <h1>Cabin settings</h1>
-    <svg class="room" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
-      <defs><linearGradient id="wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#25346c" stop-opacity=".1"/><stop offset="1" stop-color="#40578f" stop-opacity=".75"/></linearGradient></defs>
-      <path d="M0 0H1200V520H0Z" fill="url(#wall)"/>
-      <path d="M330 0H870L730 210V520H470V210Z" fill="#0c1330" opacity=".85"/>
-      <path d="M400 0Q600 60 800 0V26Q600 84 400 26Z" fill="#1c2858"/>
-      <g fill="#141d44"><path d="M452 74h296l14 54H438z"/><path d="M196 216q74-34 150 6l22 156-46 142H188l-42-150z"/><path d="M1004 216q-74-34-150 6l-22 156 46 142h134l42-150z"/></g>
-      <g fill="#36447c"><path d="M466 82h82v38h-90zM558 82h84v38h-84zM652 82h82l8 38h-90z"/><ellipse cx="106" cy="196" rx="34" ry="86"/><ellipse cx="1094" cy="196" rx="34" ry="86"/></g>
-      <path d="M214 262h110M876 262h110" stroke="#6f7eb4" stroke-width="3"/>
+    <svg class="room" viewBox="35 30 1860 957" aria-hidden="true">
+      <defs>
+        <radialGradient id="wall" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(860 0 0 1000 965 760)"><stop offset=".3" stop-color="var(--light)" stop-opacity=".72"/><stop offset=".56" stop-color="var(--light)" stop-opacity=".62"/><stop offset=".7" stop-color="var(--light)" stop-opacity=".42"/><stop offset=".84" stop-color="var(--light)" stop-opacity=".2"/><stop offset="1" stop-color="var(--light)" stop-opacity="0"/></radialGradient>
+        <linearGradient id="roof" x2="0" y2="1"><stop stop-color="var(--light)" stop-opacity=".22"/><stop offset=".8" stop-color="var(--light)" stop-opacity=".3"/><stop offset="1" stop-color="var(--light)" stop-opacity=".48"/></linearGradient>
+        <linearGradient id="hatch" x2="0" y2="1"><stop stop-color="var(--dark)"/><stop offset="1" stop-color="var(--deep)"/></linearGradient>
+        <linearGradient id="panel" x2="0" y2="1"><stop stop-color="var(--light)" stop-opacity=".05"/><stop offset="1" stop-color="var(--light)" stop-opacity=".2"/></linearGradient>
+        <linearGradient id="side" x2="0" y2="1"><stop stop-color="var(--dark)"/><stop offset="1" stop-color="var(--deep)"/></linearGradient>
+      </defs>
+      <path fill="url(#wall)" d="M35 30H1895V987H35Z"/>
+      <!-- The roof, and the way through to the hatch under it. -->
+      <path fill="url(#hatch)" d="M500 30H1420L1358 56 1127 322 1146 346 1130 398 1142 440 1165 500V533H765V500L780 497 765 440 797 398 783 346 797 322 560 57Z"/>
+      <path fill="var(--deep)" fill-opacity=".62" d="M850 900H1070L1100 930H820Z"/>
+      <path fill="url(#roof)" d="M500 30H1420L1358 56Q960 128 560 57Z"/>
+      <path fill="none" stroke="var(--light)" stroke-width="3" stroke-opacity=".34" d="M560 57Q960 128 1358 56"/>
+      <path fill="url(#hatch)" d="M756 50h22l-6 34h-10ZM1145 50h22l-5 34h-11Z"/>
+      <path fill="var(--light)" fill-opacity=".2" d="M760 84h12l-2 36h-8ZM1150 84h12l-2 34h-8ZM720 143h20v44h-20ZM1184 143h20v40h-20Z"/>
+      <path fill="url(#panel)" d="M768 146H1172L1180 186H750Z"/>
+      <path fill="var(--dark)" d="M944 158h42l-4 11h-34Z"/>
+      <path stroke="var(--light)" stroke-width="4" stroke-opacity=".5" stroke-linecap="round" d="M764 193H1166"/>
+      <path fill="var(--light)" fill-opacity=".05" d="M814 208H1108L1100 498H806Z"/>
+      <!-- The seat between the two, and the floor. -->
+      <path fill="var(--light)" fill-opacity=".26" d="M956 344h18l16 42-14 12h-22l-14-12Z"/>
+      <path fill="var(--light)" fill-opacity=".14" d="M934 396h22l10 12 10-12h22l2 40-12 12h-44l-12-12Z"/>
+      <path fill="none" stroke="var(--light)" stroke-width="5" stroke-opacity=".3" d="M950 446 934 500M982 446 1010 500"/>
+      <path fill="none" stroke="var(--light)" stroke-width="3" stroke-opacity=".3" d="M770 498 900 503M1050 503 1160 496 1188 440 1208 404"/>
+      <path fill="var(--light)" fill-opacity=".26" d="M784 502 902 505 850 517H800ZM1048 505 1158 500 1130 515H1070Z"/>
+      <!-- The right half is the left half turned over. -->
+      <g id="half">
+        <path fill="var(--light)" fill-opacity=".16" d="M736 402h38l-8 38 14 60-14 32H700Z"/>
+        <ellipse cx="474" cy="302" rx="39" ry="87" transform="rotate(-4 474 302)" fill="url(#side)"/>
+        <path fill="url(#side)" d="M541 224q30 8 44 42l-22-4q-4-24-22-38Z"/>
+        <path fill="url(#side)" d="M580 268Q640 258 700 263 716 268 726 296L738 334 722 384 716 440 700 533H512L420 535Q396 526 382 504 356 456 322 421L440 440Q486 440 520 464L532 466 538 402 517 345 564 312Z"/>
+        <path fill="var(--light)" fill-opacity=".46" d="M598 416Q626 414 634 426L642 458 632 474 628 512 606 440Z"/>
+        <path fill="var(--light)" fill-opacity=".22" d="M560 434q14-14 34-4l-8 20q-14 10-26-16Z"/>
+        <path fill="var(--light)" d="M636 473 686 481 692 532H632Z"/>
+        <path fill="var(--light)" fill-opacity=".5" d="M470 468 520 482V488L478 484ZM440 440 452 432 458 440 444 444Z"/>
+        <path fill="var(--light)" fill-opacity=".6" d="M428 538 512 540V558L470 552Z"/>
+        <path fill="url(#side)" fill-opacity=".8" d="M405 556 512 556V584L440 585 310 700 322 734 440 736 512 654V682L446 752 228 756 206 744Z"/>
+      </g>
+      <use href="#half" transform="matrix(-1 0 0 1 1921 0)"/>
     </svg>
     <qd-tray heading="Lighting">
       <qd-options label="Cabin" value="high">
@@ -38,10 +70,12 @@
 </qd-display>
 
 <style>
-  .cabin { position: relative; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: calc(26 * var(--qd-u)); height: 100%; }
-  .cabin h1 { margin: calc(56 * var(--qd-u)) 0 0; font: 700 calc(24 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
-  .cabin .room { position: absolute; inset: calc(90 * var(--qd-u)) 0 calc(420 * var(--qd-u)); width: 100%; height: calc(480 * var(--qd-u)); mask: linear-gradient(90deg, transparent 21%, #000 38% 62%, transparent 79%), linear-gradient(#000 70%, transparent); mask-composite: intersect; }
-  .cabin > :not(.room) { position: relative; }
-  .cabin .sleep { display: grid; justify-items: center; align-content: start; width: calc(212 * var(--qd-u)); }
-  .cabin p { margin: calc(14 * var(--qd-u)) 0 0; text-align: center; text-wrap: balance; font-size: calc(16 * var(--qd-u)); line-height: 1.4; color: var(--qd-color-text-soft); }
+  .cabin { position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; height: 100%; }
+  .cabin::after { content: ''; position: absolute; inset: calc(20 * var(--qd-u)) calc(20 * var(--qd-u)) calc(18 * var(--qd-u)); border: calc(2 * var(--qd-u)) solid color-mix(in srgb, var(--qd-color-line) 22%, transparent); border-bottom: 0; pointer-events: none; }
+  .cabin h1 { position: absolute; z-index: 1; top: calc(33.5 * var(--qd-u)); width: max-content; margin: 0; font: 700 calc(24 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
+  .cabin .room { --light: var(--qd-color-sky); --dark: var(--qd-color-canvas); --deep: var(--qd-color-bar); position: absolute; inset: calc(20 * var(--qd-u)) calc(20 * var(--qd-u)) auto; }
+  .cabin qd-tray { position: absolute; bottom: calc(98.5 * var(--qd-u)); }
+  .cabin qd-dock { grid-row: 2; }
+  .cabin .sleep { display: grid; justify-items: center; align-content: start; width: calc(200 * var(--qd-u)); }
+  .cabin p { margin: calc(16.4 * var(--qd-u)) 0 0; text-align: center; font-size: calc(16 * var(--qd-u)); line-height: calc(23.4 * var(--qd-u)); color: var(--qd-color-text-soft); }
 </style>

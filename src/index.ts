@@ -18,6 +18,7 @@ export * from './components/options.ts';
 export * from './components/panel.ts';
 export * from './components/procedure.ts';
 export * from './components/readout.ts';
+export * from './components/scroll.ts';
 export * from './components/seat.ts';
 export * from './components/section.ts';
 export * from './components/signal.ts';

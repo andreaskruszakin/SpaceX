@@ -7,11 +7,14 @@ import './button.ts';
 
 /** Overlays are drawn on a canvas this many display px high, whatever the size on the page. */
 const HIGH = 888;
-const RADIUS = 370;
-/** 400 km up, in Earth radii. */
-const UP = 1.063;
-/** Display px per degree on the flat map, from Bermuda and Mauritius in one photograph: 4.65 across, 4.63 down. */
-const DEGREE = 4.64;
+const RADIUS = 379;
+/** How high the path is drawn, in Earth radii. The fit to discovery7 gives 427 km, and the station flies at about 420. */
+const UP = 1.067;
+/** How far beside the path, in display px, a pass and a flagged stretch are drawn. */
+const PASS = 19;
+const FLAG = 5.5;
+/** Display px per degree on the flat map, from the dots at Bermuda and Mauritius in discovery10: 4.58 across, 4.62 down. */
+const DEGREE = 4.6;
 const MAX_ZOOM = 8;
 
 export const GLOBE_VIEWS = ['globe', 'map'] as const;
@@ -25,11 +28,18 @@ export interface Place {
   ring?: boolean;
 }
 
+/** Something that happens at a point on the path, `at` degrees ahead of the craft. */
+export interface PathEvent {
+  at: number;
+  name?: string;
+}
+
 /** A stretch of the orbit in degrees along it, counted from the craft. */
 export type Span = readonly [from: number, to: number];
 
 const json = { fromAttribute: (text: string | null) => (text ? JSON.parse(text) : undefined) };
 const n = (value: number) => Number(value.toFixed(1));
+const trace = (points: readonly (readonly [number, number])[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join('');
 /** Any longitude, as −180 to 180. */
 const around = (longitude: number) => ((((longitude + 180) % 360) + 360) % 360) - 180;
 
@@ -85,18 +95,17 @@ export class QdGlobe extends QdElement {
       .pad {
         --qd-button-size: ${u(66)};
         position: absolute;
-        right: ${u(34)};
-        top: ${u(37)};
+        right: ${u(30)};
+        top: ${u(27)};
         display: grid;
         grid-template-columns: repeat(6, ${u(33)});
-        column-gap: ${u(6.5)};
-        row-gap: ${u(13)};
+        column-gap: ${u(6.75)};
+        row-gap: ${u(14)};
       }
       .pad qd-button {
+        --qd-icon-size: ${u(48)};
         grid-column: span 2;
         justify-self: center;
-        /* Over white land a see-through button would lose its glyph. */
-        background: ${c('canvas')};
       }
       .pad .up,
       .pad .down {
@@ -105,12 +114,13 @@ export class QdGlobe extends QdElement {
       .pad .left {
         grid-column: 1 / span 2;
       }
+      .pad .in,
+      .pad .out {
+        --qd-icon-size: ${u(30)};
+        margin-block-start: ${u(27)};
+      }
       .pad .in {
         grid-column: 2 / span 2;
-        margin-block-start: ${u(30)};
-      }
-      .pad .out {
-        margin-block-start: ${u(30)};
       }
       svg {
         position: absolute;
@@ -140,9 +150,12 @@ export class QdGlobe extends QdElement {
         stroke: color-mix(in srgb, ${c('rate')} 72%, white);
         stroke-width: 5;
       }
+      .round {
+        stroke-width: 3.5;
+      }
       .later {
         stroke-width: 2;
-        opacity: 0.75;
+        opacity: 0.7;
       }
       .window {
         fill: none;
@@ -164,7 +177,7 @@ export class QdGlobe extends QdElement {
       }
       text {
         fill: ${c('text')};
-        font-size: 15px;
+        font-size: 12.5px;
         font-weight: 700;
         paint-order: stroke;
         stroke: ${c('canvas')};
@@ -187,9 +200,9 @@ export class QdGlobe extends QdElement {
         fill: ${c('nominal')};
       }
       .start {
-        fill: ${c('canvas')};
-        stroke: ${c('warning-text')};
-        stroke-width: 3;
+        fill: ${c('warning')};
+        stroke: ${c('text')};
+        stroke-width: 5;
       }
     `,
   ];
@@ -230,7 +243,7 @@ export class QdGlobe extends QdElement {
   /** How much of the orbit to draw in front of the craft, in degrees. 360 is once around. */
   @property({ type: Number }) ahead = 300;
 
-  /** How much of the path ahead is thick, in degrees. The rest is thin. */
+  /** How much of the path ahead is thick, in degrees. The rest of the first turn is thinner, and every turn after it is a faint line. */
   @property({ type: Number }) near = 150;
 
   /** How much of the orbit already flown to draw, in degrees. */
@@ -239,8 +252,11 @@ export class QdGlobe extends QdElement {
   /** Stretches of the path marked by a white line beside it, for example when a ground station can hear you. */
   @property({ converter: json }) windows: Span[] = [];
 
-  /** One stretch to watch, drawn red with a ring where it starts. The photograph has one a full turn ahead, 409 to 441. */
+  /** One stretch to watch, drawn red with a ring where it starts. The photograph has one a full turn ahead, 406 to 438. */
   @property({ converter: json }) flagged?: Span;
+
+  /** Points on the path where something happens, each a white dot with its name. */
+  @property({ converter: json }) events: PathEvent[] = [];
 
   /** Places on the ground. The far side hides them by itself. */
   @property({ converter: json }) places: Place[] = [];
@@ -317,8 +333,8 @@ export class QdGlobe extends QdElement {
       level: [this.flat ? 1 : 0],
       px: [HIGH / this.scale / down],
       water: rgb(water),
-      shore: [0.4, 0.45, 0.58],
-      ice: [0.87, 0.9, 0.97],
+      shore: [0.39, 0.45, 0.57],
+      ice: [0.79, 0.79, 0.87],
     });
     this.toggleAttribute('ready', picture !== undefined);
     const paper = canvas.getContext('2d');
@@ -362,6 +378,22 @@ export class QdGlobe extends QdElement {
     return d;
   }
 
+  /** A line beside a stretch of the path, always the same number of display px to the right of the way the craft flies. */
+  private beside([from, to]: Span, off: number): [number, number][] {
+    const { inclination, node } = this;
+    if (inclination === undefined) return [];
+    const steps = Math.max(2, Math.ceil(Math.abs(to - from) / 1.5));
+    const path = Array.from({ length: steps + 1 }, (_, i) => {
+      const { latitude, longitude } = groundTrack(inclination, node, this.along + from + ((to - from) * i) / steps);
+      return this.spot(latitude, longitude, UP);
+    }).filter((p) => p !== undefined);
+    return path.map(([x, y], i) => {
+      const [a, b] = [path[Math.max(0, i - 1)]!, path[Math.min(path.length - 1, i + 1)]!];
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return [x - ((b[1] - a[1]) / long) * off, y + ((b[0] - a[0]) / long) * off];
+    });
+  }
+
   /** What stands in for the ground when it can't be drawn: the edge of the Earth and a line every 30°. */
   private grid() {
     const lines: string[] = [];
@@ -383,14 +415,11 @@ export class QdGlobe extends QdElement {
 
   private window(span: Span) {
     if (this.flat) return svg`<path class="window" d=${this.run(span)} transform="translate(0 9)"/>`;
-    // A little under the path, with a foot at each end that reaches up to it.
-    const line = this.run(span, UP - 0.034);
-    const foot = (degrees: number) => {
-      const { latitude, longitude } = groundTrack(this.inclination ?? 0, this.node, this.along + degrees);
-      const [a, b] = [this.spot(latitude, longitude, UP - 0.034), this.spot(latitude, longitude, UP - 0.012)];
-      return a && b ? `M${a.map(n).join(' ')}L${b.map(n).join(' ')}` : '';
-    };
-    return svg`<path class="window" d="${line}${foot(span[0])}${foot(span[1])}"/>`;
+    // Beside the path, with a foot at each end that reaches it.
+    const line = this.beside(span, PASS);
+    const feet = this.beside(span, 0);
+    const [first, last] = [feet[0], feet.at(-1)];
+    return first && last ? svg`<path class="window" d="${trace([first, ...line, last])}"/>` : nothing;
   }
 
   private craft() {
@@ -449,13 +478,15 @@ export class QdGlobe extends QdElement {
   }
 
   private buttons() {
+    // The whole map fits from top to bottom, so there is nothing further up or down.
+    const whole = this.flat && this.zoom === 1;
     const zoom = (by: number) => this.face(this.middle.latitude, this.middle.longitude, this.zoom * by);
     return html`<div class="pad" @pointerdown=${(event: Event) => event.stopPropagation()} @keydown=${(event: Event) => event.stopPropagation()}>
-      <qd-button class="up" icon="up" label="Look north" @click=${() => this.nudge(20, 0)}></qd-button>
+      <qd-button class="up" icon="up" label="Look north" ?disabled=${whole} @click=${() => this.nudge(20, 0)}></qd-button>
       <qd-button class="left" icon="left" label="Look west" @click=${() => this.nudge(0, -20)}></qd-button>
       <qd-button icon="center" label="Back to the craft" @click=${this.home}></qd-button>
       <qd-button icon="right" label="Look east" @click=${() => this.nudge(0, 20)}></qd-button>
-      <qd-button class="down" icon="down" label="Look south" @click=${() => this.nudge(-20, 0)}></qd-button>
+      <qd-button class="down" icon="down" label="Look south" ?disabled=${whole} @click=${() => this.nudge(-20, 0)}></qd-button>
       <qd-button class="in" icon="plus" label="Closer" ?disabled=${this.zoom >= MAX_ZOOM} @click=${() => zoom(1.5)}></qd-button>
       <qd-button class="out" icon="minus" label="Farther" ?disabled=${this.zoom <= 1} @click=${() => zoom(1 / 1.5)}></qd-button>
     </div>`;
@@ -488,14 +519,20 @@ export class QdGlobe extends QdElement {
       <svg viewBox="0 0 ${this.wide} ${HIGH}" role="img" aria-label=${this.said}>
         ${svg`
           ${ground === 'none' ? this.grid() : nothing}
-          <path class="path later" d=${this.run([bright, this.ahead])}/>
+          <path class="path later" d=${this.run([Math.max(bright, 360), Math.max(360, this.ahead)])}/>
+          <path class="path round" d=${this.run([bright, Math.max(bright, Math.min(360, this.ahead))])}/>
           <path class="path ahead" d=${this.run([-this.behind, bright])}/>
           ${this.windows.map((span) => this.window(span))}
-          ${flagged ? svg`<path class="path flagged" d=${this.run(flagged)}/>` : nothing}
-          ${start ? svg`<circle class="start" cx=${n(start[0])} cy=${n(start[1])} r="7"/>` : nothing}
+          ${flagged ? svg`<path class="path flagged" d=${this.flat ? this.run(flagged) : trace(this.beside(flagged, FLAG))}/>` : nothing}
+          ${start ? svg`<circle class="start" cx=${n(start[0])} cy=${n(start[1])} r="7.5"/>` : nothing}
           ${places.map((place) => {
             const p = this.spot(place.latitude, place.longitude, 1.002);
-            return p ? svg`<circle class=${place.ring ? 'ring' : 'place'} cx=${n(p[0])} cy=${n(p[1])} r=${place.ring ? 9 : 3.6}/><text x=${n(p[0] + 12)} y=${n(p[1] + 5)}>${place.name}</text>` : nothing;
+            return p ? svg`<circle class=${place.ring ? 'ring' : 'place'} cx=${n(p[0])} cy=${n(p[1])} r=${place.ring ? 9 : 3.6}/><text x=${n(p[0] + 14)} y=${n(p[1] + 4.5)}>${place.name}</text>` : nothing;
+          })}
+          ${this.events.map((event) => {
+            const { latitude, longitude } = groundTrack(this.inclination ?? 0, this.node, this.along + event.at);
+            const p = this.inclination === undefined ? undefined : this.spot(latitude, longitude, UP);
+            return p ? svg`<circle class="place" cx=${n(p[0])} cy=${n(p[1])} r=${this.flat ? 11 : 8.5}/>${event.name ? svg`<text x=${n(p[0] + 14)} y=${n(p[1] + 4.5)}>${event.name}</text>` : nothing}` : nothing;
           })}
           ${this.craft()}`}
       </svg>

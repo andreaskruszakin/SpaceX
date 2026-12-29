@@ -6,7 +6,7 @@ elements: qd-gauge
 related: readout, level, forward-view
 ---
 
-A number on an arc that starts at the lower left. Give it limits and it colors itself: blue inside them, yellow at a caution, red at a warning.
+A number on an arc that runs from the lower left to the lower right, with a needle where it has got to. Give it limits and it colors itself: blue inside them, yellow at a caution, red at a warning. The number stays white.
 
 ## Use it for
 
@@ -25,6 +25,17 @@ A number on an arc that starts at the lower left. Give it limits and it colors i
 <qd-gauge label="CO2" value="0.07" unit="mmHg" max="6" caution-high="3" warning-high="4"></qd-gauge>
 <qd-gauge label="PPO2" value="2.69" unit="psia" max="5" caution-low="2.8" warning-low="2.4"></qd-gauge>
 <qd-gauge label="Cabin temp" value="32.4" unit="°C" min="10" max="40" caution-high="27" warning-high="31" digits="1"></qd-gauge>
+```
+
+Each limit is a tick on the way there and a cut in the arc once it has been passed, so the distance left is in view.
+
+### Small
+
+For a second row of values under the ones that matter most.
+
+```html
+<qd-gauge look="small" label="Loop A" value="26.48" unit="°C" min="-5" max="45" caution-high="35" warning-high="40"></qd-gauge>
+<qd-gauge look="small" label="Loop B" value="20.02" unit="°C" min="-5" max="45" caution-high="35" warning-high="40"></qd-gauge>
 ```
 
 ### In a well
@@ -55,4 +66,4 @@ A `meter` with its range. Its text says the value, the unit and whether it is in
 
 ## Where it comes from
 
-Eight gauges in `ui1` and the acceleration dial in `discovery9`. The photograph shows which values were yellow or red. It doesn't show the limits, so the ones in our examples are placeholders.
+Eight gauges in `ui1`: four of 196 px and four of 135 px, all with an arc 9 px thick that covers 280°. The acceleration dial in `discovery9` covers 230°. On the cabin temperature the ticks stand at 6, 18, 27 and 30 °C if its scale runs from 0 to 33. The other limits in our examples are placeholders.

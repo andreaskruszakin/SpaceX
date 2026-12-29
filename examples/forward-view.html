@@ -1,5 +1,5 @@
 <!-- title: Forward view, bar: at=attitude; state=Deorbit Burn Slew; mode=Align for Burn; clock=79/14:50:03Z -->
-<qd-display label="Forward view" plain>
+<qd-display label="Forward view">
   <div class="view">
     <div class="left"><qd-button icon="settings" kind="outline">Settings</qd-button></div>
     <qd-forward-view pitch="5.9" yaw="-48" roll="4.3" pitch-error="-1" yaw-error="8" roll-error="-0.6" pitch-rate="-7.6" yaw-rate="123.4" roll-rate="-6.2" target-right="12.2" target-up="-1.7">
@@ -15,7 +15,7 @@
       <qd-section heading="Flight commands" heading-level="2"><qd-button kind="command">Far field pointing</qd-button></qd-section>
       <qd-section heading="Alert activity" heading-level="2"></qd-section>
       <div class="timer">
-        <qd-readout size="readout" align="center" value="0" unit="s"></qd-readout>
+        <qd-readout size="readout" align="center">0s</qd-readout>
         <div><qd-button>Reset</qd-button><qd-button>Start</qd-button></div>
       </div>
     </div>
@@ -25,9 +25,9 @@
 
 <style>
   .view { position: relative; height: 100%; }
-  .view .left { position: absolute; left: calc(60 * var(--qd-u)); bottom: calc(18 * var(--qd-u)); }
-  .view qd-forward-view { position: absolute; left: calc(285 * var(--qd-u)); top: calc(35 * var(--qd-u)); }
-  .view .side { position: absolute; left: calc(1590 * var(--qd-u)); right: calc(26 * var(--qd-u)); top: calc(48 * var(--qd-u)); bottom: calc(38 * var(--qd-u)); display: grid; align-content: start; gap: calc(28 * var(--qd-u)); }
-  .view .timer { position: absolute; inset: auto calc(4 * var(--qd-u)) 0 calc(-29 * var(--qd-u)); display: grid; justify-items: center; gap: calc(16 * var(--qd-u)); padding: calc(18 * var(--qd-u)); border: calc(2 * var(--qd-u)) solid var(--qd-color-line-soft); border-radius: calc(12 * var(--qd-u)); background: var(--qd-color-bar); }
+  .view .left { position: absolute; left: calc(36 * var(--qd-u)); bottom: calc(29 * var(--qd-u)); display: grid; width: calc(240 * var(--qd-u)); }
+  .view qd-forward-view { position: absolute; left: calc(310 * var(--qd-u)); top: calc(18 * var(--qd-u)); }
+  .view .side { position: absolute; left: calc(1610 * var(--qd-u)); right: calc(12 * var(--qd-u)); top: calc(54 * var(--qd-u)); bottom: calc(27.5 * var(--qd-u)); display: grid; align-content: start; gap: calc(13 * var(--qd-u)); }
+  .view .timer { position: absolute; inset: auto calc(14 * var(--qd-u)) 0 calc(-40 * var(--qd-u)); display: grid; justify-items: center; gap: calc(14 * var(--qd-u)); padding: calc(17 * var(--qd-u)) calc(34 * var(--qd-u)) calc(34 * var(--qd-u)); border: calc(2 * var(--qd-u)) solid var(--qd-color-line-soft); border-radius: calc(12 * var(--qd-u)); background: var(--qd-color-well); }
   .view .timer div { display: flex; gap: calc(12 * var(--qd-u)); }
 </style>

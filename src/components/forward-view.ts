@@ -7,18 +7,21 @@ import { marks, project, turn } from '../flight/projection.ts';
 import { shape } from '../tokens/index.ts';
 
 /** Half the field, and the ring, in display px. */
-const W = 637.5;
-const H = 457.5;
-const RING = 290;
+const W = 640;
+const H = 480;
+const RING = 300;
 /** A notch cuts this many degrees either side of its axis, and dips this far in. */
-const NOTCH = 8;
-const DIP = 14;
+const NOTCH = 7.6;
+const DIP = 18.3;
 /** The heavy part of the ring reaches this far from an axis. */
 const HEAVY = 31;
-/** 123.4°/m draws 14.3° of worm in the photograph, so one degree a minute is this much arc. */
-const WORM = 0.116;
-/** The target rides here when it is outside the ring. */
-const RIM = 336;
+/** 123.4°/m draws 13.7° of worm in the photograph, so one degree a minute is this much arc. */
+const WORM = 0.111;
+/** The target rides here when it is outside the ring, on the circle of the outer arcs. */
+const RIM = 338;
+
+/** The thinner circle inside the ring, of which only the two sides are drawn. */
+const INNER = 185;
 
 const BOX = `${-W} ${-H} ${W * 2} ${H * 2}`;
 
@@ -30,7 +33,7 @@ const AXES = [0, 90, 180, 270] as const;
 
 /** The dip in the ring that holds an axis name: down the side, along the bottom, back up. */
 const notch = (axis: number): string => {
-  const inner = NOTCH - 2.4;
+  const inner = NOTCH - 1.4;
   const floor = (RING - DIP) / Math.cos((inner * Math.PI) / 180);
   return `M${at(RING, axis - NOTCH)}L${at(floor, axis - inner)}L${at(floor, axis + inner)}L${at(RING, axis + NOTCH)}`;
 };
@@ -39,41 +42,89 @@ const ring = AXES.map((axis) => arc(0, 0, RING, axis + NOTCH, axis + 90 - NOTCH)
 const heavy = AXES.map((axis) => `${arc(0, 0, RING, axis + NOTCH, axis + HEAVY)}${notch(axis)}${arc(0, 0, RING, axis - HEAVY, axis - NOTCH)}`).join('');
 
 /**
- * The edges of the two corridors the scales run in. They open by 0.128 px for every px away from the center, measured at
- * the ring and at the edge of the field in two frames.
+ * Half the width of the two corridors the scales run in, `d` px away from the center. Eight edges were followed in the
+ * photograph, from 310 to 630 px out, and they all lie on this one parabola to within a pixel.
  */
-const corridor = (d: number) => 76 + 0.128 * d;
-const EDGES = AXES.flatMap((axis) => [-1, 1].map((side) => ({ axis, side })));
-const edge = ({ axis, side }: (typeof EDGES)[number]): string => {
-  const far = 900;
+const corridor = (d: number) => 99.2 + 1.563e-4 * d * d;
+/** Where a corridor starts to show, a little inside the ring, and a distance past every corner of the field. */
+const NEAR = 250;
+const FAR = 900;
+const SIDES = [-1, 1] as const;
+const EDGES = AXES.flatMap((axis) => SIDES.map((side) => ({ axis, side })));
+
+/** A point `d` along an axis and `across` to its right. */
+const along = (axis: number, d: number, across: number): string => {
   const rad = (axis * Math.PI) / 180;
-  const p = (d: number) => {
-    const across = corridor(d) * side;
-    return `${n(d * Math.sin(rad) + across * Math.cos(rad))} ${n(-d * Math.cos(rad) + across * Math.sin(rad))}`;
-  };
-  return `M${p(RING + 24)}L${p(far)}`;
+  return `${n(d * Math.sin(rad) + across * Math.cos(rad))} ${n(-d * Math.cos(rad) + across * Math.sin(rad))}`;
 };
+/** A parabola is one quadratic curve, whose handle sits halfway along and at `a + b * from * to` across. */
+const edge = (axis: number, side: number, from: number, to: number, start: 'M' | 'L' = 'M'): string =>
+  `${start}${along(axis, from, side * corridor(from))}Q${along(axis, (from + to) / 2, side * (99.2 + 1.563e-4 * from * to))} ${along(axis, to, side * corridor(to))}`;
+
 /** The four corners between the corridors, which sit a step lighter. */
-const corners = AXES.map((axis) => {
-  const [a, b] = [45 + axis - 22, 45 + axis + 22];
-  const far = 900;
-  const side = (base: number, sign: number, d: number) => {
-    const rad = (base * Math.PI) / 180;
-    const across = corridor(d) * sign;
-    return `${n(d * Math.sin(rad) + across * Math.cos(rad))} ${n(-d * Math.cos(rad) + across * Math.sin(rad))}`;
-  };
-  return `M${side(axis, 1, RING + 24)}L${side(axis, 1, far)}L${side(axis + 90, -1, far)}L${side(axis + 90, -1, RING + 24)}A${RING + 40} ${RING + 40} 0 0 0 ${at(RING + 40, b)}L${at(RING + 40, a)}Z`;
-}).join('');
+const corners = AXES.map((axis) => `${edge(axis, 1, RING, FAR)}${edge(axis + 90, -1, FAR, RING, 'L')}Z`).join('');
+
+/**
+ * How dark the field is, by distance from the center: read off discovery9 through the modeled camera, 0 for the open field
+ * and 1 for the ground of the ring. A soft light sits round the reticle and the ring keeps the darkest band to itself.
+ */
+const SHADE: ReadonlyArray<readonly [number, number]> = [
+  [0, 0.86],
+  [15, 0.84],
+  [30, 0.6],
+  [40, 0.49],
+  [50, 0.3],
+  [60, 0.16],
+  [75, 0.05],
+  [90, 0.02],
+  [110, 0.07],
+  [130, 0.26],
+  [150, 0.51],
+  [170, 0.74],
+  [195, 0.93],
+  [210, 1],
+  [300, 1],
+  [345, 0.9],
+  [360, 0.79],
+  [380, 0.65],
+  [400, 0.51],
+  [430, 0.37],
+  [460, 0.21],
+  [500, 0.1],
+  [560, 0],
+];
 
 /** Chevrons point the way back to zero. */
 const CHEVRON = {
   // Along the pitch scale: a flat tip, pointing down.
-  pitch: 'M-43 -11L-22 11H22L43 -11',
+  pitch: 'M-43.5 -11.8L-20 11.8H20L43.5 -11.8',
   // Along the yaw scale, pointing right.
-  yaw: 'M-17 -28L17 0L-17 28',
+  yaw: 'M-15.5 -28.5L15.5 0L-15.5 28.5',
 };
 
 const MARK = 'M-21 5.5H-11L-4 0L0 -3.4L4 0L11 5.5H21';
+
+/** Marks that lean with the horizon: `[class, path]`, drawn once and mirrored. */
+const both = (draw: (side: number) => string): string => SIDES.map(draw).join('');
+const sweep = (r: number, base: number, from: number, to: number) => both((side) => (side > 0 ? arc(0, 0, r, base + from, base + to) : arc(0, 0, r, base - to, base - from)));
+const block = (r0: number, r1: number, base: number, from: number, to: number) =>
+  both((side) => (side > 0 ? band(0, 0, r0, r1, base + from, base + to) : band(0, 0, r0, r1, base - to, base - from)));
+const stop = (r0: number, r1: number, base: number, off: number) => both((side) => `M${at(r0, base + side * off)}L${at(r1, base + side * off)}`);
+
+const HORIZON: ReadonlyArray<readonly [string, string]> = [
+  // Above: a filled band with a stop, and an outer arc that is bright near the corridor.
+  ['band', block(RING + 1, 318, 0, 21.2, 52.6)],
+  ['outer lit', stop(RING, 318, 0, 52.6)],
+  ['outer bright', sweep(RIM, 0, 19.7, 42.2)],
+  ['outer', sweep(RIM, 0, 42.2, 65.8)],
+  // Below: a thin rail between two stops, and a shorter outer arc.
+  ['band', block(306, 318, 180, 45.4, 50.2)],
+  ['outer lit', stop(RING, 318, 180, 50.2)],
+  ['outer thin', sweep(316.5, 180, 29.3, 45.4)],
+  ['outer bright', sweep(316.5, 180, 23.8, 29.3)],
+  ['outer lit', stop(312.5, 320.5, 180, 23.8)],
+  ['outer', sweep(RIM, 180, 19.7, 36.9)],
+];
 
 /**
  * The view out of the front, with the craft's attitude around it. Green is how far off you are, blue is how fast that is
@@ -81,7 +132,7 @@ const MARK = 'M-21 5.5H-11L-4 0L0 -3.4L4 0L11 5.5H21';
  *
  * @element qd-forward-view
  * @slot camera - A video or a picture behind everything. The ring darkens it so the numbers read over anything.
- * @slot top-left - An instrument, 250 display px across: `qd-gauge` with `look="well"`.
+ * @slot top-left - An instrument, 256 display px across: `qd-gauge` with `look="well"`.
  * @slot top-right - An instrument: `qd-thrusters`.
  * @slot bottom-left - An instrument: `qd-attitude-ball`.
  * @slot bottom-right - An instrument: `qd-docking-ring`.
@@ -96,12 +147,20 @@ export class QdForwardView extends QdElement {
       :host {
         position: relative;
         display: block;
-        width: ${u(1275)};
-        height: ${u(915)};
+        width: ${u(1280)};
+        height: ${u(960)};
         overflow: hidden;
         border-radius: ${u(shape.well)};
         background: ${c('field')};
         isolation: isolate;
+      }
+      :host::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: ${u(2)} solid color-mix(in srgb, ${c('line')} 26%, transparent);
+        border-radius: inherit;
+        pointer-events: none;
       }
       .camera ::slotted(*) {
         position: absolute;
@@ -124,16 +183,22 @@ export class QdForwardView extends QdElement {
       }
       .corners {
         fill: ${c('raised')};
-        opacity: 0.34;
+        opacity: 0.14;
       }
       .outer {
         fill: none;
         stroke: ${c('line-strong')};
+        stroke-width: 2.4;
+        opacity: 0.4;
+      }
+      .outer.thin {
         stroke-width: 1.4;
-        opacity: 0.5;
       }
       .outer.lit {
-        stroke-width: 2.4;
+        opacity: 0.9;
+      }
+      .outer.bright {
+        stroke-width: 2.8;
         opacity: 0.9;
       }
       .band {
@@ -154,9 +219,8 @@ export class QdForwardView extends QdElement {
       }
       .inner {
         fill: none;
-        stroke: ${c('line-strong')};
-        stroke-width: 1.6;
-        opacity: 0.55;
+        stroke: url(#side);
+        stroke-width: 2;
       }
       .axis {
         fill: ${c('text')};
@@ -172,17 +236,17 @@ export class QdForwardView extends QdElement {
       }
       .scale text {
         fill: ${c('text')};
-        font-size: 16px;
+        font-size: 13.6px;
         text-anchor: middle;
       }
       .error {
         fill: ${c('nominal')};
-        font-size: 20px;
+        font-size: 19px;
         text-anchor: middle;
       }
       .rate {
         fill: ${c('rate')};
-        font-size: 16px;
+        font-size: 15.4px;
         text-anchor: middle;
       }
       .here {
@@ -229,20 +293,20 @@ export class QdForwardView extends QdElement {
         position: absolute;
         display: grid;
         place-items: center;
-        width: ${u(250)};
-        height: ${u(250)};
+        width: ${u(256)};
+        height: ${u(256)};
       }
       .tl {
-        inset: ${u(13)} auto auto ${u(17)};
+        inset: ${u(14.7)} auto auto ${u(16.5)};
       }
       .tr {
-        inset: ${u(13)} ${u(17)} auto auto;
+        inset: ${u(14.7)} ${u(16.5)} auto auto;
       }
       .bl {
-        inset: auto auto ${u(7)} ${u(17)};
+        inset: auto auto ${u(14.7)} ${u(16.5)};
       }
       .br {
-        inset: auto ${u(17)} ${u(7)} auto;
+        inset: auto ${u(16.5)} ${u(14.7)} auto;
       }
       .chip {
         position: absolute;
@@ -250,15 +314,15 @@ export class QdForwardView extends QdElement {
         transform: translate(-50%, -50%);
       }
       .chip.mode {
-        top: ${u(48)};
+        top: ${u(40)};
       }
       .chip.frame {
-        top: ${u(866)};
-        margin-left: ${u(-263)};
+        top: ${u(910.5)};
+        margin-left: ${u(-268)};
       }
       .chip.view {
-        top: ${u(866)};
-        margin-left: ${u(263)};
+        top: ${u(910.5)};
+        margin-left: ${u(268)};
       }
     `,
   ];
@@ -306,10 +370,10 @@ export class QdForwardView extends QdElement {
       return axis === 'pitch' ? project(0, off, this.roll) : project(off, 0, this.roll);
     };
     // The numbers near the ring and the reticle are left out: the readouts are there.
-    const hidden = (r: number) => r < 74 || (r > 176 && r < RING + 34);
+    const hidden = (r: number) => r < 74 || (r > 180 && r < RING + 34);
     const out: SVGTemplateResult[] = [];
     // Dim beside the ring and bright at the edge, so the scale never competes with the readouts.
-    const glow = (r: number) => (r < RING ? 0.4 : n2(Math.min(1, Math.max(0.35, (r - RING) / 150))));
+    const glow = (r: number) => (r < RING ? (r < 150 ? 0.4 : 0.22) : n2(Math.min(1, Math.max(0.35, (r - RING) / 150))));
     const wrap = (value: number) => (axis === 'yaw' ? turn(0, value) : value);
     for (const value of marks(center, 24, 4)) {
       const p = place(value);
@@ -357,7 +421,7 @@ export class QdForwardView extends QdElement {
   }
 
   private readings(x: number, y: number, error: number, rate: number) {
-    return svg`<text class="error" x=${x} y=${y}>${fixed(error, 1)}°</text><text class="rate" x=${x} y=${y + 18}>${fixed(rate, 1)}°/m</text>`;
+    return svg`<text class="error" x=${x} y=${y}>${fixed(error, 1)}°</text><text class="rate" x=${x} y=${y + 17.4}>${fixed(rate, 1)}°/m</text>`;
   }
 
   private get said() {
@@ -375,50 +439,39 @@ export class QdForwardView extends QdElement {
     return html`<div class="camera"><slot name="camera"></slot></div>
       <svg class="still" viewBox=${BOX} aria-hidden="true">
         ${svg`<defs>
-          <radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="780">
-            <stop offset="0" stop-color="var(--qd-color-well)" stop-opacity=".78"/>
-            <stop offset=".045" stop-color="var(--qd-color-surface)" stop-opacity=".72"/>
-            <stop offset=".1" stop-color="var(--qd-color-raised)" stop-opacity=".62"/>
-            <stop offset=".16" stop-color="var(--qd-color-field)" stop-opacity=".72"/>
-            <stop offset=".25" stop-color="var(--qd-color-well)" stop-opacity=".84"/>
-            <stop offset=".39" stop-color="var(--qd-color-well)" stop-opacity=".8"/>
-            <stop offset=".46" stop-color="var(--qd-color-well)" stop-opacity=".5"/>
-            <stop offset=".62" stop-color="var(--qd-color-bar)" stop-opacity=".2"/>
-            <stop offset="1" stop-color="var(--qd-color-bar)" stop-opacity=".05"/>
+          <radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r=${SHADE.at(-1)![0]}>
+            ${SHADE.map(([r, dark]) => svg`<stop offset=${n2(r / SHADE.at(-1)![0])} stop-color="var(--qd-color-canvas)" stop-opacity=${n2(dark * 0.92)}/>`)}
           </radialGradient>
           <radialGradient id="edge" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="640">
-            <stop offset=".5" stop-color="var(--qd-color-line-strong)" stop-opacity=".18"/>
-            <stop offset=".8" stop-color="var(--qd-color-line-strong)" stop-opacity=".78"/>
+            <stop offset=".39" stop-color="var(--qd-color-line-strong)" stop-opacity="0"/>
+            <stop offset=".5" stop-color="var(--qd-color-line-strong)" stop-opacity=".25"/>
+            <stop offset=".78" stop-color="var(--qd-color-line-strong)" stop-opacity=".85"/>
           </radialGradient>
+          <linearGradient id="side" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-102" y2="102">
+            ${[0, 0.52, 0.52, 0].map((clear, i) => svg`<stop offset=${[0, 0.3, 0.7, 1][i]} stop-color="var(--qd-color-line-strong)" stop-opacity=${clear}/>`)}
+          </linearGradient>
         </defs>
         <g transform=${tilt}><path class="corners" d=${corners}/></g>
         <rect fill="url(#shade)" x=${-W} y=${-H} width=${W * 2} height=${H * 2}/>
         <g transform=${tilt}>
-          ${EDGES.map((e) => svg`<path stroke="url(#edge)" stroke-width="2" d=${edge(e)}/>`)}
-          ${[0, 180].map((base) =>
-            [-1, 1].map(
-              (side) => svg`<path class="band" d=${side > 0 ? band(0, 0, 296, 318, base + 22, base + 53) : band(0, 0, 296, 318, base - 53, base - 22)}/>
-              <path class="outer lit" d="M${at(294, base + side * 53)}L${at(320, base + side * 53)}"/>
-              <path class="outer lit" d=${side > 0 ? arc(0, 0, 328, base + 21, base + 43) : arc(0, 0, 328, base - 43, base - 21)}/>
-              <path class="outer" d=${side > 0 ? arc(0, 0, 328, base + 43, base + 67) : arc(0, 0, 328, base - 67, base - 43)}/>`,
-            ),
-          )}
+          ${EDGES.map(({ axis, side }) => svg`<path fill="none" stroke="url(#edge)" stroke-width="2.6" d=${edge(axis, side, NEAR, FAR)}/>`)}
+          ${HORIZON.map(([name, d]) => svg`<path class=${name} d=${d}/>`)}
         </g>
         <path class="ring" d=${ring}/>
         <path class="heavy" d=${heavy}/>
-        <path class="inner" d="${arc(0, 0, 182, 58, 87)}L172 0L${at(182, 93)}${arc(0, 0, 182, 93, 122)}${arc(0, 0, 182, 238, 267)}L-172 0L${at(182, 273)}${arc(0, 0, 182, 273, 302)}"/>
+        <path class="inner" d="${arc(0, 0, INNER, 58, 87.2)}L${INNER - 10} 0L${at(INNER, 92.8)}${arc(0, 0, INNER, 92.8, 122)}${arc(0, 0, INNER, 238, 267.2)}L${10 - INNER} 0L${at(INNER, 272.8)}${arc(0, 0, INNER, 272.8, 302)}"/>
         `}</svg>
       <svg viewBox=${BOX} role="img" aria-label=${this.said}>
         ${svg`<g class="scale">${this.scale('pitch')}${this.scale('yaw')}</g>
         ${this.worm(0, this.rollRate)}${this.worm(90, -this.pitchRate)}${this.worm(180, -this.yawRate)}
-        <text class="axis" x="0" y="-279">ROLL</text>
-        <text class="axis" x="0" y="288">YAW</text>
-        ${[...'PITCH'].map((letter, i) => svg`<text class="axis" x="285" y=${(i - 2) * 12.4 + 4.4}>${letter}</text>`)}
-        ${[...'PYR'].map((letter, i) => svg`<text class="axis" x="-284.5" y=${(i - 1) * 21 + 4.4}>${letter}</text>`)}
-        ${this.readings(0, -243, this.rollError, this.rollRate)}
-        ${this.readings(233, 0, this.pitchError, this.pitchRate)}
-        ${this.readings(0, 236, this.yawError, this.yawRate)}
-        ${[this.pitch, this.yaw, this.roll].map((value, i) => svg`<text class="here" x="-212" y=${(i - 1) * 21 + 5.6}>${fixed(value, 1)}°</text>`)}
+        <text class="axis" x="0" y="-287.6">ROLL</text>
+        <text class="axis" x="0" y="295.4">YAW</text>
+        ${[...'PITCH'].map((letter, i) => svg`<text class="axis" x="290.4" y=${(i - 2) * 12.4 + 4.4}>${letter}</text>`)}
+        ${[...'PYR'].map((letter, i) => svg`<text class="axis" x="-291" y=${(i - 1) * 22 + 4.8}>${letter}</text>`)}
+        ${this.readings(0, -255.7, this.rollError, this.rollRate)}
+        ${this.readings(232.5, 2.3, this.pitchError, this.pitchRate)}
+        ${this.readings(0, 254.3, this.yawError, this.yawRate)}
+        ${[this.pitch, this.yaw, this.roll].map((value, i) => svg`<text class="here" x="-218.5" y=${(i - 1) * 22 + 7}>${fixed(value, 1)}°</text>`)}
         <g class="reticle"><circle r="25"/><path d="M-20 0H-6M6 0H20M0 -20V-6M0 6V20"/><circle r="1.2" fill="currentColor"/></g>
         ${held ? svg`<path class="mark" d=${MARK} transform="translate(${n(held[0]!)} ${n(held[1]!)})"/>` : nothing}
         ${this.target()}`}

@@ -1,15 +1,17 @@
 import { css, html, nothing, type PropertyValues, svg } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, caps, clamp, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
-import { arc } from '../flight/geometry.ts';
+import { arc, polar } from '../flight/geometry.ts';
 import { fixed } from '../flight/format.ts';
 
-const START = -135;
-const SWEEP = 270;
+/** Every gauge starts at the lower left, in degrees clockwise from twelve o'clock. */
+const START = -140;
+/** Outer radius, the arc's radius and how far the arc goes. Radii are px on a 1920 px display. */
+const DIAL = { ring: [98, 93.3, 280], small: [67.5, 63, 280], well: [128, 95.7, 230] } as const;
 
 /**
- * A number on an arc that starts at the lower left. Give it limits and it colors itself: blue inside them, yellow at a
- * caution, red at a warning.
+ * A number on an arc that starts at the lower left and ends in a needle. Give it limits and it colors itself: blue
+ * inside them, yellow at a caution, red at a warning. Each limit is a tick on the way round, so you see how far off it is.
  *
  * @element qd-gauge
  */
@@ -19,16 +21,23 @@ export class QdGauge extends QdElement {
     statusTones,
     css`
       :host {
+        --fill: var(--tone-line);
         position: relative;
         display: inline-grid;
         place-items: center;
         flex: none;
-        width: ${u(168)};
+        width: ${u(2 * DIAL.ring[0])};
         aspect-ratio: 1;
         font-variant-numeric: lining-nums tabular-nums;
       }
+      :host([look='small']) {
+        width: ${u(2 * DIAL.small[0])};
+      }
       :host([look='well']) {
-        width: ${u(236)};
+        width: ${u(2 * DIAL.well[0])};
+      }
+      :host([status='rate']) {
+        --fill: ${c('fill')};
       }
       svg {
         position: absolute;
@@ -37,34 +46,52 @@ export class QdGauge extends QdElement {
         height: 100%;
         overflow: visible;
       }
-      .disc {
+      path {
         fill: none;
       }
-      :host([look='well']) .disc {
+      .disc {
         fill: ${c('well')};
-        stroke: ${c('line-soft')};
-        stroke-width: 1;
+        stroke: color-mix(in srgb, ${c('line')} 62%, ${c('field')});
+        stroke-width: 2;
       }
       .track {
-        fill: none;
+        stroke: color-mix(in srgb, ${c('line-soft')} 55%, transparent);
+        stroke-width: 2;
+      }
+      .end {
         stroke: ${c('line-soft')};
-        stroke-width: 1.4;
+        stroke-width: 2.5;
+      }
+      .limit {
+        stroke: var(--fill);
+        stroke-width: 2.5;
       }
       .value-arc {
-        fill: none;
-        stroke: var(--tone-line);
-        stroke-width: 4;
+        stroke: var(--fill);
+        stroke-width: 9;
         transition: stroke ${m('change')} linear;
       }
-      :host([look='well']) .value-arc {
-        stroke-width: 2.4;
+      .needle {
+        stroke: var(--fill);
+        stroke-width: 2.5;
+        transition: stroke ${m('change')} linear;
+      }
+      :host([look='well']) .track {
+        stroke: color-mix(in srgb, ${c('line')} 60%, ${c('well')});
+      }
+      :host([look='well']) .end {
+        stroke: ${c('text')};
+        stroke-width: 4;
+      }
+      :host([look='well']) .needle {
+        stroke-width: 5;
       }
       .text {
         position: relative;
         display: grid;
         justify-items: center;
-        gap: ${u(2)};
         text-align: center;
+        translate: 0 ${u(-2.5)};
       }
       .label {
         ${type('label')}
@@ -74,35 +101,45 @@ export class QdGauge extends QdElement {
         display: flex;
         align-items: end;
         height: 1lh;
-        max-width: ${u(116)};
+        max-width: ${u(140)};
         text-wrap: balance;
         line-height: 1.1;
       }
       .label span {
         ${clamp(2)}
       }
-      :host([look='well']) .label {
-        max-width: ${u(170)};
-      }
       .number {
-        ${type('heading', 'regular', 1.1)}
-        font-size: ${u(30)};
+        ${type('readout', 'regular', 1)}
+        margin-block: ${u(7.6)} ${u(13.8)};
         color: ${c('text')};
       }
       .unit {
-        ${type('label', 'regular', 1.1)}
-        color: ${c('text-soft')};
+        ${type('heading', 'bold', 1.1)}
+        color: ${c('text')};
+      }
+      :host([look='small']) .label {
+        max-width: ${u(95)};
+      }
+      :host([look='small']) .number {
+        ${type('heading', 'bold', 1)}
+        margin-block: ${u(10.4)} ${u(9.4)};
+      }
+      :host([look='small']) .unit {
+        ${type('body', 'bold', 1.1)}
+      }
+      :host([look='well']) .text {
+        translate: none;
+      }
+      :host([look='well']) .label {
+        max-width: ${u(170)};
+        margin-block-end: ${u(7)};
       }
       :host([look='well']) .number {
-        ${type('readout', 'regular', 1)}
+        margin: 0;
       }
       :host([look='well']) .unit {
         font-size: ${u(28)};
-        color: inherit;
-      }
-      :host([status='caution']) .number,
-      :host([status='warning']) .number {
-        color: var(--tone);
+        font-weight: 400;
       }
     `,
   ];
@@ -125,8 +162,8 @@ export class QdGauge extends QdElement {
   /** Decimals to show. Keep the count fixed so the number doesn't jump about. */
   @property({ type: Number }) digits = 2;
 
-  /** `ring` floats on the screen. `well` is the filled dial over the Forward View. */
-  @property({ reflect: true }) look: 'ring' | 'well' = 'ring';
+  /** `ring` floats on the screen. `small` is the same for a second row. `well` is the filled dial over the Forward View. */
+  @property({ reflect: true }) look: 'ring' | 'small' | 'well' = 'ring';
 
   /** At or below this the gauge turns yellow. */
   @property({ type: Number, attribute: 'caution-low' }) cautionLow?: number;
@@ -152,17 +189,30 @@ export class QdGauge extends QdElement {
   }
 
   protected override render() {
-    const share = Math.min(1, Math.max(0, (this.value - this.min) / (this.max - this.min || 1)));
-    // An empty arc still shows a tick, so zero reads as a value and not as a gauge that is broken.
-    const end = START + Math.max(5, share * SWEEP);
     const well = this.look === 'well';
-    const r = well ? 38 : 46;
+    const [size, r, sweep] = DIAL[this.look] ?? DIAL.ring;
+    const at = (value: number) => START + sweep * Math.min(1, Math.max(0, (value - this.min) / (this.max - this.min || 1)));
+    const spoke = (from: number, to: number, a: number) => `M${polar(0, 0, from, a).join(' ')}L${polar(0, 0, to, a).join(' ')}`;
+    const now = at(this.value);
+    const stop = START + sweep;
+    const limits = [this.warningLow, this.cautionLow, this.cautionHigh, this.warningHigh].filter((limit) => limit !== undefined).map(at);
+    // A limit the arc has already passed is a cut in it. One still ahead is a tick.
+    const cuts = [START, ...limits.filter((a) => a < now).sort((a, b) => a - b), now];
+    const gap = 60 / r;
+    const pieces = cuts.slice(1).map((to, i) => [cuts[i]! + (i ? gap : 0), to - (i < cuts.length - 2 ? gap : 0)] as const);
     const words = this.status === 'warning' ? ', warning' : this.status === 'caution' ? ', caution' : '';
     const number = fixed(this.value, this.digits);
-    return html`<svg viewBox="0 0 100 100" aria-hidden="true">
-        ${svg`<circle class="disc" cx="50" cy="50" r="49.4"/>
-        <path class="track" d=${arc(50, 50, r, START, START + SWEEP)}/>
-        <path class="value-arc" d=${arc(50, 50, r, START, end)}/>`}
+    return html`<svg viewBox="${-size} ${-size} ${2 * size} ${2 * size}" aria-hidden="true">
+        ${well ? svg`<circle class="disc" r=${size - 2}/>` : nothing}
+        <path class="track" d=${arc(0, 0, r, START, stop)}/>
+        <path class="end" d=${well ? spoke(r - 7.6, r + 1, stop) : spoke(r - 4.5, r + 4.5, stop)}/>
+        ${well
+          ? nothing
+          : [
+              ...limits.filter((a) => a > now).map((a) => svg`<path class="limit" d=${spoke(r - 4.5, r + 4.5, a)}/>`),
+              ...pieces.filter(([from, to]) => to > from).map(([from, to]) => svg`<path class="value-arc" d=${arc(0, 0, r, from, to)}/>`),
+            ]}
+        <path class="needle" d=${well ? spoke(r - 16.3, r + 2.3, now) : spoke(r * 0.85, r + 4.5, now)}/>
       </svg>
       <div class="text" role="meter" aria-label=${this.label} aria-valuenow=${this.value} aria-valuemin=${this.min} aria-valuemax=${this.max} aria-valuetext="${number} ${this.unit}${words}">
         <span class="label" title=${this.label}><span>${this.label}</span></span>

@@ -1,5 +1,5 @@
 // The home page: the console first, then the three ideas behind it, then how to start.
-const INSTALL = 'npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.1.0/quietdark-0.1.0.tgz';
+const INSTALL = 'npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.2.0/quietdark-0.2.0.tgz';
 
 const WALL = [
   ['gauge', '<qd-gauge label="PPO2" unit="psia" value="2.69" max="5" caution-low="2.8" warning-low="2.4"></qd-gauge>'],
@@ -42,7 +42,7 @@ export const home = ({ base, meta, results, screens, code }) => {
 </section>
 
 <section class="idea s-wrap">
-  <div><h2>Every value names its photograph</h2><p>${results ? `We measured ${results.all.readings} positions on three screens against the photographs. They are off by ${results.all.mean} px on average, on a display 1920 px wide.` : 'Positions, sizes and colors were read from photographs.'} What glare hid is marked as a judgment, and what nobody has photographed is marked as ours.</p><p><a href="${base}/evidence">See the readings</a></p></div>
+  <div><h2>Every value names its photograph</h2><p>${results ? `We compared ${results.all.parts} words, glyphs and edges on seven screens with the photographs. They are ${results.all.mean} px off on average, on a display 1920 px wide.` : 'Positions, sizes and colors were read from photographs.'} What glare hid is marked as a judgment, and what nobody has photographed is marked as ours.</p><p><a href="${base}/evidence">See the readings</a></p></div>
   <ul class="proof">
     ${[['size', 'readout'], ['shape', 'chamfer'], ['color', 'rate'], ['motion', 'flash-slow']].map(([category, key]) => {
       const token = meta.tokens[category][key];
@@ -58,5 +58,5 @@ export const home = ({ base, meta, results, screens, code }) => {
   <div class="talk">${code('npx quietdark init', 'sh')}<p>Made AGENTS.md<br>Added the quietdark server to .mcp.json</p>${code('npx quietdark check src', 'sh')}<p>src/cabin.html:4:7 kind="danger" doesn't exist on &lt;qd-button&gt;. It takes outline, command, halt, pill.</p></div>
 </section>
 
-<section class="end"><qd-display label="Get started" plain><div class="go"><p>Ready</p><h2>Build a screen</h2><div class="line"><span>${INSTALL}</span></div><qd-button data-copy="${INSTALL}">Copy the install line</qd-button></div></qd-display></section>`;
+<section class="end"><qd-display label="Get started"><div class="go"><p>Ready</p><h2>Build a screen</h2><div class="line"><span>${INSTALL}</span></div><qd-button data-copy="${INSTALL}">Copy the install line</qd-button></div></qd-display></section>`;
 };

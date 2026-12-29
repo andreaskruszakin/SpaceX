@@ -10,6 +10,7 @@ import './icon.ts';
  * @element qd-step
  * @slot - The instruction, one sentence.
  * @slot body - What goes with it: `qd-check` rows, a command button, a note.
+ * @cssprop [--qd-step-number-size=18.5 display px] - Size of the number.
  */
 export class QdStep extends QdElement {
   static override styles = [
@@ -19,16 +20,16 @@ export class QdStep extends QdElement {
         display: grid;
         grid-template-columns: minmax(${u(18)}, auto) minmax(0, 1fr);
         /* The number hangs in the panel's margin, so every sentence starts on the panel's own edge. */
-        margin-inline: ${u(-18)} ${u(-28)};
-        ${type('heading', 'bold', 1.5)}
+        margin-inline: ${u(-23.6)} ${u(-24)};
+        ${type('heading', 'bold', 1.625)}
       }
       :host(:not(:first-child)) {
-        margin-block-start: ${u(16)};
+        margin-block-start: ${u(17.2)};
       }
       .number {
         ${type('label', 'regular', 1)}
-        padding-inline-end: ${u(9)};
-        color: ${c('text-soft')};
+        font-size: max(var(--qd-step-number-size, ${u(18.5)}), var(--qd-type-floor, 11px));
+        padding-inline-end: 0.5em;
         /* The number shares the sentence's baseline at any size. */
         align-self: baseline;
       }
@@ -40,12 +41,13 @@ export class QdStep extends QdElement {
       .body {
         grid-column: 2;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         ${type('body')}
       }
       ::slotted([slot='body']:first-of-type) {
-        margin-block-start: ${u(16)};
+        margin-block-start: ${u(18.9)};
       }
-      :host([done]) .text {
+      :host([done]) :is(.number, .text) {
         color: ${c('text-soft')};
       }
     `,
@@ -85,11 +87,11 @@ export class QdCheck extends QdElement {
     css`
       :host {
         display: grid;
-        grid-template-columns: minmax(0, 1.73fr) minmax(0, 1fr) minmax(0, 1.18fr) ${u(24)};
+        grid-template-columns: minmax(0, 1.78fr) minmax(0, 1fr) minmax(0, 1.165fr) ${u(24)};
         align-items: center;
         gap: ${u(12)};
-        min-height: ${u(44)};
-        padding: ${u(4)} 0 ${u(4)} ${u(8)};
+        min-height: ${u(41.1)};
+        padding: ${u(4)} ${u(4)} ${u(4)} ${u(6.8)};
         border-block: ${u(line.hair)} solid ${c('line-soft')};
         margin-block-end: ${u(-1)};
         --qd-icon-size: ${u(24)};
@@ -105,13 +107,35 @@ export class QdCheck extends QdElement {
       }
       .now {
         ${type('body', 'bold', 1.1)}
-        font-size: max(${u(22)}, var(--qd-type-floor, 11px));
+        font-size: max(${u(24)}, var(--qd-type-floor, 11px));
+        margin-block-start: ${u(-1.8)};
         overflow-wrap: anywhere;
       }
       .unit {
         font-size: 0.72em;
       }
+      /* The sentence above says what the value should be, so the name carries the row. */
+      :host(:not([expected])) {
+        min-height: ${u(43.9)};
+        padding-inline-start: ${u(2.5)};
+        border-width: ${u(line.control)};
+        border-color: color-mix(in srgb, ${c('line')} 57%, transparent);
+        margin-block-end: ${u(-2)};
+        --qd-icon-size: ${u(26)};
+      }
+      :host(:not([expected])[met]) {
+        --qd-icon-size: ${u(39)};
+      }
+      :host(:not([expected])) .expected {
+        display: none;
+      }
+      :host(:not([expected])) .label {
+        grid-column: 1 / 3;
+        color: ${c('text')};
+        font-weight: 700;
+      }
       qd-icon {
+        margin: calc((${u(24)} - var(--qd-icon-size)) / 2);
         color: ${c('text-soft')};
         transition: color ${m('change')} linear;
       }
@@ -125,7 +149,7 @@ export class QdCheck extends QdElement {
   @property() label = '';
 
   /** What it should read. Leave it off when the sentence above says it. */
-  @property() expected = '';
+  @property({ reflect: true }) expected?: string;
 
   /** What it reads now. */
   @property() value = '';
@@ -170,9 +194,10 @@ export class QdNote extends QdElement {
       :host {
         --mark: ${c('caution')};
         display: block;
-        padding: ${u(16)} ${u(28)};
+        padding: ${u(15.6)} ${u(34.8)} ${u(15.6)} ${u(30)};
         background: ${c('raised')};
-        ${type('body', 'regular', 1.8)}
+        ${type('body', 'regular', 1.765)}
+        font-size: max(${u(20.4)}, var(--qd-type-floor, 11px));
       }
       :host([kind='warning']) {
         --mark: ${c('warning')};
@@ -182,8 +207,8 @@ export class QdNote extends QdElement {
       }
       p {
         margin: 0;
-        padding-inline-start: ${u(18)};
-        border-inline-start: ${u(4)} solid var(--mark);
+        padding-inline-start: ${u(12)};
+        border-inline-start: ${u(7)} solid var(--mark);
         text-wrap: pretty;
         overflow-wrap: anywhere;
       }

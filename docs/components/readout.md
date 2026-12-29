@@ -20,13 +20,14 @@ A label over a value. The value is a number with its unit, or a few words.
 
 ## Examples
 
-### The five sizes
+### The six sizes
 
-`fine` is for the bar and for chips, `readout` is telemetry, and `display` is for the numbers a whole screen is about.
+`fine` is for the bar and for chips, `label` for a chip whose value is no larger than its name, `readout` is telemetry, and `display` is for the numbers a whole screen is about.
 
 ```html
 <qd-readout size="fine" label="Pointing mode" value="Sun + GEO"></qd-readout>
-<qd-readout size="body" label="Camera" value="Auto - Earth 3D"></qd-readout>
+<qd-readout size="label" label="Camera" value="Map 2D"></qd-readout>
+<qd-readout size="body" label="Next event" value="Trunk Jettison"></qd-readout>
 <qd-readout size="heading" label="Target latitude" value="28° 15.00′ N"></qd-readout>
 <qd-readout size="readout" label="Inertial velocity" value="7.69" unit="km/s"></qd-readout>
 <qd-readout size="display" label="Main" value="100"></qd-readout>

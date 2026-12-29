@@ -4,7 +4,7 @@ import { c, define, headline, QdElement, type Status, type, u } from '../base.ts
 import { line, space } from '../tokens/index.ts';
 import './icon.ts';
 
-/** The kinds a panel's heading can announce, with a glyph and a color for each. */
+/** The kinds a panel's heading can announce, with a color for each. The glyph is the same for all of them, as on the displays. */
 export const PANEL_KINDS = { interrupt: 'caution', preparation: 'rate', emergency: 'warning' } as const;
 export type PanelKind = keyof typeof PANEL_KINDS;
 
@@ -22,23 +22,24 @@ export class QdPanel extends QdElement {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: ${u(space.row)};
-        padding: ${u(16)} ${u(space.inset)} ${u(40)};
+        padding: ${u(14.5)} ${u(28)} ${u(21)} ${u(space.inset)};
         background: ${c('surface')};
       }
       :host([heading]) {
-        padding-block-start: ${u(34)};
+        padding-block: ${u(34)} ${u(40.2)};
       }
       .head {
         display: flex;
         align-items: center;
         gap: ${u(space.tight)};
-        padding-block-end: ${u(14)};
-        margin-block-end: ${u(-12)};
+        padding-block-end: ${u(10)};
+        margin-block-end: ${u(-8.5)};
         border-block-end: ${u(line.control)} solid ${c('line-strong')};
-        --qd-icon-size: ${u(34)};
+        --qd-icon-size: ${u(36)};
       }
       .heading {
         ${type('heading', 'bold', 1.15)}
+        padding-block-end: ${u(2)};
         text-wrap: balance;
         overflow-wrap: anywhere;
         min-width: 0;
@@ -65,7 +66,7 @@ export class QdPanel extends QdElement {
 
   protected override render() {
     return html`${this.heading
-        ? html`<div class="head">${this.kind ? html`<qd-icon name=${this.kind} status=${this.status ?? PANEL_KINDS[this.kind]}></qd-icon>` : nothing}${headline(this.heading, this.headingLevel)}</div>`
+        ? html`<div class="head">${this.kind ? html`<qd-icon name="active" status=${this.status ?? PANEL_KINDS[this.kind]}></qd-icon>` : nothing}${headline(this.heading, this.headingLevel)}</div>`
         : nothing}<slot></slot>`;
   }
 }
@@ -74,6 +75,7 @@ define('qd-panel', QdPanel);
 
 /**
  * A condition and its answer on one line, joined by a dotted leader so the eye crosses the gap without slipping a row.
+ * An answer that doesn't fit takes the line below, still against the right edge.
  *
  * @element qd-row
  * @slot - Replaces `value`, for markup.
@@ -83,21 +85,26 @@ export class QdRow extends QdElement {
     ...QdElement.styles,
     css`
       :host {
-        display: grid;
-        grid-template-columns: fit-content(62%) minmax(${u(40)}, 1fr) auto;
+        display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
-        gap: ${u(8)};
-        ${type('body')}
+        gap: ${u(1)} ${u(8)};
+        ${type('body', 'regular', 1.17)}
+        font-size: max(${u(20.5)}, var(--qd-type-floor, 11px));
       }
       .label {
         color: ${c('text-soft')};
         overflow-wrap: anywhere;
+        min-width: 0;
       }
       .leader {
+        flex: 1 1 ${u(40)};
         height: 0;
-        border-block-end: ${u(2)} dotted ${c('line')};
+        border-block-end: ${u(2)} dotted color-mix(in srgb, ${c('line')} 60%, transparent);
       }
       .value {
+        margin-inline-start: auto;
+        min-width: 0;
         font-weight: 700;
         text-align: end;
         overflow-wrap: anywhere;

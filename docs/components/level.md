@@ -6,7 +6,7 @@ elements: qd-level
 related: gauge, readout
 ---
 
-How full something is, as a bar with its value at the end.
+How full something is: its name, a bar under it, and the value at the end.
 
 ## Use it for
 
@@ -29,6 +29,15 @@ Below 30% a level turns yellow and below 15% red, unless you set other limits.
 <qd-level label="Battery 3 charge" value="9"></qd-level>
 ```
 
+### With one decimal
+
+`digits` sets how many. Bars with the same `digits` end at the same place, whatever their values are.
+
+```html
+<qd-level label="Fuel" value="99.7" digits="1"></qd-level>
+<qd-level label="Oxidizer" value="8.4" digits="1"></qd-level>
+```
+
 ## Right and wrong
 
 ```html right
@@ -47,4 +56,4 @@ A `meter` from 0 to 100, named by its label. Below a limit it is read as "27%, c
 
 ## Where it comes from
 
-Four battery bars in `ui1`. The two limits are ours.
+Five bars in `ui1`: 12 px thick and 222 px long, with the value in 24 px beside them. The two limits are ours.

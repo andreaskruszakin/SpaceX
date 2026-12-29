@@ -29,7 +29,7 @@ The bar along the bottom of a screen: where you can go, what the craft is doing,
   <qd-tab value="vehicle" icon="vehicle" label="Vehicle"></qd-tab>
   <qd-tab value="procedures" icon="procedures" label="Procedures"></qd-tab>
   <qd-tab value="settings" icon="settings" label="Settings"></qd-tab>
-  <qd-readout slot="state" size="fine" align="end" label="Current state" value="Far Field Pointing (Deorbit)"></qd-readout>
+  <qd-readout slot="state" size="fine" align="end" label="Current state" value="Far Field Pointing Deorbit"></qd-readout>
   <qd-readout slot="mode" size="fine" label="Pointing mode" value="Sun + GEO"></qd-readout>
   <qd-signal slot="links" label="SPX"><qd-pass label="GND" seconds="387" left="0.96"></qd-pass></qd-signal>
   <span slot="clock">79/14:23:55Z</span>
@@ -67,4 +67,4 @@ The tabs are a navigation landmark named by `label`. The current one has `aria-c
 
 ## Where it comes from
 
-`discovery7`: 84 px high, icons 79 px apart, a 6 px white line under the current one. SpaceX's team said why it is at the bottom: the crew "must lift their arms up to interact with the displays".
+`discovery7`: 72 px high, icons 82 px apart, a 6 px white line under the current one. SpaceX's team said why it is at the bottom: the crew "must lift their arms up to interact with the displays".

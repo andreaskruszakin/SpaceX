@@ -152,6 +152,20 @@ An element SHALL hold a long name, one unbroken word, an empty value and right-t
 - **WHEN** a panel has no heading
 - **THEN** it draws no heading and no empty space for one
 
+### Requirement: A long list scrolls without a scrollbar of the browser
+
+`qd-scroll` SHALL draw its own thumb when its content is taller than its box, open on the child whose id is in `opens-on`, and send `end` once when someone reaches the last line. It MUST scroll with a finger, a wheel and the keyboard.
+
+#### Scenario: A procedure opens in the middle
+
+- **WHEN** a `qd-scroll` with `opens-on="step-4"` is drawn
+- **THEN** the fourth step is in view, and the ones before it are a scroll away
+
+#### Scenario: Everything fits
+
+- **WHEN** the content is shorter than the box
+- **THEN** no thumb is drawn, and Tab doesn't stop on the box
+
 ### Requirement: A press lands with a glove
 
 Every press target SHALL be at least 60 display px high and wide, and at least 44 CSS px at the size a phone gets.
@@ -186,12 +200,17 @@ Every token SHALL carry a value, a use, a basis (`measured`, `inferred`, `standa
 
 ### Requirement: Closeness is a number anyone can repeat
 
-`node fidelity/run.mjs` SHALL compare the position of every landmark in `fidelity/landmarks.json` with the same thing in our screens and print the distance in display px. It MUST exit with 1 when one has moved more than 2 px further from its photograph than `fidelity/results.json` says.
+`node fidelity/run.mjs` SHALL compare every word, glyph and edge listed in `fidelity/landmarks.json` with the same part of our screens and print the distance in display px. The bend of the lens and the angle of each photograph MUST be in `fidelity/cameras.json`, taken out before a position is read. It MUST exit with 1 when one has moved more than 2 px further from its photograph than `fidelity/results.json` says.
 
 #### Scenario: A change moves something
 
 - **WHEN** a change moves the bar by 6 px
 - **THEN** the mean for that screen rises, the row that moved shows 6, and the check fails with the name of the part
+
+#### Scenario: Two photographs show one screen
+
+- **WHEN** a part can be read in two photographs of the same screen
+- **THEN** the report also says how far the two photographs are from each other, so a reader knows how much of the distance is the reading
 
 ### Requirement: The checker finds names that don't exist
 

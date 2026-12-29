@@ -6,7 +6,7 @@ elements: qd-check
 related: step, panel
 ---
 
-One value to verify: what it is, what it should be, what it is now, and a dot that fills when the two agree.
+One value to verify: what it is, what it should be, what it is now, and a dot that fills when the two agree. Without `expected` the name turns bold, because the sentence above it already says what the value should be.
 
 ## Use it for
 
@@ -47,4 +47,4 @@ A group named by its label. It reads "expected True, now False, not met".
 
 ## Where it comes from
 
-`discovery7`: the row for ENTRY ENABLED, with the label at x = 175, the expected value at 435, the live one at 590 and the dot at 783.
+`discovery7`: the row for ENTRY ENABLED, with the label at x = 179, the expected value at 435, the live one at 590 and the dot at 792. `discovery1` for the rows of a leak check, 42 px apart.

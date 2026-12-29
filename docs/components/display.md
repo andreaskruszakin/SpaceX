@@ -35,6 +35,14 @@ One whole screen: the 16 to 9 ground, the frame with two cut corners, and a plac
 </qd-display>
 ```
 
+### With light on the floor
+
+`floor` lights the foot of the ground, for a cabin or a craft that stands on it.
+
+```html
+<qd-display label="Cabin" floor></qd-display>
+```
+
 ### Asleep
 
 A dark screen still answers. One tap anywhere wakes it.
@@ -63,4 +71,4 @@ The display is a region named by `label`. A sleeping display is one button that 
 
 ## Where it comes from
 
-The frame line, the 36 px corner and the 84 px bar were measured in `discovery7` and `discovery9`. Only the lower corners are cut. "Tap a disabled display to bring it out of sleep" is written on the cabin screen in the same frame.
+The frame line, the 28 px corner, the 100 px strip and the 72 px bar were measured in `discovery4`, `discovery6` and `discovery7`. Only the lower corners are cut. "Tap a disabled display to bring it out of sleep" is written on the cabin screen in the same frame.

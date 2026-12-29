@@ -2,6 +2,39 @@
 
 What changed for people who use Quiet Dark, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
 
+## 0.2.0
+
+29 December 2026
+
+Every screen measured again, this time with the bend of the camera's lens taken out first, and redrawn from what that showed.
+
+### Corrected
+
+- **The closeness we published for 0.1.0 was wrong.** It came from positions read by hand on photographs nobody had corrected for the lens, and the bar at the foot of every screen was 12 px too high because of it. A script reads the photographs now, seven screens instead of three. 866 words, glyphs and edges are 1.1 px off on average, on a display 1920 px wide, and the worst is 7 px off.
+- The attitude ball had its poles at the top and the bottom. They are at the sides. The 33 figures on the ball in the photograph now land within 2.3 px.
+- The globe looks from as far away as the photographs do, 3.6 times the Earth's radius from its middle, and the ground track runs at 51.4 degrees.
+- Fourteen colors and sizes have new values. The bar is 72 px high, the telemetry strip 100 px, the phase rail 114 px wide, and a frame's corners are cut by 28 px. The fills are darker, the labels lighter. [Tokens](TOKENS.md) has each with its photograph.
+- Every icon with a photograph to follow was compared with it, and nine were redrawn.
+- The names of the audio and cabin screens were hidden. The coast of Antarctica was missing under the sea ice.
+- On the docs site, the settings beside some elements lay over each other.
+
+### New
+
+- `qd-scroll`, for a list longer than its place. It draws the thick thumb of the real screens, opens on the step you name and says when someone has reached the foot.
+- `qd-gauge` takes `look="small"` for the row of small dials on the vehicle screen, and every gauge draws its limits as ticks.
+- `qd-level` takes `digits`, `qd-globe` takes `events` for the marks along the path, and `qd-readout` has a `label` size.
+- Two colors, `--qd-color-fill` for the arc of a gauge that is fine and `--qd-color-sky` for the upper half of the attitude ball.
+- `fidelity/read.py`, which reads a photograph you give it, so a better one can correct us.
+
+### Changed, and may need an edit
+
+- `qd-tray` has `divided` in place of `roomy`. It draws a hairline between the things in it.
+- `qd-display` has lost `plain`, because the ground is plain now. `floor` brings the light at its foot back.
+- The icon `preparation` is now `active`.
+- `--qd-color-rate` is the lighter blue of a number that moves. A bar or an arc of your own that used it wants `--qd-color-fill`.
+
+`npx quietdark check` finds the first three in your files.
+
 ## 0.1.0
 
 29 December 2026

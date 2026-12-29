@@ -18,8 +18,10 @@ Lato, copyright (c) 2010-2014 tyPoland Lukasz Dziedzic, with Reserved Font Name 
 Project Authors, both under the SIL Open Font License 1.1. The files in dist/fonts come unchanged from Fontsource
 (https://fontsource.org), and each license lies beside them.
 
-Blue Marble Next Generation, NASA Earth Observatory (https://visibleearth.nasa.gov/collection/1484/blue-marble). The ground of
-the globe and the map in dist/earth.webp, reduced and turned gray here. NASA imagery is in the public domain.
+The Blue Marble, NASA Goddard Space Flight Center, image by Reto Stöckli (https://visibleearth.nasa.gov/images/57752). The ground
+of the globe and the map in dist/earth.webp, turned gray here. NASA imagery is in the public domain. Its sea ice was taken out
+with the outlines of land and ice shelves from Natural Earth (https://www.naturalearthdata.com), which are in the public domain
+too.
 
 These are in the repository and not in the package:
 

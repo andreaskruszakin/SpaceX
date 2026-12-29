@@ -23,18 +23,19 @@ The Earth under the craft, as a ball or as a flat map: where the craft is, the p
 
 ```html
 <div style="height: calc(760 * var(--qd-u)); width: calc(900 * var(--qd-u))">
-  <qd-globe turnable follow inclination="51.62" node="-82" along="75" ahead="300" behind="36" tag="A2"
+  <qd-globe turnable follow inclination="51.4" node="-80.2" along="77.6" ahead="300" behind="36" tag="A2"
     windows="[[0,30],[50,84]]" places='[{"name":"Dubai","latitude":25.2,"longitude":55.3}]'></qd-globe>
 </div>
 ```
 
 ### The whole Earth, flat
 
-`pad` adds arrows, a button that goes back to the craft, and plus and minus.
+`pad` adds arrows, a button that goes back to the craft, and plus and minus. `events` marks what happens on the path, in degrees ahead of the craft.
 
 ```html
 <div style="height: calc(700 * var(--qd-u)); width: calc(900 * var(--qd-u))">
-  <qd-globe view="map" turnable pad longitude="33" inclination="51.65" node="-81.4" along="198.5" ahead="520" near="360" tag="A2"></qd-globe>
+  <qd-globe view="map" turnable pad longitude="33" inclination="52" node="-80.2" along="197.4" ahead="520" near="360" tag="A2"
+    events='[{"at":4,"name":"Burn start"},{"at":48,"name":"Burn stop"}]'></qd-globe>
 </div>
 ```
 
@@ -60,4 +61,4 @@ The ground is drawn on the graphics card. A browser that has none, or a page whe
 
 ## Where it comes from
 
-The ball in `discovery7`: eleven points of coast put the camera 3.14 Earth radii from the center, facing 21° N 18° E, with a mean error of 14.4 px. The map in `discovery10`: 4.64 px for a degree both ways. The Earth is NASA's Blue Marble.
+The ball in `discovery7`: its coasts put the camera 3.6 Earth radii from the center, facing 20° N 20.5° E, and six stretches of coast sit within 5 px of the photograph. The map in `discovery10`: 4.6 px for a degree both ways. The Earth is NASA's Blue Marble with its sea ice taken off. [EVIDENCE.md](../EVIDENCE.md#the-globe-the-map-and-the-orbit) has the orbit too.

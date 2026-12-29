@@ -54,4 +54,4 @@ A radio group. Tab reaches the picked option, the arrow keys move and pick, Home
 
 ## Where it comes from
 
-The cabin screen in `discovery7`: 212 px wide, rows 58 px high, the picked one white with dark text.
+The cabin screen in `discovery7`: a box 200 px wide with rows 72 px high, the picked one white with dark text.

@@ -49,4 +49,4 @@ An app can keep the value itself: cancel `update` and set `value` once the craft
 
 ## Where it comes from
 
-`discovery5` and `discovery15`: 72 px numbers over 60 px buttons. Holding to repeat is ours.
+`discovery6` and `discovery11`: 72 px numbers over buttons 71 px square, 10 px apart. Each level is a column 258 px wide. The microphone's button keeps its place while it is missing, so the two others don't move. Holding to repeat is ours.

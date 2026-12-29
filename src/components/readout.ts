@@ -36,12 +36,23 @@ export class QdReadout extends QdElement {
         color: var(--tone);
       }
       .unit {
-        font-size: 0.76em;
+        margin-inline-start: 0.04em;
+        font-size: 0.78em;
+      }
+      /* The first digit has room of its own on its left, so the label starts where the digit's stem does. */
+      :host([size='readout'][align='start']) .label {
+        padding-inline-start: ${u(2.6)};
+      }
+      :host([size='fine']) {
+        gap: ${u(3)};
       }
       :host([size='fine']) .label {
         ${type('fine')}
       }
       :host([size='fine']) .value {
+        ${type('label', 'bold', 1.2)}
+      }
+      :host([size='label']) .value {
         ${type('label', 'bold', 1.2)}
       }
       :host([size='body']) .value {
@@ -75,8 +86,8 @@ export class QdReadout extends QdElement {
   /** The unit, set smaller and right against the number. Every number with a unit shows it. */
   @property() unit = '';
 
-  /** `fine` is for the bar and for chips. `body` and `heading` are bold, for words and secondary numbers. `readout` is telemetry. `display` is for the numbers a whole screen is about. */
-  @property({ reflect: true }) size: 'fine' | 'body' | 'heading' | 'readout' | 'display' = 'readout';
+  /** `fine` is for the bar and for chips. `label` is as small as its own label, for a setting over a picture. `body` and `heading` are bold, for words and secondary numbers. `readout` is telemetry. `display` is for the numbers a whole screen is about. */
+  @property({ reflect: true }) size: 'fine' | 'label' | 'body' | 'heading' | 'readout' | 'display' = 'readout';
 
   /** Which edge the label and the value share. */
   @property({ reflect: true }) align: 'start' | 'center' | 'end' = 'start';

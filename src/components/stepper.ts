@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, control, define, QdElement, type, u, wrapsControl } from '../base.ts';
+import { c, caps, clamp, control, define, QdElement, type, u, wrapsControl } from '../base.ts';
 import { fixed, signed } from '../flight/format.ts';
 import './icon.ts';
 
@@ -22,17 +22,28 @@ export class QdStepper extends QdElement {
     css`
       :host {
         display: inline-grid;
+        grid-template-columns: minmax(0, 1fr);
         justify-items: center;
-        gap: ${u(2)};
+        width: ${u(258)};
+        box-sizing: border-box;
       }
       .label {
         ${type('label')}
         ${caps}
         color: ${c('text-soft')};
+        /* A long name wraps upwards, so the numbers of a row of levels stay on one line. */
+        display: flex;
+        align-items: end;
+        height: 1lh;
+        text-align: center;
+      }
+      .label span {
+        ${clamp(2)}
       }
       .value {
         ${type('display', 'light', 1)}
         min-width: ${u(180)};
+        margin-block-start: ${u(3.2)};
         text-align: center;
         white-space: nowrap;
         border-radius: ${u(4)};
@@ -42,21 +53,28 @@ export class QdStepper extends QdElement {
         outline-offset: ${u(3)};
       }
       .unit {
-        font-size: 0.66em;
+        font-size: 0.77em;
         font-weight: 400;
       }
       .keys {
         display: flex;
-        gap: ${u(12)};
-        margin-block-start: ${u(14)};
+        gap: ${u(9.6)};
+        margin-block-start: ${u(22.3)};
       }
       button {
         ${control}
         display: grid;
         place-items: center;
-        width: ${u(68)};
-        height: ${u(68)};
+        width: ${u(71)};
+        height: ${u(71)};
+        border-radius: ${u(8)};
         --qd-icon-size: ${u(30)};
+      }
+      .transmit {
+        --qd-icon-size: ${u(42)};
+      }
+      .ghost {
+        visibility: hidden;
       }
       @media (hover: hover) {
         button:hover:not(:disabled) {
@@ -197,7 +215,9 @@ export class QdStepper extends QdElement {
   protected override render() {
     const digits = String(this.step).split('.')[1]?.length ?? 0;
     const text = this.signed ? signed(this.value, digits) : fixed(this.value, digits);
-    return html`<span class="label" aria-hidden="true">${this.label}</span>
+    // The sign keeps its place at zero, so the digits don't step sideways as the level passes through it.
+    const ghost = this.signed && this.value === 0 ? html`<span class="ghost" aria-hidden="true">+</span>` : nothing;
+    return html`<span class="label" aria-hidden="true"><span>${this.label}</span></span>
       <span
         class="value"
         role=${this.readonly ? 'img' : 'spinbutton'}
@@ -208,13 +228,13 @@ export class QdStepper extends QdElement {
         aria-valuemax=${this.readonly ? nothing : this.max}
         aria-valuetext=${this.readonly ? nothing : `${text} ${this.unit}`.trim()}
         @keydown=${this.readonly ? nothing : this.key}
-        >${text}${this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}</span
+        >${ghost}${text}${this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}</span
       >
       ${this.readonly
         ? nothing
         : html`<div class="keys">
             ${this.canTransmit
-              ? html`<button aria-label="Transmit on ${this.label}" aria-pressed=${this.transmitting} @click=${this.transmit}><qd-icon name="transmit"></qd-icon></button>`
+              ? html`<button class="transmit" aria-label="Transmit on ${this.label}" aria-pressed=${this.transmitting} @click=${this.transmit}><qd-icon name="transmit"></qd-icon></button>`
               : nothing}
             ${this.button('minus', -1)}${this.button('plus', 1)}
           </div>`}`;

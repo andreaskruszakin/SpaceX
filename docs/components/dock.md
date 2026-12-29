@@ -7,7 +7,7 @@ children: qd-dock > qd-dock-item 2-9
 related: bar, tray
 ---
 
-The second level of places: a tray with slanted sides that grows out of the frame's lower edge. A glyph takes the color of the worst thing in its section.
+The second level of places: a strip along the frame's lower edge, with a raised tray in the middle that has slanted sides. A glyph takes the color of the worst thing in its section.
 
 ## Use it for
 
@@ -51,4 +51,4 @@ A navigation landmark. An item in trouble says its state after its name, for exa
 
 ## Where it comes from
 
-Nine items with these names in `ui1`, three in `discovery5`.
+Nine items in `ui1`, and three in `discovery5`, `discovery6` and `discovery7`. The strip is 18 px high and the tray 81, the items stand 102 px apart, and a white line 94 px wide lies over the frame under the current one.

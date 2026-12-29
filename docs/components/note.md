@@ -49,4 +49,4 @@ The kind is the first word of the text, so it is read before the sentence.
 
 ## Where it comes from
 
-The caution beside step 2.3 in `discovery1`: 440 px wide, a yellow bar at its left edge. `warning` and `note` are ours.
+The caution beside step 2.3 in `discovery1`: 449 px wide, a yellow bar at its left edge. `warning` and `note` are ours.

@@ -1,5 +1,6 @@
 import { css, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
+import { fixed } from '../flight/format.ts';
 import { c, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
 
 /**
@@ -13,18 +14,28 @@ export class QdLevel extends QdElement {
     statusTones,
     css`
       :host {
+        --fill: var(--tone-line);
         display: grid;
-        grid-template-columns: 1fr auto;
-        gap: ${u(6)} ${u(16)};
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: ${u(6)};
         align-items: end;
+        /* In a row it would be no longer than its name. */
+        min-width: min(100%, ${u(311)});
         font-variant-numeric: lining-nums tabular-nums;
       }
+      :host([status='rate']) {
+        --fill: ${c('fill')};
+      }
       .label {
-        ${type('label')}
+        ${type('label', 'regular', 1.2)}
+        padding-block-end: ${u(1)};
         color: ${c('text-soft')};
       }
       .value {
-        ${type('body', 'bold')}
+        grid-area: 1 / 2 / 3;
+        /* Room for the longest number, 100%, so the bars of a stack are all as long as each other. */
+        min-width: calc(var(--digits) * 1ch + 0.85em);
+        ${type('heading', 'bold', 1)}
         color: ${c('text')};
       }
       :host([status='caution']) .value,
@@ -32,16 +43,15 @@ export class QdLevel extends QdElement {
         color: var(--tone);
       }
       .track {
-        grid-column: 1 / -1;
-        height: ${u(10)};
-        border-radius: ${u(5)};
-        background: ${c('line-soft')};
+        height: ${u(12)};
+        border-radius: ${u(6)};
+        background: color-mix(in srgb, ${c('line-soft')} 50%, transparent);
         overflow: hidden;
       }
       .fill {
         height: 100%;
         border-radius: inherit;
-        background: var(--tone-line);
+        background: var(--fill);
         transform-origin: 0 50%;
         transition: transform ${m('change')} ${m('ease')};
       }
@@ -53,6 +63,9 @@ export class QdLevel extends QdElement {
 
   /** 0 to 100. */
   @property({ type: Number }) value = 0;
+
+  /** Decimals to show. */
+  @property({ type: Number }) digits = 0;
 
   /** At or below this it turns yellow. */
   @property({ type: Number, attribute: 'caution-low' }) cautionLow = 30;
@@ -70,8 +83,9 @@ export class QdLevel extends QdElement {
 
   protected override render() {
     const value = Math.min(100, Math.max(0, this.value));
-    return html`<span class="label" id="label">${this.label}</span><span class="value">${value.toFixed(0)}%</span>
-      <div class="track" role="meter" aria-labelledby="label" aria-valuenow=${value} aria-valuemin="0" aria-valuemax="100" aria-valuetext="${value.toFixed(0)}%${this.status === 'rate' ? '' : `, ${this.status}`}">
+    const number = fixed(value, this.digits);
+    return html`<span class="label" id="label">${this.label}</span><span class="value" style="--digits:${this.digits ? this.digits + 3.5 : 3}">${number}%</span>
+      <div class="track" role="meter" aria-labelledby="label" aria-valuenow=${value} aria-valuemin="0" aria-valuemax="100" aria-valuetext="${number}%${this.status === 'rate' ? '' : `, ${this.status}`}">
         <div class="fill" style="transform:translateX(${value - 100}%)"></div>
       </div>`;
   }

@@ -5,7 +5,7 @@ description: Build flight display screens with Quiet Dark, the unofficial design
 
 # Quiet Dark
 
-43 web components and the rules for using them. Look things up with the command and never write a tag from memory: attributes take a
+44 web components and the rules for using them. Look things up with the command and never write a tag from memory: attributes take a
 closed set of values, and a wrong one fails without a message.
 
 ## Steps
@@ -26,6 +26,7 @@ closed set of values, and a wrong one fails without a message.
 - **A command on one press.** Anything that changes the real world is a `<qd-button kind="command">`, answered by a `<qd-key action="execute">`.
   The button then emits `execute`, and your listener does the sending. Never listen for `click`. No "Are you sure?" dialog.
 - **px and hex.** Lengths are `calc(57 * var(--qd-u))` or `calc(var(--qd-space-row) * var(--qd-u))`. Colors are `var(--qd-color-*)`.
+- **A list longer than its place.** `<qd-scroll>` inside a `<qd-panel>`, never `overflow: auto`: the browser's own scrollbar is no part of the glass.
 - **A unit in the value.** `value="393.3" unit="km"`.
 - **The wrong size on a page.** A whole screen goes in `qd-display` and scales by itself. Loose elements on a page for a mouse need
   `class="qd qd-desk"` on the body.

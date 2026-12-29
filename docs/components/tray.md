@@ -21,10 +21,10 @@ A tray over the lower part of a screen, with its name in a raised tab. Every con
 
 ### Levels for one seat
 
-`roomy` adds air, for levels that are read before they are pressed.
+`divided` gives every level a column of its own with a faint line between them.
 
 ```html
-<qd-tray heading="Seat 2 audio" roomy>
+<qd-tray heading="Seat 2 audio" divided>
   <qd-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit></qd-stepper>
   <qd-stepper label="Alerts" value="50" step="5"></qd-stepper>
 </qd-tray>
@@ -50,4 +50,4 @@ The tray is a group named by its heading.
 
 ## Where it comes from
 
-`discovery5` and `discovery15` for audio, `discovery7` for lighting.
+`discovery5`, `discovery6` and `discovery11` for audio, `discovery7` for lighting. The raised tab is 36 px high with sides that slant by as much.

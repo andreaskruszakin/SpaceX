@@ -34,12 +34,12 @@ Is it a full flight screen?
 
 | Part | Where | Size | Holds |
 | --- | --- | --- | --- |
-| Frame | 8 px in from the edge | 3 px line, both lower corners cut at 45° by 36 px | Everything except the bar |
-| `slot="top"` | Inside the frame | 92 px | `qd-strip`: where the flight is on the left, 3 to 5 numbers on the right |
+| Frame | 7 px in from the edge | 3 px line, both lower corners cut at 45° by 28 px | Everything except the bar |
+| `slot="top"` | Inside the frame | 100 px | `qd-strip`: where the flight is on the left, 3 to 5 numbers on the right |
 | Middle | Between them | What is left | One subject |
-| `slot="bar"` | Under the frame | 84 px | `qd-bar`, 5 places at most |
+| `slot="bar"` | Under the frame | 72 px | `qd-bar`, 5 places at most |
 
-Only the lower corners are cut. The upper two are square, and rounding all four is the mistake most copies make.
+Only the lower corners are cut. The upper two are rounded by 10 px, and cutting all four is the mistake most copies make.
 
 The bar is at the bottom for a reason SpaceX gave in 2021: "the primary navigation elements are at the bottom of the UI because the crew must lift their arms up to interact with the displays". Commands go near the top, "outside of high activity areas so that interacting with them was always intentional".
 

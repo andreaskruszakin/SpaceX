@@ -60,28 +60,31 @@ export class QdTray extends QdElement {
       }
       .tab {
         box-sizing: border-box;
-        min-width: ${u(300)};
+        min-width: ${u(282)};
         height: ${u(36)};
-        padding: ${u(9)} ${u(64)} 0;
-        ${type('label', 'bold', 1.2)}
+        padding: ${u(9)} ${u(48)} 0;
+        ${type('body', 'bold', 1.2)}
         ${caps}
         text-align: center;
         background: ${c('bar')};
-        clip-path: polygon(${u(38)} 0, calc(100% - ${u(38)}) 0, 100% 100%, 0 100%);
+        clip-path: polygon(${u(36)} 0, calc(100% - ${u(36)}) 0, 100% 100%, 0 100%);
       }
       .body {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: ${u(24)} ${u(20)};
+        gap: ${u(24)} ${u(22)};
         box-sizing: border-box;
         width: 100%;
-        padding: ${u(12)} ${u(24)} ${u(18)};
+        padding: ${u(17)} ${u(20)} ${u(19.5)};
         background: ${c('bar')};
       }
-      :host([roomy]) .body {
-        gap: ${u(24)} ${u(56)};
-        padding-inline: ${u(40)};
+      :host([divided]) .body {
+        gap: ${u(16)} 0;
+        padding: ${u(16)} 0 ${u(12.2)};
+      }
+      :host([divided]) ::slotted(:not(:first-child)) {
+        background: linear-gradient(transparent, color-mix(in srgb, ${c('line-soft')} 45%, transparent) 20% 80%, transparent) 0 0 / ${u(1)} 100% no-repeat;
       }
     `,
   ];
@@ -89,8 +92,8 @@ export class QdTray extends QdElement {
   /** The words in the raised tab. */
   @property() heading = '';
 
-  /** More air between the controls. For levels, which are read before they are pressed. */
-  @property({ type: Boolean, reflect: true }) roomy = false;
+  /** Sets the controls edge to edge with a faint line between them. For levels, each a column of its own. */
+  @property({ type: Boolean, reflect: true }) divided = false;
 
   override connectedCallback() {
     super.connectedCallback();
@@ -124,7 +127,7 @@ export class QdChip extends QdElement {
         justify-items: center;
         gap: ${u(5)};
         box-sizing: border-box;
-        min-width: ${u(174)};
+        min-width: ${u(178)};
         min-height: ${u(40)};
         padding: ${u(7)} ${u(16)};
         border-radius: ${u(shape.control)};
@@ -135,6 +138,9 @@ export class QdChip extends QdElement {
         ${type('fine', 'regular', 1)}
         ${caps}
         color: ${c('text-soft')};
+      }
+      .label + span {
+        margin-block-end: ${u(5)};
       }
     `,
   ];

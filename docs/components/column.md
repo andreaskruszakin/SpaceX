@@ -3,7 +3,7 @@ title: Column
 group: Screen
 order: 3
 elements: qd-column
-related: panel, step, timeline
+related: scroll, panel, step, timeline
 ---
 
 A column of panels with its title on top. The title stays while the panels scroll, and a thick thumb shows how much is below.
@@ -59,4 +59,4 @@ The heading is announced at level 2. Set `heading-level` when your page needs an
 
 ## Where it comes from
 
-`discovery7`: a 32 px title, back and forward buttons 60 px wide and 9 px apart, a 10 px thumb at the right edge.
+`discovery7`: 702 px wide, a 32 px title, back and forward buttons 60 px wide and 12 px apart, a 12 px thumb at the right edge.

@@ -16,7 +16,7 @@ export class QdOptions extends QdPicker {
     css`
       :host {
         display: inline-grid;
-        gap: ${u(12)};
+        gap: ${u(7)};
         justify-items: center;
       }
       .label {
@@ -28,7 +28,7 @@ export class QdOptions extends QdPicker {
         display: grid;
         box-sizing: border-box;
         width: 100%;
-        min-width: ${u(212)};
+        min-width: ${u(200)};
         padding: ${u(10)};
         border: ${u(line.control)} solid ${c('line')};
         border-radius: ${u(shape.control)};
@@ -112,11 +112,11 @@ export class QdOption extends QdElement {
     css`
       :host {
         display: grid;
-        grid-template-columns: ${u(16)} minmax(0, 1fr);
+        grid-template-columns: ${u(14)} minmax(0, 1fr);
         align-items: center;
-        gap: ${u(18)};
-        min-height: ${u(shape.target)};
-        padding: ${u(4)} ${u(22)};
+        gap: ${u(19)};
+        min-height: ${u(71.6)};
+        padding: ${u(4)} ${u(21)};
         ${type('label', 'bold')}
         ${caps}
         color: ${c('text')};
@@ -129,7 +129,7 @@ export class QdOption extends QdElement {
           color ${m('press')} linear;
       }
       :host(:not(:first-child)) {
-        box-shadow: 0 ${u(-1)} 0 ${c('line-soft')};
+        background: linear-gradient(${c('line-soft')}, ${c('line-soft')}) 50% 0 / calc(100% - ${u(8)}) ${u(2)} no-repeat;
       }
       .mark {
         width: ${u(14)};
@@ -154,7 +154,7 @@ export class QdOption extends QdElement {
       :host([selected]) {
         background: ${c('text')};
         color: ${c('text-invert')};
-        box-shadow: none;
+        border-radius: ${u(4)};
       }
       :host([disabled]) {
         color: ${c('text-faint')};

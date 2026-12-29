@@ -42,21 +42,23 @@ export class QdDisplay extends QdElement {
         border-radius: ${u(10)} ${u(10)} 0 0;
       }
       .frame {
-        inset: ${u(7)} ${u(7)} ${u(84)};
+        inset: ${u(7)} ${u(7)} ${u(71)};
         background: ${c('line-strong')};
-        opacity: 0.86;
+        opacity: 0.8;
       }
       .ground {
         /* A 45° cut keeps an even line when the inner cut is shorter by 0.586 of the line's width. */
         --cut: calc(${u(shape.chamfer)} - 0.586 * var(--w));
-        inset: ${u(10)} ${u(10)} ${u(87)};
+        inset: ${u(10)} ${u(10)} ${u(74)};
+        /* The cut corners stay, and between them the clip reaches over the frame's line, where a dock marks its place. */
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, calc(100% - var(--cut)) calc(100% + var(--w)), var(--cut) calc(100% + var(--w)), var(--cut) 100%, 0 calc(100% - var(--cut)));
         display: grid;
         grid-template-rows: auto minmax(0, 1fr);
         grid-template-columns: minmax(0, 1fr);
-        background: radial-gradient(120% 90% at 50% 112%, ${c('field')} 0%, transparent 62%), ${c('canvas')};
-      }
-      :host([plain]) .ground {
         background: ${c('canvas')};
+      }
+      :host([floor]) .ground {
+        background: linear-gradient(${c('canvas')} 5%, ${c('field')} 86%);
       }
       .body {
         position: relative;
@@ -89,8 +91,8 @@ export class QdDisplay extends QdElement {
   /** Names the screen for someone using a screen reader, for example "Forward view". */
   @property() label = '';
 
-  /** Leaves out the glow at the foot of the ground. For screens that are mostly text. */
-  @property({ type: Boolean, reflect: true }) plain = false;
+  /** Lights the foot of the ground, for a vehicle or a cabin that stands on it. */
+  @property({ type: Boolean, reflect: true }) floor = false;
 
   /** Turns the screen dark. A tap anywhere on it brings it back, as the cabin settings promise. */
   @property({ type: Boolean, reflect: true }) asleep = false;

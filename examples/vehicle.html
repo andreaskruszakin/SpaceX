@@ -1,47 +1,91 @@
-<!-- title: Vehicle, bar: at=vehicle; state=Far Field Pointing (Deorbit); mode=Sun + GEO; clock=79/14:31:09Z -->
+<!-- title: Vehicle, bar: at=vehicle; state=Far Field Pointing Deorbit; mode=Sun + GEO; clock=79/14:31:09Z -->
 <qd-display label="Vehicle">
-  <div class="craft">
+  <div class="vehicle">
     <h1>Vehicle overview</h1>
     <ul class="systems">
-      <li><qd-icon name="met" label="fine"></qd-icon>Avionics</li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Propulsion</li>
-      <li><qd-icon name="met" status="caution" label="caution"></qd-icon>Cabin air</li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Power</li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Thermal control</li>
-      <li><qd-icon name="met" status="caution" label="caution"></qd-icon>Cooling loops</li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Navigation</li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Cooling loop A<small>Shares a pump with loop B</small></li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Water supply to suits<small>On</small></li>
+      <li><qd-icon name="met" status="caution" label="caution"></qd-icon>Oxygen supply<small>Low</small></li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Humidity control<small>On</small></li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Carbon dioxide filter<small>In use</small></li>
+      <li><qd-icon name="met" status="degraded" label="degraded"></qd-icon>Docking hatch seal<small>Worn</small></li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Fire extinguishers<small>Ready</small></li>
+      <li><qd-icon name="met" label="fine"></qd-icon>Water supply</li>
     </ul>
-    <div class="gauges">
-      <qd-gauge label="PPO2" value="2.69" unit="psia" max="5" caution-low="2.8" warning-low="2.4"></qd-gauge>
-      <qd-gauge label="Cabin temp" value="32.4" unit="°C" min="10" max="40" caution-high="27" warning-high="31" digits="1"></qd-gauge>
-      <qd-gauge label="Cabin pressure" value="14" unit="psia" max="20" caution-low="14.1" warning-low="13"></qd-gauge>
-      <qd-gauge label="CO2" value="0.07" unit="mmHg" max="6" caution-high="3" warning-high="4"></qd-gauge>
-      <qd-gauge label="Loop A" value="26.48" unit="°C" max="60" caution-high="45"></qd-gauge>
-      <qd-gauge label="Loop B" value="20.02" unit="°C" max="60" caution-high="45"></qd-gauge>
-      <qd-gauge label="Net pwr 1" value="0" unit="W" max="2000"></qd-gauge>
-      <qd-gauge label="Net pwr 2" value="0" unit="W" max="2000"></qd-gauge>
+
+    <div class="air">
+      <qd-gauge label="PPO2" value="2.69" unit="psia" min="2.4" max="4.2" caution-low="2.8" warning-low="2.45"></qd-gauge>
+      <qd-gauge label="Cabin temp" value="2.41" unit="°C" max="33" warning-low="6" caution-low="18" caution-high="27" warning-high="30"></qd-gauge>
+      <qd-gauge label="Cabin pressure" value="14" unit="psia" min="13" max="19" caution-low="14.1" warning-low="13.55"></qd-gauge>
+      <qd-gauge label="CO2" value="0.07" unit="mmHg" min="-1" max="4.4" caution-high="3" warning-high="4"></qd-gauge>
     </div>
-    <svg class="hull" viewBox="0 0 220 470" role="img" aria-label="The craft, nose up">
-      <defs><linearGradient id="skin"><stop offset="0" stop-color="#8f9cc4"/><stop offset=".34" stop-color="#eef1fb"/><stop offset=".62" stop-color="#cfd7ee"/><stop offset="1" stop-color="#56648f"/></linearGradient></defs>
-      <path d="M110 6C126 6 138 18 146 38C162 82 180 154 190 216C191 226 186 232 178 233Q110 246 42 233C34 232 29 226 30 216C40 154 58 82 74 38C82 18 94 6 110 6Z" fill="url(#skin)"/>
-      <path d="M70 50Q110 62 150 50M35 196Q110 216 185 196" fill="none" stroke="#5a688f" stroke-width="1.4"/>
-      <path d="M90 104q7-3 13 0v20q-6 3-13 0zM120 104q6-3 13 0v20q-7 3-13 0zM80 158q6-3 12 0v18q-6 3-12 0zM130 158q6-3 12 0v18q-6 3-12 0z" fill="#0c1330"/>
-      <path d="M34 238H186V430Q110 446 34 430Z" fill="url(#skin)"/>
-      <path d="M34 238H92V438Q58 436 34 430Z" fill="#0c1330" opacity=".78"/>
-      <path d="M26 262L10 300V444L34 430ZM194 262L210 300V444L186 430Z" fill="#7d8bb6"/>
+    <div class="loops">
+      <qd-gauge look="small" label="Loop A" value="26.48" unit="°C" min="-5" max="45" caution-high="36"></qd-gauge>
+      <qd-gauge look="small" label="Loop B" value="20.02" unit="°C" min="-5" max="45" caution-high="36"></qd-gauge>
+      <qd-gauge look="small" label="Net pwr 1" value="0" unit="W" max="2000"></qd-gauge>
+      <qd-gauge look="small" label="Net pwr 2" value="0" unit="W" max="2000"></qd-gauge>
+    </div>
+    <div class="links">
+      <h2>Connections</h2>
+      <dl>
+        <div><dt>Ground link A</dt><dd>Connected</dd></div>
+        <div><dt>Ground link B</dt><dd>Connected</dd></div>
+        <div><dt>Left tablet</dt><dd>Connected</dd></div>
+        <div><dt>Station</dt><dd>Connected</dd></div>
+      </dl>
+    </div>
+
+    <svg class="craft" viewBox="640 256 640 640" role="img" aria-label="The craft, nose up">
+      <defs>
+        <linearGradient id="hull" gradientUnits="userSpaceOnUse" x1="822" x2="1101"><stop stop-color="#e9ecf2"/><stop offset=".12" stop-color="#f8f9fb"/><stop offset=".55" stop-color="#f3f5f8"/><stop offset=".8" stop-color="#dde0e8"/><stop offset="1" stop-color="#adb2c6"/></linearGradient>
+        <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="821" x2="944"><stop stop-color="#dcdfe7"/><stop offset=".25" stop-color="#e8eaef"/><stop offset="1" stop-color="#dde0e8"/></linearGradient>
+        <linearGradient id="cells" gradientUnits="userSpaceOnUse" x1="978" x2="1097"><stop stop-color="#bbbccc"/><stop offset=".55" stop-color="#a3a5bb"/><stop offset="1" stop-color="#8487a4"/></linearGradient>
+        <linearGradient id="arch" x2="0" y2="1"><stop stop-color="#141a3a"/><stop offset=".4" stop-color="#2f3355"/><stop offset="1" stop-color="#8f91ab"/></linearGradient>
+        <radialGradient id="shade"><stop offset=".45" stop-color="#0a1029" stop-opacity=".9"/><stop offset=".8" stop-color="#0a1029" stop-opacity=".55"/><stop offset="1" stop-color="#0a1029" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="960" cy="868" rx="312" ry="27" fill="url(#shade)"/>
+      <!-- The trunk: fins, the bright half, the half with solar cells, and the claw's channel between them. -->
+      <path fill="#bbbdce" d="M822 630 772 752 770 858H824Z"/>
+      <path fill="#9092b1" d="M1098 648 1144 748 1147 856H1096Z"/>
+      <path fill="url(#lit)" d="M821 603H944V858H822Z"/>
+      <path fill="url(#cells)" d="M944 603H1097V857H944Z"/>
+      <path fill="#9d9fb6" d="M943 603h6V858H943Z"/>
+      <path fill="#565a7c" d="M962 660h16V858H962ZM1097 668h6V856H1097Z"/>
+      <path fill="#d2d3e0" d="M949 640q6-6 12 0V858H949Z"/>
+      <path fill="none" stroke="#8a8fa8" stroke-width="2" stroke-dasharray="14 4 6 3" d="M868 612H940M978 612H1002M1046 612H1090"/>
+      <!-- The capsule. -->
+      <path fill="#141d40" d="M824 586H1099V604H822Z"/>
+      <path fill="url(#hull)" d="M958 267C976 267 989 273 1000 283 1016 298 1028 320 1035 342 1048 377 1062 412 1077 446 1086 466 1092 482 1097 504L1101 590Q960 598 838 588L822 500C826 480 834 462 841 442 855 408 869 375 885 340 893 319 902 299 917 283 929 273 941 267 958 267Z"/>
+      <path fill="none" stroke="#737c96" stroke-width="1.6" d="M885 342Q958 327 1035 343"/>
+      <path fill="none" stroke="#c3cbd8" stroke-width="1.4" d="M836 482H838M856 484Q960 474 1064 484"/>
+      <path fill="url(#arch)" d="M820 514C822 494 830 481 838 481 848 481 854 492 857 508L874 582Q850 590 838 590L818 556Z"/>
+      <path fill="url(#arch)" d="M1100 520C1098 496 1090 481 1080 481 1070 481 1065 492 1063 508L1047 580Q1070 590 1101 592Z"/>
+      <path fill="none" stroke="#c3cbd8" stroke-width="2.4" stroke-linecap="round" d="M842 510 821 552"/>
+      <g fill="#222b50">
+        <ellipse cx="900" cy="441" rx="10" ry="19.5" transform="rotate(7 900 441)"/><ellipse cx="1015.5" cy="441" rx="10" ry="19.5" transform="rotate(-7 1015.5 441)"/>
+        <ellipse cx="897" cy="490" rx="8.5" ry="3.8" transform="rotate(-42 897 490)"/><ellipse cx="893" cy="506" rx="7" ry="3.8" transform="rotate(46 893 506)"/><ellipse cx="881.5" cy="528" rx="3.2" ry="7.5" transform="rotate(5 881.5 528)"/>
+        <ellipse cx="1018" cy="489" rx="8.5" ry="3.8" transform="rotate(42 1018 489)"/><ellipse cx="1023" cy="505" rx="7" ry="3.8" transform="rotate(-46 1023 505)"/><ellipse cx="1034.5" cy="528" rx="3.2" ry="8" transform="rotate(-8 1034.5 528)"/>
+      </g>
+      <!-- The claw that holds the two together until they part. -->
+      <path fill="#eceef3" d="M1003 545q9-8 20-2l7 47-6 17h-16l-4-12Z"/>
+      <path fill="#a5a9bf" d="M1023 543l7 47-6 17h-5l3-20Z"/>
+      <path fill="#c9ccda" d="M998 607h32q2 8-6 10h-18q-8-1-8-10Z"/>
+      <path fill="#333b61" d="M1000 619h30l-4 9h-20ZM990 630h42v2.500h-42Z"/>
     </svg>
-    <div class="right">
-      <qd-level label="Battery 1 charge" value="98"></qd-level>
-      <qd-level label="Battery 2 charge" value="97"></qd-level>
-      <qd-level label="Battery 3 charge" value="96"></qd-level>
-      <qd-level label="Battery 4 charge" value="98"></qd-level>
-      <qd-section heading="Connections" heading-level="2">
-        <qd-row label="Flight computer 1" value="Connected"></qd-row>
-        <qd-row label="Flight computer 2" value="Connected"></qd-row>
-        <qd-row label="Flight computer 3" value="Connected"></qd-row>
-        <qd-row label="Ground link" value="Connected"></qd-row>
-      </qd-section>
+    <p class="mics">Cabin mics: <b>Recording</b></p>
+
+    <div class="stores">
+      <qd-level label="Oxidizer, all tanks" value="100" digits="1"></qd-level>
+      <qd-level label="Fuel, all tanks" value="100" digits="1"></qd-level>
+      <qd-level label="Helium that pushes it" value="100" digits="1"></qd-level>
+      <qd-level label="Batteries 1 and 2" value="89.4" digits="1"></qd-level>
+      <qd-level label="Batteries 3 and 4" value="95.6" digits="1"></qd-level>
     </div>
+
+    <qd-options class="view" layout="row" value="systems" aria-label="What to list">
+      <qd-option value="systems">Systems</qd-option><qd-option value="seats">Seats</qd-option>
+    </qd-options>
+    <div class="alerts">1 warning, 2 cautions <qd-button>Read</qd-button></div>
     <qd-dock value="overview" label="Systems">
       <qd-dock-item value="overview" icon="overview" label="Overview" status="warning"></qd-dock-item>
       <qd-dock-item value="air" icon="air" label="Air" status="warning"></qd-dock-item>
@@ -58,14 +102,33 @@
 </qd-display>
 
 <style>
-  .craft { position: relative; height: 100%; }
-  .craft > * { position: absolute; }
-  .craft h1 { inset: calc(36 * var(--qd-u)) 0 auto; margin: 0; text-align: center; font: 700 calc(24 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
-  .craft .systems { left: calc(48 * var(--qd-u)); top: calc(150 * var(--qd-u)); margin: 0; padding: 0; list-style: none; display: grid; gap: calc(44 * var(--qd-u)); font-size: calc(20 * var(--qd-u)); }
-  .craft li { display: flex; align-items: center; gap: calc(14 * var(--qd-u)); --qd-icon-size: calc(20 * var(--qd-u)); }
-  .craft .gauges { left: calc(350 * var(--qd-u)); top: calc(120 * var(--qd-u)); display: grid; grid-template-columns: repeat(2, auto) calc(376 * var(--qd-u)) repeat(2, auto); gap: calc(40 * var(--qd-u)) calc(24 * var(--qd-u)); }
-  .craft .gauges > :nth-child(4n + 3) { grid-column: 4; }
-  .craft .hull { left: 50%; top: calc(130 * var(--qd-u)); width: calc(290 * var(--qd-u)); transform: translateX(-50%); }
-  .craft .right { right: calc(56 * var(--qd-u)); top: calc(140 * var(--qd-u)); width: calc(310 * var(--qd-u)); display: grid; gap: calc(28 * var(--qd-u)); }
-  .craft qd-dock { inset: auto 0 0; }
+  .vehicle { position: relative; height: 100%; font-size: calc(16 * var(--qd-u)); }
+  /* The craft stands in a pool of light. */
+  .vehicle::before { content: ''; position: absolute; inset: 0; background:
+    radial-gradient(calc(860 * var(--qd-u)) calc(270 * var(--qd-u)) at calc(960 * var(--qd-u)) calc(895 * var(--qd-u)), color-mix(in srgb, var(--qd-color-sky) 36%, transparent), color-mix(in srgb, var(--qd-color-sky) 30%, transparent) 28%, color-mix(in srgb, var(--qd-color-sky) 11%, transparent) 64%, transparent),
+    radial-gradient(calc(1150 * var(--qd-u)) calc(460 * var(--qd-u)) at calc(960 * var(--qd-u)) calc(895 * var(--qd-u)), color-mix(in srgb, var(--qd-color-raised) 46%, transparent), transparent); }
+  .vehicle > * { position: absolute; margin: 0; }
+  .vehicle h1 { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+  .systems { left: calc(62 * var(--qd-u)); top: calc(72 * var(--qd-u)); padding: 0; list-style: none; font-size: calc(20 * var(--qd-u)); line-height: calc(24 * var(--qd-u)); }
+  .systems li { position: relative; height: calc(95.6 * var(--qd-u)); padding-left: calc(41 * var(--qd-u)); }
+  .systems qd-icon { position: absolute; left: calc(-6 * var(--qd-u)); top: calc(-4.6 * var(--qd-u)); --qd-icon-size: calc(36 * var(--qd-u)); }
+  .systems small { display: block; font-size: calc(16 * var(--qd-u)); color: var(--qd-color-text-soft); }
+  .air { left: calc(490.5 * var(--qd-u)); top: calc(86.5 * var(--qd-u)); display: flex; gap: calc(43.7 * var(--qd-u)); }
+  .loops { left: calc(490.5 * var(--qd-u)); top: calc(327.4 * var(--qd-u)); display: flex; gap: calc(40 * var(--qd-u)); }
+  .loops :nth-child(3) { margin-left: calc(257 * var(--qd-u)); }
+  .links { left: calc(475 * var(--qd-u)); top: calc(484 * var(--qd-u)); width: calc(253 * var(--qd-u)); }
+  .links h2 { margin: 0 0 calc(9 * var(--qd-u)); font: 700 calc(20 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; color: var(--qd-color-text-soft); }
+  .links dl { margin: 0; line-height: calc(32.3 * var(--qd-u)); }
+  .links dl > div { display: flex; justify-content: space-between; }
+  .links dt { color: var(--qd-color-text-soft); }
+  .links dd { margin: 0; }
+  .craft { left: calc(630 * var(--qd-u)); top: calc(246 * var(--qd-u)); width: calc(640 * var(--qd-u)); }
+  .vehicle .mics { left: calc(948.5 * var(--qd-u)); top: calc(870 * var(--qd-u)); translate: -50%; line-height: calc(20 * var(--qd-u)); white-space: nowrap; text-transform: uppercase; }
+  .mics b { color: var(--qd-color-warning-text); }
+  .stores { left: calc(1453 * var(--qd-u)); top: calc(182.5 * var(--qd-u)); width: calc(311 * var(--qd-u)); display: grid; gap: calc(35 * var(--qd-u)); }
+  .stores > :nth-child(4) { margin-top: calc(33 * var(--qd-u)); }
+  .vehicle .view { left: calc(37 * var(--qd-u)); top: calc(880.5 * var(--qd-u)); width: calc(357 * var(--qd-u)); }
+  .alerts { right: calc(33 * var(--qd-u)); top: calc(880 * var(--qd-u)); display: flex; align-items: center; gap: calc(14 * var(--qd-u)); color: var(--qd-color-text-soft); }
+  .alerts qd-button { --qd-button-size: calc(78 * var(--qd-u)); min-width: calc(170 * var(--qd-u)); }
+  .vehicle qd-dock { inset: auto 0 0; }
 </style>
