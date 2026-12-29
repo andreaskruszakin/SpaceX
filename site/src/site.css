@@ -173,6 +173,7 @@ th { font-weight: 700; color: var(--soft); white-space: nowrap; }
 /* Live examples */
 .stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; padding: 40px 32px; border-radius: 12px; min-height: 180px; overflow: hidden; }
 .stage.wide { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 32px; }
+.stage.wide > [style*='width:'] { justify-self: center; }
 .stage > qd-display, .stage > div:not([style*='width']) { width: 100%; }
 .example { margin-block: 16px 8px; }
 .example .code { margin-top: 0; border-radius: 0 0 12px 12px; }
@@ -195,8 +196,9 @@ th { font-weight: 700; color: var(--soft); white-space: nowrap; }
 .config .stage { border-radius: 0; min-height: 320px; }
 .config.wide .stage { min-height: 200px; }
 .stage > qd-bar { width: 100%; }
+.stage > qd-panel { width: min(100%, 668 * var(--qd-u)); }
 .config .code { margin: 0; border-radius: 0; max-height: 220px; overflow: auto; scrollbar-width: thin; }
-.config .panel { display: grid; align-content: start; gap: 2px; padding: 16px; background: #fff; border-left: 1px solid var(--line); max-height: 560px; overflow: auto; scrollbar-width: thin; font-size: 15px; }
+.config .panel { display: grid; grid-auto-rows: max-content; align-content: start; gap: 2px; padding: 16px; background: #fff; border-left: 1px solid var(--line); max-height: 560px; overflow: auto; scrollbar-width: thin; font-size: 15px; }
 .config .tag { font-weight: 700; padding: 4px 8px 12px; }
 .config .none { color: var(--soft); padding: 8px; }
 .config .row { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; padding: 4px 8px; border-radius: 8px; }
@@ -288,11 +290,11 @@ button.draw { width: 100%; cursor: pointer; }
 .readings { margin-block: 24px; }
 .plot { position: relative; margin-top: 12px; border-radius: 12px; overflow: hidden; background: #050608; }
 .spots { position: absolute; inset: 0; }
-.spots button { position: absolute; width: 24px; height: 24px; translate: -50% -50%; border-radius: 50%; }
+.spots button { position: absolute; width: 18px; height: 18px; translate: -50% -50%; border-radius: 50%; }
 .spots button { color: #a9f257; }
 .spots button[data-off='close'] { color: var(--qd-color-rate); }
 .spots button[data-off='far'] { color: var(--qd-color-caution); }
-.spots button::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; border: 1.5px solid; box-shadow: 0 0 0 1px rgb(10 16 41 / 0.7), inset 0 0 0 1px rgb(10 16 41 / 0.7); transition: scale 120ms var(--ease); }
+.spots button::after { content: ''; position: absolute; inset: 4.5px; border-radius: 50%; border: 1.5px solid; box-shadow: 0 0 0 1px rgb(10 16 41 / 0.7), inset 0 0 0 1px rgb(10 16 41 / 0.7); transition: scale 120ms var(--ease); }
 .spots button[data-on]::after { scale: 1.6; }
 .said { margin-top: 12px; min-height: 3em; color: var(--soft); }
 
@@ -354,7 +356,7 @@ button.draw { width: 100%; cursor: pointer; }
   .idea .stage { min-height: 300px; gap: 24px; }
   .swatch, .tokens li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .facts { display: flex; gap: 16px; }
-  .spots button::after { inset: 9px; border-width: 1px; }
+  .spots button::after { inset: 6px; border-width: 1px; }
   .tree li { flex-direction: column; gap: 2px; }
   .tree b { max-width: none; text-align: left; }
   th, td { min-width: 110px; }

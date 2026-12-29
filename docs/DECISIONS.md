@@ -6,8 +6,9 @@ What Quiet Dark does a certain way, and why. Several of these had a wrong versio
 
 - **It is called Quiet Dark and never "SpaceX design system".** The name is SpaceX's own word for the idea, said in public in 2021. A name with their trademark in it would claim a connection that isn't there. Every page that names Crew Dragon also says the project is unofficial.
 - **No photograph is in the repository.** The ones we measured belong to Shane Mielke, Discovery, SpaceX and NASA. `docs/EVIDENCE.md` links to each. What we keep are positions, which are facts.
-- **Every value says where it came from.** A token has a `basis` and an `evidence` as well as a value (`src/tokens/`). Two of them are ours, 21 are judgments, and saying so is what makes the other 35 worth anything.
-- **Closeness is measured by a script.** `fidelity/run.mjs` finds each landmark in our own screens and prints how many px it sits from the same thing in the photograph. An eye can't tell 3 px from 12 on a picture taken at an angle.
+- **Every value says where it came from.** A token has a `basis` and an `evidence` as well as a value (`src/tokens/`). Two of them are ours, 23 are judgments, and saying so is what makes the other 35 worth anything.
+- **Closeness is measured by a script.** `fidelity/run.mjs` prints how many px each word, glyph and edge of our screens sits from the same one in the photograph. An eye can't tell 3 px from 12 on a picture taken at an angle.
+- **A script reads the photographs too.** In 0.1.0 we read 171 positions by hand, and we read them from pictures whose lens we had not corrected. The average said 1.9 px while the bar was 12 px too high. `fidelity/read.py` now takes the bend out, finds each part by its shape, and leaves out what it can't tell for sure.
 - **Porsche Design System's structure is the base, and none of its looks.** One typed source writes everything else, examples are data, and tests loop over that data. Its fonts, icons and marks have a license of their own and aren't used.
 
 ## The elements
@@ -39,6 +40,7 @@ What Quiet Dark does a certain way, and why. Several of these had a wrong versio
 ## Speed
 
 - **The still parts of the Forward View have a layer of their own.** The ground, the ring and the corridors change only with the roll. Drawn together with the numbers, WebKit painted all of it again for each frame: 73 ms, and 55 after the split.
+- **Its ice is cut along real coastlines.** NASA's Blue Marble has sea ice on it, and the screens don't. `scripts/earth.py` keeps what lies inside the outlines of Natural Earth. The first version told ice from land by color and left a torn edge 17 px too far north.
 - **The Earth is one picture of 64 KB.** `qd-globe` draws the ball and the map from it on the graphics card, and draws again after the browser takes its context away. Where there is no graphics card it draws the edge of the Earth and its grid, so the path still means something.
 - **On the site only a moving view runs at 32 frames a second.** Screens that show numbers are written four times a second.
 

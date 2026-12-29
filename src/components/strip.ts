@@ -16,14 +16,22 @@ export class QdStrip extends QdElement {
       :host {
         display: flex;
         align-items: start;
-        gap: ${u(16)};
+        gap: ${u(20)};
         height: ${u(shape.top)};
-        padding: ${u(9)} ${u(10)} 0;
-        border-bottom: ${u(line.control)} solid ${c('line')};
-        --qd-label-gap: ${u(4)};
+        padding: ${u(15)} 0 0 ${u(15)};
+        border-bottom: ${u(line.control)} solid ${c('line-soft')};
+        --qd-label-gap: ${u(6)};
+      }
+      ::slotted(qd-button) {
+        --qd-button-size: ${u(72)};
+        --qd-icon-size: ${u(52)};
       }
       ::slotted(:not(qd-button)) {
-        padding-block-start: ${u(5)};
+        padding-block-start: ${u(2)};
+      }
+      /* A label over a smaller value sits lower, so the pair stays centered on the menu button. */
+      ::slotted([size='heading']) {
+        padding-block-start: ${u(6)};
       }
       .readouts {
         display: flex;
@@ -31,10 +39,10 @@ export class QdStrip extends QdElement {
       }
       ::slotted([slot='readouts']) {
         box-sizing: border-box;
-        min-width: ${u(209)};
+        min-width: ${u(204.8)};
       }
       ::slotted([slot='readouts']:last-child) {
-        min-width: ${u(176)};
+        min-width: ${u(194)};
       }
     `,
   ];

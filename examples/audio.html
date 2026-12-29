@@ -1,5 +1,5 @@
-<!-- title: Audio settings, bar: at=settings; next=Trunk Jettison and Deorbit Burn Enabled; state=Far Field Pointing (Deorbit); mode=Sun + GEO; clock=79/14:24:21Z -->
-<qd-display label="Audio settings">
+<!-- title: Audio settings, bar: at=settings; next=Trunk Jettison and Deorbit Burn Enabled; state=Far Field Pointing Deorbit; mode=Sun + GEO; clock=79/14:24:21Z -->
+<qd-display label="Audio settings" floor>
   <div class="audio">
     <h1>Audio settings</h1>
     <qd-seats class="places" label="Audio for" value="2">
@@ -9,8 +9,8 @@
       <qd-seat value="3" label="Seat 3" occupant="Pilot"></qd-seat>
       <qd-seat value="4" label="Seat 4"></qd-seat>
     </qd-seats>
-    <qd-tray heading="Seat 2 audio" roomy>
-      <qd-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit transmitting></qd-stepper>
+    <qd-tray heading="Seat 2 audio" divided>
+      <qd-stepper label="Ground" value="12" min="-30" max="20" unit="dB" signed can-transmit transmitting></qd-stepper>
       <qd-stepper label="ISS" value="0" min="-30" max="12" unit="dB" signed can-transmit></qd-stepper>
       <div class="level"><qd-stepper label="Main" value="100" readonly></qd-stepper><qd-readout size="body" align="center" label="VOX" value="17"></qd-readout></div>
       <qd-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></qd-stepper>
@@ -26,8 +26,11 @@
 </qd-display>
 
 <style>
-  .audio { position: relative; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: calc(16 * var(--qd-u)); height: 100%; }
-  .audio h1 { position: absolute; top: calc(62 * var(--qd-u)); margin: 0; font: 700 calc(24 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
-  .audio .places { margin-top: calc(90 * var(--qd-u)); }
-  .audio .level { display: grid; justify-items: center; gap: calc(8 * var(--qd-u)); }
+  .audio { position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; height: 100%; }
+  .audio::after { content: ''; position: absolute; inset: calc(20 * var(--qd-u)) calc(20 * var(--qd-u)) calc(18 * var(--qd-u)); border: calc(2 * var(--qd-u)) solid color-mix(in srgb, var(--qd-color-line) 22%, transparent); border-bottom: 0; pointer-events: none; }
+  .audio h1 { position: absolute; top: calc(33.5 * var(--qd-u)); width: max-content; margin: 0; font: 700 calc(24 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
+  .audio .places { position: absolute; top: calc(76 * var(--qd-u)); }
+  .audio qd-tray { position: absolute; bottom: calc(110 * var(--qd-u)); }
+  .audio qd-dock { grid-row: 2; }
+  .audio .level { display: grid; justify-items: center; align-content: start; gap: calc(29.5 * var(--qd-u)); }
 </style>

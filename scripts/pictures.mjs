@@ -46,8 +46,7 @@ await save('console', await page.locator('main > :not(h1)').first().screenshot()
 
 // Every place read off the photograph, as a ring on our own screen, and ours as the dot inside it.
 await open('orbit');
-const points = {};
-for (const row of rows.filter((one) => one.screen === 'orbit')) (points[row.name] ??= {})[row.side] = [row.photoAt, row.oursAt];
+const points = rows.filter(([screen, photo]) => screen === 'orbit' && photo === 'discovery7').map(([, , , , there, here]) => [there, here]);
 await page.evaluate((all) => {
   const svg = (tag, attributes) => {
     const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -56,12 +55,9 @@ await page.evaluate((all) => {
   };
   const sheet = svg('svg', { viewBox: '0 0 1920 1080', style: 'position:fixed;inset:0;width:1920px;height:1080px' });
   sheet.append(svg('rect', { width: 1920, height: 1080, fill: '#050815', opacity: 0.5 }));
-  for (const sides of Object.values(all)) {
-    const across = sides.left ?? sides.right ?? sides.x;
-    const down = sides.top ?? sides.bottom ?? sides.y;
-    if (!across || !down) continue;
-    sheet.append(svg('circle', { cx: across[0], cy: down[0], r: 11, fill: 'none', stroke: '#ffd24d', 'stroke-width': 2.5 }));
-    sheet.append(svg('circle', { cx: across[1], cy: down[1], r: 4, fill: '#fff' }));
+  for (const [there, here] of all) {
+    sheet.append(svg('circle', { cx: there[0], cy: there[1], r: 9, fill: 'none', stroke: '#ffd24d', 'stroke-width': 2 }));
+    sheet.append(svg('circle', { cx: here[0], cy: here[1], r: 3, fill: '#fff' }));
   }
   document.body.append(sheet);
 }, points);

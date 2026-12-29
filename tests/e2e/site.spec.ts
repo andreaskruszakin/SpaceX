@@ -24,6 +24,7 @@ for (const file of pages) {
       await settled(page);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${width} px wide`).toBeLessThanOrEqual(width);
     }
+    expect(await page.evaluate(() => document.body.innerText), 'a value that was never filled in').not.toMatch(/\b(undefined|NaN|\[object Object\])/);
     // The examples marked wrong are wrong on purpose. A page of examples repeats names and starts headings anywhere.
     await page.evaluate(() => document.querySelectorAll('.wrong .stage').forEach((stage) => stage.remove()));
     expect(await problems(page, 'html', ['landmark-unique', 'heading-order'])).toEqual([]);
@@ -112,4 +113,17 @@ test('picking one moves none of the others', async ({ page }) => {
   const there = await places(nav);
   await page.goto('/tokens');
   expect(await places(nav)).toEqual(there);
+});
+
+test('the settings beside an element never lie over each other', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const slug of ['readout', 'panel', 'button', 'gauge']) {
+    await page.goto(`/components/${slug}`);
+    await page.locator('.config .row').first().waitFor();
+    // The glyphs scroll in a box of their own, so it is the box that counts and not what is in it.
+    const over = await page.locator('.config .row').evaluateAll((rows) =>
+      rows.filter((row, i) => i && row.getBoundingClientRect().left === rows[i - 1]!.getBoundingClientRect().left && row.getBoundingClientRect().top < rows[i - 1]!.lastElementChild!.getBoundingClientRect().bottom - 1).map((row) => row.textContent),
+    );
+    expect(over, slug).toEqual([]);
+  }
 });

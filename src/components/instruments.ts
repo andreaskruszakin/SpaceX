@@ -1,18 +1,21 @@
-import { css, html, svg } from 'lit';
+import { css, html, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, define, m, QdElement, u } from '../base.ts';
 import { fixed } from '../flight/format.ts';
-import { arc, band, facing, onSphere, polar } from '../flight/geometry.ts';
-import { project } from '../flight/projection.ts';
+import { BALL, onBall } from '../flight/ball.ts';
+import { polar } from '../flight/geometry.ts';
+import { FOCAL, project } from '../flight/projection.ts';
 
+const RAD = Math.PI / 180;
 const n = (value: number) => Number(value.toFixed(2));
+const steps = (from: number, to: number, step: number) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
 
 /** The dark disc the corner instruments of the Forward View share. */
 const well = css`
   :host {
     display: block;
     flex: none;
-    width: ${u(248)};
+    width: ${u(256)};
     aspect-ratio: 1;
   }
   svg {
@@ -23,26 +26,38 @@ const well = css`
   }
   .disc {
     fill: ${c('well')};
-    stroke: ${c('line-soft')};
-    stroke-width: 1.4;
+    stroke: color-mix(in srgb, ${c('line')} 62%, ${c('field')});
+    stroke-width: 2;
   }
   .drawn {
     fill: none;
     stroke: ${c('line')};
-    stroke-width: 1.5;
-    opacity: 0.7;
+    stroke-width: 1.6;
+    opacity: 0.62;
+  }
+  .plate {
+    fill: ${c('bar')};
   }
 `;
 
-const TICKS = Array.from({ length: 60 }, (_, i) => {
-  const [x0, y0] = polar(0, 0, 108, i * 6);
-  const [x1, y1] = polar(0, 0, 117, i * 6);
+const TICKS = Array.from({ length: 48 }, (_, i) => {
+  const [x0, y0] = polar(0, 0, 108.5, i * 7.5);
+  const [x1, y1] = polar(0, 0, 117.5, i * 7.5);
   return `M${n(x0)} ${n(y0)}L${n(x1)} ${n(y1)}`;
 }).join('');
-const BALL = 102;
 
 /**
- * The craft inside a globe of directions. The light half is up. The figures are tens of degrees, so 3 is 30°.
+ * What is written on the ball. Lines every 30° of pitch run between the two poles and lines every 30° of yaw go round
+ * them. Yaw figures stand on their own line, halfway between two pitch lines. Pitch figures stand on the middle circle and
+ * 45° either side of it.
+ */
+const PITCHES = steps(-150, 180, 30);
+const BETWEEN = steps(-165, 165, 30);
+const YAWS = [-60, -30, 30, 60] as const;
+
+/**
+ * The craft inside a ball of directions, with its poles at the sides. The light half is up. The figures are tens of
+ * degrees, so 3 is 30°: large ones are pitch, small ones yaw.
  *
  * @element qd-attitude-ball
  */
@@ -54,9 +69,10 @@ export class QdAttitudeBall extends QdElement {
       .ticks {
         stroke: ${c('line')};
         stroke-width: 3.4;
+        opacity: 0.55;
       }
       .sky {
-        fill: #a9b9e0;
+        fill: ${c('sky')};
       }
       .ground {
         fill: ${c('canvas')};
@@ -64,37 +80,47 @@ export class QdAttitudeBall extends QdElement {
       .grid {
         fill: none;
         stroke: ${c('canvas')};
-        stroke-width: 0.9;
-        opacity: 0.28;
+        stroke-width: 1.2;
+        opacity: 0.22;
       }
-      .grid.low {
-        stroke: ${c('text-soft')};
-        opacity: 0.2;
+      .grid.half {
+        stroke: ${c('text')};
+        opacity: 0.18;
+      }
+      .grid.dash {
+        stroke-width: 2.4;
       }
       text {
         fill: ${c('text')};
-        font-size: 15px;
-        font-weight: 700;
         text-anchor: middle;
+        dominant-baseline: central;
+      }
+      .pitch {
+        font-size: 18px;
+        font-weight: 900;
+      }
+      .yaw {
+        font-size: 12px;
+        font-weight: 700;
       }
       .reticle {
         fill: none;
         stroke: ${c('text')};
-        stroke-width: 1.4;
-        opacity: 0.6;
+        stroke-width: 1.6;
+        opacity: 0.42;
       }
       .mark {
         fill: none;
         stroke: ${c('nominal')};
-        stroke-width: 3;
+        stroke-width: 3.4;
       }
     `,
   ];
 
-  /** Degrees above the horizon. */
+  /** Degrees above the horizon, −180 to 180. */
   @property({ type: Number }) pitch = 0;
 
-  /** Degrees to the right of the reference. */
+  /** Degrees to the right of the reference, −90 to 90. */
   @property({ type: Number }) yaw = 0;
 
   /** Degrees clockwise. */
@@ -106,67 +132,75 @@ export class QdAttitudeBall extends QdElement {
   /** How far yaw is from where it should be. */
   @property({ type: Number, attribute: 'yaw-error' }) yawError = 0;
 
-  /** The half of the ball above the horizon, as one shape: the edge of the disc, then the horizon back across it. */
-  private sky() {
-    const turnTo = facing(this.pitch, 0, -this.roll);
-    const points: string[] = [];
-    let first: [number, number] | undefined;
-    let last: [number, number] | undefined;
-    for (let longitude = -180; longitude <= 180; longitude += 4) {
-      const [x, y, z] = turnTo(onSphere(0, longitude));
-      if (z < 0) continue;
-      last = [x * BALL, -y * BALL];
-      first ??= last;
-      points.push(`${n(last[0])} ${n(last[1])}`);
-    }
-    if (!first || !last) return this.pitch < 0 ? '' : `M${-BALL} 0A${BALL} ${BALL} 0 1 1 ${BALL} 0A${BALL} ${BALL} 0 1 1 ${-BALL} 0Z`;
-    // The disc's edge joins the two ends of the horizon on the side that is up.
-    return `M${points.join('L')}A${BALL} ${BALL} 0 ${this.pitch < 0 ? 0 : 1} 0 ${n(first[0])} ${n(first[1])}Z`;
-  }
-
-  private parallel(latitude: number) {
-    const turnTo = facing(this.pitch, 0, -this.roll);
+  /** A line through directions on the ball, broken where it goes behind. */
+  private trace(points: ReadonlyArray<readonly [pitch: number, yaw: number]>) {
     let d = '';
     let drawing = false;
-    for (let longitude = -92; longitude <= 92; longitude += 4) {
-      const [x, y, z] = turnTo(onSphere(latitude, longitude));
-      if (z < 0.05) {
-        drawing = false;
-        continue;
-      }
-      d += `${drawing ? 'L' : 'M'}${n(x * BALL)} ${n(-y * BALL)}`;
-      drawing = true;
+    for (const [pitch, yaw] of points) {
+      const at = onBall(pitch, yaw, this);
+      if (at) d += `${drawing ? 'L' : 'M'}${n(at[0])} ${n(at[1])}`;
+      drawing = Boolean(at);
     }
     return d;
   }
 
+  /** The half of the ball above the horizon: the pitch from 0° to 180° between the two poles. */
+  private sky() {
+    // The horizon is one great circle. It runs out from pole to pole at pitch 0° and back at 180°.
+    const horizon = [...steps(-90, 90, 3).map((yaw) => [0, yaw] as const), ...steps(-87, 87, 3).map((yaw) => [180, -yaw] as const)];
+    const at = horizon.map(([pitch, yaw]) => onBall(pitch, yaw, this));
+    const start = at.findIndex((point, i) => point && !at.at(i - 1));
+    const up = Math.cos(this.yaw * RAD) * Math.sin(this.pitch * RAD) > 0;
+    const whole = `M${-BALL.radius} 0A${BALL.radius} ${BALL.radius} 0 1 1 ${BALL.radius} 0A${BALL.radius} ${BALL.radius} 0 1 1 ${-BALL.radius} 0Z`;
+    if (start < 0) return up ? whole : '';
+    const seen: Array<[number, number]> = [];
+    for (let i = 0; at[(start + i) % at.length] && i < at.length; i++) seen.push(at[(start + i) % at.length]!);
+    const [first, last] = [seen[0]!, seen.at(-1)!];
+    // The ball's edge joins the two ends on the side that is up: the long way round when up is what you face.
+    return `M${seen.map((point) => point.map(n).join(' ')).join('L')}A${BALL.radius} ${BALL.radius} 0 ${up ? 1 : 0} 0 ${n(first[0])} ${n(first[1])}Z`;
+  }
+
   private figures() {
-    const turnTo = facing(this.pitch, this.yaw, -this.roll);
-    const out = [];
-    for (const latitude of [-60, -30, 30, 60])
-      for (let longitude = -180; longitude < 180; longitude += 30) {
-        if (Math.abs(latitude) === 60 && longitude % 60) continue;
-        const [x, y, z] = turnTo(onSphere(latitude, longitude));
-        if (z < 0.24) continue;
-        out.push(svg`<text x=${n(x * BALL)} y=${n(-y * BALL + 5)} opacity=${n(Math.min(1, (z - 0.2) * 2))}>${fixed(latitude / 10)}</text>`);
-      }
-    return out;
+    const write = (name: string, pitch: number, yaw: number, value: number) => {
+      const at = onBall(pitch, yaw, this);
+      if (!at) return nothing;
+      return svg`<text class=${name} x=${n(at[0])} y=${n(at[1])}>${fixed(value / 10)}</text>`;
+    };
+    return [
+      ...PITCHES.flatMap((pitch) => [-45, 0, 45].map((yaw) => (pitch ? write('pitch', pitch, yaw, pitch) : nothing))),
+      ...BETWEEN.flatMap((pitch) => YAWS.map((yaw) => write('yaw', pitch, yaw, yaw))),
+    ];
   }
 
   protected override render() {
     const mark = project(this.yawError, this.pitchError) ?? [0, 0];
     // The ball shows 90° where the ring shows 21°, so the mark moves far less here.
-    const k = BALL / 1600;
-    return html`<svg viewBox="-124 -124 248 248" role="img" aria-label="Attitude ball. Pitch ${fixed(this.pitch, 1)}, yaw ${fixed(this.yaw, 1)}, roll ${fixed(this.roll, 1)} degrees.">
-      ${svg`<defs><radialGradient id="shine" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#04071a" stop-opacity="0"/><stop offset="1" stop-color="#04071a" stop-opacity=".38"/></radialGradient></defs>
-      <circle class="disc" r="123"/><path class="ticks" d=${TICKS}/>
-      <circle class="ground" r=${BALL}/><path class="sky" d=${this.sky()}/>
-      ${[30, 60].map((latitude) => svg`<path class="grid" d=${this.parallel(latitude)}/>`)}
-      ${[-30, -60].map((latitude) => svg`<path class="grid low" d=${this.parallel(latitude)}/>`)}
-      <circle fill="url(#shine)" r=${BALL}/>
-      ${this.figures()}
+    const k = BALL.radius / FOCAL;
+    const round = (yaw: number) => this.trace(steps(-180, 180, 4).map((pitch) => [pitch, yaw] as const));
+    const across = (pitch: number) => this.trace(steps(-90, 90, 4).map((yaw) => [pitch, yaw] as const));
+    const dashes = BETWEEN.flatMap((pitch) => [-45, -15, 15, 45].map((yaw) => this.trace([-3, 3].map((off) => [pitch + off, yaw] as const)))).join('');
+    return html`<svg viewBox="-128 -128 256 256" role="img" aria-label="Attitude ball. Pitch ${fixed(this.pitch, 1)}, yaw ${fixed(this.yaw, 1)}, roll ${fixed(this.roll, 1)} degrees.">
+      ${svg`<defs>
+        <radialGradient id="shine" cx=".5" cy=".29" r=".7">${[
+          [0.2, 0],
+          [0.5, 0.26],
+          [0.67, 0.5],
+          [0.85, 0.8],
+          [1, 1],
+        ].map(([at, dark]) => svg`<stop offset=${at} stop-color="var(--qd-color-canvas)" stop-opacity=${dark}/>`)}</radialGradient>
+        <clipPath id="ball"><circle r=${BALL.seen}/></clipPath>
+      </defs>
+      <circle class="disc" r="126"/><path class="ticks" d=${TICKS}/>
+      <g clip-path="url(#ball)">
+        <circle class="ground" r=${BALL.radius}/><path class="sky" d=${this.sky()}/>
+        <path class="grid" d="${YAWS.map(round).join('')}${PITCHES.filter((pitch) => pitch % 90).map(across).join('')}"/>
+        <path class="grid half" d="${round(0)}${across(-90)}${across(90)}"/>
+        <path class="grid dash" d=${dashes}/>
+        ${this.figures()}
+        <circle fill="url(#shine)" r=${BALL.radius}/>
+      </g>
       <circle class="reticle" r="30"/>
-      <path class="mark" d="M-17 4H-8L0 -4L8 4H17" transform="translate(${n(mark[0] * k)} ${n(mark[1] * k)})"/>`}
+      <path class="mark" d="M-17 1.6H-8.5L0 -4.6L8.5 1.6H17" transform="translate(${n(mark[0] * k)} ${n(mark[1] * k)})"/>`}
     </svg>`;
   }
 }
@@ -177,22 +211,31 @@ define('qd-attitude-ball', QdAttitudeBall);
 export const THRUSTERS = ['f1', 'f2', 'f3', 'f4', 'a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'c1', 'c2', 'c3', 'd1', 'd2', 'd3'] as const;
 
 const JETS: ReadonlyArray<readonly [string, number, number, number]> = [
-  ['f1', -16, -14, 6.4],
-  ['f2', 16, -14, 6.4],
-  ['f3', 16, 14, 6.4],
-  ['f4', -16, 14, 6.4],
+  ['f1', -15, -15, 5.4],
+  ['f2', 15, -15, 5.4],
+  ['f3', 15, 15, 5.4],
+  ['f4', -15, 15, 5.4],
   ...(['a', 'b', 'c', 'd'] as const).flatMap((pod, i) => {
     // Pod a is upper right, and the rest follow clockwise.
     const [sx, sy] = [[1, -1], [1, 1], [-1, 1], [-1, -1]][i] as [number, number];
     return [
-      [`${pod}1`, 30 * sx, 59 * sy, 4],
-      [`${pod}2`, 46 * sx, 45 * sy, 6.4],
-      [`${pod}3`, 61 * sx, 30 * sy, 4],
+      [`${pod}1`, 31 * sx, 61 * sy, 3.4],
+      [`${pod}2`, 46 * sx, 46 * sy, 5.4],
+      [`${pod}3`, 61 * sx, 31 * sy, 3.4],
     ] as const;
   }),
 ];
 
-const HULL = `${[45, 135, 225, 315].map((a) => band(0, 0, 90, 104, a - 24, a + 24)).join('')}${arc(0, 0, 88, 0, 180)}${arc(0, 0, 88, 180, 360)}${arc(0, 0, 84, 0, 180)}${arc(0, 0, 84, 180, 360)}`;
+const out = (r: number, a: number) => polar(0, 0, r, a).map(n).join(' ');
+/** The craft's outline: a circle that steps out round each of the four pods, which sit 60° and 120° from the top. */
+const HULL = `M${out(95, -37)}A95 95 0 0 1 ${out(95, 37)}${[
+  [37, 82],
+  [98, 143],
+  [217, 262],
+  [278, 323],
+]
+  .map(([from, to], i) => `${i ? `A95 95 0 0 1 ${out(95, from!)}` : ''}L${out(106, from! + 5)}A106 106 0 0 1 ${out(106, to! - 5)}L${out(95, to!)}`)
+  .join('')}Z`;
 
 /**
  * Which thrusters are firing, seen from the front. A quiet one is a dim dot, a firing one is white with a halo.
@@ -226,7 +269,10 @@ export class QdThrusters extends QdElement {
       .hull {
         fill: none;
         stroke: ${c('line-soft')};
-        stroke-width: 1.4;
+        stroke-width: 1.6;
+      }
+      .hull.plate {
+        fill: ${c('bar')};
       }
     `,
   ];
@@ -236,8 +282,8 @@ export class QdThrusters extends QdElement {
 
   protected override render() {
     const on = new Set(this.firing.split(/\s+/).filter(Boolean));
-    return html`<svg viewBox="-124 -124 248 248" role="img" aria-label=${on.size ? `Thrusters firing: ${[...on].join(', ')}` : 'Thrusters quiet'}>
-      ${svg`<circle class="disc" r="123"/><path class="hull" d=${HULL}/><circle class="hull" r="36"/>
+    return html`<svg viewBox="-128 -128 256 256" role="img" aria-label=${on.size ? `Thrusters firing: ${[...on].join(', ')}` : 'Thrusters quiet'}>
+      ${svg`<circle class="disc" r="126"/><path class="hull plate" fill-rule="evenodd" d="${HULL}M0 -88A88 88 0 1 0 0 88A88 88 0 1 0 0 -88Z"/><circle class="hull" r="40.5"/>
       ${JETS.map(([name, x, y, r]) => svg`<circle class="halo ${on.has(name) ? 'on' : ''}" cx=${x} cy=${y} r=${r * 2.1}/><circle class="jet ${on.has(name) ? 'on' : ''}" cx=${x} cy=${y} r=${r}/>`)}`}
     </svg>`;
   }
@@ -245,8 +291,14 @@ export class QdThrusters extends QdElement {
 
 define('qd-thrusters', QdThrusters);
 
-const PETAL = 'M-24 -79.5L-12 -55Q-10 -51 -6 -51H6Q10 -51 12 -55L24 -79.5A83 83 0 0 0 -24 -79.5Z';
-const HOOKS = Array.from({ length: 12 }, (_, i) => polar(0, 0, 91, i * 30 + 15));
+/** The inside of the ring, one line that dips toward the middle at each of the three petals. */
+const PETALS = `${[0, 120, 240]
+  .map((a, i) => {
+    const [cx, cy, sx, sy, ex, ey] = [...polar(0, 0, 40.4, a - 13), ...polar(0, 0, 40.4, a + 13), ...polar(0, 0, 69.8, a + 27)] as const;
+    return `${i ? `A69.8 69.8 0 0 1` : 'M'}${out(69.8, a - 27)}L${n(cx)} ${n(cy)}L${n(sx)} ${n(sy)}L${n(ex)} ${n(ey)}`;
+  })
+  .join('')}A69.8 69.8 0 0 1 ${out(69.8, -27)}Z`;
+const HOOKS = Array.from({ length: 12 }, (_, i) => polar(0, 0, 81.2, i * 30));
 
 /**
  * The docking ring from the front: three petals that guide it in, twelve hooks that hold it.
@@ -258,15 +310,22 @@ export class QdDockingRing extends QdElement {
     ...QdElement.styles,
     well,
     css`
-      .petal {
-        fill: ${c('bar')};
+      .guide {
+        fill: ${c('well')};
         stroke: ${c('line')};
         stroke-width: 1.6;
+        opacity: 0.8;
+      }
+      .petal {
+        fill: ${c('well')};
+        stroke: color-mix(in srgb, ${c('line')} 70%, ${c('well')});
+        stroke-width: 1.8;
+        stroke-linejoin: round;
         transition: stroke ${m('change')} linear;
       }
       .hook {
-        fill: ${c('well')};
-        stroke: ${c('line')};
+        fill: ${c('surface')};
+        stroke: ${c('line-soft')};
         stroke-width: 1.4;
         transition: fill ${m('change')} linear;
       }
@@ -293,10 +352,11 @@ export class QdDockingRing extends QdElement {
 
   protected override render() {
     const closed = Math.min(12, Math.max(0, this.hooks));
-    return html`<svg viewBox="-124 -124 248 248" role="img" aria-label="Docking ring ${this.state}, ${closed} of 12 hooks closed">
-      ${svg`<circle class="disc" r="123"/><circle class="drawn" r="99"/><circle class="drawn held" r="83"/>
-      ${[0, 120, 240].map((a) => svg`<g transform="rotate(${a})"><path class="petal" d=${PETAL}/><path class="drawn" d="M-7 -70H7L4 -58H-4Z"/></g>`)}
-      ${HOOKS.map(([x, y], i) => svg`<circle class="hook ${i < closed ? 'on' : ''}" cx=${n(x)} cy=${n(y)} r="3.4"/>`)}`}
+    return html`<svg viewBox="-128 -128 256 256" role="img" aria-label="Docking ring ${this.state}, ${closed} of 12 hooks closed">
+      ${svg`<circle class="disc" r="126"/><circle class="drawn plate" r="88.1"/><circle class="drawn held" r="74.4"/>
+      <path class="petal" d=${PETALS}/>
+      ${[0, 120, 240].map((a) => svg`<path class="guide" transform="rotate(${a})" d="M-7 -56.5H7L4.5 -46.5H-4.5Z"/>`)}
+      ${HOOKS.map(([x, y], i) => svg`<circle class="hook ${i < closed ? 'on' : ''}" cx=${n(x)} cy=${n(y)} r="3.2"/>`)}`}
     </svg>`;
   }
 }

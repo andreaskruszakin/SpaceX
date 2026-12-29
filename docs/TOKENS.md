@@ -13,18 +13,20 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 | `--qd-color-void` | `#040714` | Ground behind a display, and the darkest end of the canvas. | inferred | ui1, the unlit corner of the vehicle screen |
 | `--qd-color-canvas` | `#0a1029` | Ground of every screen. | inferred | discovery7, the space around the globe: #0f162c before glare is taken out |
 | `--qd-color-well` | `#0c1330` | Inside of a gauge, a HUD ring or a chip that sits on a field. | inferred | discovery9, inside the acceleration gauge |
-| `--qd-color-bar` | `#141d44` | The bar along the bottom and the phase rail. | inferred | discovery7, #23365d in the bar and #27355f in the rail before glare |
-| `--qd-color-surface` | `#1c2858` | A panel of procedures, a tray of tabs, anything that groups rows. | inferred | discovery7, #344a6e before glare |
-| `--qd-color-field` | `#25346c` | The outer area of the Forward View, lighter than the ring it surrounds. | inferred | discovery9, the four quadrants outside the ring |
-| `--qd-color-raised` | `#40578f` | The next state in the bar and a caution note. The lightest fill that still carries white text. | inferred | discovery1, the caution note; discovery15, the next state |
+| `--qd-color-bar` | `#141d40` | The bar along the bottom and the phase rail. | inferred | discovery7 and discovery6 through the modeled camera: (16 to 18, 25 to 27, 60 to 65) |
+| `--qd-color-surface` | `#1b284d` | A panel of procedures, a tray of tabs, the inside of a button: anything that lifts off the canvas. | inferred | discovery7 and discovery6 through the modeled camera: (25 to 29, 38 to 41, 74 to 79) |
+| `--qd-color-field` | `#2a375e` | The outer area of the Forward View, lighter than the ring it surrounds. | inferred | discovery9, 10 and 1 through the modeled camera, outside the ring: (42 to 53, 55 to 66, 94 to 102) |
+| `--qd-color-raised` | `#334c7d` | The next state in the bar and a caution note. The lightest fill that still carries white text. | inferred | discovery1, the caution note at three places, with the canvas and the inside of the button beside it as the scale: (44 to 53, 71 to 79, 117 to 129); discovery15, the next state |
+| `--qd-color-sky` | `#9caabf` | The half of the attitude ball that is up. Nothing else. | inferred | discovery9 through the modeled camera: (156, 170, 184) where the light falls |
 | `--qd-color-text` | `#ffffff` | Values, actions and the line someone acts on. | measured | discovery7, clips to white in every frame |
-| `--qd-color-text-soft` | `#aebbe0` | Labels, units, conditions: whatever names a value. | inferred | discovery7, ACTIVE PHASE beside Deorbit Coast |
+| `--qd-color-text-soft` | `#ccd6f7` | Labels, units, conditions: whatever names a value. | inferred | discovery7 through the modeled camera, the row labels beside white values |
 | `--qd-color-text-faint` | `#8391be` | A choice that is off, a link that is down. Never the only copy of a fact. | inferred | discovery9, the station link while it has no signal |
 | `--qd-color-text-invert` | `#141d44` | Text on a selected, white control. | inferred | discovery7, the picked light level on the cabin screen |
-| `--qd-color-line` | `#6f7eb4` | Control outlines, dividers and leaders. | inferred | discovery7, the outline of the Settings button |
-| `--qd-color-line-soft` | `#36447c` | Hairlines inside a panel and unlit gauge tracks. | inferred | discovery9, the outline of the thruster map |
-| `--qd-color-line-strong` | `#dfe5fb` | The frame round a screen, the HUD ring, the rule under a panel title. | measured | discovery7, the frame line |
-| `--qd-color-rate` | `#5fb4ff` | Rates, progress, live links and advice: what is moving and is fine. | inferred | discovery9, 123.4°/m; ui1, the charge bars at #5f8de3 through motion blur |
+| `--qd-color-line` | `#969ec0` | Control outlines and leaders. | inferred | discovery7 and discovery6 through the modeled camera, the outline of the menu button: 2 px at (150, 158, 192) |
+| `--qd-color-line-soft` | `#3f4a6e` | Hairlines, dividers between areas, scroll thumbs and unlit gauge tracks. | inferred | discovery7 through the modeled camera: the strip (72, 79, 114), the rail (59, 67, 98), a check row (60, 72, 109) |
+| `--qd-color-line-strong` | `#d3dcf6` | The frame round a screen, the HUD ring, the rule under a panel title. | measured | discovery7, the frame line |
+| `--qd-color-rate` | `#8cd4ff` | Rates, progress, live links and advice: what is moving and is fine. | inferred | discovery7 through the modeled camera: a live link reads (140, 212, 255) and the path (164, 214, 255) |
+| `--qd-color-fill` | `#80b4ff` | The arc of a gauge and the bar of a level while all is fine. | inferred | Mielke's photo of the vehicle screen, three bars and two arcs beside white numbers: (120 to 147, 164 to 191, 255) before the color that bleeds round them is taken out |
 | `--qd-color-nominal` | `#a9f257` | Error inside its limit. Attitude errors and the target mark. | inferred | discovery9, −0.6° under ROLL |
 | `--qd-color-caution` | `#ffcb3d` | Off nominal, look soon. Also the worm on the ring when a rate climbs. | inferred | discovery9, the arc beside YAW; NASA-STD-3001 V2 F.5.10 uses yellow for caution |
 | `--qd-color-degraded` | `#ff9d2e` | A subsystem that lost redundancy. Icons only, with a word beside them. | inferred | jsc2022e068617, the Power and GNC icons |
@@ -62,11 +64,11 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 | Variable | Value | Use | Basis | Read from |
 | --- | --- | --- | --- | --- |
 | `--qd-space-hair` | `4` | A label and the value under it. | measured | discovery7, ALTITUDE over 393.3km |
-| `--qd-space-tight` | `8` | Two buttons that belong together; an icon and its word. | measured | discovery7, the back and forward buttons, 9 px apart |
+| `--qd-space-tight` | `8` | Two buttons that belong together; an icon and its word. | measured | discovery7, between a panel icon and its title |
 | `--qd-space-row` | `16` | Rows in a panel. | measured | discovery7, rows 40 px apart at 20 px type |
-| `--qd-space-inset` | `32` | From a panel's edge to its text. | measured | discovery7, 136 to 168 |
+| `--qd-space-inset` | `32` | From a panel's edge to its text. | measured | discovery7, 144 to 176 |
 | `--qd-space-group` | `40` | Between one step and the next. | inferred | discovery7, steps 1 and 2 |
-| `--qd-space-panel` | `16` | Between two panels. | measured | discovery7, 428 to 447 |
+| `--qd-space-panel` | `16` | Between two panels. | measured | discovery7, 439 to 455 |
 
 ## Line
 
@@ -81,13 +83,13 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 
 | Variable | Value | Use | Basis | Read from |
 | --- | --- | --- | --- | --- |
-| `--qd-shape-chamfer` | `36` | The 45° cut in a frame's lower corners. | measured | discovery7 and discovery9, lower right |
+| `--qd-shape-chamfer` | `28` | The 45° cut in a frame's lower corners. | measured | discovery6 and discovery7, both lower corners |
 | `--qd-shape-control` | `3` | Corner of a control. | measured | discovery1, INITIATE SUIT LEAK CHECK |
-| `--qd-shape-well` | `32` | Corner of the Forward View's field. | measured | discovery9, upper right of the field |
-| `--qd-shape-target` | `64` | Smallest thing a gloved finger is asked to press. | measured | discovery7, buttons 60 to 68 px; SpaceX says a minimum exists and gives no number |
-| `--qd-shape-bar` | `84` | Height of the bar along the bottom. | measured | discovery7, 996 to 1080 |
-| `--qd-shape-top` | `92` | Height of the telemetry strip, inside the frame. | measured | discovery7, 10 to 102 |
-| `--qd-shape-rail` | `106` | Width of the folded phase rail, inside the frame. | measured | discovery7, 10 to 116 |
+| `--qd-shape-well` | `40` | Corner of the Forward View's field. | measured | discovery9, 1 and 10, four corners of the field |
+| `--qd-shape-target` | `64` | Smallest thing a gloved finger is asked to press. | measured | discovery7, buttons 60 to 72 px; SpaceX says a minimum exists and gives no number |
+| `--qd-shape-bar` | `72` | Height of the bar along the bottom. | measured | the same in six frames, 1008 to 1080 |
+| `--qd-shape-top` | `100` | Height of the telemetry strip, inside the frame. | measured | discovery4, 6 and 7, 10 to 110 |
+| `--qd-shape-rail` | `114` | Width of the folded phase rail, inside the frame. | measured | discovery4, 6 and 7, 10 to 124 |
 
 ## Motion
 

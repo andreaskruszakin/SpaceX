@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, heard, listen, mount, test } from './helpers.ts';
 
 test.describe('stepper', () => {
@@ -202,4 +203,45 @@ test('column: it takes focus only when there is something to scroll', async ({ p
   await expect(page.getByRole('region', { name: 'Coast' })).not.toHaveAttribute('tabindex', '0');
   await mount(page, column(12));
   await expect(page.getByRole('region', { name: 'Coast' })).toHaveAttribute('tabindex', '0');
+});
+
+test.describe('scroll', () => {
+  const list = (attributes: string, height = 200) => `<div style="height:${height}px;width:400px"><qd-scroll label="Steps" ${attributes}>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div id="s${n}" style="height:100px">Step ${n}</div>`).join('')}</qd-scroll></div>`;
+  const top = (page: Page) => page.getByRole('region', { name: 'Steps' }).evaluate((box) => box.scrollTop);
+
+  test('opens on the child it is told to, and keeps it there when its box changes size', async ({ page }) => {
+    await mount(page, list('opens-on="s4"'));
+    await expect.poll(() => top(page)).toBe(300);
+    await page.locator('#stage > div').evaluate((box) => (box.style.height = '260px'));
+    await expect.poll(() => top(page)).toBe(300);
+  });
+  test('stays where a screen reader took it', async ({ page }) => {
+    await mount(page, list('opens-on="s4"'));
+    await expect.poll(() => top(page)).toBe(300);
+    await page.locator('#s7').evaluate((step) => step.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    expect(await top(page)).toBe(600);
+    await page.locator('#stage > div').evaluate((box) => (box.style.height = '180px'));
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    expect(await top(page)).toBe(600);
+  });
+  test('says once that the foot has been reached, and the keys get there', async ({ page }) => {
+    await mount(page, list(''));
+    await listen(page, 'end');
+    const box = page.getByRole('region', { name: 'Steps' });
+    await expect(box).toHaveAttribute('tabindex', '0');
+    await box.focus();
+    await page.keyboard.press('End');
+    await expect.poll(() => heard(page)).toEqual(['end null']);
+    await page.keyboard.press('Home');
+    await expect.poll(() => top(page)).toBe(0);
+    await page.keyboard.press('End');
+    await expect.poll(() => top(page)).toBe(600);
+    expect(await heard(page)).toEqual(['end null']);
+  });
+  test('has no thumb and takes no focus when everything fits', async ({ page }) => {
+    await mount(page, list('', 900));
+    await expect(page.getByRole('region', { name: 'Steps' })).toHaveAttribute('tabindex', '-1');
+    await expect(page.locator('qd-scroll .thumb')).toHaveCount(0);
+  });
 });

@@ -16,7 +16,7 @@ export class QdSignal extends QdElement {
       :host {
         display: inline-flex;
         align-items: center;
-        gap: ${u(9)};
+        gap: ${u(8)};
         color: ${c('rate')};
         transition: color ${m('change')} linear;
       }
@@ -25,15 +25,16 @@ export class QdSignal extends QdElement {
       }
       .ring {
         --qd-icon-size: ${u(36)};
+        margin-inline-end: ${u(-2)};
         color: ${c('rate')};
       }
       .name {
         ${type('label', 'regular')}
-        min-width: ${u(28)};
       }
       .flows {
         display: grid;
-        --qd-icon-size: ${u(17)};
+        margin-inline-start: ${u(-1.5)};
+        --qd-icon-size: ${u(19)};
       }
     `,
   ];
@@ -65,14 +66,14 @@ export class QdPass extends QdElement {
       :host {
         display: inline-grid;
         justify-items: center;
-        gap: ${u(2)};
-        min-width: ${u(44)};
-        margin-inline-start: ${u(6)};
+        gap: ${u(2.5)};
+        margin-inline-start: ${u(11)};
+        padding-block-start: ${u(4)};
         ${type('label', 'regular', 1.05)}
         color: ${c('rate')};
       }
       .track {
-        width: 100%;
+        width: calc(100% + ${u(2)});
         height: ${u(3)};
         overflow: hidden;
         background: ${c('line')};

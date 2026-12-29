@@ -24,19 +24,19 @@ export class QdTimeline extends QdPicker {
         width: ${u(shape.rail)};
         height: 100%;
         overflow: hidden auto;
-        padding: ${u(10)} ${u(8)};
+        padding: ${u(13)} ${u(10)};
         border-inline-end: ${u(line.control)} solid ${c('line-soft')};
         background: ${c('bar')};
         scrollbar-width: none;
         --qd-phase-open: 0;
       }
       :host([expanded]) {
-        width: ${u(365)};
-        padding: ${u(14)} ${u(12)};
+        width: ${u(360)};
+        padding-inline: ${u(12)};
       }
       nav {
         display: grid;
-        gap: ${u(17)};
+        gap: ${u(15)};
       }
     `,
   ];
@@ -92,21 +92,17 @@ export class QdPhaseGroup extends QdElement {
         grid-template-columns: minmax(0, 1fr);
         gap: ${u(3)};
       }
-      :host([expanded]) {
-        gap: ${u(10)};
-      }
       .label {
         ${type('label', 'regular', 1.2)}
-        font-size: max(${u(15)}, var(--qd-type-floor, 11px));
         color: ${c('text-soft')};
-        margin-block-end: ${u(12)};
+        padding-inline-start: ${u(2)};
+        margin-block-end: ${u(9.3)};
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
       }
       :host([expanded]) .label {
-        margin-block-end: 0;
-        padding-inline-start: ${u(2)};
+        padding-inline-start: ${u(1)};
       }
     `,
   ];
@@ -134,7 +130,7 @@ export class QdPhaseGroup extends QdElement {
 define('qd-phase-group', QdPhaseGroup);
 
 /** What a phase can be doing, with the glyph and the word for each. */
-export const PHASE_STATES = { done: 'met', running: 'running', pending: 'pending', manual: 'manual' } as const satisfies Record<string, IconName>;
+export const PHASE_STATES = { done: 'met', running: 'active', pending: 'pending', manual: 'manual' } as const satisfies Record<string, IconName>;
 export type PhaseState = keyof typeof PHASE_STATES;
 
 /**
@@ -155,11 +151,11 @@ export class QdPhase extends QdElement {
         position: relative;
         display: grid;
         justify-items: center;
-        align-content: start;
-        gap: ${u(4)};
+        align-content: center;
+        gap: 0;
         width: 100%;
-        min-height: ${u(90)};
-        padding: ${u(9)} 0 ${u(14)};
+        height: ${u(92)};
+        padding: 0 0 ${u(11.3)};
         border: ${u(line.control)} solid transparent;
         border-radius: ${u(shape.control)};
         text-align: center;
@@ -168,9 +164,11 @@ export class QdPhase extends QdElement {
           background-color ${m('press')} linear;
       }
       .name {
-        ${type('label', 'bold', 1.12)}
+        ${type('label', 'bold', 1.14)}
+        margin-block-start: ${u(-1)};
         /* A little wider than the frame's inside: "Intervention" has to fit, and "Deorbit Burn" has to break, as in discovery10. */
         width: calc(100% + ${u(5)});
+        min-height: ${u(22.4)};
         margin-inline: ${u(-2.5)};
         display: -webkit-box;
         -webkit-box-orient: vertical;
@@ -180,9 +178,9 @@ export class QdPhase extends QdElement {
       }
       .track {
         position: absolute;
-        inset: auto ${u(6)} ${u(7)};
+        inset: auto ${u(4)} ${u(8.5)};
         height: ${u(line.active)};
-        background: ${c('line')};
+        background: ${c('line-soft')};
         overflow: hidden;
       }
       .fill {
@@ -195,7 +193,33 @@ export class QdPhase extends QdElement {
         display: none;
       }
       :host([selected]) button {
-        border-color: ${c('line-strong')};
+        border-color: color-mix(in srgb, ${c('line')} 66%, ${c('bar')});
+      }
+      :host([selected]:not([expanded])) button {
+        padding-block-end: ${u(15.3)};
+      }
+      :host([selected]:not([expanded])) .track {
+        inset-block-end: ${u(10.4)};
+      }
+      /* Each glyph has its own size on the rail and all of them share one center. */
+      :host([state='done']) {
+        --qd-icon-size: ${u(29)};
+      }
+      :host([state='running']) {
+        --qd-icon-size: ${u(19)};
+      }
+      :host([state='pending']) {
+        --qd-icon-size: ${u(22)};
+      }
+      :host([state='manual']) {
+        --qd-icon-size: ${u(30)};
+      }
+      qd-icon {
+        margin: calc((${u(24)} - var(--qd-icon-size)) / 2);
+      }
+      :host([state='pending']) qd-icon,
+      :host([state='manual']) qd-icon {
+        color: ${c('text-soft')};
       }
       :host([state='pending']:not([selected])) .name,
       :host([state='manual']:not([selected])) .name {
@@ -213,19 +237,24 @@ export class QdPhase extends QdElement {
         outline-offset: ${u(-3)};
       }
       :host([expanded]) button {
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) ${u(83)};
         justify-items: start;
         align-items: center;
-        gap: ${u(8)} ${u(12)};
-        min-height: ${u(88)};
-        padding: ${u(12)} ${u(14)};
+        gap: ${u(1.5)} 0;
+        height: auto;
+        min-height: ${u(92)};
+        padding: ${u(8)} ${u(8)} ${u(8)} ${u(11)};
         align-content: center;
         text-align: start;
+      }
+      /* A phase without a clock sits where its glyph was on the rail, a little above the middle. */
+      :host([expanded]) button:not(:has(.track)) {
+        padding-block-end: ${u(13.6)};
       }
       :host([expanded]) .name {
         ${type('body', 'bold', 1.15)}
         width: auto;
-        margin-inline: 0;
+        margin: 0;
         grid-area: 1 / 1;
       }
       :host([expanded]) qd-icon {
@@ -240,6 +269,7 @@ export class QdPhase extends QdElement {
       :host([expanded]) .left {
         display: block;
         grid-area: 2 / 2;
+        margin-inline-start: ${u(7.5)};
         ${type('label')}
         color: ${c('text-soft')};
       }

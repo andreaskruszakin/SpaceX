@@ -245,7 +245,7 @@ export const statusTones = css`
 export const control = css`
   border: ${u(line.control)} solid ${c('line')};
   border-radius: ${u(shape.control)};
-  background: color-mix(in srgb, ${c('well')} 70%, transparent);
+  background: ${c('surface')};
   color: ${c('text')};
   transition:
     background-color ${m('press')} linear,

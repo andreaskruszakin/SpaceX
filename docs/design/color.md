@@ -11,7 +11,7 @@ Use `var(--qd-color-*)`. A hex in your code is a bug: the values were taken out 
 .note { background: var(--qd-color-surface); color: var(--qd-color-text); }
 
 /* Incorrect: a copied value, and a blue that means "rate" used as decoration */
-.note { background: #1c2858; border-left: 4px solid var(--qd-color-rate); }
+.note { background: #1b284d; border-left: 4px solid var(--qd-color-rate); }
 ```
 
 ## Which color for a state
@@ -21,16 +21,17 @@ Walk this from the top. The question about danger comes first, so a problem neve
 ```text
 Is something wrong?
 ├── Someone must act now                    → warning   (red)
-│   └── and it is words, not a line         → warning-text, because plain red measures 4.3:1 on a panel
+│   └── and it is words, not a line         → warning-text, because plain red measures 4.4:1 on a panel
 ├── Someone should look soon                → caution   (yellow)
 ├── A system lost its spare                 → degraded  (orange, icons only, with a word beside it)
 └── Nothing is wrong
     ├── It is an error inside its limit     → nominal   (green)
     ├── It is a rate, progress or a link    → rate      (blue)
+    ├── It is how full or how far round     → fill      (a deeper blue, for arcs and bars only)
     └── It is a value                       → text      (white)
 ```
 
-Status words are the closed set `caution`, `degraded`, `nominal`, `rate` and `warning`. There is no `success`, `info`, `error` or `good`. Success is white, because on a flight display a thing that works is the normal case.
+Status words are the closed set `caution`, `degraded`, `nominal`, `rate` and `warning`. `fill` isn't one of them: a gauge and a level use it by themselves while all is fine. There is no `success`, `info`, `error` or `good`. Success is white, because on a flight display a thing that works is the normal case.
 
 Green surprises people. It marks a number that should be zero and is close: 0.6° off in roll. A cabin pressure of 14.7 psia is no error, so it is white.
 
@@ -41,10 +42,11 @@ Green surprises people. It marks a number that should be zero and is close: 0.6�
 | `void` | Behind a display | Anything inside one |
 | `canvas` | The ground of a screen | A panel |
 | `well` | Inside a gauge, a ring, a chip over a picture | A group of rows |
-| `bar` | The bottom bar and the phase rail | Content |
-| `surface` | A panel, a tray | A second panel inside the first |
+| `bar` | The bottom bar, the phase rail, the dock and the trays | Content |
+| `surface` | A panel, the inside of a button | A second panel inside the first |
 | `field` | Around the ring of the Forward View | Panels |
 | `raised` | The next state in the bar, a caution note | Buttons |
+| `sky` | The upper half of the attitude ball | Anything else |
 
 One panel deep, always. A panel inside a panel asks which one is the group.
 
@@ -61,4 +63,4 @@ The one thing on is filled white with dark words: a light level, an open microph
 
 ## Contrast
 
-NASA-STD-3001 Volume 2, F.5.10 asks for 6:1 or more, and prefers 10:1. `text`, `text-soft`, `rate`, `nominal`, `caution`, `degraded` and `warning-text` all meet 6:1 on `canvas`, `well`, `bar` and `surface`. `warning` is for lines and glyphs, where 3:1 is enough, and it measures 4.3:1 or more. On `raised` only white and `caution` are allowed, at 7:1 and 4.6:1. `tests/tokens.test.ts` measures every pair and fails when one drops.
+NASA-STD-3001 Volume 2, F.5.10 asks for 6:1 or more, and prefers 10:1. `text`, `text-soft`, `rate`, `fill`, `nominal`, `caution`, `degraded` and `warning-text` all meet 6:1 on `canvas`, `well`, `bar` and `surface`. `warning` is for lines and glyphs, where 3:1 is enough, and it measures 4.4:1 or more. On `raised` only white and `caution` are allowed, at 8.5:1 and 5.6:1. `tests/tokens.test.ts` measures every pair and fails when one drops.

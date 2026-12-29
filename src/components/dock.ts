@@ -5,8 +5,11 @@ import type { IconName } from '../icons/icons.ts';
 import { line } from '../tokens/index.ts';
 import './icon.ts';
 
+/** The strip along the foot that the tray stands on. */
+const BASE = 18;
+
 /**
- * The second level of places: a tray with slanted sides that grows out of the frame's lower edge.
+ * The second level of places: a strip along the frame's lower edge with a raised tray in the middle, its sides slanted.
  *
  * @element qd-dock
  * @slot - `qd-dock-item` elements, nine at most.
@@ -19,14 +22,21 @@ export class QdDock extends QdPicker {
       :host {
         display: flex;
         justify-content: center;
-        width: fit-content;
-        margin-inline: auto;
+        width: 100%;
+        background: linear-gradient(${c('bar')}, ${c('bar')}) 0 100% / 100% ${u(BASE)} no-repeat;
       }
       nav {
+        position: relative;
         display: flex;
-        padding: 0 ${u(64)};
+        padding: 0 ${u(58)};
+      }
+      /* The shape is a layer of its own, so the bar under the current place can lie over the frame's line. */
+      nav::before {
+        content: '';
+        position: absolute;
+        inset: 0;
         background: ${c('bar')};
-        clip-path: polygon(${u(64)} 0, calc(100% - ${u(64)}) 0, 100% ${u(66)}, 100% 100%, 0 100%, 0 ${u(66)});
+        clip-path: polygon(${u(84)} 0, calc(100% - ${u(84)}) 0, 100% calc(100% - ${u(BASE)}), 100% 100%, 0 100%, 0 calc(100% - ${u(BASE)}));
       }
     `,
   ];
@@ -55,24 +65,38 @@ export class QdDockItem extends QdElement {
     statusTones,
     css`
       :host {
-        --qd-icon-size: ${u(34)};
+        --qd-icon-size: ${u(40)};
       }
       button {
         position: relative;
         display: grid;
         justify-items: center;
-        gap: ${u(5)};
-        min-width: ${u(92)};
-        height: ${u(80)};
-        padding: ${u(6)} ${u(6)} 0;
-        ${type('label')}
+        align-content: start;
+        gap: ${u(1.5)};
+        min-width: ${u(102)};
+        height: ${u(81)};
+        padding: ${u(5)} ${u(6)} 0;
+        ${type('body', 'regular', 1.2)}
         color: ${c('text-soft')};
         transition: color ${m('press')} linear;
+      }
+      /* Light that the bar throws up the tray. */
+      button::before {
+        content: '';
+        position: absolute;
+        inset: auto ${u(4)} 0;
+        height: ${u(22)};
+        background: linear-gradient(transparent, color-mix(in srgb, ${c('line')} 34%, transparent));
+        opacity: 0;
+        transition: opacity ${m('change')} linear;
+      }
+      :host([selected]) button::before {
+        opacity: 1;
       }
       button::after {
         content: '';
         position: absolute;
-        inset: auto 0 0;
+        inset: auto ${u(4)} ${u(-line.frame)};
         height: ${u(line.active)};
         background: ${c('text')};
         transform: scaleX(0);

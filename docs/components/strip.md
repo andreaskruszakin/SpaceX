@@ -51,4 +51,4 @@ The strip adds no role of its own. Each readout in it says its label, its value 
 
 ## Where it comes from
 
-`discovery7`: 92 px high inside the frame, columns 209 px apart from x = 888, labels at 16 px over values at 40 px.
+`discovery7`: 100 px high inside the frame, columns 205 px apart from x = 897, labels at 16 px over values at 40 px.

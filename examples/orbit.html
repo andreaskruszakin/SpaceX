@@ -1,8 +1,8 @@
-<!-- title: Orbit, bar: at=orbit; state=Far Field Pointing (Deorbit); mode=Sun + GEO; clock=79/14:23:55Z -->
+<!-- title: Orbit, bar: at=orbit; state=Far Field Pointing Deorbit; mode=Sun + GEO; clock=79/14:23:55Z -->
 <qd-display label="Orbit">
   <qd-strip slot="top">
-    <qd-button icon="menu" label="Show the timeline" style="--qd-button-size: calc(70 * var(--qd-u))" data-timeline></qd-button>
-    <qd-readout size="heading" label="Active phase" value="Deorbit Coast" style="width: calc(255 * var(--qd-u))"></qd-readout>
+    <qd-button icon="menu" label="Show the timeline" data-timeline></qd-button>
+    <qd-readout size="heading" label="Active phase" value="Deorbit Coast" style="width: calc(260.5 * var(--qd-u))"></qd-readout>
     <qd-clock label="Splashdown time" seconds="-5091"></qd-clock>
     <qd-readout slot="readouts" label="Inertial velocity" value="7.69" unit="km/s"></qd-readout>
     <qd-readout slot="readouts" label="Altitude" value="393.3" unit="km"></qd-readout>
@@ -54,23 +54,26 @@
     </qd-column>
 
     <div class="earth">
-      <qd-globe turnable latitude="21" longitude="18" tilt="-10.5" inclination="51.62" node="-82" along="75" behind="36" ahead="486" tag="A2"
-        windows="[[0,30],[50,84]]" flagged="[409,441]"
-        places='[{"name":"Newfoundland","latitude":47.6,"longitude":-52.7},{"name":"Bermuda","latitude":32.3,"longitude":-64.8},{"name":"Dubai","latitude":25.2,"longitude":55.3},{"name":"Gabon","latitude":-0.4,"longitude":9.4},{"name":"Mauritius","latitude":-20.2,"longitude":57.5},{"name":"Hartebeesthoek","latitude":-25.9,"longitude":27.7}]'></qd-globe>
-      <qd-readout size="heading" label="Target latitude" value="28° 15.00′ N" style="left: calc(316 * var(--qd-u)); top: calc(787 * var(--qd-u))"></qd-readout>
-      <qd-readout size="heading" label="Target longitude" value="80° 15.00′ W" style="left: calc(476 * var(--qd-u)); top: calc(787 * var(--qd-u))"></qd-readout>
-      <qd-readout size="body" align="center" label="Camera" value="Auto - Earth 3D" style="right: calc(88 * var(--qd-u)); top: calc(731 * var(--qd-u))"></qd-readout>
-      <qd-button kind="pill" icon="minus" style="right: calc(38 * var(--qd-u)); top: calc(797 * var(--qd-u)); width: calc(232 * var(--qd-u))">Settings</qd-button>
+      <qd-globe turnable latitude="19.85" longitude="20.5" tilt="-13.9" inclination="51.4" node="-80.2" along="77.6" near="121" ahead="514" sun-latitude="-0.2" sun-longitude="-34.1" tag="A2"
+        windows="[[0,27.8],[48.4,80]]" flagged="[406.5,438]" events='[{"at":16.6},{"at":48.8,"name":"Sun + GEO"},{"at":121,"name":"Burn start"}]'
+        places='[{"name":"Newfoundland","latitude":47.6,"longitude":-52.7},{"name":"Bermuda","latitude":32.3,"longitude":-64.8},{"name":"Dubai","latitude":25.2,"longitude":55.3},{"name":"Gabon","latitude":0.4,"longitude":9.5},{"name":"Mauritius","latitude":-20.2,"longitude":57.5},{"name":"Hartebeesthoek","latitude":-25.9,"longitude":27.7}]'></qd-globe>
+      <qd-readout size="heading" label="Target latitude" value="28° 15.00′ N" style="left: calc(55% - 288.7 * var(--qd-u)); top: calc(793 * var(--qd-u))"></qd-readout>
+      <qd-readout size="heading" label="Target longitude" value="80° 15.00′ W" style="left: calc(55% - 131.7 * var(--qd-u)); top: calc(793 * var(--qd-u))"></qd-readout>
+      <qd-readout size="label" align="center" label="Camera" value="Auto - Earth 3D" style="right: calc(99 * var(--qd-u)); top: calc(727 * var(--qd-u))"></qd-readout>
+      <qd-button kind="pill" icon="minus" style="right: calc(31.5 * var(--qd-u)); top: calc(794.5 * var(--qd-u)); width: calc(236 * var(--qd-u))">Settings</qd-button>
     </div>
   </div>
   {{bar}}
 </qd-display>
 
 <style>
-  .orbit { display: grid; grid-template-columns: auto calc(700 * var(--qd-u)) minmax(0, 1fr); height: 100%; }
+  .orbit { display: grid; grid-template-columns: auto calc(702 * var(--qd-u)) minmax(0, 1fr); height: 100%; }
+  /* Open, the timeline takes the place of the column. */
+  .orbit:has(qd-timeline[expanded]) { grid-template-columns: auto minmax(0, 1fr); }
+  .orbit:has(qd-timeline[expanded]) qd-column { display: none; }
   .orbit qd-column { --qd-button-size: calc(60 * var(--qd-u)); border-inline-end: calc(2 * var(--qd-u)) solid var(--qd-color-line-soft); }
   .earth { position: relative; min-width: 0; }
   .earth > * { position: absolute; }
-  /* In the photograph the Earth sits a little left of and above the middle of its area. */
-  .earth qd-globe { inset: calc(-26 * var(--qd-u)) 0 0 calc(-53 * var(--qd-u)); width: auto; height: auto; }
+  /* In the photograph the Earth sits 21 px left of the middle of its area. */
+  .earth qd-globe { inset: calc(5.4 * var(--qd-u)) 0 calc(2.6 * var(--qd-u)) calc(-42.4 * var(--qd-u)); width: auto; height: auto; }
 </style>

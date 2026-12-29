@@ -8,11 +8,11 @@
 </h1>
 
 <p align="center">
-  <strong>The flight displays of SpaceX's Crew Dragon, rebuilt from photographs as an open-source design system. 43 web components, 58 tokens that name the picture each value was read from, and docs that a person and a coding agent can both build from. Unofficial, made by a fan.</strong>
+  <strong>The flight displays of SpaceX's Crew Dragon, rebuilt from photographs as an open-source design system. 44 web components, 60 tokens that name the picture each value was read from, and docs that a person and a coding agent can both build from. Unofficial, made by a fan.</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.0-18191b?style=flat-square&labelColor=26282d" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/version-0.2.0-18191b?style=flat-square&labelColor=26282d" alt="Version 0.2.0">
   <img src="https://img.shields.io/badge/works%20in-HTML%2C%20React%20and%20Vue-18191b?style=flat-square&labelColor=26282d" alt="Works in HTML, React and Vue">
   <img src="https://img.shields.io/badge/node-20%2B-18191b?style=flat-square&labelColor=26282d" alt="Node 20 or newer">
   <img src="https://img.shields.io/badge/MCP-6%20tools-18191b?style=flat-square&labelColor=26282d" alt="6 MCP tools">
@@ -36,7 +36,7 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.1.0/quietdark-0.1.0.tgz
+npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.2.0/quietdark-0.2.0.tgz
 ```
 
 Then put this in a page:
@@ -88,24 +88,32 @@ An agent without MCP gets the same answers from the command, and there is a [ski
 
 ![The orbit screen with a yellow ring at each place read off the photograph, and a white dot where Quiet Dark drew that part. The dots sit inside the rings](docs/images/measured.webp)
 
-A yellow ring is where a part sits in the photograph. The white dot in it is where Quiet Dark draws that part. `pnpm fidelity` opens three of our screens at 1920 by 1080 and measures the distance:
+A yellow ring is where a part sits in the photograph. The white dot in it is where Quiet Dark draws that part. `pnpm fidelity` opens seven of our screens at 1920 by 1080 and measures the distance for every word, glyph and edge the photographs show clearly enough:
 
 <!-- fidelity -->
 
-| Screen | Photograph | Positions | Mean | Median | Worst |
+| Screen | Photograph | Parts | Mean | Median | Worst |
 | --- | --- | --- | --- | --- | --- |
-| [orbit](examples/orbit.html) | discovery7 | 95 | 1 px | 0.5 px | 7.6 px |
-| [forward-view](examples/forward-view.html) | discovery9 | 30 | 5.3 px | 2.3 px | 20 px |
-| [map](examples/map.html) | discovery10 | 46 | 1.6 px | 1.2 px | 5 px |
-| **All three** | | **171** | **1.9 px** | **1 px** | **20 px** |
+| [orbit](examples/orbit.html) | discovery7 | 123 | 0.7 px | 0.6 px | 3.4 px |
+| [orbit](examples/orbit.html) | discovery6 | 125 | 0.8 px | 0.6 px | 3.4 px |
+| [map](examples/map.html) | discovery10 | 102 | 1.7 px | 1.4 px | 4.5 px |
+| [map](examples/map.html) | discovery11 | 105 | 1.5 px | 1.2 px | 5 px |
+| [forward-view](examples/forward-view.html) | discovery9 | 83 | 1.4 px | 1.1 px | 4.9 px |
+| [procedure](examples/procedure.html) | discovery1 | 63 | 1.1 px | 0.9 px | 3 px |
+| [procedure](examples/procedure.html) | discovery2 | 57 | 1.6 px | 1 px | 7 px |
+| [cabin](examples/cabin.html) | discovery7 | 45 | 0.9 px | 0.6 px | 5.1 px |
+| [audio](examples/audio.html) | discovery6 | 73 | 1.1 px | 0.9 px | 4.8 px |
+| [audio](examples/audio.html) | discovery11 | 42 | 1.1 px | 0.8 px | 5.6 px |
+| [vehicle](examples/vehicle.html) | ui1 | 48 | 0.9 px | 0.7 px | 5.6 px |
+| **All seven** |  | **866** | **1.1 px** | **0.9 px** | **7 px** |
 
-24 of the readings on the map screen come from a photograph that was never used to place them. They are off by 2.1 px on average and 5 px at worst.
+745 of the 866 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
 
 <!-- /fidelity -->
 
-The Forward View scores worst because its photograph was taken from the side, and nothing published shows it flat.
+The photographs were taken with a wide lens, some of them from the side. We worked out the bend of the lens and the angle of each screen first, and [both are in the repo](fidelity/cameras.json). The leak check in discovery2 scores worst because that photograph shows another revision of it, with its rows 6 to 7 px lower.
 
-SpaceX has never published this design, so there is no original to copy from. Every value here was read from thirteen pictures and two NASA videos, or taken from what SpaceX's engineers wrote in public. Of the 58 tokens, 31 were measured, 21 are judgments because glare or blur hid the number, 4 come from a NASA standard and 2 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
+SpaceX has never published this design, so there is no original to copy from. Every value here was read from sixteen pictures and a NASA video, or taken from what SpaceX's engineers wrote in public. Of the 60 tokens, 31 were measured, 23 are judgments because glare or blur hid the number, 4 come from a NASA standard and 2 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
 
 ## What is in it
 
@@ -147,10 +155,10 @@ The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/T
 <!-- bench -->
 | | Drawn after | Downloaded | Files | Typeface |
 | --- | --- | --- | --- | --- |
-| **Quiet Dark** 0.1.0 | 1.2 s | 90 KB | 5 | Lato and Barlow, its own files |
-| Web Awesome 3.16.0 | 1.9 s | 49 KB | 5 | the ones on the device |
-| Porsche Design System 4.12.0 | 3.7 s | 124 KB | 13 | Porsche Next, from Porsche |
-| Astro UXDS 8.0.1 | 4.3 s | 125 KB | 12 | Roboto, from Google |
+| **Quiet Dark** 0.2.0 | 1.2 s | 91 KB | 5 | Lato and Barlow, its own files |
+| Web Awesome 3.16.0 | 1.8 s | 49 KB | 5 | the ones on the device |
+| Porsche Design System 4.12.0 | 3.6 s | 124 KB | 13 | Porsche Next, from Porsche |
+| Astro UXDS 8.0.1 | 4.2 s | 125 KB | 12 | Roboto, from Google |
 
 The middle of 9 rounds, in turns, in Chromium 161 on AMD Ryzen 5 5600X, 12 threads, Linux. Web Awesome is lighter: it sends no typeface.
 <!-- /bench -->
@@ -173,7 +181,7 @@ A button, four tabs and a warning, on a cheap phone with one bar: 400 ms there a
 
 ```mermaid
 flowchart LR
-  PHOTO["Photographs and videos"] -->|"read by hand"| TOKENS["src/tokens"]
+  PHOTO["Photographs and a video"] -->|"measured"| TOKENS["src/tokens"]
   PHOTO -->|"positions"| FIT["fidelity/"]
   TOKENS --> ELEMENTS["src/components"]
   TOKENS --> CSS["CSS, JSON, Tailwind"]
@@ -196,7 +204,7 @@ An element is described once, in its source. Its page, the types, the checker an
 | [`src/cli/`](src/cli) | `quietdark`, its checker and the six tools |
 | [`docs/`](docs) | The design rules, a page per element, the evidence |
 | [`examples/`](examples) | Eight whole screens |
-| [`fidelity/`](fidelity) | The positions read from the photographs, and the script that compares |
+| [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
 | [`bench/`](bench) | What a page pays, with the raw rows |
 | [`site/`](site) | The documentation site |
 | [`tests/`](tests) | Unit tests, and every example in three browsers |

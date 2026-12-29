@@ -30,7 +30,13 @@ export class QdClock extends QdElement {
         ${type('body', 'regular', 1.1)}
       }
       .t {
+        margin-inline-end: ${u(4.8)};
         font-weight: 300;
+        color: ${c('text-soft')};
+      }
+      /* The colons step back, so the digits read as pairs. */
+      .colon {
+        margin-inline: 0.043em;
         color: ${c('text-soft')};
       }
     `,
@@ -88,7 +94,9 @@ export class QdClock extends QdElement {
     const said = event ? `${spokenTime(this.seconds)} ${before ? 'to go' : 'since'}` : spokenTime(this.seconds);
     return html`${this.label ? html`<span class="label">${this.label}</span>` : nothing}
       <span class="time" role="timer" aria-label=${said}
-        ><span aria-hidden="true">${event ? html`<span class="t">T${before ? '−' : '+'}</span>` : nothing}${clock(this.seconds, !event)}</span></span
+        ><span aria-hidden="true">${event ? html`<span class="t">T${before ? '−' : '+'}</span>` : nothing}${clock(this.seconds, !event)
+              .split(':')
+              .map((pair, at) => (at ? html`<span class="colon">:</span>${pair}` : pair))}</span></span
       >`;
   }
 }

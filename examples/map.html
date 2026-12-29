@@ -1,8 +1,8 @@
 <!-- title: Orbit on the map, bar: at=orbit; state=Deorbit Burn Prep; mode=Align for Burn; clock=79/14:54:51Z -->
 <qd-display label="Orbit on the map">
   <qd-strip slot="top">
-    <qd-button icon="menu" label="Show the timeline" style="--qd-button-size: calc(70 * var(--qd-u))" data-timeline></qd-button>
-    <qd-readout size="heading" label="Active phase" value="Deorbit Burn" style="width: calc(255 * var(--qd-u))"></qd-readout>
+    <qd-button icon="menu" label="Show the timeline" data-timeline></qd-button>
+    <qd-readout size="heading" label="Active phase" value="Deorbit Burn" style="width: calc(260.5 * var(--qd-u))"></qd-readout>
     <qd-clock label="Splashdown time" seconds="-3235"></qd-clock>
     <qd-readout slot="readouts" label="Inertial velocity" value="7.65" unit="km/s"></qd-readout>
     <qd-readout slot="readouts" label="Altitude" value="421.6" unit="km"></qd-readout>
@@ -51,27 +51,34 @@
     </qd-column>
 
     <div class="earth">
-      <qd-globe view="map" turnable pad latitude="0.8" longitude="34.1" inclination="51.65" node="-81.4" along="198.5" ahead="520" near="360" tag="A2"
-        places='[{"name":"Newfoundland","latitude":47.6,"longitude":-52.7},{"name":"Bermuda","latitude":32.3,"longitude":-64.8},{"name":"Mauritius","latitude":-20.2,"longitude":57.5},{"name":"Hartebeesthoek","latitude":-25.9,"longitude":27.7},{"name":"Burn","latitude":-43,"longitude":128,"ring":true}]'></qd-globe>
+      <qd-globe view="map" turnable pad latitude="-0.4" longitude="33.7" inclination="52" node="-80.2" along="197.4" near="42.2" ahead="445" tag="A2"
+        events='[{"at":3.5,"name":"Burn start"},{"at":42.2,"name":"Burn stop"}]'
+        places='[{"name":"Newfoundland","latitude":47.6,"longitude":-52.7},{"name":"Bermuda","latitude":32.3,"longitude":-64.8},{"name":"Splashdown","latitude":28.25,"longitude":-80.25},{"name":"Gabon","latitude":0.4,"longitude":9.5},{"name":"Mauritius","latitude":-20.2,"longitude":57.5},{"name":"Hartebeesthoek","latitude":-25.9,"longitude":27.7},{"name":"Dongara","latitude":-29,"longitude":115},{"name":"Guam","latitude":13.4,"longitude":144.8}]'></qd-globe>
       <div class="target">
         <qd-readout size="heading" label="Target latitude" value="28° 15.00′ N"></qd-readout>
         <qd-readout size="heading" label="Target longitude" value="80° 15.00′ W"></qd-readout>
       </div>
-      <qd-readout class="camera" size="body" align="center" label="Camera" value="Map 2D"></qd-readout>
-      <qd-button kind="pill" icon="minus" style="right: calc(38 * var(--qd-u)); top: calc(797 * var(--qd-u)); width: calc(232 * var(--qd-u)); border-radius: calc(36 * var(--qd-u)); background: var(--qd-color-canvas)">Settings</qd-button>
+      <div class="camera"><qd-readout size="label" align="center" label="Camera" value="Map 2D"></qd-readout></div>
+      <qd-button kind="pill" icon="minus" style="right: calc(31.5 * var(--qd-u)); top: calc(794.5 * var(--qd-u)); width: calc(236 * var(--qd-u)); background: var(--qd-color-canvas); border-radius: calc(36 * var(--qd-u))">Settings</qd-button>
     </div>
   </div>
   {{bar}}
 </qd-display>
 
 <style>
-  .flat { display: grid; grid-template-columns: auto calc(700 * var(--qd-u)) minmax(0, 1fr); height: 100%; }
+  .flat { display: grid; grid-template-columns: auto calc(702 * var(--qd-u)) minmax(0, 1fr); height: 100%; }
+  /* Open, the timeline takes the place of the column. */
+  .flat:has(qd-timeline[expanded]) { grid-template-columns: auto minmax(0, 1fr); }
+  .flat:has(qd-timeline[expanded]) qd-column { display: none; }
   .flat qd-column { --qd-button-size: calc(60 * var(--qd-u)); border-inline-end: calc(2 * var(--qd-u)) solid var(--qd-color-line-soft); }
-  .flat ul { margin: 0; padding-inline-start: calc(18 * var(--qd-u)); list-style: '-  '; display: grid; gap: calc(12 * var(--qd-u)); font-size: calc(16 * var(--qd-u)); color: var(--qd-color-text-soft); }
+  .flat ul { margin: calc(6.5 * var(--qd-u)) 0 0; padding-inline-start: calc(18 * var(--qd-u)); list-style: '-  '; display: grid; gap: calc(12 * var(--qd-u)); font-size: calc(20.5 * var(--qd-u)); line-height: 1.17; color: var(--qd-color-text-soft); }
   .flat .earth { position: relative; min-width: 0; }
   .flat .earth > * { position: absolute; }
-  .flat .earth qd-globe { inset: 0; width: auto; height: auto; }
-  .flat .target, .flat .camera { padding: calc(10 * var(--qd-u)) calc(30 * var(--qd-u)); background: color-mix(in srgb, var(--qd-color-bar) 82%, transparent); }
-  .flat .target { display: flex; gap: calc(30 * var(--qd-u)); left: calc(286 * var(--qd-u)); top: calc(777 * var(--qd-u)); }
-  .flat .camera { right: calc(38 * var(--qd-u)); top: calc(719 * var(--qd-u)); width: calc(232 * var(--qd-u)); }
+  .flat .earth qd-globe { inset: calc(5.4 * var(--qd-u)) 0 calc(2.6 * var(--qd-u)); width: auto; height: auto; }
+  /* In the photograph these two are thinner, and the words get lost over Antarctica. */
+  .flat .target, .flat .camera { background: color-mix(in srgb, var(--qd-color-canvas) 62%, transparent); }
+  .flat .target { display: flex; left: calc(281 * var(--qd-u)); top: calc(777 * var(--qd-u)); width: calc(373 * var(--qd-u)); height: calc(83 * var(--qd-u)); }
+  .flat .target > * { position: absolute; top: calc(16 * var(--qd-u)); left: calc(26.5 * var(--qd-u)); }
+  .flat .target > * + * { left: calc(183.5 * var(--qd-u)); }
+  .flat .camera { display: grid; justify-items: center; right: calc(35 * var(--qd-u)); top: calc(718 * var(--qd-u)); width: calc(236 * var(--qd-u)); height: calc(57 * var(--qd-u)); padding-top: calc(9 * var(--qd-u)); box-sizing: border-box; }
 </style>

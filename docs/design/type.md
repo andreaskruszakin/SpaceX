@@ -4,7 +4,7 @@ One family, Lato, in three weights. Digits are always tabular, so a clock doesn'
 
 ## Sizes
 
-Seven, read from 35 strings in the photographs. Nothing else exists, and nothing sits between two of them.
+Seven, read from 35 strings in the photographs. Use no other. Some parts of an element sit between two of them, such as the 14 px of the next state in the bar, and the element sets those itself.
 
 | Token | Display px | Use | How many |
 | --- | --- | --- | --- |

@@ -45,4 +45,4 @@ The label and the value are read as one line of text.
 
 ## Where it comes from
 
-The three chips of the Forward View in `discovery9`: 175 px wide, an 11 px label over a 16 px value.
+The three chips of the Forward View in `discovery9`: 178 px wide, an 11 px label over a 16 px value.

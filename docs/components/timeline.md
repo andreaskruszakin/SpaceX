@@ -23,7 +23,7 @@ The flight from top to bottom: what has happened, what is happening, what comes 
 ### Folded
 
 ```html
-<div style="width: calc(106 * var(--qd-u))">
+<div style="width: calc(114 * var(--qd-u))">
   <qd-timeline value="coast">
     <qd-phase-group label="Nominal Timeline">
       <qd-phase value="depart" label="Depart 3 Burn" state="done"></qd-phase>
@@ -71,4 +71,4 @@ A navigation landmark. The current phase has `aria-current="step"`. A folded pha
 
 ## Where it comes from
 
-Folded in the middle screen of `discovery7`, open in the right one of the same frame.
+Folded in the middle screen of `discovery7`, 114 px wide. Open in `discovery8`, 360 px.

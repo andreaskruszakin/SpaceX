@@ -1,9 +1,9 @@
 /**
  * What the Forward View draws, worked out from one photograph with every number on it readable: pitch 5.9°, yaw −48.0°,
- * roll 4.3°. The yaw figures −64 to −28 and the pitch figures 20 and −8 all land within 24 px of a pinhole camera with a
- * focal length of 1600 display px, so that is the camera here.
+ * roll 4.3°. Every figure and chevron on it, 4° to 20° from the center, lands within a few px of a pinhole camera with a
+ * focal length of 1650 display px, so that is the camera here.
  */
-export const FOCAL = 1600;
+export const FOCAL = 1650;
 
 const RAD = Math.PI / 180;
 

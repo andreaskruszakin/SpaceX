@@ -33,7 +33,7 @@ export const page = ({ title, html, wide }, { css, js } = { css: '/dist/quietdar
 <title>${title}</title>
 <link rel="stylesheet" href="${css}">
 <script type="module" src="${js}"></script>
-<style>html{background:#000}body{margin:0}${wide ? '' : 'main>qd-display{width:100%;max-width:calc(100vh*16/9);margin:auto}'}h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}</style>
+<style>html{background:#000}body{margin:0}${wide ? '' : 'main>qd-display{width:100%;max-width:calc(100vh*16/9);margin:auto}'}main>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}</style>
 <main>
 <h1>${title}</h1>
 ${html}

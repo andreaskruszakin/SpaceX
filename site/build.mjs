@@ -142,15 +142,12 @@ doc('docs/START.md', { at: 'start', title: 'Get started', path: 'start' });
 // Evidence: the page, with the readings drawn on a live screen where the table stands.
 const overlay = () => {
   if (!results) return '';
-  const names = Object.keys(results.screens);
+  const names = [...new Set(results.screens.map(({ screen }) => screen))];
+  /** Each part once, with what every photograph of it says: `[name, [photo, off, x, y], …]`. */
   const spots = Object.fromEntries(
     names.map((name) => {
       const found = new Map();
-      for (const row of results.rows.filter((row) => row.screen === name)) {
-        const spot = found.get(row.name) ?? { name: row.name, rows: [] };
-        spot.rows.push({ side: row.side, photo: row.photoAt, ours: row.oursAt, off: row.off });
-        found.set(row.name, spot);
-      }
+      for (const [, photo, part, off, there] of results.rows.filter(([screen]) => screen === name)) found.set(part, [...(found.get(part) ?? [part]), [photo, off, ...there]]);
       return [name, [...found.values()]];
     }),
   );

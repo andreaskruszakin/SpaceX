@@ -22,13 +22,12 @@ export class QdStatus extends QdElement {
       :host {
         display: inline-grid;
         justify-items: end;
-        gap: ${u(4)};
-        --qd-icon-size: ${u(30)};
+        gap: ${u(2)};
+        --qd-icon-size: ${u(38)};
       }
       .word {
         display: inline-flex;
         align-items: center;
-        gap: ${u(8)};
         ${type('body', 'bold', 1.1)}
         ${caps}
         white-space: nowrap;
@@ -37,15 +36,15 @@ export class QdStatus extends QdElement {
         ${type('body', 'regular', 1.1)}
         color: ${c('text-soft')};
         /* Hangs from the word and not from the glyph. */
-        padding-inline-end: ${u(38)};
+        padding-inline-end: ${u(49)};
       }
       :host([look='line']) {
         color: ${c('rate')};
-        --qd-icon-size: ${u(20)};
+        --qd-icon-size: ${u(23.4)};
       }
       :host([look='line']) .word {
-        ${type('label', 'bold', 1.1)}
-        font-size: max(${u(18)}, var(--qd-type-floor, 11px));
+        gap: ${u(3)};
+        ${type('body', 'bold', 1.1)}
       }
     `,
   ];
@@ -63,7 +62,7 @@ export class QdStatus extends QdElement {
   @property({ reflect: true }) look: 'word' | 'line' = 'word';
 
   protected override render() {
-    return html`<span class="word">${this.label || this.state}<qd-icon name=${ACTIVITIES[this.state]}></qd-icon></span>
+    return html`<span class="word">${this.label || this.state}<qd-icon name=${this.look === 'line' && this.state === 'running' ? 'active' : ACTIVITIES[this.state]}></qd-icon></span>
       ${this.seconds === undefined ? nothing : html`<span class="time">${clock(this.seconds, true)}</span>`}`;
   }
 }

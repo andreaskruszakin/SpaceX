@@ -62,6 +62,22 @@ test.describe('a value that is taken away', () => {
     await gauge.evaluate((element) => ['caution-high', 'warning-high'].forEach((name) => element.removeAttribute(name)));
     await expect(gauge).toHaveAttribute('status', 'rate');
   });
+
+  test('a limit on a gauge is a tick ahead of the arc and a cut in it once it is passed', async ({ page }) => {
+    await mount(page, '<qd-gauge label="Cabin" value="10" max="20" caution-low="4" caution-high="14" warning-high="18"></qd-gauge>');
+    const gauge = page.locator('qd-gauge');
+    const drawn = () => gauge.evaluate((element) => ['.value-arc', '.limit'].map((part) => element.shadowRoot!.querySelectorAll(part).length));
+    expect(await drawn()).toEqual([2, 2]);
+    await gauge.evaluate((element) => element.setAttribute('value', '16'));
+    await expect.poll(drawn).toEqual([3, 1]);
+  });
+
+  test('levels under each other are equally long, whatever they say', async ({ page }) => {
+    await mount(page, '<div style="width:400px"><qd-level label="Fuel" value="100" digits="1"></qd-level><qd-level label="Oxidizer" value="8.4" digits="1"></qd-level></div>');
+    const [full = 0, low = 1] = await page.locator('qd-level').evaluateAll((all) => all.map((level) => level.shadowRoot!.querySelector('.track')!.getBoundingClientRect().width));
+    expect(full).toBeGreaterThan(100);
+    expect(Math.abs(full - low)).toBeLessThan(1);
+  });
 });
 
 test.describe('a command that changes while it waits', () => {

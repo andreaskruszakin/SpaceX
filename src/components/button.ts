@@ -25,7 +25,7 @@ export class QdButton extends QdElement implements Armable {
       :host {
         display: inline-grid;
         justify-items: center;
-        gap: ${u(12)};
+        gap: ${u(13.5)};
         --qd-icon-size: ${u(30)};
       }
       button {
@@ -56,6 +56,17 @@ export class QdButton extends QdElement implements Armable {
         border-color: ${c('line')};
         background: transparent;
       }
+      /* The word sits in the middle of a pill and the glyph keeps to its left end. */
+      :host([kind='pill']) button:not(.bare) qd-icon {
+        position: absolute;
+        inset-inline-start: ${u(23.4)};
+      }
+      /* What goes to the craft keeps its dots close, and the words stand a little to the left of the middle. */
+      :host(:is([kind='command'], [kind='halt'])) button {
+        gap: ${u(6)};
+        padding-inline: ${u(23)} ${u(38)};
+        --qd-icon-size: ${u(33)};
+      }
       .bare {
         width: var(--qd-button-size, ${u(68)});
         min-width: 0;
@@ -85,7 +96,7 @@ export class QdButton extends QdElement implements Armable {
         color: inherit;
       }
       button:disabled {
-        border-color: ${c('line-soft')};
+        background: ${c('canvas')};
         color: ${c('text-faint')};
       }
       button:disabled qd-icon {
@@ -95,6 +106,10 @@ export class QdButton extends QdElement implements Armable {
         ${type('label', 'bold')}
         ${caps}
         white-space: nowrap;
+      }
+      /* Under a button that is switched off the words are the reason, so they read as a sentence. */
+      :host([disabled]) .caption {
+        text-transform: none;
       }
     `,
   ];
@@ -113,7 +128,7 @@ export class QdButton extends QdElement implements Armable {
   /** Names a button that has a glyph and no words. */
   @property() label = '';
 
-  /** Words under a glyph-only button, when the glyph can't carry the meaning alone. */
+  /** Words under the button: what a glyph means, or why the button is switched off. */
   @property() caption = '';
 
   /** On, for a button that stays on. Drawn white. */

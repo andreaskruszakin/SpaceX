@@ -4,12 +4,15 @@ There are two sets, and the first is the one that matters here.
 
 ## How close it is
 
-`pnpm fidelity` draws three of the example screens in a browser, reads where their parts landed, and compares them with the same points read
-off photographs of the real displays. The readings are in `fidelity/`, with the photograph each one came from. A point counts as close
-when it is within 5 pixels on a screen 1,920 wide. `node fidelity/run.mjs --write` puts the result in the README.
+`pnpm fidelity` draws seven of the example screens in a browser at 1920 by 1080 and measures how far each word, glyph and edge sits from the
+same one in a photograph of the real display. `fidelity/landmarks.json` has the positions in the photographs, and `fidelity/cameras.json` has
+the bend of the lens and the angle of each screen, which `fidelity/read.py` takes out before it reads. `node fidelity/run.mjs --write` puts
+the result in the README and in `docs/EVIDENCE.md`.
 
-What it can't tell you: a photograph of a screen carries the lens, the angle and the exposure. Positions come out of that well and colors
-don't, so the comparison is of positions and sizes only. `docs/EVIDENCE.md` says how each color was read.
+The photographs aren't in the repo, because they aren't ours. `docs/EVIDENCE.md` links to every one of them, and says how to read them again.
+
+What it can't tell you: whether a color is right. Glare and the camera's exposure change a color far more than a position, so the comparison is
+of positions and sizes only. `docs/EVIDENCE.md` says how each color was read.
 
 ## What a page pays
 

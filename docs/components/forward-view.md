@@ -60,4 +60,4 @@ One image with a full sentence for a name: the attitude, the errors and the rate
 
 ## Where it comes from
 
-`discovery9` and `discovery16`. The scales, the target and the green mark all fit one pinhole camera with a focal length of 1600 display px. [EVIDENCE.md](../EVIDENCE.md#the-forward-view-is-a-camera) shows the readings and the errors.
+`discovery9` and `discovery16`. The scales, the target and the green mark all fit one pinhole camera with a focal length of 1650 display px. The ring is 600 px across, and the field around it 1280 by 960. [EVIDENCE.md](../EVIDENCE.md#the-forward-view-is-a-camera) shows the readings and the errors.

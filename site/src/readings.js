@@ -1,30 +1,26 @@
-// The positions read from a photograph, drawn over our own live screen.
+// The positions read from the photographs, drawn over our own live screen.
 export const readings = (root) => {
   const spots = JSON.parse(root.dataset.readings);
   const layer = root.querySelector('.spots');
   const said = root.querySelector('.said');
-  const sides = { left: 'left edge', right: 'right edge', x: 'middle', top: 'top', bottom: 'bottom', y: 'middle' };
+  const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length;
 
   const draw = (screen) => {
     layer.replaceChildren(
-      ...spots[screen].map((spot) => {
-        const at = (names) => {
-          const found = names.map((name) => spot.rows.find((row) => row.side === name)).filter(Boolean);
-          return found.length ? found.reduce((sum, row) => sum + row.photo, 0) / found.length : undefined;
-        };
-        const x = at(['x']) ?? at(['left', 'right']);
-        const y = at(['y']) ?? at(['top', 'bottom']);
-        const worst = Math.max(...spot.rows.map((row) => Math.abs(row.off)));
+      ...spots[screen].map(([name, ...photos], i) => {
+        const worst = Math.max(...photos.map(([, off]) => off));
         const dot = document.createElement('button');
         dot.type = 'button';
+        // One stop for Tab, or a keyboard would have to pass a hundred of them. The arrow keys go from part to part.
+        dot.tabIndex = i ? -1 : 0;
         dot.dataset.off = worst <= 2 ? 'near' : worst <= 5 ? 'close' : 'far';
-        dot.style.left = `${((x ?? 960) / 1920) * 100}%`;
-        dot.style.top = `${((y ?? 540) / 1080) * 100}%`;
-        dot.ariaLabel = `${spot.name}, off by ${worst} pixels`;
+        dot.style.left = `${(mean(photos.map(([, , x]) => x)) / 1920) * 100}%`;
+        dot.style.top = `${(mean(photos.map(([, , , y]) => y)) / 1080) * 100}%`;
+        dot.ariaLabel = `${name}, off by ${worst} pixels`;
         const tell = () => {
           layer.querySelector('[data-on]')?.removeAttribute('data-on');
           dot.toggleAttribute('data-on', true);
-          said.textContent = `${spot.name}: ${spot.rows.map((row) => `${sides[row.side]} at ${row.photo} in the photograph and ${row.ours} here`).join(', ')}.`;
+          said.textContent = `${name}: ${photos.map(([photo, off]) => `${off} px off in ${photo}`).join(', ')}.`;
         };
         dot.addEventListener('pointerenter', tell);
         dot.addEventListener('focus', tell);
@@ -32,9 +28,21 @@ export const readings = (root) => {
         return dot;
       }),
     );
-    const all = spots[screen].flatMap((spot) => spot.rows.map((row) => Math.abs(row.off)));
-    said.textContent = `${all.length} positions, off by ${(all.reduce((sum, value) => sum + value, 0) / all.length).toFixed(1)} px on average.`;
+    const all = spots[screen].flatMap(([, ...photos]) => photos.map(([, off]) => off));
+    said.textContent = `${all.length} readings, off by ${mean(all).toFixed(1)} px on average.`;
   };
+
+  layer.addEventListener('keydown', (event) => {
+    const dots = [...layer.children];
+    const at = dots.indexOf(event.target);
+    const next = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: dots.length - 1 }[event.key];
+    if (next === undefined || at < 0) return;
+    event.preventDefault();
+    const dot = dots[(next + dots.length) % dots.length];
+    dots[at].tabIndex = -1;
+    dot.tabIndex = 0;
+    dot.focus();
+  });
 
   for (const button of root.querySelectorAll('[data-screen]')) {
     button.addEventListener('click', () => {

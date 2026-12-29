@@ -1,4 +1,4 @@
-import { css, html, nothing } from 'lit';
+import { css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, define, QdPicker, type, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
@@ -21,7 +21,7 @@ export class QdBar extends QdPicker {
     css`
       :host {
         display: grid;
-        grid-template-columns: ${u(828)} ${u(252)} minmax(max-content, 1fr) auto;
+        grid-template-columns: ${u(839)} ${u(243)} minmax(max-content, 1fr) auto;
         align-items: center;
         height: ${u(shape.bar)};
         background: ${c('bar')};
@@ -30,7 +30,13 @@ export class QdBar extends QdPicker {
       nav {
         display: flex;
         height: 100%;
-        padding-inline-start: ${u(23)};
+        padding-inline-start: ${u(19)};
+        background: linear-gradient(${c('line-soft')} 0 0) no-repeat right / ${u(line.control)} ${u(44)};
+      }
+      /* Between two places, and before each link, the line is only just there. */
+      ::slotted(qd-tab:not(:first-child)),
+      ::slotted(qd-signal) {
+        background: linear-gradient(color-mix(in srgb, ${c('line-soft')} 40%, transparent) 0 0) no-repeat left / ${u(line.control)} ${u(38)};
       }
       .now {
         display: grid;
@@ -38,17 +44,22 @@ export class QdBar extends QdPicker {
         align-items: center;
         height: 100%;
       }
+      .state,
+      .mode {
+        display: grid;
+        padding-block-end: ${u(2.8)};
+      }
       .state {
         justify-self: end;
-        padding-inline-end: ${u(13)};
+        padding-inline-end: ${u(19)};
       }
       .next {
         display: grid;
         place-items: center;
         box-sizing: border-box;
         height: ${u(48)};
-        padding: 0 ${u(24)};
-        border-inline: ${u(line.hair)} solid ${c('line-soft')};
+        padding: 0 ${u(18.5)};
+        border-inline: ${u(line.control)} solid ${c('line-soft')};
       }
       .next span {
         display: grid;
@@ -60,6 +71,9 @@ export class QdBar extends QdPicker {
         font-size: max(${u(14)}, var(--qd-type-floor, 11px));
         text-align: center;
         text-wrap: balance;
+        background: ${c('well')};
+      }
+      .next [data-on] {
         background: ${c('raised')};
         box-shadow: 0 0 ${u(18)} ${c('raised')};
       }
@@ -69,14 +83,23 @@ export class QdBar extends QdPicker {
       .end {
         display: flex;
         align-items: center;
-        gap: ${u(38)};
-        padding-inline-end: ${u(27)};
+        gap: ${u(26)};
+        height: 100%;
+        padding-inline-end: ${u(21.3)};
       }
       .links {
         display: flex;
-        gap: ${u(22)};
+        gap: ${u(25)};
+      }
+      ::slotted(qd-signal) {
+        padding-inline-start: ${u(17)};
       }
       .clock {
+        display: grid;
+        align-items: center;
+        height: ${u(48)};
+        padding: ${u(3)} 0 0 ${u(14)};
+        border-inline-start: ${u(line.control)} solid ${c('line-soft')};
         ${type('label')}
         color: ${c('text-soft')};
         white-space: nowrap;
@@ -97,7 +120,7 @@ export class QdBar extends QdPicker {
         <nav aria-label=${this.label}><slot @slotchange=${this.sync}></slot></nav>
         <div class="state"><slot name="state"></slot></div>
       </div>
-      <div class="next" role="status">${this.next ? html`<span>${this.next}</span>` : nothing}</div>
+      <div class="next" role="status"><span ?data-on=${this.next !== ''}>${this.next}</span></div>
       <div class="mode"><slot name="mode"></slot></div>
       <div class="end">
         <div class="links"><slot name="links"></slot></div>

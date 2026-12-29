@@ -23,7 +23,7 @@ A lighter ground for rows that belong together. A row joins a condition to its a
 
 ### The three kinds
 
-`kind` picks the glyph and its color.
+`kind` picks the color of the glyph. The glyph is the same in all three, so the title has to say what the panel is about.
 
 ```html
 <qd-panel kind="interrupt" heading="Crew Interrupt Conditions">
@@ -45,6 +45,18 @@ A lighter ground for rows that belong together. A row joins a condition to its a
 <qd-panel kind="interrupt" status="warning" heading="Crew Interrupt Conditions">
   <qd-row label="600°/m attitude rate" value="FAR FIELD POINTING"></qd-row>
 </qd-panel>
+```
+
+### An answer longer than the row
+
+It takes the line under the dots, still against the right edge.
+
+```html
+<div style="width: calc(668 * var(--qd-u))">
+  <qd-panel kind="preparation" heading="Slew for Deorbit Burn">
+    <qd-row label="FC states" value="Deorbit Burn Slew, Deorbit Burn Prep, Deorbit Burn Settle"></qd-row>
+  </qd-panel>
+</div>
 ```
 
 ### Something other than rows
@@ -80,4 +92,4 @@ The heading is announced at level 3. Set `heading-level` when your page needs an
 
 ## Where it comes from
 
-`discovery7`: panels 664 px wide, 16 px apart, rows 40 px apart at 20 px type, a 2 px rule under a 24 px title. `discovery10` shows the same interrupt heading in red.
+`discovery7`: panels 668 px wide, 16 px apart, rows 40 px apart at 20 px type, a 2 px rule under a 24 px title. `discovery10` shows the same interrupt heading in red.

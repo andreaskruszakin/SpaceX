@@ -6,7 +6,7 @@ One person maintains Quiet Dark.
 
 ## The most useful thing you can send
 
-A better photograph. The values here were read from thirteen pictures and two videos, some taken from the side and some with glare on the glass. If you know a public one that shows a screen flat, sharp or in motion, [send the link](https://github.com/andreaskruszakin/quietdark/issues/new?template=measurement.yml). Please link and don't upload: the photographs belong to the people who took them, and none is in this repository.
+A better photograph. The values here were read from sixteen pictures and a video, some taken from the side and some with glare on the glass. If you know a public one that shows a screen flat, sharp or in motion, [send the link](https://github.com/andreaskruszakin/quietdark/issues/new?template=measurement.yml). Please link and don't upload: the photographs belong to the people who took them, and none is in this repository.
 
 If you worked on the real displays, send only what your employer lets you share.
 
@@ -38,7 +38,7 @@ docs/
   design/      the rules: color, type, layout, commands, words
   EVIDENCE.md  every frame, and what was read from it
 examples/      eight whole screens
-fidelity/      the positions read from the photographs, and the script that compares them with ours
+fidelity/      how each photograph is laid flat, the positions read from it, and the scripts that read and compare
 scripts/       the build. meta.mjs turns the source and the pages into what the checker, the agent and the site read
 assets/        the mark, the Earth, the GIF and the chart in the README
 site/          the documentation site

@@ -17,9 +17,9 @@ export class QdTab extends QdElement {
     css`
       :host {
         display: block;
-        width: ${u(79)};
+        width: ${u(82)};
         height: 100%;
-        --qd-icon-size: ${u(44)};
+        --qd-icon-size: ${u(55)};
       }
       button {
         position: relative;
@@ -33,7 +33,7 @@ export class QdTab extends QdElement {
       button::after {
         content: '';
         position: absolute;
-        inset: auto 0 ${u(10)};
+        inset: auto 0 0;
         height: ${u(line.active)};
         background: ${c('text')};
         transform: scaleX(0);
@@ -57,8 +57,7 @@ export class QdTab extends QdElement {
         outline-offset: ${u(-6)};
       }
       qd-icon {
-        margin-block-end: ${u(6)};
-        transition: transform ${m('press')} ${m('ease')};
+                transition: transform ${m('press')} ${m('ease')};
       }
     `,
   ];
