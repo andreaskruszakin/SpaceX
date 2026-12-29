@@ -50,11 +50,18 @@ describe('init', () => {
     run('init');
     expect(Object.keys(JSON.parse(readFileSync(join(folder, '.mcp.json'), 'utf8')).mcpServers)).toEqual(['other', 'quietdark']);
   });
-  it('touches nothing when .mcp.json has a mistake in it', () => {
-    writeFileSync(join(folder, '.mcp.json'), '{ // mine\n}');
+  it.each(['{ // mine\n}', 'null', '[]'])('touches nothing when .mcp.json holds %s', (text) => {
+    writeFileSync(join(folder, '.mcp.json'), text);
     const { status, err } = run('init');
-    expect([status, err]).toEqual([1, expect.stringContaining('not valid JSON')]);
-    expect(readFileSync(join(folder, '.mcp.json'), 'utf8')).toBe('{ // mine\n}');
+    expect([status, err]).toEqual([1, expect.stringContaining('not a valid JSON object')]);
+    expect(readFileSync(join(folder, '.mcp.json'), 'utf8')).toBe(text);
+  });
+  it('touches nothing when it can no longer see where its section ends', () => {
+    const text = '# Ours\n\n<!-- quietdark -->\nOld words.\n\n## Deploys\n\nAsk first.\n';
+    writeFileSync(join(folder, 'AGENTS.md'), text);
+    const { status, err } = run('init');
+    expect([status, err]).toEqual([1, expect.stringContaining('nothing was changed')]);
+    expect(readFileSync(join(folder, 'AGENTS.md'), 'utf8')).toBe(text);
   });
 });
 
@@ -67,7 +74,7 @@ describe('the MCP server', () => {
       server.stdout.on('data', (chunk) => {
         text += chunk;
         lines.splice(0, lines.length, ...text.split('\n').filter(Boolean));
-        if (lines.length === 5) resolve();
+        if (lines.length === 9) resolve();
       });
     });
     const send = (message: object | string) => server.stdin.write(`${typeof message === 'string' ? message : JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
@@ -75,15 +82,21 @@ describe('the MCP server', () => {
     send({ method: 'notifications/initialized' });
     send({ id: 2, method: 'tools/list' });
     send('not json');
+    send('null');
+    send('[{"jsonrpc":"2.0","id":9,"method":"ping"}]');
+    send('7');
     send({ id: 3, method: 'tools/call', params: { name: 'check', arguments: { code: '<qd-button kind="danger">Go</qd-button>' } } });
     send({ id: 4, method: 'tools/call', params: { name: 'component', arguments: { name: 'qd-card' } } });
+    send({ id: 5, method: 'tools/call', params: { name: 'tokens', arguments: { category: 'colour' } } });
     await done;
     server.stdin.end();
-    const [hello, list, bad, checked, missing] = lines.map((line) => JSON.parse(line));
+    const [hello, list, bad, nothing, batch, number, checked, missing, category] = lines.map((line) => JSON.parse(line));
     expect(hello.result.serverInfo.name).toBe('quietdark');
     expect(list.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['rules', 'components', 'component', 'screen', 'tokens', 'check']);
     expect(bad.error.code).toBe(-32700);
     expect(checked.result.content[0].text).toContain("doesn't exist on <qd-button>");
+    expect([nothing, batch, number].map((answer) => answer.error.code)).toEqual([-32600, -32600, -32600]);
     expect(missing.result.isError).toBe(true);
+    expect(category.result).toMatchObject({ isError: true, content: [{ text: expect.stringContaining('They are color, font') }] });
   });
 });

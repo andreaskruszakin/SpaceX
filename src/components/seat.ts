@@ -1,6 +1,6 @@
-import { css, html, nothing, svg } from 'lit';
+import { css, html, nothing, type PropertyValues, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, clamp, define, m, QdElement, QdPicker, type, u } from '../base.ts';
+import { c, clamp, define, m, QdElement, QdPicker, tellSet, type, u, wrapsControl } from '../base.ts';
 
 /** Our own drawing of a reclined crew seat from above. Nothing here was traced. */
 const SEAT = svg`
@@ -24,6 +24,7 @@ const SPEAKERS = [132, 194].map(
  * @element qd-seat
  */
 export class QdSeat extends QdElement {
+  static override shadowRootOptions = wrapsControl;
   static override styles = [
     ...QdElement.styles,
     css`
@@ -131,6 +132,10 @@ export class QdSeat extends QdElement {
 
   /** Written by the set. */
   @property({ type: Boolean, reflect: true }) selected = false;
+
+  protected override updated(changed: PropertyValues<this>) {
+    if (changed.has('value')) tellSet(this, 'qd-seats');
+  }
 
   protected override render() {
     return html`<button aria-pressed=${this.selected}>

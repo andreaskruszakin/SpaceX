@@ -42,6 +42,7 @@ document.querySelector('#leak-check').addEventListener('execute', () => craft.se
 ```
 
 - One command waits at a time. Arming a second one releases the first.
+- A command that is switched off with `disabled`, turned into another kind or taken off the page lets go too. When what it is about has changed, such as the valve someone picked, set `armed` to false yourself, so nobody executes the new one with the old press.
 - Escape doesn't cancel. It is the key people hit by reflex, and a command should end because someone meant it to.
 - A page without a `qd-key action="execute"` can never send. Put the pair on every screen that has a command, or on the console under it.
 

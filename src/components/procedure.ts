@@ -63,7 +63,7 @@ export class QdStep extends QdElement {
   }
 
   protected override updated() {
-    this.ariaLabel = `Step ${this.number}${this.done ? ', done' : ''}`;
+    this.nameIt(this.number && `Step ${this.number}${this.done ? ', done' : ''}`);
   }
 
   protected override render() {
@@ -142,7 +142,7 @@ export class QdCheck extends QdElement {
   }
 
   protected override updated() {
-    this.ariaLabel = this.label;
+    this.nameIt(this.label);
   }
 
   protected override render() {

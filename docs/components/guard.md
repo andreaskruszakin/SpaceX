@@ -46,7 +46,7 @@ A cover over a light switch teaches people to lift covers without thinking.
 
 ## Accessibility
 
-The closed cover is one button, "Lift the cover over Vehicle emergencies". The keys under it are `inert` until then, so Tab can't reach them either.
+The cover is one button, "Lift the cover over Vehicle emergencies". The keys under it are `inert` until then, so Tab can't reach them either. Once it is lifted focus stays on it and the same button closes it, so a second Enter never lands on a key. Tab goes on to the first one.
 
 ## Where it comes from
 

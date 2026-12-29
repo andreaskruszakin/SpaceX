@@ -29,8 +29,9 @@ const clear = () => {
   return command;
 };
 
-/** Makes a command wait for Execute. `qd-button` calls it for you. */
+/** Makes a command wait for Execute. `qd-button` calls it for you. Arming the one that already waits changes nothing. */
 export const arm = (command: Armable): void => {
+  if (waiting === command) return;
   clear()?.release();
   waiting = command;
   command.armed = true;

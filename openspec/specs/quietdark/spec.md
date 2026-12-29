@@ -39,6 +39,11 @@ A `qd-button` of kind `command` SHALL arm on the first press and send `execute` 
 - **WHEN** someone holds Enter on the Execute key while two commands are pressed one after the other
 - **THEN** the held key sends at most one of them
 
+#### Scenario: The command is switched off while it waits
+
+- **WHEN** a command is armed and the app sets `disabled`, sets `armed` to false or changes its `kind`
+- **THEN** it sends `disarm`, and Execute does nothing
+
 ### Requirement: An app can refuse a change
 
 Every element a person can set SHALL send a cancelable `update` before its value changes, and MUST keep the old value when the event is cancelled.
@@ -52,6 +57,20 @@ Every element a person can set SHALL send a cancelable `update` before its value
 
 - **WHEN** a listener calls `preventDefault()` on the `update` of a `qd-bar`
 - **THEN** the tab that was on stays on
+
+#### Scenario: The app answers later
+
+- **WHEN** a listener cancels the `update` of a `qd-stepper`, sets `value` after a moment, and the finger stays on plus
+- **THEN** the number goes on to the end of its range, and each step is asked for once
+
+### Requirement: A value that is taken away goes back to its default
+
+An element SHALL use the documented default of a property when its attribute is removed or the property is set to `null` or `undefined`, and MUST NOT read a limit that is missing as zero.
+
+#### Scenario: A limit is lifted
+
+- **WHEN** a page removes `caution-high` from a yellow `qd-gauge`
+- **THEN** the gauge turns blue again
 
 ### Requirement: The globe draws without a graphics card
 
@@ -80,15 +99,25 @@ An element SHALL show a caution, a warning or a check with a word or a glyph as 
 
 Every control SHALL be reachable by Tab, show where focus is, and answer the keys its role has: arrows, Home and End in a set, Enter and Space on a button, Escape on a dialog that may be dismissed.
 
-#### Scenario: Tabs in the bar
+#### Scenario: The end of a set
 
-- **WHEN** focus is on the first tab of a `qd-bar` and someone presses End
-- **THEN** focus moves to the last tab
+- **WHEN** focus is on the first option of a `qd-options` and someone presses End
+- **THEN** the last option takes focus and is picked
+
+#### Scenario: Enter twice on a cover
+
+- **WHEN** someone lifts the cover of a `qd-guard` with Enter and presses Enter again
+- **THEN** the cover closes, and no key under it is pressed
 
 #### Scenario: A dialog closes
 
-- **WHEN** an open `qd-dialog` closes
-- **THEN** focus returns to what had it before
+- **WHEN** an open `qd-dialog` closes or is taken off the page
+- **THEN** focus returns to what had it before, and the rest of its screen answers again
+
+#### Scenario: Two dialogs on one screen
+
+- **WHEN** a second `qd-dialog` opens over the first and then closes
+- **THEN** the first answers again, and the screen behind it stays quiet
 
 ### Requirement: A screen scales like a picture
 

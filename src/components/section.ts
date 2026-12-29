@@ -98,7 +98,7 @@ export class QdTray extends QdElement {
   }
 
   protected override updated() {
-    this.ariaLabel = this.heading;
+    this.nameIt(this.heading);
   }
 
   protected override render() {

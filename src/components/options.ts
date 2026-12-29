@@ -1,6 +1,6 @@
-import { css, html, nothing } from 'lit';
+import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, focusRing, grippable, m, QdElement, QdPicker, type, u } from '../base.ts';
+import { c, caps, define, focusRing, grippable, m, type PickItem, QdElement, QdPicker, tellSet, type, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
@@ -63,19 +63,22 @@ export class QdOptions extends QdPicker {
   }
 
   private onKey = (event: KeyboardEvent) => {
-    const all = this.items.filter((item) => !item.hasAttribute('disabled'));
-    const at = all.indexOf(event.target as (typeof all)[number]);
+    const all = this.items;
+    const at = all.indexOf(event.target as PickItem);
     if (at < 0) return;
-    const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1, ' ': at, Enter: at }[event.key];
-    if (to === undefined) return;
+    // Counted from where focus is, even when that option has just been switched off.
+    const after = [...all.slice(at + 1), ...all.slice(0, at)];
+    const before = after.toReversed();
+    const way = { ArrowDown: after, ArrowRight: after, ArrowUp: before, ArrowLeft: before, Home: all, End: all.toReversed(), ' ': [all[at]!], Enter: [all[at]!] }[event.key];
+    if (!way) return;
     event.preventDefault();
-    const next = all[(to + all.length) % all.length];
+    const next = way.find((item) => !item.disabled);
     next?.focus();
     if (next) this.pick(next.value);
   };
 
   protected override sync = () => {
-    const open = this.items.filter((item) => !item.hasAttribute('disabled'));
+    const open = this.items.filter((item) => !item.disabled);
     const current = open.find((item) => item.value === this.value);
     for (const item of this.items) {
       item.selected = item.value === this.value;
@@ -85,7 +88,7 @@ export class QdOptions extends QdPicker {
   };
 
   protected override updated() {
-    this.ariaLabel = this.label;
+    this.nameIt(this.label);
     this.sync();
   }
 
@@ -179,7 +182,8 @@ export class QdOption extends QdElement {
     this.role = 'radio';
   }
 
-  protected override updated() {
+  protected override updated(changed: PropertyValues<this>) {
+    if (changed.has('value') || changed.has('disabled')) tellSet(this, 'qd-options');
     this.ariaChecked = String(this.selected);
     this.ariaDisabled = String(this.disabled);
   }

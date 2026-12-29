@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, control, define, QdElement, type, u } from '../base.ts';
+import { c, caps, control, define, QdElement, type, u, wrapsControl } from '../base.ts';
 import { fixed, signed } from '../flight/format.ts';
 import './icon.ts';
 
@@ -16,6 +16,7 @@ const REPEAT = 90;
  * @fires {CustomEvent<{ on: boolean }>} transmit - Emitted when the transmit button is pressed. Cancel it to keep the current state.
  */
 export class QdStepper extends QdElement {
+  static override shadowRootOptions = wrapsControl;
   static override styles = [
     ...QdElement.styles,
     css`
@@ -115,26 +116,34 @@ export class QdStepper extends QdElement {
     this.stop();
   }
 
-  private set(next: number): boolean {
+  private set(next: number) {
     const value = Math.min(this.max, Math.max(this.min, Number(next.toFixed(6))));
-    if (value === this.value || !this.emit('update', { value }, true)) return false;
-    this.value = value;
-    return true;
+    if (value !== this.value && this.emit('update', { value }, true)) this.value = value;
   }
 
   private start(event: PointerEvent, direction: 1 | -1) {
     if (event.button !== 0) return;
-    const again = () => {
-      if (this.set(this.value + direction * this.step)) this.timer = setTimeout(again, REPEAT);
-    };
-    this.set(this.value + direction * this.step);
     this.stop();
-    this.timer = setTimeout(again, HOLD);
+    let asked = Number.NaN;
+    const go = () => {
+      const { value } = this;
+      if (direction < 0 ? value <= this.min : value >= this.max) return;
+      // An app that keeps the value itself may need a moment, or say no. The next step waits until the last one shows.
+      if (value !== asked) this.set(value + direction * this.step);
+      this.timer = setTimeout(go, Number.isNaN(asked) ? HOLD : REPEAT);
+      asked = value;
+    };
+    go();
+    // A finger can lift anywhere, and a button that has just been switched off hears nothing.
+    addEventListener('pointerup', this.stop, true);
+    addEventListener('pointercancel', this.stop, true);
   }
 
   private stop = () => {
     clearTimeout(this.timer);
     this.timer = undefined;
+    removeEventListener('pointerup', this.stop, true);
+    removeEventListener('pointercancel', this.stop, true);
   };
 
   /** Enter and Space arrive as a click with no pointer behind it. A finger has already been counted on the way down. */
@@ -170,9 +179,7 @@ export class QdStepper extends QdElement {
       aria-label="${direction < 0 ? 'Lower' : 'Raise'} ${this.label}"
       ?disabled=${end}
       @pointerdown=${(event: PointerEvent) => this.start(event, direction)}
-      @pointerup=${this.stop}
       @pointerleave=${this.stop}
-      @pointercancel=${this.stop}
       @contextmenu=${(event: Event) => event.preventDefault()}
       @click=${(event: MouseEvent) => this.press(event, direction)}
     >

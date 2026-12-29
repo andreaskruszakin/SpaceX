@@ -10,6 +10,7 @@ export interface Example {
 }
 export const meta = JSON.parse(readFileSync(new URL('dist/meta.json', root), 'utf8')) as {
   pages: { slug: string; title: string; examples: Example[] }[];
+  elements: { tag: string; attributes: { name: string; property?: string; type: string; values?: string[]; managed?: boolean }[] }[];
   screens: Record<string, string>;
 };
 
@@ -58,6 +59,14 @@ const axe = readFileSync(new URL('node_modules/axe-core/axe.min.js', root), 'utf
 
 /** What axe finds, one line a rule, with the element it found it on. */
 export const problems = async (page: Page, selector = '#stage', off: string[] = []): Promise<string[]> => {
+  // Words that are still fading in measure too pale, so what ends by itself ends first.
+  await page.evaluate(() => {
+    const finish = (root: Document | ShadowRoot) => {
+      for (const animation of root.getAnimations()) if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish();
+      for (const element of root.querySelectorAll('*')) if (element.shadowRoot) finish(element.shadowRoot);
+    };
+    finish(document);
+  });
   await page.evaluate(axe);
   return page.evaluate(
     async ([where, rules]) => {

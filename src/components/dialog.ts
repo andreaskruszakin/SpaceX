@@ -2,6 +2,37 @@ import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, caps, define, m, QdElement, type, u } from '../base.ts';
 
+/** What has focus, looked up through every shadow root on the way. */
+const focused = () => {
+  let at = document.activeElement;
+  while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+  return at as HTMLElement | null;
+};
+
+/** Every open dialog on the page, the newest last. */
+const waiting: QdDialog[] = [];
+
+/** What each screen has switched off, so that nothing else is switched on again. */
+const quiet = new WeakMap<Element, Set<HTMLElement>>();
+
+/** On a screen with an open dialog only the newest one answers. */
+const settle = (screen: Element) => {
+  const top = waiting.findLast((dialog) => dialog.parentElement === screen);
+  const off = quiet.get(screen) ?? new Set();
+  quiet.set(screen, off);
+  for (const child of off) {
+    if (top && child !== top && child.parentElement === screen) continue;
+    child.inert = false;
+    off.delete(child);
+  }
+  if (!top) return;
+  for (const child of screen.children) {
+    if (child === top || !(child instanceof HTMLElement) || child.inert) continue;
+    child.inert = true;
+    off.add(child);
+  }
+};
+
 /**
  * A message that takes over one screen. It stops at that screen's edge on purpose: three people share three screens, and a
  * question for one of them must not lock the other two.
@@ -86,20 +117,23 @@ export class QdDialog extends QdElement {
   /** The outcome in a few words, for example "Procedure complete". */
   @property() state = '';
 
+  private screen: Element | null = null;
   private back: HTMLElement | null = null;
-  private quieted: HTMLElement[] = [];
+  private watch?: MutationObserver;
 
   override connectedCallback() {
     super.connectedCallback();
     this.role = 'dialog';
     this.ariaModal = 'true';
     this.addEventListener('keydown', this.key);
+    // Moved to another screen while open. The first time round `updated` does this.
+    if (this.hasUpdated && this.open) this.enter();
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('keydown', this.key);
-    this.wake();
+    this.leave();
   }
 
   private key = (event: KeyboardEvent) => {
@@ -108,24 +142,34 @@ export class QdDialog extends QdElement {
     if (this.emit('dismiss', null, true)) this.open = false;
   };
 
-  private wake() {
-    for (const element of this.quieted) element.inert = false;
-    this.quieted = [];
+  private enter() {
+    const screen = this.parentElement;
+    if (this.screen || !screen) return;
+    this.screen = screen;
+    this.back = focused();
+    waiting.push(this);
+    settle(screen);
+    this.watch = new MutationObserver(() => settle(screen));
+    this.watch.observe(screen, { childList: true });
+    this.renderRoot.querySelector<HTMLElement>('.box')?.focus();
+  }
+
+  private leave() {
+    const { screen, back } = this;
+    if (!screen) return;
+    this.watch?.disconnect();
+    this.screen = this.back = null;
+    waiting.splice(waiting.indexOf(this), 1);
+    settle(screen);
+    // Someone who has gone on to another screen meanwhile stays there.
+    if (this.matches(':focus-within') || !document.activeElement || document.activeElement === document.body) back?.focus();
   }
 
   protected override updated(changed: PropertyValues<this>) {
-    this.ariaLabel = this.heading;
+    this.nameIt(this.heading);
     if (!changed.has('open')) return;
-    if (this.open) {
-      this.back = document.activeElement as HTMLElement | null;
-      this.quieted = [...(this.parentElement?.children ?? [])].filter((child): child is HTMLElement => child !== this && child instanceof HTMLElement && !child.inert);
-      for (const element of this.quieted) element.inert = true;
-      this.renderRoot.querySelector<HTMLElement>('.box')?.focus();
-    } else if (changed.get('open')) {
-      this.wake();
-      this.back?.focus();
-      this.back = null;
-    }
+    if (this.open) this.enter();
+    else this.leave();
   }
 
   protected override render() {

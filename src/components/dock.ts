@@ -1,6 +1,6 @@
-import { css, html, nothing } from 'lit';
+import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, QdPicker, type Status, statusTones, type, u } from '../base.ts';
+import { c, define, m, QdElement, QdPicker, type Status, statusTones, tellSet, type, u, wrapsControl } from '../base.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line } from '../tokens/index.ts';
 import './icon.ts';
@@ -49,6 +49,7 @@ define('qd-dock', QdDock);
  * @element qd-dock-item
  */
 export class QdDockItem extends QdElement {
+  static override shadowRootOptions = wrapsControl;
   static override styles = [
     ...QdElement.styles,
     statusTones,
@@ -117,6 +118,10 @@ export class QdDockItem extends QdElement {
 
   /** Written by the dock. */
   @property({ type: Boolean, reflect: true }) selected = false;
+
+  protected override updated(changed: PropertyValues<this>) {
+    if (changed.has('value')) tellSet(this, 'qd-dock');
+  }
 
   protected override render() {
     const said = this.status === 'neutral' || this.status === 'nominal' ? nothing : `${this.label}, ${this.status}`;

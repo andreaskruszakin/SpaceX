@@ -46,7 +46,7 @@ A dialog has one size, and without an action nobody can leave it by touch.
 
 ## Accessibility
 
-Focus moves in when it opens and goes back when it closes. Everything beside it is `inert` meanwhile. Escape sends `dismiss`.
+Focus moves in when it opens and goes back when it closes, unless the person has moved on to another screen. Everything beside it is `inert` meanwhile. With two open on one screen only the newer one answers. Escape sends `dismiss`.
 
 ## Where it comes from
 

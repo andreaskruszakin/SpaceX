@@ -45,6 +45,8 @@ A slider needs a finger that can stop on the spot. A pressurized glove can't.
 
 A `spinbutton`. Arrow keys move one step, Page Up and Page Down move ten, Home and End go to the limits. The two buttons are left out of the tab order because the number does the same job.
 
+An app can keep the value itself: cancel `update` and set `value` once the craft has answered. While the finger stays down, the next step waits for that answer.
+
 ## Where it comes from
 
 `discovery5` and `discovery15`: 72 px numbers over 60 px buttons. Holding to repeat is ours.

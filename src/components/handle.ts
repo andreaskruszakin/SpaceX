@@ -1,6 +1,6 @@
-import { css, html, nothing } from 'lit';
+import { css, html, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { c, define, grippable, m, QdElement, u } from '../base.ts';
+import { c, define, grippable, m, QdElement, u, wrapsControl } from '../base.ts';
 
 const PULL = 56;
 const TWIST = 90;
@@ -14,6 +14,7 @@ const TWIST = 90;
  * @fires {CustomEvent<null>} release - Emitted when it has been pulled and then twisted a quarter turn. This is the one that counts.
  */
 export class QdHandle extends QdElement {
+  static override shadowRootOptions = wrapsControl;
   static override styles = [
     ...QdElement.styles,
     css`
@@ -149,12 +150,12 @@ export class QdHandle extends QdElement {
     event.preventDefault();
   }
 
-  protected override willUpdate(changed: Map<string, unknown>) {
-    if (changed.has('released') && !this.released && changed.get('released')) this.out = this.turned = 0;
-    if (changed.has('released') && this.released) {
+  protected override willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
+    if (this.released) {
       this.out = 1;
       this.turned = TWIST;
-    }
+    } else if (this.turned === TWIST) this.out = this.turned = 0;
   }
 
   protected override render() {

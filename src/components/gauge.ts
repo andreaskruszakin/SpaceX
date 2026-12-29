@@ -1,4 +1,4 @@
-import { css, html, nothing, svg } from 'lit';
+import { css, html, nothing, type PropertyValues, svg } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, caps, clamp, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
 import { arc } from '../flight/geometry.ts';
@@ -143,7 +143,8 @@ export class QdGauge extends QdElement {
   /** Set from the limits. Read it, don't write it. */
   @property({ reflect: true }) status: Status = 'rate';
 
-  protected override willUpdate() {
+  protected override willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
     const { value: v } = this;
     const low = (limit?: number) => limit !== undefined && v <= limit;
     const high = (limit?: number) => limit !== undefined && v >= limit;

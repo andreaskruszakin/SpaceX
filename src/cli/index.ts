@@ -68,7 +68,7 @@ else if (command === 'tokens') {
       const list = rest.flatMap(files);
       let count = 0;
       for (const file of list) {
-        for (const { line, column, message } of check(readFileSync(file, 'utf8'), meta)) {
+        for (const { line, column, message } of check(readFileSync(file, 'utf8'), meta, file)) {
           count++;
           console.log(`${name(file)}:${line}:${column}  ${message}`);
         }

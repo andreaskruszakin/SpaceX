@@ -1,6 +1,6 @@
-import { css, html, nothing } from 'lit';
+import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, control, define, QdElement, type, u } from '../base.ts';
+import { c, caps, control, define, QdElement, type, u, wrapsControl } from '../base.ts';
 import { arm, disarm, type Armable } from '../flight/command.ts';
 import type { IconName } from '../icons/icons.ts';
 import { shape } from '../tokens/index.ts';
@@ -18,6 +18,7 @@ import './icon.ts';
  * @fires {CustomEvent<null>} disarm - Emitted when Cancel, a second press or 30 seconds without an answer lets an armed command go.
  */
 export class QdButton extends QdElement implements Armable {
+  static override shadowRootOptions = wrapsControl;
   static override styles = [
     ...QdElement.styles,
     css`
@@ -118,7 +119,7 @@ export class QdButton extends QdElement implements Armable {
   /** On, for a button that stays on. Drawn white. */
   @property({ type: Boolean, reflect: true }) selected = false;
 
-  /** Pressed, and waiting for Execute. */
+  /** Pressed, and waiting for Execute. Set it to false to let the command go, for example when what it is about has changed. */
   @property({ type: Boolean, reflect: true }) armed = false;
 
   /** Can't be used now. Say why beside it. */
@@ -131,6 +132,16 @@ export class QdButton extends QdElement implements Armable {
   override disconnectedCallback() {
     super.disconnectedCallback();
     if (this.armed) disarm(this);
+  }
+
+  /** Execute sends what the button says now. Switched off, or turned into another kind, it has nothing left to send. */
+  protected override updated(changed: PropertyValues<this>) {
+    const other = changed.get('kind') !== undefined;
+    if (this.armed && this.sends && !this.disabled && !other && this.isConnected) arm(this);
+    else {
+      disarm(this);
+      this.armed = false;
+    }
   }
 
   private press() {

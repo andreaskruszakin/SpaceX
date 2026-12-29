@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { c, caps, clamp, define, m, QdElement, u } from '../base.ts';
+import { c, caps, clamp, define, m, QdElement, u, wrapsControl } from '../base.ts';
 import { cancel, execute, isArmed } from '../flight/command.ts';
 import type { IconName } from '../icons/icons.ts';
 import './icon.ts';
@@ -23,6 +23,7 @@ const legend = css`
  * @fires {CustomEvent<null>} press - Emitted when the key goes down, or when it has been held for `hold` milliseconds.
  */
 export class QdKey extends QdElement {
+  static override shadowRootOptions = wrapsControl;
   static override styles = [
     ...QdElement.styles,
     css`
@@ -263,7 +264,7 @@ export class QdKeys extends QdElement {
   }
 
   protected override updated() {
-    this.ariaLabel = this.label;
+    this.nameIt(this.label);
   }
 
   protected override render() {
@@ -310,16 +311,20 @@ export class QdGuard extends QdElement {
         grid-template-columns: repeat(var(--columns), auto);
         gap: ${u(8)};
       }
-      .cover {
+      .cover,
+      .lid {
         position: absolute;
         inset: ${u(1)};
         z-index: 1;
+      }
+      .cover {
         border-radius: ${u(12)};
         background: linear-gradient(168deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.035) 32%, rgb(255 255 255 / 0.02) 62%, rgb(255 255 255 / 0.09));
         box-shadow:
           inset 0 0 0 ${u(1.5)} rgb(255 255 255 / 0.16),
           0 ${u(3)} ${u(8)} rgb(0 0 0 / 0.5);
         transform-origin: 50% 0;
+        pointer-events: none;
         transition: transform ${m('enter')} ${m('ease')};
       }
       .cover::after {
@@ -336,12 +341,15 @@ export class QdGuard extends QdElement {
         transform: rotateX(104deg);
       }
       @media (hover: hover) {
-        :host(:not([open])) .cover:hover {
+        :host(:not([open])) .lid:hover ~ .cover {
           transform: rotateX(7deg);
         }
       }
-      .close {
-        position: absolute;
+      .lid {
+        border-radius: ${u(12)};
+      }
+      /* Lifted, it stands over the keys, and that is where a finger reaches for it. */
+      :host([open]) .lid {
         inset: ${u(-44)} 50% auto;
         z-index: 2;
         width: ${u(120)};
@@ -368,11 +376,12 @@ export class QdGuard extends QdElement {
   }
 
   protected override render() {
-    return html`<span class="name">${this.label}</span>
+    // One button lifts the cover and closes it, so focus stays on the cover. A second Enter closes it again and never lands on a key.
+    return html`<button class="lid" aria-label="${this.open ? 'Close' : 'Lift'} the cover over ${this.label}" @click=${this.toggle}></button>
+      <span class="name">${this.label}</span>
       <div class="grid" style="--columns:${this.columns}" ?inert=${!this.open}><slot></slot></div>
       ${this.labelBelow ? html`<span class="name">${this.labelBelow}</span>` : nothing}
-      <button class="cover" ?inert=${this.open} aria-label="Lift the cover over ${this.label}" @click=${this.toggle}></button>
-      ${this.open ? html`<button class="close" aria-label="Close the cover over ${this.label}" @click=${this.toggle}></button>` : nothing}`;
+      <div class="cover"></div>`;
   }
 }
 

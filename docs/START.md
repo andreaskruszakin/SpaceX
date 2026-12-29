@@ -38,6 +38,13 @@ import 'quietdark';
 
 To load only what you use, import single files: `import 'quietdark/components/gauge.js'`.
 
+Vite 7 and older lose the globe's picture while you develop, and it draws lines instead. Builds are fine, and so is Vite 8. This keeps the picture:
+
+```js
+// vite.config.js
+export default { optimizeDeps: { exclude: ['quietdark'] } };
+```
+
 ## React
 
 React 19 sets properties and listens to events on custom elements by itself, so there are no wrappers. Load the types once.

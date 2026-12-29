@@ -21,10 +21,12 @@ ${END}`;
 const readServers = (file: string): { mcpServers?: Record<string, unknown> } => {
   if (!existsSync(file)) return {};
   try {
-    return JSON.parse(readFileSync(file, 'utf8')) as { mcpServers?: Record<string, unknown> };
+    const config: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    if (config && typeof config === 'object' && !Array.isArray(config)) return config;
   } catch {
-    throw new Error('.mcp.json is not valid JSON, so nothing was changed. Fix it and run init again.');
+    // Said below, in the same words.
   }
+  throw new Error('.mcp.json is not a valid JSON object, so nothing was changed. Fix it and run init again.');
 };
 
 /** Tells the agents in a project about the package: a section in AGENTS.md and a server in .mcp.json. Safe to run twice. */
@@ -36,7 +38,9 @@ export const init = (folder: string): string[] => {
   const before = existsSync(guide) ? readFileSync(guide, 'utf8') : '';
   const from = before.indexOf(START);
   const to = before.indexOf(END, from);
-  const after = from >= 0 ? before.slice(0, from) + SECTION + (to >= 0 ? before.slice(to + END.length) : '\n') : `${before.trimEnd()}${before.trim() ? '\n\n' : ''}${SECTION}\n`;
+  // Without the second marker nobody can tell where our section stops and yours goes on.
+  if (from >= 0 && to < 0) throw new Error(`AGENTS.md has ${START} and no ${END} after it, so nothing was changed. Put it back where our section ends, or delete the section, and run init again.`);
+  const after = from >= 0 ? before.slice(0, from) + SECTION + before.slice(to + END.length) : `${before.trimEnd()}${before.trim() ? '\n\n' : ''}${SECTION}\n`;
   if (after !== before) {
     writeFileSync(guide, after);
     done.push(`${before ? 'Updated' : 'Made'} AGENTS.md`);

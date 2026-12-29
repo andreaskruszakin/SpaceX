@@ -354,7 +354,10 @@ export class QdGlobe extends QdElement {
       gl.attachShader(program, shader);
     }
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      this.bare = true;
+      return;
+    }
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -376,7 +379,10 @@ export class QdGlobe extends QdElement {
       this.setAttribute('ready', '');
       this.paint();
     };
-    picture.onerror = () => (this.bare = true);
+    picture.onerror = () => {
+      this.bare = true;
+      console.warn(`qd-globe draws lines, because the picture of the ground didn't load from ${EARTH}. With Vite 7 or older, add optimizeDeps: { exclude: ['quietdark'] } to vite.config.js.`);
+    };
     picture.src = EARTH;
   }
 

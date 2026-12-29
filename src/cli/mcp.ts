@@ -31,7 +31,7 @@ const tools = (meta: Meta) => [
   {
     name: 'tokens',
     description: 'The CSS variables, with their values and what each is for.',
-    inputSchema: { type: 'object', properties: { category: { ...text('One category. Leave it off for all of them.'), enum: ['color', 'font', 'size', 'space', 'line', 'shape', 'motion'] } } },
+    inputSchema: { type: 'object', properties: { category: { ...text('One category. Leave it off for all of them.'), enum: Object.keys(meta.tokens) } } },
   },
   {
     name: 'check',
@@ -51,7 +51,10 @@ const call = (meta: Meta, name: string, input: Record<string, string>): string =
     if (!input.name || !Object.hasOwn(meta.screens, input.name)) throw new Error(`No screen called "${input.name ?? ''}". They are ${Object.keys(meta.screens).join(', ')}.`);
     return readScreen(input.name);
   }
-  if (name === 'tokens') return tokensText(meta, input.category);
+  if (name === 'tokens') {
+    if (input.category && !Object.hasOwn(meta.tokens, input.category)) throw new Error(`No category called "${input.category}". They are ${Object.keys(meta.tokens).join(', ')}.`);
+    return tokensText(meta, input.category);
+  }
   if (name === 'component') {
     const page = findPage(meta, input.name ?? '');
     if (!page) throw new Error(`No element called "${input.name}". The elements are ${meta.elements.map((element) => element.tag).join(', ')}.`);
@@ -95,6 +98,11 @@ export const serve = (meta: Meta): void => {
       request = JSON.parse(line) as Request;
     } catch {
       send({ id: null, error: { code: -32700, message: 'That line is not JSON.' } });
+      return;
+    }
+    // A list of messages was allowed once. The protocol dropped it in June 2025, and a client that sends one should hear so.
+    if (typeof request?.method !== 'string') {
+      send({ id: null, error: { code: -32600, message: 'Send one message to a line, as an object with a method.' } });
       return;
     }
     // A message without an id is a notification, and nobody waits for an answer to it.

@@ -1,6 +1,6 @@
-import { css, html } from 'lit';
+import { css, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, u } from '../base.ts';
+import { c, define, m, QdElement, tellSet, u, wrapsControl } from '../base.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line } from '../tokens/index.ts';
 import './icon.ts';
@@ -11,6 +11,7 @@ import './icon.ts';
  * @element qd-tab
  */
 export class QdTab extends QdElement {
+  static override shadowRootOptions = wrapsControl;
   static override styles = [
     ...QdElement.styles,
     css`
@@ -73,6 +74,10 @@ export class QdTab extends QdElement {
 
   /** Written by the bar. */
   @property({ type: Boolean, reflect: true }) selected = false;
+
+  protected override updated(changed: PropertyValues<this>) {
+    if (changed.has('value')) tellSet(this, 'qd-bar');
+  }
 
   protected override render() {
     return html`<button aria-label=${this.label} title=${this.label} aria-current=${this.selected ? 'page' : 'false'}><qd-icon name=${this.icon}></qd-icon></button>`;

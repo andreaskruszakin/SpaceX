@@ -130,7 +130,6 @@ test('guard: Tab stops at the cover until it is lifted', async ({ page }) => {
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Enter');
   await expect(page.locator('qd-guard')).toHaveAttribute('open', '');
-  await page.getByRole('button', { name: 'Before' }).focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('qd-key button')).toBeFocused();
 });

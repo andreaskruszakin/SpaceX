@@ -1,6 +1,6 @@
-import { css, html, nothing } from 'lit';
+import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, QdPicker, type, u } from '../base.ts';
+import { c, define, m, QdElement, QdPicker, tellSet, type, u, wrapsControl } from '../base.ts';
 import { clock } from '../flight/format.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line, shape } from '../tokens/index.ts';
@@ -123,7 +123,7 @@ export class QdPhaseGroup extends QdElement {
   }
 
   protected override updated() {
-    this.ariaLabel = this.label;
+    this.nameIt(this.label);
   }
 
   protected override render() {
@@ -143,6 +143,7 @@ export type PhaseState = keyof typeof PHASE_STATES;
  * @element qd-phase
  */
 export class QdPhase extends QdElement {
+  static override shadowRootOptions = wrapsControl;
   static override styles = [
     ...QdElement.styles,
     css`
@@ -265,6 +266,10 @@ export class QdPhase extends QdElement {
 
   /** Written by the timeline. */
   @property({ type: Boolean, reflect: true }) expanded = false;
+
+  protected override updated(changed: PropertyValues<this>) {
+    if (changed.has('value')) tellSet(this, 'qd-timeline');
+  }
 
   protected override render() {
     const share = Math.min(1, Math.max(0, this.progress ?? 0));

@@ -76,7 +76,7 @@ The words say what happens.
 
 ## Accessibility
 
-A native button. `label` names one that has only a glyph. When a command arms, a live region says "Armed. Press Execute to send, or Cancel."
+A native button. `label` names one that has only a glyph. When a command arms, a live region says "Armed. Press Execute to send, or Cancel." Enter held down counts as one press.
 
 ## Where it comes from
 

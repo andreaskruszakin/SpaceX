@@ -1,4 +1,4 @@
-import { css, type CSSResult, html, LitElement, nothing, unsafeCSS } from 'lit';
+import { css, type CSSResult, html, LitElement, nothing, type PropertyValues, unsafeCSS } from 'lit';
 import { color, font, line, motion, shape, size } from './tokens/index.ts';
 import { property } from 'lit/decorators.js';
 import type { Token } from './tokens/types.ts';
@@ -106,8 +106,47 @@ const shared = css`
   }
 `;
 
+/** For an element that wraps one control: `element.focus()` goes to that control. */
+export const wrapsControl: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
+/** One untouched element of each class, to read the defaults from. */
+const untouched = new Map<unknown, Record<PropertyKey, unknown>>();
+const defaults = (element: object) => {
+  const Class = element.constructor as new () => object;
+  if (!untouched.has(Class)) untouched.set(Class, new Class() as Record<PropertyKey, unknown>);
+  return untouched.get(Class)!;
+};
+
 export class QdElement extends LitElement {
   static override styles: CSSResult[] = [shared];
+
+  private named = '';
+
+  /** Names the element for a screen reader. Without words it leaves an `aria-label` from the page alone. */
+  protected nameIt(words: string) {
+    if (words === this.named) return;
+    this.named = words;
+    this.ariaLabel = words || null;
+  }
+
+  protected override createRenderRoot() {
+    const root = super.createRenderRoot() as ShadowRoot;
+    // A browser clicks again and again while Enter is held. On a command that would arm it, let it go and arm it again.
+    root.addEventListener('keydown', (event) => {
+      const { key, repeat, target } = event as KeyboardEvent;
+      if (repeat && key === 'Enter' && target instanceof HTMLButtonElement && target.getRootNode() === root) event.preventDefault();
+    });
+    return root;
+  }
+
+  /**
+   * What is taken away goes back to its default: an attribute removed in HTML, a prop a framework clears, a null from a
+   * server. Lit keeps the null, and a limit that is null counts as 0.
+   */
+  protected override willUpdate(changed: PropertyValues) {
+    const own = this as Record<PropertyKey, unknown>;
+    for (const name of changed.keys()) if (own[name] === null || own[name] === undefined) own[name] = defaults(this)[name];
+  }
 
   /** Sends an event the way every component here does: it bubbles, and it crosses a shadow root. */
   protected emit<T>(name: string, detail: T, cancelable = false): boolean {
@@ -119,7 +158,11 @@ export class QdElement extends LitElement {
 export interface PickItem extends HTMLElement {
   value: string;
   selected: boolean;
+  disabled?: boolean;
 }
+
+/** What an item calls when it has something new for its set, so the set looks at every item again. The first update counts, which is how an item added deep inside is found. */
+export const tellSet = (item: Element, set: 'qd-bar' | 'qd-dock' | 'qd-options' | 'qd-seats' | 'qd-timeline') => item.closest<Partial<QdElement> & Element>(set)?.requestUpdate?.();
 
 /** A set where one item is current. The items are its children, so a page can write them as plain HTML. */
 export abstract class QdPicker extends QdElement {

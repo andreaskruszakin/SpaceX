@@ -1,4 +1,4 @@
-import { css, html } from 'lit';
+import { css, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
 
@@ -63,7 +63,8 @@ export class QdLevel extends QdElement {
   /** Set from the limits. Read it, don't write it. */
   @property({ reflect: true }) status: Status = 'rate';
 
-  protected override willUpdate() {
+  protected override willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
     this.status = this.value <= this.warningLow ? 'warning' : this.value <= this.cautionLow ? 'caution' : 'rate';
   }
 
