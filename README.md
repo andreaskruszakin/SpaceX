@@ -166,7 +166,7 @@ A button, four tabs and a warning, on a cheap phone with one bar: 400 ms there a
 - **It has one theme, and that is dark.** Every color was read against that ground, so there is no light one.
 - **It has no text field, date picker or data table.** Nothing we could find shows one on these displays. For a whole admin app in this mood, [Astro UXDS](https://github.com/RocketCommunicationsInc/astro) has them. It is made for space apps too, though its readme says nobody maintains it at the moment.
 - **It has no simulation.** The elements draw the numbers you give them. The orbit and the attitude on the site move because the site has a small one of its own.
-- **Its typeface is our best match.** Lato fits the letters in the photographs better than the nine others we tried, and SpaceX's public [docking simulator](https://iss-sim.spacex.com) loads it. We found nothing from SpaceX that names the typeface of the real displays.
+- **SpaceX has never named its typeface.** Lato fits the letters in the photographs better than the nine others we tried, SpaceX's public [docking simulator](https://iss-sim.spacex.com) loads it, and someone who says they used to work there [names it](https://news.ycombinator.com/item?id=28157696). That is as sure as we can be.
 - **Nobody has tried it in Safari itself.** Every example runs in Chromium, Firefox and WebKit on Linux, and WebKit is the closest thing to Safari there.
 
 ## How it is built
