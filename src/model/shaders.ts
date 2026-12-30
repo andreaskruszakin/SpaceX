@@ -73,7 +73,9 @@ void main(){
   gl_Position=vec4(p.xy*lens.xy,-p.z*lens.z,1.-p.z*lens.w);
 }`, `precision highp float;precision highp sampler2DShadow;
 in vec3 n,p,s;in vec2 v;in float light;flat in int is;
-uniform vec4 lens,lamps[5],cards[5],stuff[20],wear[20];uniform vec3 low,high;
+uniform vec4 lens,lamps[5],cards[5],stuff[25],wear[25];uniform vec3 low,high;
+// How much of the way to a surface shows in what it mirrors, from how far it fades, and how fast.
+uniform vec3 air;
 out vec4 color;
 // How deep in a groove this dot of the screen is, how much of the main light arrives, and how large the dot is on the skin.
 float pit,lit;vec2 f;
@@ -208,13 +210,15 @@ void main(){
   float nv=clamp(dot(N,V),.03,1.);
   vec3 f0=mix(vec3(.04),base,metal),R=reflect(-V,N);
   // The boxes stand a few meters away, not at infinity, so a long tank sees them move as you look up it.
-  R=normalize(R+p*lens.y*.22);
+  R=normalize(R+p*air.x);
   vec4 r=rough*vec4(-1,-.0275,-.572,.022)+vec4(1,.0425,1.04,-.04);
   vec2 ab=vec2(-1.04,1.04)*(min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y)+r.zw;
   // In a corner a pale surface gets some light back from its neighbor. A reflection has a way out only where the corner is open.
   float shade=light/(1.-.6*base.g*(1.-light))*(1.-.4*pit),clear=clamp(pow(nv+light,exp2(-12.*rough-1.))-1.+light,0.,1.)*(1.-.6*pit);
   vec3 c=base*(1.-metal)*soft(N)*shade+studio(R,rough)*(f0*ab.x+ab.y)*clear;
   if(coat>0.)c+=coat*studio(R,.12)*(.04+.6*pow(1.-nv,5.))*clear;
+  // The guides of a docking port are marked on the picture, so they shine where no light reaches.
+  if(k==20||k==21)c+=base*(k==21?.5:.22);
   c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
-  color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))+(hash(gl_FragCoord.xy)-.5)/255.,1);
+  color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))+(hash(gl_FragCoord.xy)-.5)/255.,1)*exp(-max(0.,length(vec3(p.xy,p.z-1./max(lens.w,1e-3)))-air.y)*air.z);
 }`] as const;

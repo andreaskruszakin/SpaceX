@@ -24,7 +24,7 @@ const base = (process.env.SITE_BASE ?? '').replace(/\/$/, '');
 const site = (process.env.SITE_URL ?? JSON.parse(read('package.json')).homepage).replace(/\/$/, '');
 const meta = JSON.parse(read('dist/meta.json'));
 const results = existsSync(`${root}fidelity/results.json`) ? JSON.parse(read('fidelity/results.json')) : undefined;
-const ORDER = ['orbit', 'forward-view', 'procedure', 'vehicle', 'map', 'audio', 'cabin', 'console'];
+const ORDER = ['orbit', 'forward-view', 'docking', 'procedure', 'vehicle', 'map', 'audio', 'cabin', 'console'];
 const screens = ORDER.map((name) => examples().find((screen) => screen.name === name));
 const patterns = readPatterns();
 const map = siteMap({ meta, groups: GROUPS, patterns, screens, tokens: meta.tokens, vehicles: VEHICLES });
@@ -65,7 +65,7 @@ const put = (path, { words, ...page }) => {
 const PARTS = {
   'docs/START.md': { '': 'developing/introduction', install: 'developing/introduction', 'in-a-page': 'developing/html', 'with-a-bundler': 'developing/bundler', react: 'developing/react', vue: 'developing/vue', tailwind: 'developing/tailwind', 'with-an-agent': 'agents/introduction' },
   'docs/EVIDENCE.md': { '': 'evidence/closeness', 'how-close-it-is': 'evidence/closeness', 'the-frames': 'evidence/photographs', 'how-a-number-was-read': 'evidence/photographs', 'the-forward-view-is-a-camera': 'evidence/geometry', 'the-globe-the-map-and-the-orbit': 'evidence/geometry', 'the-vehicle-screen': 'evidence/geometry', 'what-spacex-has-said': 'evidence/engineers', 'where-we-used-a-standard': 'evidence/engineers', 'what-is-a-guess': 'evidence/guesses', 'where-the-blue-comes-from': 'evidence/color' },
-  'docs/VEHICLES.md': { '': 'vehicles/introduction', ...Object.fromEntries(VEHICLES.map(({ name }) => [name, `vehicles/${name}`])), 'the-seat': 'vehicles/introduction', 'the-light': 'vehicles/introduction' },
+  'docs/VEHICLES.md': { '': 'vehicles/introduction', ...Object.fromEntries(VEHICLES.map(({ name }) => [name, `vehicles/${name}`])), 'the-seat': 'vehicles/introduction', 'the-docking-port': 'vehicles/introduction', 'the-light': 'vehicles/introduction' },
   'docs/TOKENS.md': { '': 'tokens/introduction', ...Object.fromEntries(Object.keys(meta.tokens).map((key) => [key, `tokens/${key}`])) },
 };
 const FILES = {
@@ -227,6 +227,7 @@ const SAID = {
   orbit: 'The coast before the engines fire. Drag the Earth, or open the timeline with the button in the corner.',
   map: 'The same orbit laid flat, with a pad for fingers in gloves.',
   'forward-view': 'Out of the front window, with attitude and rates around it.',
+  docking: 'The last twenty meters to the station. It flies itself in until you put a hand on one of the two controls.',
   procedure: 'A suit leak check with its commands and one caution.',
   audio: 'Sound for one seat at a time.',
   cabin: 'Light, and which displays are asleep.',
@@ -236,8 +237,8 @@ const SAID = {
 /** A command on a screen needs the two keys that answer it. */
 const ANSWER = '<div class="answer"><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys></div>';
 put('templates/introduction', {
-  title: 'Templates', description: 'Eight finished flight displays to start from.',
-  body: `<h1>Templates</h1><p class="lead">Eight finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.html}</div>` })), 'faces screens')}`,
+  title: 'Templates', description: 'Nine finished flight displays to start from.', scripts: ['docs'],
+  body: `<h1>Templates</h1><p class="lead">Nine finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.html}</div>` })), 'faces screens')}`,
 });
 /** Pictures of the screens, for a link to one of them and for a search for images. */
 const SHOTS = Object.fromEntries(screens.filter(({ name }) => existsSync(`${root}docs/images/${name}.webp`)).map(({ name }) => [name, `photos/crew-dragon-${name}-display.webp`]));
@@ -245,14 +246,14 @@ for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js' });
   put(`templates/${screen.name}`, {
     title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name], name: `Crew Dragon ${screen.title.toLowerCase()} display`, picture: SHOTS[screen.name] && { file: SHOTS[screen.name], says: `The ${screen.title.toLowerCase()} display of SpaceX's Crew Dragon, rebuilt as web components` }, scripts: ['docs'],
-    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
+    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'docking', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
   });
   write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js`, models: `${base}/dist/models.js` }));
 }
 
 // Vehicles
 const CRAFT = 'docs/VEHICLES.md';
-const drawing = render(['How sure each number is', 'The light', 'The seat', 'If you know better'].map((name) => section(read(CRAFT), name, true)).join('\n\n'), { link: linkFrom(CRAFT) });
+const drawing = render(['How sure each number is', 'The light', 'The docking port', 'The seat', 'If you know better'].map((name) => section(read(CRAFT), name, true)).join('\n\n'), { link: linkFrom(CRAFT) });
 put('vehicles/introduction', {
   title: 'Vehicles', name: 'SpaceX vehicles in 3D', description: 'Dragon, Falcon 9, Super Heavy and Starship as 3D models for the web, side by side at one scale and drawn from published measurements.', heads: drawing.heads, source: CRAFT, markdown: CRAFT, scripts: ['vehicles'],
   body: `<h1>Vehicles</h1><p class="lead">Dragon, Falcon 9, Super Heavy and Starship at one scale, drawn in meters from published sizes.</p>${lineUp(base)}<!-- toc -->${drawing.html}`,

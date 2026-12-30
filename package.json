@@ -55,8 +55,8 @@
       "default": "./dist/components/*.js"
     },
     "./models": {
-      "types": "./dist/components/model.d.ts",
-      "default": "./dist/components/model.js"
+      "types": "./dist/components/models.d.ts",
+      "default": "./dist/components/models.js"
     },
     "./models/*.webp": "./dist/models/*.webp",
     "./flight": {

@@ -1,6 +1,6 @@
 # Where the values come from
 
-SpaceX has never published the design of these displays. Everything here was read from photographs, a NASA video, and what SpaceX's engineers wrote in public. This page says what was measured, how, how far off the result is, and what is a guess.
+SpaceX has never published the design of these displays. Everything here was read from photographs, a NASA video, a film on the designer's site, and what SpaceX's engineers wrote in public. This page says what was measured, how, how far off the result is, and what is a guess.
 
 Each token carries the same information in a form a program can read: `spacex-unofficial-design-system/tokens.json` holds a `basis` and an `evidence` for every one.
 
@@ -48,7 +48,7 @@ Version 0.1.0 said its parts were 1.9 px off on average over 171 of them. Those 
 
 ## The frames
 
-Shane Mielke led the interface design from 2018 to 2020 and [shows the displays on his own site](https://shanemielke.com/work/spacex/crew-dragon-displays/). The images are Mielke's, so none is in this repository. The names below are the file names there. The same site has pages for [the Starship displays](https://www.shanemielke.com/work/spacex/starship-displays/), Mielke's work since 2023, for [the graphics of the webcasts](https://www.shanemielke.com/work/spacex/webcast/) and for [the docking simulator](https://www.shanemielke.com/work/spacex/iss-docking-simulator/) as well. Nothing here is drawn from those yet.
+Shane Mielke led the interface design from 2018 to 2020 and [shows the displays on his own site](https://shanemielke.com/work/spacex/crew-dragon-displays/). The images are Mielke's, so none is in this repository. The names below are the file names there. The same site has pages for [the Starship displays](https://www.shanemielke.com/work/spacex/starship-displays/), Mielke's work since 2023, for [the graphics of the webcasts](https://www.shanemielke.com/work/spacex/webcast/) and for [the docking simulator](https://www.shanemielke.com/work/spacex/iss-docking-simulator/) as well. The hand controls take their arrangement from the simulator. Nothing here is drawn from the other two yet.
 
 | Frame | What it shows | What we took from it |
 | --- | --- | --- |
@@ -62,6 +62,7 @@ Shane Mielke led the interface design from 2018 to 2020 and [shows the displays 
 | [discovery10](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery10.jpg), [11](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery11.jpg) | The flat map | `map.html`, and a second reading of `audio.html` |
 | [discovery15](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery15.jpg) | Manual chute deploy | The next state in the bar |
 | [ui1](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/ui1.jpg) | The vehicle screen | `vehicle.html`, gauges, levels, the dock |
+| [iss_docking](https://shanemielke.com/media/spacex-crew-dragon-displays/iss_docking.mp4) | A film of 17 seconds: the Forward View 19.82 m and 4.44 m from the station, and the flight commands beside it | `docking.html`, the port, the range, the sun, what `zoom` does, the ring round a command that runs |
 | [jsc2022e068616](https://images.nasa.gov/details/jsc2022e068616), [jsc2022e068617](https://images.nasa.gov/details/jsc2022e068617) | The console with its keys, in daylight | Keys, trays, the guard, the handle |
 | [Dragon Downlink](https://images.nasa.gov/details/Dragon%20Downlink) | Inside the craft in orbit. The Forward View from 2:46, the keys from 3:20 | The color of lit keys, the ring in motion |
 
@@ -136,11 +137,24 @@ The figures around the ring aren't placed by hand. They are directions in the wo
 - A figure stands every 4°, and a chevron halfway between two figures points towards zero.
 - The green mark sits at the yaw error and the pitch error through the same camera. That held in two frames.
 - The yellow or blue arc on the ring is a rate: 0.111° of arc for every degree a minute.
-- The target rides the rim, 338 px from the center, while it is out of view.
+- The blue ring rides the rim, 338 px from the center, while what it marks is out of view.
 - The four corridors that hold the scales get wider towards the edge. Eight of their edges, followed from 310 to 630 px out, lie within a pixel of one parabola: 99.2 + d² ÷ 6400 px either side of the middle.
 - The four thruster blocks hold sixteen dots. Dragon has sixteen Draco thrusters, so we read one dot as one thruster.
 
 The small ball at the lower left has its poles at the sides, like the one Apollo flew with. Pitch goes all the way round it and yaw stops at 90° either way. Two photographs show the ball with the attitude written on the same screen: 5.9°, −48.0°, 4.3° and 101.3°, 30.4°, 45.5°. We fitted where each ball sits in its photograph and how it tilts. With that and the three angles, `onBall` puts all 33 figures within 2.3 px of the photographs, and half of them within 0.9 px. In 0.1.0 the poles were at the top and bottom, which was wrong.
+
+### At a docking
+
+Mielke's film shows the same view on the way in to the station, and it is the same camera with a longer lens.
+
+- The figures stand every 2° there, and they fit a focal length of 3300 display px. That is twice the 1650 of the photographs, so `zoom="2"` doubles the picture and halves the steps.
+- The range and its rate are inside the ring, at the lower left and the lower right. Under each stands a second, dimmer number that differs by a few centimeters: 19.82 m and 19.89 m, +0.01 m/s and +0.02 m/s. Two sensors would explain that. The film doesn't say.
+- The blue ring is not the port. The port stands still while the ring goes from one side of it to the other in two seconds, and the range changes by 0.01 m/s. A craft that hardly moves changes its direction that easily, so we read the ring as the way the craft is moving. Over the port it means that you will get there.
+- The guides of the port are green for 1.7 seconds. Then they turn gray, and in the same frame a green square on its corner stands round the target behind the ring. It is one or the other, and `marks` on `spx-docking-camera` does both.
+- A yellow sun rides just outside the rim, with a point toward where the real one is.
+- The ring of the port is 1.48 m across at 19.82 m and at 4.44 m. The target gets bigger faster than the ring does, which puts it 1.53 m behind the ring's face.
+- In the dial of the thrusters the middle one of each pod has a ring round it, and the two beside it blow along the hull. Four pale tiles with a minus cover the ones in front.
+- A command that runs stays raised, with a filled blue ring in front of its word. HOLD turns into RESUME in the same place. RETREAT is under it, and a third button under that is cut off after PROXIM.
 
 ## The globe, the map and the orbit
 
@@ -204,6 +218,9 @@ No frame shows these. They follow the rest, and they may be wrong.
 - The shape of an alert. The heading "Alert activity" is in discovery9 with nothing under it.
 - The `warning` and `note` kinds of a note. Only a caution is visible.
 - The `contact` and `latched` states of the docking ring.
+- That the tiles with a minus on the thrusters mean switched off, and which thrusters fire for which push.
+- Why the film marks the guides of the port in green and then the target. On our docking screen the square is what to aim at, and the guides turn green once the craft is inside the limits for a contact.
+- Where the hand controls stand on a docking screen, and the list of contact limits. The limits are the ones in the [docking standard](https://ntrs.nasa.gov/citations/20220011643). Dragon's own aren't public.
 - The scale of most gauges in `vehicle.html`. A tick shows how far round a limit is, and which value that is depends on where the scale starts and ends.
 - The rows under the fold. Steps 2.1, 2.2, 2.5 and 2.6 of the leak check, and the list on the vehicle screen, are our words.
 - What the two small arrows beside a radio link mean, and the red part of the path on the globe.
@@ -219,7 +236,7 @@ No frame shows these. They follow the rest, and they may be wrong.
 - **Faint text.** It is lighter than in the photographs, so that it reaches 4.5:1 on a panel.
 - **Chips over the map.** Their ground covers 62% of what is behind it. The photograph has about 38%, and white words over the ice are hard to read there.
 - **Arrows.** Back and forward sit in the middle of their buttons. In two photographs they sit 2.5 px to the left.
-- **Not drawn.** The range box at the left edge of the Forward View in discovery10, and the 0 on the pitch line of the ball.
+- **Not drawn.** The box with the range at the left edge of the Forward View in discovery10, which the film has inside the ring, and the 0 on the pitch line of the ball.
 - **A little off.** Three place names on the map by about 3 px, and the minus and plus glyphs, which are a bit larger and thinner than the real ones.
 
 ## What nobody has published

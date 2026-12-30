@@ -49,6 +49,7 @@ What are you showing?
 │   ├── A step in a procedure                     → spx-step, with spx-check for what the craft can verify
 │   ├── A command to the craft                    → spx-button kind="command"
 │   ├── A level someone sets                      → spx-stepper
+│   ├── Flying the craft by hand                  → spx-hand-control, one that moves and one that turns
 │   ├── One of 2 to 6 settings                    → spx-options
 │   └── It must work with the screens off         → spx-key
 ├── Somewhere to go
@@ -58,6 +59,7 @@ What are you showing?
 ├── Where the craft is
 │   ├── Over the Earth                            → spx-globe
 │   ├── The craft itself, and what is open on it  → spx-model, which has its own import
+│   ├── In front of a docking port                → spx-docking-camera inside spx-forward-view, from the same import
 │   └── Which way it points                       → spx-forward-view, or spx-attitude-ball when space is short
 └── Conditions, and what follows from each        → spx-row in spx-panel
 ```
@@ -84,4 +86,4 @@ This is complete. Copy it, then replace the middle.
 </spx-display>
 ```
 
-Then run `npx spacex-unofficial-design-system check your-file.html`. Eight finished screens come with the package: `npx spacex-unofficial-design-system screen orbit` prints one, and `npx spacex-unofficial-design-system screen` lists them.
+Then run `npx spacex-unofficial-design-system check your-file.html`. Nine finished screens come with the package: `npx spacex-unofficial-design-system screen orbit` prints one, and `npx spacex-unofficial-design-system screen` lists them.

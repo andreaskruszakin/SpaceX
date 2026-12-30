@@ -49,6 +49,49 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 - **WHEN** a command is armed
 - **THEN** its edge fills once in the 30 seconds it has, and under reduced motion it stays as it is
 
+#### Scenario: The craft is still carrying it out
+
+- **WHEN** a command has `running`
+- **THEN** it stays raised with a ring in place of its four dots, a press, `armed` and Execute do nothing, and a screen reader hears that the craft is on it
+
+### Requirement: A craft can be flown by hand
+
+`spx-hand-control` SHALL send one `pulse` for each press, with the axis, the way and the size, and MUST NOT decide how far the craft moves. A finger that stays down MUST send again after 400 ms and every 200 ms from then on, until it lifts, slips off or the control is disabled.
+
+#### Scenario: One press
+
+- **WHEN** someone presses the upper arm of a `rotation` control
+- **THEN** one `pulse` with `pitch`, 1 and `small` is sent, and nothing takes it back
+
+#### Scenario: From the keyboard
+
+- **WHEN** the focus is anywhere in the control and an arrow key, Page Up or Page Down is pressed
+- **THEN** the same pulse is sent as for a finger on that part, and a key held down keeps sending
+
+#### Scenario: Stronger pulses
+
+- **WHEN** someone presses the middle
+- **THEN** a cancelable `update` is sent, the middle turns yellow and says Large, and every pulse after it is `large`
+
+### Requirement: The docking port stands where the scales say
+
+`spx-docking-camera` SHALL draw the station's port from the craft's range, offset and attitude through the same lens as the `spx-forward-view` it stands in. It MUST come with the vehicle models and not with `spacex.js`, and MUST stay empty where there is no WebGL2.
+
+#### Scenario: Off to one side
+
+- **WHEN** the craft is 0.12 m to the right of the way in
+- **THEN** the port moves to the left, the small cross in front of the target moves off its middle, and a screen reader hears 0.12 meters to the right
+
+#### Scenario: What to aim at
+
+- **WHEN** `marks` is `target`, and then `guides`
+- **THEN** a green square stands round the target, and then the three guides of the ring are green instead
+
+#### Scenario: No graphics card
+
+- **WHEN** the browser has no WebGL2
+- **THEN** the picture stays empty, and the Forward View shows range, speed and attitude as before
+
 ### Requirement: An app can refuse a change
 
 Every element a person can set SHALL send a cancelable `update` before its value changes, and MUST keep the old value when the event is cancelled.

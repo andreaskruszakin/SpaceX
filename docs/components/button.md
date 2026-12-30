@@ -53,6 +53,15 @@ Arm it, then press Execute. Cancel, a second press on the button or 30 seconds w
 </spx-keys>
 ```
 
+### While the craft carries it out
+
+Set `running` once you have sent the command. The four dots become a blue ring, and the button takes no press. When the craft reports back, take it off, or put the next command there: on the film of a docking HOLD turns into RESUME.
+
+```html
+<spx-button kind="command" running>Hold</spx-button>
+<spx-button kind="command">Resume</spx-button>
+```
+
 ### Only a glyph
 
 ```html
@@ -76,7 +85,7 @@ The words say what happens.
 
 ## Accessibility
 
-A native button. `label` names one that has only a glyph. When a command arms, a live region says "Armed. Press Execute to send, or Cancel." Enter held down counts as one press.
+A native button. `label` names one that has only a glyph. When a command arms, a live region says "Armed. Press Execute to send, or Cancel." While it is `running` the region says "The craft is carrying it out", and the button keeps its focus. Enter held down counts as one press.
 
 ### Keyboard
 
@@ -87,4 +96,4 @@ A native button. `label` names one that has only a glyph. When a command arms, a
 
 ## Where it comes from
 
-`discovery1` for the command and the halt, `discovery7` for the pill and the square ones. Jeff Dexter of SpaceX, in 2020: "we have physical Execute and Cancel buttons on the control panel for most commands that you can initiate from the displays". How an armed button looks is ours, because no frame shows one.
+`discovery1` for the command and the halt, `discovery7` for the pill and the square ones. Jeff Dexter of SpaceX, in 2020: "we have physical Execute and Cancel buttons on the control panel for most commands that you can initiate from the displays". How an armed button looks is ours, because no frame shows one. The blue ring of a running one is in Mielke's film of a docking.
