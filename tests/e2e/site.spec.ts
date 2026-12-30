@@ -142,7 +142,9 @@ test('picking one moves none of the others', async ({ page }) => {
 test('a screen among others on a page looks as it does alone', async ({ page }) => {
   test.slow();
   const layout = (within: string) =>
-    page.locator(`${within} spx-display`).evaluate((display) => {
+    page.locator(`${within} spx-display`).evaluate(async (display) => {
+      // A list scrolls to its step again once its letters have come in, one frame later.
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
       const screen = display.getBoundingClientRect();
       return [...display.querySelectorAll('*')].map((node) => {
         const { left, top, width, height } = node.getBoundingClientRect();

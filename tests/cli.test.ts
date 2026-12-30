@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,11 @@ describe('the commands', () => {
     expect(run('pattern', 'alerts').out).toMatch(/^# .+\n\n[\s\S]*```html/);
   });
   it('prints a finished screen as a whole page', () => expect(run('screen', 'orbit').out).toMatch(/^<!doctype html>[\s\S]*<spx-display/i));
+  it('links that page to the stylesheet and the script in node_modules', () => {
+    const links = [...run('screen', 'orbit').out.matchAll(/(?:href|src)="([^"#]+\.(?:css|js))"/g)].map((match) => match[1]!);
+    expect(links).toEqual(['css', 'js'].map((kind) => `node_modules/spacex-unofficial-design-system/dist/spacex.${kind}`));
+    for (const link of links) expect(existsSync(new URL(link.replace('node_modules/spacex-unofficial-design-system', '..'), import.meta.url)), link).toBe(true);
+  });
   it.each([['component', 'card'], ['screen', 'constructor'], ['rules', 'toString'], ['pattern', 'alarm'], ['tokens', 'colour'], ['launch']])('%s %s fails with a sentence', (...args) => {
     const { status, err } = run(...args.filter(Boolean));
     expect(status).toBe(1);

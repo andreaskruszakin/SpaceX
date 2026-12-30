@@ -63,7 +63,7 @@ export class SpxButton extends SpxElement implements Armable {
       }
       :host([kind='pill']) button:not(.bare) spx-icon {
         position: absolute;
-        inset-inline-start: ${u(23.4)};
+        inset-inline-start: ${u(21.4)};
       }
       /* What goes to the craft keeps its dots close, and the words stand a little to the left of the middle. */
       :host(:is([kind='command'], [kind='halt'])) button {

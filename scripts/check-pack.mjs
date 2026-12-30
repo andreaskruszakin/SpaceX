@@ -42,8 +42,8 @@ try {
     const files = packed.files.map((item) => item.path);
     const stray = files.filter((item) => !/^(dist\/|docs\/(START|DESIGN|EVIDENCE|TOKENS|CHANGELOG|ACCESSIBILITY|QUESTIONS|TRADEMARKS)\.md$|docs\/(design|components|patterns)\/[\w-]+\.md$|skills\/spacex-unofficial-design-system\/|README\.md$|LICENSE$|NOTICE$|package\.json$)/.test(item));
     check(!stray.length, `it holds only what it should${stray.length ? `, not ${stray.slice(0, 5).join(', ')}` : ''}`);
-    check(!files.some((item) => /spacex/i.test(item)), 'the SpaceX logo is not in it');
-    const targets = [pkg.bin.spacex-unofficial-design-system, pkg.customElements, ...JSON.stringify(pkg.exports).match(/\.\/dist\/[^"*]+(?=")/g)].map((item) => item.replace('./', ''));
+    check(!files.some((item) => /\.(svg|png|jpe?g)$/.test(item) || readFileSync(join(root, item), 'utf8').includes('M146.805')), 'neither the SpaceX logo nor a photograph is in it');
+    const targets = [pkg.bin['spacex-unofficial-design-system'], pkg.customElements, ...JSON.stringify(pkg.exports).match(/\.\/dist\/[^"*]+(?=")/g)].map((item) => item.replace('./', ''));
     const missing = [...new Set(targets)].filter((item) => !files.includes(item));
     check(!missing.length, `every export is in it${missing.length ? `, but not ${missing.join(', ')}` : ''}`);
     check(['dist/fonts/lato-license.txt', 'dist/fonts/barlow-license.txt', 'NOTICE', 'LICENSE'].every((item) => files.includes(item)), 'the licenses of the typefaces and of Lit are in it');
@@ -105,7 +105,7 @@ try {
   writeFileSync(join(work, 'wrong.html'), '<spx-button kind="danger">Go</spx-button>\n');
   check(sh('npx', ['spacex-unofficial-design-system', 'check', 'wrong.html']).status === 1, 'an invented kind fails it');
   must('npx', ['spacex-unofficial-design-system', 'init']);
-  check(existsSync(join(work, 'AGENTS.md')) && JSON.parse(readFileSync(join(work, '.mcp.json'), 'utf8')).mcpServers.spacex-unofficial-design-system, 'init writes AGENTS.md and .mcp.json');
+  check(existsSync(join(work, 'AGENTS.md')) && JSON.parse(readFileSync(join(work, '.mcp.json'), 'utf8')).mcpServers['spacex-unofficial-design-system'], 'init writes AGENTS.md and .mcp.json');
   check(existsSync(join(inside, 'skills/spacex-unofficial-design-system/SKILL.md')), 'the skill is in it');
 } catch (error) {
   failed++;

@@ -25,7 +25,7 @@ The project has a new name, SpaceX Unofficial Design System, a white mode, and a
   | `quietdark`, the package and the command | `spacex-unofficial-design-system` |
   | `quietdark.css`, `quietdark.js` | `spacex.css`, `spacex.js` |
   | `<qd-button>` and every other element | `<spx-button>` |
-  | `--qd-surface` and every other variable | `--spx-surface` |
+  | `--qd-color-surface` and every other variable | `--spx-color-surface` |
   | `class="qd"` | `class="spx"` |
 
   SPX is what the crew displays call SpaceX. Links to the old repo lead to the new one.
