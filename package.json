@@ -1,6 +1,6 @@
 {
   "name": "spacex-unofficial-design-system",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "SpaceX Unofficial Design System: Crew Dragon's flight displays rebuilt from photographs as web components and tokens, with docs an agent can follow. A fan project, not made by SpaceX.",
   "license": "Apache-2.0",
   "author": "Andreas Kruszakin",

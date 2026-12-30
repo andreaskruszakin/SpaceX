@@ -3,7 +3,7 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/SpaceX/releases/download/v0.4.0/spacex-unofficial-design-system-0.4.0.tgz
+npm install spacex-unofficial-design-system
 ```
 
 It needs no build step and no framework. The one dependency is Lit, 6 KB of it.
@@ -95,7 +95,7 @@ Then `bg-spx-surface`, `text-spx-text-soft` and the rest exist, and they follow 
 
 ## With an agent
 
-[Install](#install) the package in the project first. `npx` runs the copy it finds there. The package isn't on npm, so without that copy these commands have nothing to run.
+[Install](#install) the package in the project first. `npx` runs the copy it finds there. Without one it downloads the newest version, which may not be the one your screens were built with.
 
 ```sh
 npx spacex-unofficial-design-system init

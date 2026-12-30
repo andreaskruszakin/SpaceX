@@ -8,7 +8,7 @@ import { examples, page as screenPage } from '../scripts/examples.mjs';
 import { llms } from '../scripts/meta.mjs';
 import { GROUPS, readPatterns } from '../scripts/pages.mjs';
 import { bundle } from './src/assets.mjs';
-import { home, installLine } from './src/home.mjs';
+import { home, INSTALL } from './src/home.mjs';
 import { siteMap, whereIs } from './src/map.mjs';
 import { code, configurable, escape, render, section, slug } from './src/render.mjs';
 import { MAKER, NAME, REPO, shell } from './src/shell.mjs';
@@ -141,7 +141,7 @@ for (const [slug, title, name] of [['html', 'HTML', 'In a page'], ['bundler', 'B
 fromFile('developing/speed', 'Loading speed', 'README.md', { sections: ['How fast it loads'], lead: false, change: (html) => html.replace(/<p><img[^>]*><\/p>/, '') });
 
 // Agents
-fromFile('agents/introduction', 'For agents', START, { sections: ['With an agent'], lead: false, before: '<p class="lead">One command tells the agents in a project how the system works. They look an element up before they write it, start from a finished screen, and check what they wrote.</p>', change: (html) => html.replace('</p>', `</p>${code(installLine(meta.version), 'sh')}<p>Then:</p>`) });
+fromFile('agents/introduction', 'For agents', START, { sections: ['With an agent'], lead: false, before: '<p class="lead">One command tells the agents in a project how the system works. They look an element up before they write it, start from a finished screen, and check what they wrote.</p>', change: (html) => html.replace('</p>', `</p>${code(INSTALL, 'sh')}<p>Then:</p>`) });
 const tools = toolList(meta).map(({ name, description }) => `| \`${name}\` | ${description} |`).join('\n');
 const toolPage = render(`## The tools\n\n| Tool | What it answers |\n| --- | --- |\n${tools}\n\n## Without MCP\n\nThe same answers come from the command, so an agent that can only run a shell loses nothing.\n\n\`\`\`sh\nnpx spacex-unofficial-design-system rules color\nnpx spacex-unofficial-design-system component spx-button\nnpx spacex-unofficial-design-system pattern alerts\nnpx spacex-unofficial-design-system screen orbit\nnpx spacex-unofficial-design-system check src\n\`\`\``);
 put('agents/tools', { title: 'Tools', description: `The tools an agent gets over the Model Context Protocol: ${toolList(meta).map(({ name }) => name).join(', ')}.`, heads: toolPage.heads, source: 'src/cli/mcp.ts', body: `<h1>Tools</h1><p class="lead">\`npx spacex-unofficial-design-system init\` adds them to a project over <a href="https://modelcontextprotocol.io">MCP</a>. The checker matters most, because a made-up attribute on a web component fails without a message.</p><!-- toc -->${toolPage.html}`.replace(/`([^`]+)`/, '<code class="short">$1</code>') });

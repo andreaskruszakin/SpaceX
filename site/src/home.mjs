@@ -3,7 +3,7 @@
 // under each, and a drawing that turns into the real thing while the page moves.
 import { readFileSync } from 'node:fs';
 import { code } from './code.mjs';
-import { ICONS, NAME, REPO } from './shell.mjs';
+import { ICONS, NAME } from './shell.mjs';
 import { lineUp } from './vehicles.mjs';
 
 /** The marks of what it works with, from Simple Icons (CC0). */
@@ -17,14 +17,12 @@ const go = (words) => `<span class="go">${ICONS.right}</span>${words ? `<span cl
 
 const DRAFT = readFileSync(new URL('draft.svg', import.meta.url), 'utf8').trim();
 
-/** The package is a file on a release until it is on npm. */
-export const installLine = (version) => `npm install ${REPO}/releases/download/v${version}/spacex-unofficial-design-system-${version}.tgz`;
+export const INSTALL = 'npm install spacex-unofficial-design-system';
 
 // A slow line can take seconds to bring the console. A press on one of its buttons counts from the start, and the console opens there.
 const PICK = `document.currentScript.parentElement.addEventListener('click',({target,currentTarget:root})=>{const on=target.closest('button[data-look]');if(!on||'ready'in root.dataset)return;root.dataset.look=on.dataset.look;for(const each of on.parentElement.children)each.ariaPressed=each===on})`;
 
 export const home = ({ base, meta, results, screens, questions }) => {
-  const install = installLine(meta.version);
   const plain = (name) => screens.find((item) => item.name === name).html.replace(/<style>[\s\S]*?<\/style>/g, '').trim();
   const styles = [...new Set(screens.flatMap(({ html }) => [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1])))].join('');
   const tile = ({ href, title, words, picture }) => `<li class="tile"><div class="picture" aria-hidden="true">${picture}</div><a href="${base}/${href}/"><b>${title}</b><span>${words}</span>${go()}</a></li>`;
@@ -112,7 +110,7 @@ export const home = ({ base, meta, results, screens, questions }) => {
 </section>
 
 <section class="last" aria-labelledby="last">
-  <spx-display class="spx-dark" label="Get started"><div class="ready"><p>Ready</p><h2 id="last">Build a screen</h2><spx-button data-copy="${install}">Copy the install line</spx-button></div></spx-display>
-  <p class="line">${install}</p>
+  <spx-display class="spx-dark" label="Get started"><div class="ready"><p>Ready</p><h2 id="last">Build a screen</h2><spx-button data-copy="${INSTALL}">Copy the install line</spx-button></div></spx-display>
+  <p class="line">${INSTALL}</p>
 </section>`;
 };
