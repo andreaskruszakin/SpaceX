@@ -152,11 +152,15 @@ The figures round the ring aren't placed by hand. They are directions in space, 
 
 ### A white mode for daylight
 
-`class="spx spx-white"` turns a page white and keeps every color's job. `spx-dark` keeps a screen inside it dark. The website is drawn in it.
+`class="spx spx-white"` turns a page white and keeps every color's job. `spx-dark` keeps a screen inside it dark. With `spx-system` the page follows the light or dark of the reader's system, and the website does that.
 
 ```html
-<body class="spx spx-white">
+<body class="spx spx-system">
 ```
+
+### What space does to an interface
+
+[Design for space](docs/patterns/space.md) lists eleven things a desk lets you count on that a spacecraft doesn't, from the arm to the undo, and nine rules that hold in both. Each has the clause of NASA's standard or the sentence of a SpaceX engineer behind it.
 
 ### The rest
 
@@ -239,6 +243,10 @@ The website is on http://127.0.0.1:4177. `pnpm test` runs the unit tests and `pn
 A better photograph is the most useful thing you can send. [Contributing](CONTRIBUTING.md) says how.
 
 [Contributing](CONTRIBUTING.md) | [Getting help](SUPPORT.md) | [Security](SECURITY.md) | [Code of conduct](CODE_OF_CONDUCT.md) | [Decisions](docs/DECISIONS.md) | [Spec](openspec/specs/components/spec.md) | [Changelog](docs/CHANGELOG.md)
+
+## Who made this
+
+[Andreas Kruszakin](https://andreas.vision), a design engineer and a fan. I don't work for SpaceX.
 
 ## Thanks
 

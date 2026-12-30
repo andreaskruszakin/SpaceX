@@ -10,14 +10,15 @@ The project has a new name, SpaceX Unofficial Design System, a white mode, and a
 
 ### New
 
-- [A website](https://andreaskruszakin.github.io/spacex-unofficial-design-system/) laid out like Porsche's. Every element has a page to set it up on, and pages for its examples, how to use it, its API and its accessibility. The code beside it changes with the settings, in HTML, React or Vue. The site is drawn in the white mode of this system, with the screens on it dark.
-- A white mode. `class="spx spx-white"` turns a page or a box white and every color keeps its job. `class="spx-dark"` keeps a screen inside it dark. No photograph shows a white display, so these values are ours. The flight colors are what they were. [Color](design/color.md#the-white-mode) says when to use which.
-- Patterns. Six pages on what several elements make together: a command that takes two presses, how an alert shows, how the parts of a screen share it. `npx spacex-unofficial-design-system pattern` prints them, and the agent's tools have `pattern` too.
+- [A website](https://andreaskruszakin.github.io/spacex-unofficial-design-system/) laid out like Porsche's. Every element has a page to set it up on, and pages for its examples, how to use it, its API and its accessibility. The code beside it changes with the settings, in HTML, React or Vue. The site is drawn with this system: white where your device is light, the flight colors where it is dark, and the screens on it dark in both.
+- A white mode. `class="spx spx-white"` turns a page or a box white and every color keeps its job. `class="spx-dark"` keeps a screen inside it dark. `class="spx spx-system"` follows the light or dark of the reader's system. No photograph shows a white display, so these values are ours. The flight colors are what they were. [Color](design/color.md#the-white-mode) says when to use which.
+- Patterns. Seven pages on what several elements make together: a command that takes two presses, how an alert shows, how the parts of a screen share it. The first, [Design for space](patterns/space.md), says what a spacecraft changes about an interface and which nine rules hold anywhere, with NASA's clause for each. `npx spacex-unofficial-design-system pattern` prints them, and the agent's tools have `pattern` too.
 - The SpaceX logo, on the website, in its browser tab and at the top of the README. It is a trademark of SpaceX and not part of the package. [Trademarks](TRADEMARKS.md) says what is whose.
 - `npx spacex-unofficial-design-system check` finds `onexecute="…"` and the like. A browser never runs a handler written that way on an event of ours, so use `addEventListener`.
 
 ### Changed
 
+- The seats, the loudspeakers, the craft on the vehicle screen and the cabin are drawn again, with light, shade and the parts you see in the photographs. They are still our own drawings, and nothing you wrote changes.
 - **Everything called `quietdark` has the project's name.** Coming from 0.2.1, replace these in your code:
 
   | Before | Now |
@@ -33,6 +34,7 @@ The project has a new name, SpaceX Unofficial Design System, a white mode, and a
 
 ### Corrected
 
+- A dark `spx-display` on a light page tells the browser that it is dark, so `light-dark()` in your own styles picks the dark value inside it.
 - TypeScript accepts `import 'spacex-unofficial-design-system/spacex.css'`, and a `--spx-` variable in a React `style`.
 - A pill button keeps a long word clear of its glyph.
 - The ball, the ring, the thrusters, the gauge and the handle hold their place while the script loads, so the page around them doesn't jump.

@@ -108,6 +108,7 @@
   "patterns/command": [[316,254],[216,200]],
   "patterns/navigation": [[200,200],[200,200]],
   "patterns/procedure": [[554,586],[259,200]],
+  "patterns/space": [[200,200],[200,200]],
   "patterns/telemetry": [[420,276],[200,200],[200,200]],
   "patterns/time": [[200,200],[245,403],[200,200]]
 }

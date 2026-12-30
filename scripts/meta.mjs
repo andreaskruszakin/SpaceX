@@ -128,7 +128,7 @@ Rules that hold on every screen:
 - A command that reaches the craft is \`<spx-button kind="command">\`. It arms on the screen and is sent by \`<spx-key action="execute">\`.
 - Every number has its unit, set by the \`unit\` attribute.
 - Sizes are display px times \`var(--spx-u)\`: \`calc(var(--spx-space-row) * var(--spx-u))\`. Colors are \`var(--spx-color-*)\`, never a hex.
-- Everything is dark, as on the craft. \`class="spx spx-white"\` turns a page white for reading in daylight, and \`class="spx-dark"\` keeps a screen inside it dark.
+- Everything is dark, as on the craft. \`class="spx spx-white"\` turns a page white for reading in daylight, \`class="spx spx-system"\` follows the light or dark of the reader's system, and \`class="spx-dark"\` keeps a screen inside it dark.
 
 Read next: [the design rules](${base}DESIGN.md), [tokens](${base}TOKENS.md), [where the values come from](${base}EVIDENCE.md).
 
@@ -158,7 +158,7 @@ Written by \`scripts/meta.mjs\` from \`src/tokens\`. Edit the source, then run \
 
 \`basis\` says how far to trust a value. \`measured\` was read off a photograph. \`inferred\` is in the photograph, but glare or blur made the number a judgment. \`standard\` comes from NASA-STD-3001 Volume 2. \`ours\` was chosen by us, because nothing shows it. Frames named discovery1 to discovery15 and ui1 are listed in [EVIDENCE.md](EVIDENCE.md).
 
-A color has two values. \`Dark\` is the one from the displays, and the basis speaks of it. \`White\` is for the class \`spx-white\`, and every one of those is ours.
+A color has two values. \`Dark\` is the one from the displays, and the basis speaks of it. \`White\` is for the class \`spx-white\`, and for \`spx-system\` where the reader's system is light. Every one of those is ours.
 
 Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multiply them by \`var(--spx-u)\`.
 

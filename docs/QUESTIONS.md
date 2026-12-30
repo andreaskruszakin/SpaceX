@@ -22,7 +22,7 @@ Yes. The elements are web components, so they work in plain HTML and in every fr
 
 ## Is there a light theme?
 
-Yes, since 0.3.0. `class="spx spx-white"` on the page gives every color a value for a white ground, and this website is drawn in it. The dark one is what the photographs show. The white one is ours. [Color](design/color.md#the-white-mode) says when to use which.
+Yes, since 0.3.0. `class="spx spx-white"` on the page gives every color a value for a white ground. `class="spx spx-system"` picks white or dark from the reader's system, and this website is drawn with that. The dark one is what the photographs show. The white one is ours. [Color](design/color.md#the-white-mode) says when to use which.
 
 ## Can an AI agent build with it?
 

@@ -23,7 +23,7 @@ Open it through a server, such as `npx vite`. A browser doesn't load modules fro
 
 `class="spx"` gives the ground, the type and the size of one display px. Add `spx-desk` for a page people use with a mouse: everything is drawn at three quarters.
 
-Everything is dark, as in the cabin. `class="spx spx-white"` turns the page white for reading in daylight, and `class="spx-dark"` on a box keeps that box dark. [Color](design/color.md#the-white-mode) says when to use which.
+Everything is dark, as in the cabin. `class="spx spx-white"` turns the page white for reading in daylight, `class="spx spx-system"` follows the light or dark of the reader's system, and `class="spx-dark"` on a box keeps that box dark. [Color](design/color.md#the-white-mode) says when to use which.
 
 Or start from a finished screen. `npx spacex-unofficial-design-system screen` lists eight, and this writes one as a whole page:
 

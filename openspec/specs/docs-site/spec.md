@@ -78,17 +78,45 @@ The menu and the settings SHALL each open and close from the header. On a window
 
 ### Requirement: The site is drawn with the system it documents
 
-The site SHALL use the white mode of this system for its own pages: its colors, its typeface, the strip on top, the bar below and the frame around them. It MUST take every color from the tokens. The SpaceX logo stands in the header with the word "Unofficial" beside it.
+The site SHALL use this system for its own pages: its typeface, the strip on top, the bar below, the frame around them, and its white mode where the reader's system is light or its flight colors where that is dark. It MUST take every color from the tokens. The SpaceX logo stands in the header with the word "Unofficial" beside it.
 
 #### Scenario: A color is corrected
 
 - **WHEN** a token's white value changes and the site is built
 - **THEN** the pages show the new color with nothing edited in the site
 
+#### Scenario: The reader's system turns dark
+
+- **WHEN** it does so while a page is open
+- **THEN** the page and the bar of the browser turn dark with it, and every word still measures 4.5 to 1 or more
+
 #### Scenario: Someone wonders whose site it is
 
 - **WHEN** they read the header, the title of the tab or the foot of any page
-- **THEN** each says that it is unofficial
+- **THEN** each says that it is unofficial, and the foot names the person who made it with a link to their site
+
+### Requirement: Words on a photograph can be read
+
+Words that stand on a photograph SHALL be white in both modes, and MUST measure 4.5 to 1 or more against the lightest pixel behind them at every width.
+
+#### Scenario: The clouds behind a sentence
+
+- **WHEN** the home page is 320 px wide and its photograph fills the window with clouds
+- **THEN** the heading, the sentence and the credit are white and each still measures 4.5 to 1 or more
+
+### Requirement: What space changes is said with its source
+
+The page "Design for space" SHALL list what a spacecraft takes away from an interface and which rules hold anywhere, and each row MUST have a clause of NASA's, a guideline or a sentence of a SpaceX engineer behind it. What is our own reading is called that.
+
+#### Scenario: Someone shakes the screen
+
+- **WHEN** a reader presses the button under the reading test
+- **THEN** the same values in three sizes move 1.2 mm each way at 12 Hz for four seconds and stop
+
+#### Scenario: Someone asked for less motion
+
+- **WHEN** they press the same button
+- **THEN** nothing moves, and a faint copy above and below shows how far each word would go
 
 ### Requirement: A reader decides whether the screens are white
 

@@ -56,4 +56,4 @@ A group of buttons. The picked one is pressed, and its name includes who sits th
 
 ## Where it comes from
 
-`discovery5`, `discovery6` and `discovery11`: the picked seat stands on a glowing ring. The seat and the loudspeakers are our own drawings, set to the proportions in the photographs.
+`discovery5`, `discovery6` and `discovery11`: the picked seat stands on a glowing ring. The seat and the loudspeakers are our own drawings, set to the proportions and the light in the photographs.

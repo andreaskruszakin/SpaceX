@@ -154,6 +154,17 @@ if (pair) {
   pair.addEventListener('disarm', () => say('Let go. Nothing was sent.'));
 }
 
+// Four seconds of the reading test. Where a person asks for less motion the words stay put and show how far they would go.
+document.querySelectorAll('[data-shake]').forEach((button) => {
+  const words = button.closest('figure').querySelector('.shaken');
+  const set = (on) => {
+    button.setAttribute('aria-pressed', on);
+    words.classList.toggle('on', on);
+  };
+  button.addEventListener('click', () => set(!words.classList.contains('on')));
+  words.addEventListener('animationend', () => set(false));
+});
+
 // The Earth on the home page turns to its place once, and then the craft goes round it at the speed the station does.
 const earth = document.querySelector('[data-earth] spx-globe');
 if (earth) {

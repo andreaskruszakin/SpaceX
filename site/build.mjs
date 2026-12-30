@@ -192,13 +192,20 @@ put('components/introduction', {
 
 // Patterns
 put('patterns/introduction', {
-  at: ['patterns', 'introduction'], title: 'Patterns', description: 'How the elements work together: commands, alerts, procedures, telemetry, time and navigation.',
+  at: ['patterns', 'introduction'], title: 'Patterns', description: 'How the elements work together: commands, alerts, procedures, telemetry, time and navigation, and what space changes about all of it.',
   body: `<h1>Patterns</h1><p class="lead">What several elements do together. Start here when you know the job and not yet the element.</p>${cards(patterns.map((item) => ({ href: `patterns/${item.slug}`, title: item.title, words: firstSentence(item.summary) })))}`,
 });
+/** NASA's reading test, drawn at its real size: 0.7 g at 12 Hz is 1.2 mm each way. The same two values in the two sizes of the test and in ours. */
+const values = [['Cabin pressure', '14.70', 'psia'], ['Loop A flow', '63.8', 'kg/h']];
+const print = (size) => `<dl style="font-size:${size}pt">${values.map(([label, value, unit]) => `<div><dt>${label}</dt><dd>${value} ${unit}</dd></div>`).join('')}</dl>`;
+const SHAKE = `<figure class="shake framed spx-dark"><div class="stage"><div class="shaken">
+<div><p>10 point</p>${print(10)}</div><div><p>14 point</p>${print(14)}</div><div class="spx"><p>40 px</p>${values.map(([label, value, unit]) => `<spx-readout label="${label}" value="${value}" unit="${unit}"></spx-readout>`).join('')}</div>
+</div></div><figcaption><button class="button" type="button" aria-pressed="false" data-shake>Shake the screen</button><span>12 Hz at 0.7 g is 1.2 mm each way. Here the words move. In the test the person did.</span></figcaption></figure>`;
+const FIGURES = { space: (html) => html.replace('<h2 id="what-changes-in-the-job">', `${SHAKE}$&`) };
 for (const pattern of patterns) {
   const file = `docs/patterns/${pattern.slug}.md`;
   const uses = pattern.elements.map((tag) => meta.elements.find((element) => element.tag === tag)).filter((element, i, all) => all.findIndex((other) => other.page === element.page) === i);
-  fromFile(`patterns/${pattern.slug}`, ['patterns', pattern.slug], pattern.title, file, { live: true, after: `<h2 id="elements-in-it">Elements in it</h2>${cards(uses.map((element) => { const page = meta.pages.find((item) => item.slug === element.page); return { href: `components/${page.slug}`, title: page.title, words: firstSentence(page.summary) }; }))}` });
+  fromFile(`patterns/${pattern.slug}`, ['patterns', pattern.slug], pattern.title, file, { live: true, change: FIGURES[pattern.slug], after: `<h2 id="elements-in-it">Elements in it</h2>${cards(uses.map((element) => { const page = meta.pages.find((item) => item.slug === element.page); return { href: `components/${page.slug}`, title: page.title, words: firstSentence(page.summary) }; }))}` });
 }
 
 // Templates

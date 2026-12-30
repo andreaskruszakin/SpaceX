@@ -212,6 +212,11 @@ The class `spx-white` SHALL give every color of the displays a value for a white
 - **WHEN** a `spx-display` on that page has `class="spx-dark"`
 - **THEN** it looks as it does on a page of its own
 
+#### Scenario: The page follows the system
+
+- **WHEN** a page has `class="spx spx-system"` and the reader's system turns from light to dark
+- **THEN** the page turns from white to the flight colors without a reload, and a box with `spx-dark` stays as it was
+
 #### Scenario: The class is added later
 
 - **WHEN** a script puts `spx-white` on a box with a globe in it

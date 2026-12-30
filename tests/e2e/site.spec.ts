@@ -8,7 +8,7 @@ const screens = all.filter((file) => file.startsWith('examples/'));
 /** The address of a section leads on to its first page. */
 const pages = all.filter((file) => !file.startsWith('examples/') && !readFileSync(new URL(file, out), 'utf8').includes('http-equiv="refresh"'));
 /** One page of each kind. Chromium reads all of them, and the other two browsers read these. */
-const KINDS = ['index', '404', 'components/introduction/index', ...['', 'examples/', 'usage/', 'accessibility/', 'api/'].map((tab) => `components/button/${tab}index`), 'components/dialog/index', 'patterns/command/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
+const KINDS = ['index', '404', 'components/introduction/index', ...['', 'examples/', 'usage/', 'accessibility/', 'api/'].map((tab) => `components/button/${tab}index`), 'components/dialog/index', 'patterns/command/index', 'patterns/space/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
 
 const settled = async (page: Page) => {
   await page.evaluate(() => customElements.whenDefined('spx-timeline'));
@@ -43,6 +43,8 @@ for (const file of pages) {
     // The examples marked wrong are wrong on purpose. A page of examples repeats names and starts headings anywhere.
     await page.evaluate(() => document.querySelectorAll('.wrong .stage').forEach((stage) => stage.remove()));
     expect(await problems(page, 'html', ['landmark-unique', 'heading-order'])).toEqual([]);
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+    expect(await problems(page, 'html', ['landmark-unique', 'heading-order']), 'where the system is dark').toEqual([]);
   });
 }
 
@@ -175,6 +177,55 @@ test('a key under the glass puts one display to sleep and wakes it', async ({ pa
   await expect.poll(asleep).toBe(1);
   await page.locator('.dash spx-key[label="Display 3"]').click();
   await expect.poll(asleep).toBe(0);
+});
+
+test('every page says who made it', () => {
+  const silent = pages.filter((file) => !/<footer[\s\S]*href="https:\/\/andreas\.vision">Andreas Kruszakin<\/a>/.test(readFileSync(new URL(file, out), 'utf8')));
+  expect(silent).toEqual([]);
+});
+
+test('the reading test shakes for four seconds, and not at all for someone who asks for less motion', async ({ page }) => {
+  await page.goto('/patterns/space/');
+  await settled(page);
+  const button = page.locator('[data-shake]');
+  const words = page.locator('.shaken');
+  /** Where the words stood in each of thirty frames, and how far apart that was at most. */
+  const travel = () =>
+    words.evaluate(async (node) => {
+      const tops: number[] = [];
+      for (let i = 0; i < 30; i++) {
+        await new Promise(requestAnimationFrame);
+        tops.push(node.getBoundingClientRect().top + scrollY);
+      }
+      return Math.max(...tops) - Math.min(...tops);
+    });
+  expect(await travel()).toBe(0);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  // 1.2 mm each way is 9.07 px from end to end. Frames seldom fall on both ends.
+  const far = await travel();
+  expect(far).toBeGreaterThan(5);
+  expect(far).toBeLessThan(9.2);
+  await expect(button, 'it stops by itself').toHaveAttribute('aria-pressed', 'false', { timeout: 8000 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(await travel()).toBe(0);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a table of sentences is a list of rows on a phone, each value under the name of its column', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/patterns/space/');
+  await settled(page);
+  const cells = page.locator('.story').first().locator('tbody tr').first().getByRole('cell');
+  await expect(cells).toHaveCount(3);
+  const [first, second, third] = (await Promise.all([0, 1, 2].map((i) => cells.nth(i).boundingBox()))).map((box) => box!);
+  expect([second!.x, third!.x]).toEqual([first!.x, first!.x]);
+  expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
+  expect(second!.width).toBeGreaterThan(300);
+  expect(await cells.nth(1).evaluate((cell) => getComputedStyle(cell, '::before').content)).toBe('"In a spacecraft"');
 });
 
 test('picking one moves none of the others', async ({ page }) => {

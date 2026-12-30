@@ -68,6 +68,16 @@ const pair = (tokens, at) => {
 /** On a phone the rows of an API table are laid out as a grid, and Safari then stops calling them rows. Said outright, they stay rows. */
 const roles = (html, wide) => (wide ? Object.entries({ table: 'table', thead: 'rowgroup', tbody: 'rowgroup', tr: 'row', th: 'columnheader', td: 'cell' }).reduce((text, [tag, role]) => text.replace(new RegExp(`<${tag}(?=[ >])`, 'g'), `<${tag} role="${role}"`), html) : html);
 
+/** A table of sentences doesn't fit a phone either, so there each row is a block: its first cell on top, and every other cell under the name of its column. */
+const LONG = 90;
+const isLong = ({ header, rows }) => header.length > 2 && rows.some((row) => row.reduce((sum, { text }) => sum + text.replace(/\]\([^)]*\)/g, '').length, 0) > LONG);
+const headed = (html, { header }) => html.replace(/<tr>[\s\S]*?<\/tr>/g, (row) => { let i = 0; return row.replace(/<td(?=[ >])/g, () => { const { text } = header[i++]; return i > 1 ? `<td data-head="${escape(text.replaceAll('`', ''))}"` : '<td'; }); });
+const table = (token, wide) => {
+  const kind = wide || (isLong(token) ? 'story' : '');
+  const html = photographs(marked.parser([token]));
+  return `<div class="table ${kind}">${roles(kind === 'story' ? headed(html, token) : html, kind)}</div>`;
+};
+
 /** Returns the HTML of a page and its second level headings. `live` renders html fences as previews, and `wide` names a kind of table. */
 export const render = (source, { live = false, link = (href) => href, wide = '' } = {}) => {
   const tokens = marked.lexer(source);
@@ -94,7 +104,7 @@ export const render = (source, { live = false, link = (href) => href, wide = '' 
       html += `${code(token.text, 'js')}<script type="module">${token.text}</script>`;
     } else if (token.type === 'code' && /[├└]/.test(token.text)) html += tree(token.text);
     else if (token.type === 'code') html += code(token.text, token.lang?.split(' ')[0]);
-    else if (token.type === 'table') html += `<div class="table ${wide}">${roles(photographs(marked.parser([token])), wide)}</div>`;
+    else if (token.type === 'table') html += table(token, wide);
     else html += photographs(marked.parser([token]));
   }
   return { html: html.replace(/<!--[\s\S]*?-->/g, ''), heads };

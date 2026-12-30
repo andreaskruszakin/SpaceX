@@ -21,7 +21,7 @@ describe('the commands', () => {
     expect(run('component', 'gauge').out).toBe(run('component', 'spx-gauge').out);
   });
   it('lists the patterns, and prints one whole', () => {
-    expect(run('pattern').out).toMatch(/^- command: Send a command\. One press arms/);
+    expect(run('pattern').out).toMatch(/^- space: Design for space\. .+\n- command: Send a command\. One press arms/);
     expect(run('pattern', 'alerts').out).toMatch(/^# .+\n\n[\s\S]*```html/);
   });
   it('prints a finished screen as a whole page', () => expect(run('screen', 'orbit').out).toMatch(/^<!doctype html>[\s\S]*<spx-display/i));

@@ -153,7 +153,7 @@ No frame shows these. They follow the rest, and they may be wrong.
 ## Where we differ on purpose, and where we know we are off
 
 - **Names.** The words on the screens that say SpaceX or Dragon say "ground" and "the craft" here.
-- **Pictures.** The seats, the cabin and the craft are our own simple drawings, set to the proportions in the photographs. The craft carries no name, flag or badge.
+- **Pictures.** The seats, the cabin and the craft are our own drawings, set to the proportions in the photographs. The craft carries no name, flag or badge.
 - **Faint text.** It is lighter than in the photographs, so that it reaches 4.5:1 on a panel.
 - **Chips over the map.** Their ground covers 62% of what is behind it. The photograph has about 38%, and white words over the ice are hard to read there.
 - **Arrows.** Back and forward sit in the middle of their buttons. In two photographs they sit 2.5 px to the left.

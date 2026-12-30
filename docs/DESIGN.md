@@ -28,7 +28,7 @@ There is a white mode for a page read in daylight. Where these rules say white a
 6. **Every number has a unit, in `unit`.** `value="393.3" unit="km"`, never `value="393.3 km"`.
 7. **Nothing you press is smaller than 60 display px, and the default is 64.** The crew wears gloves.
 8. **The bar stays at the bottom, with the same places in the same order on every screen.** People find it without looking.
-9. **A screen is dark, and a page may be white.** `class="spx spx-white"` turns a page white, and `class="spx-dark"` keeps a screen inside it dark. Use white for a document, a report or an office in daylight, and never for a screen that copies the craft: no photograph shows a white one.
+9. **A screen is dark, and a page may be white.** `class="spx spx-white"` turns a page white, `class="spx spx-system"` makes it follow the reader's own light or dark, and `class="spx-dark"` keeps a screen inside either one dark. Use white for a document, a report or an office in daylight, and never for a screen that copies the craft: no photograph shows a white one.
 10. **Nothing moves to decorate.** Motion shows a value changing or a thing arriving. It ends within 260 ms, and under reduced motion it doesn't start.
 
 ## Which element

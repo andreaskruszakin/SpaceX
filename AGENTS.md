@@ -49,7 +49,8 @@ second one under it.
   around every page, `home.mjs` the front page, and `site.js` starts the scripts. A component's page is five pages there, and `config.js`
   draws the settings from `meta.json`. `docs/patterns/*.md` are its patterns. A class of the site's own must not be one a screen uses, and a
   test compares the two
-- The site is this system in its white mode, `spx-white`, and the screens on it are `spx-dark` until a reader changes the Displays setting.
+- The site is this system with `spx-system`, so it is white or dark as the reader's system is, and the screens on it are `spx-dark` until a
+  reader changes the Displays setting. Look at a change to the site in both.
   `site/src/site.css` takes every color and size from the tokens. `moves.js` holds the clock, the numbers that count and the drawing on the
   home page. `node site/draft.mjs` writes that drawing again from the live orbit screen, so run it when that screen changes
 - `site/src/flight.js` moves the screens on the site. The package itself has no simulation in it

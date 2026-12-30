@@ -6,6 +6,8 @@ import { TABS } from './map.mjs';
 import { escape } from './code.mjs';
 
 export const NAME = 'SpaceX Unofficial Design System';
+/** Who made this. The bar, the foot of the menu and the foot of every page name them. */
+const MAKER = { name: 'Andreas Kruszakin', at: 'https://andreas.vision' };
 export const REPO = 'https://github.com/andreaskruszakin/spacex-unofficial-design-system';
 
 const stroke = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -52,6 +54,7 @@ export const shell = ({ base, version, versions, map, ground }) => {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(name)}</title>
 <meta name="description" content="${escape(description)}">
+<meta name="author" content="${MAKER.name}">
 <meta property="og:title" content="${escape(name)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website">
@@ -77,7 +80,7 @@ ${process.env.SITE_URL ? `<link rel="canonical" href="${process.env.SITE_URL}${h
   </div>
   <div class="c-base">
     <nav aria-label="Places">${PLACES.map(([key, words, name]) => `<a href="${href(key && `${key}/${map.flatMap((group) => group.sections).find((section) => section.key === key).pages[0][0]}`)}"${(home ? '' : at[0]) === key ? ' aria-current="true"' : ''}>${glyph(name)}<span>${words}</span></a>`).join('')}</nav>
-    <dl><div><dt>Version</dt><dd>${version}</dd></div><div><dt>License</dt><dd>Apache 2.0</dd></div><div><dt>Made by</dt><dd>A fan, not SpaceX</dd></div></dl>
+    <dl><div><dt>Version</dt><dd>${version}</dd></div><div><dt>License</dt><dd>Apache 2.0</dd></div><div><dt>Made by</dt><dd><a href="${MAKER.at}">${MAKER.name}</a></dd></div></dl>
     <time data-clock></time>
   </div>
 </header>
@@ -87,14 +90,14 @@ ${process.env.SITE_URL ? `<link rel="canonical" href="${process.env.SITE_URL}${h
   <button class="field" type="button" popovertarget="versions" aria-haspopup="true"><span>Version ${version}</span>${ICONS.down}</button>
   <div class="pop" id="versions" popover>${versions.map((item, i) => (i ? `<a href="${REPO}/tree/v${item}/docs">v${item}<span>on GitHub</span></a>` : `<a href="${href('')}" aria-current="true">v${item}<span>this one</span></a>`)).join('')}<a href="${REPO}/releases">All releases</a></div>
   <nav aria-label="Main">${map.map((group) => `<h2>${group.label}</h2>${group.sections.map((section) => menu(section, at)).join('')}`).join('')}</nav>
-  <div class="c-foot"><p>A fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it.</p><p><a href="${REPO}">GitHub</a></p><p><a href="${href('must-know/trademarks')}">License and trademarks</a></p></div>
+  <div class="c-foot"><p>A fan project by <a href="${MAKER.at}">${MAKER.name}</a>. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it.</p><p><a href="${REPO}">GitHub</a></p><p><a href="${href('must-know/trademarks')}">License and trademarks</a></p></div>
   <script>${PLACE}</script>
 </aside>
 <div class="c-main">
   <main id="main" class="${home ? 'home' : 'doc'}" tabindex="-1">${tabs}${body.replace('<!-- toc -->', heads.length > 1 ? `<nav class="toc" aria-labelledby="toc"><h2 id="toc">Table of contents</h2><ul>${heads.map((head) => `<li>${ICONS.into}<a href="#${head.id}">${head.words}</a></li>`).join('')}</ul></nav>` : '')}</main>
   <footer class="c-end-note">
     ${source ? `<p class="acts"><a class="button" href="${REPO}/edit/main/${source}">Edit this page</a>${markdown ? `<a class="button" href="${base}/${markdown}">Read it as Markdown</a>` : ''}</p>` : ''}
-    <p>This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp.</p>
+    <p>Designed and built by <a href="${MAKER.at}">${MAKER.name}</a>, a design engineer and a fan. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp.</p>
     <p>The code is under Apache 2.0. The structure and the layout of these pages follow <a href="https://designsystem.porsche.com">Porsche Design System</a>, and the typeface is <a href="https://www.latofonts.com">Lato</a>.</p>
   </footer>
 </div>

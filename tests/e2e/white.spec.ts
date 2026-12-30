@@ -16,6 +16,19 @@ test('a box is white, a box in it is dark again, and the flight colors are what 
   expect(await read('#again')).toEqual(await read('#white'));
 });
 
+test('a box that follows the system is white by day and has the flight colors by night, and its keys stay as they are', async ({ page }) => {
+  await mount(page, '<div id="follows" class="spx-system"><spx-key label="Cancel"></spx-key><div id="set" class="spx-dark"></div></div><div id="white" class="spx-white"></div><div id="flight"></div>');
+  const names = ['canvas', 'text', 'rate', 'caution', 'warning', 'line'];
+  const read = (selector: string) => Promise.all(names.map((name) => variable(page, selector, name)));
+  for (const [scheme, like] of [['light', '#white'], ['dark', '#flight'], ['light', '#white']] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    expect(await read('#follows'), scheme).toEqual(await read(like));
+    expect(await color(page, '#follows', 'color-scheme'), scheme).toBe(scheme);
+    expect(await read('#follows spx-key'), `the key, ${scheme}`).toEqual(await read('#flight'));
+    expect(await read('#set'), `a dark box in it, ${scheme}`).toEqual(await read('#flight'));
+  }
+});
+
 test('the keys and the handle are hardware, and are painted the same on a white page', async ({ page }) => {
   // On black in both, so that only what they paint themselves can differ.
   await mount(page, '<div id="dash" style="display:grid;gap:20px;padding:20px;background:#000"><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel"></spx-key><spx-key label="Execute" icon="execute"></spx-key></spx-keys><spx-handle></spx-handle></div>');
@@ -73,6 +86,58 @@ test.describe('on the website', () => {
     await page.getByRole('group', { name: 'Colors of the displays' }).getByRole('button', { name: 'Dark' }).click();
     expect(await variable(page, '.flight .window', 'canvas')).toBe('#0a1029');
     expect(await page.evaluate(() => localStorage.getItem('mode'))).toBeFalsy();
+  });
+
+  test('the page turns with the system while it is open, and its displays stay dark', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    for (const [scheme, ground, ink] of [['light', '#ffffff', '#0a1029'], ['dark', '#0a1029', '#ffffff'], ['light', '#ffffff', '#0a1029']] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      expect([await variable(page, 'body', 'canvas'), await variable(page, 'body', 'text')], scheme).toEqual([ground, ink]);
+      expect(await variable(page, '[data-stage]', 'canvas'), `the display, ${scheme}`).toBe('#0a1029');
+      expect(await page.evaluate(() => [...document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')].filter((meta) => matchMedia(meta.media).matches).map((meta) => meta.content)), `the bar of the browser, ${scheme}`).toEqual([await variable(page, 'body', 'bar')]);
+    }
+  });
+
+  test('the words on the photograph are white and stand out from the clouds, by day and by night', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const width of [320, 390, 820, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await ready(page, '/');
+      await page.locator('.flown').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector<HTMLImageElement>('.flown img')!.complete);
+      const words = page.locator('.flown h2, .flown > div > p, .flown .credit a');
+      expect(new Set(await words.evaluateAll((all) => all.map((one) => getComputedStyle(one).color)))).toEqual(new Set(['rgb(255, 255, 255)']));
+      const boxes = await words.evaluateAll((all) =>
+        all.map((one) => {
+          const range = document.createRange();
+          range.selectNodeContents(one);
+          const { x, y, width: wide, height } = range.getBoundingClientRect();
+          return { x: x + scrollX, y: y + scrollY, width: wide, height };
+        }),
+      );
+      // The same page without the words, so that what is measured is what is behind them.
+      await page.addStyleTag({ content: '.flown :is(h2, p, a) { color: transparent !important }' });
+      const picture = (await page.screenshot({ fullPage: true })).toString('base64');
+      const lowest = await page.evaluate(
+        async ({ data, places }) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${data}`;
+          await image.decode();
+          const scale = image.width / document.documentElement.clientWidth;
+          const line = (value: number) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4);
+          return places.map(({ x, y, width: wide, height }) => {
+            const context = new OffscreenCanvas(Math.ceil(wide), Math.ceil(height)).getContext('2d')!;
+            context.drawImage(image, x * scale, y * scale, wide * scale, height * scale, 0, 0, wide, height);
+            const { data: pixels } = context.getImageData(0, 0, Math.floor(wide), Math.floor(height));
+            let light = 0;
+            for (let i = 0; i < pixels.length; i += 4) light = Math.max(light, 0.2126 * line(pixels[i]!) + 0.7152 * line(pixels[i + 1]!) + 0.0722 * line(pixels[i + 2]!));
+            return 1.05 / (light + 0.05);
+          });
+        },
+        { data: picture, places: boxes },
+      );
+      expect(Math.min(...lowest), `the lightest pixel behind a word at ${width} px`).toBeGreaterThan(4.5);
+    }
   });
 
   test('the drawing on the home page gives way to the live screen, part for part in the same place', async ({ page }) => {

@@ -75,7 +75,7 @@ The one thing on is filled white with dark words: a light level, an open microph
 - **Dark is what the photographs show, and white is ours.** Use it for a page that is read in daylight: documents, reports, an admin page in an office. A screen that copies the craft stays dark.
 - **A color keeps its job.** Red still asks for action and green is still an error inside its limit. They are darker, so that words in them can be read on white.
 - **The keys, the handle and the dash stay dark.** They are hardware, and hardware doesn't change with the screen beside it.
-- **It doesn't follow the device by itself.** If yours should, set the class: `document.body.classList.toggle('spx-white', matchMedia('(prefers-color-scheme: light)').matches)`.
+- **To follow the reader's system, use `spx-system` in place of `spx-white`.** The page is white where the system is light and has the flight colors where it is dark, and it turns while it is open. It is CSS alone, so nothing flashes on the way in. Give each screen on that page `spx-dark`, or it turns white by day as well.
 
 ## Contrast
 
