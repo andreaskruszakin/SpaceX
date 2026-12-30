@@ -519,7 +519,7 @@ html[data-end='open'] .open-settings { display: none; }
   /* A step hangs its number in the margin of the panel it is made for. */
   .stage:has(qd-step) { padding-inline: 32px; --qd-u: 0.85px; }
   .play-bar { padding: 12px 12px 0; }
-  .play .code { margin: 12px; }
+  .play .code { margin: 12px; border-radius: 11px; }
   .spots button::after { inset: 6px; border-width: 1px; }
   th, td { min-width: 110px; }
   /* Four columns don't fit a phone. Each row becomes its name, what it takes beside that, and its sentence at full width. */
