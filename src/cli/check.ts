@@ -125,6 +125,8 @@ interface Open {
   at: number;
   end: number;
   children: Map<string, number>;
+  /** The names its parts have, when one of them can be picked. */
+  taken?: Set<string>;
   unread?: boolean;
 }
 
@@ -137,6 +139,12 @@ const uncommented = (text: string, code: boolean) => {
   const rest = text.replace(/<!--[\s\S]*?-->|\{\s*\/\*[\s\S]*?\*\/\s*\}/g, blank);
   return code ? uncommentedCode(rest) : rest.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, uncommentedCode);
 };
+
+/** The numbers and the letters of a unit, together or apart: `393.3km`, `38 m³/h`. */
+const WITH_UNIT = /^([−+-]?\d+(?:[.,]\d+)?)\s*(?:°\p{L}?|%|\p{L}[\p{L}\d³²·]*(?:\/\p{L}[\p{L}\d³²]*)?)$/u;
+const CORNER = '-?[\\d.]+,-?[\\d.]+';
+/** The corners of a pipe: `0,40 90,40; 90,40 90,90`. */
+const RUNS = new RegExp(`^\\s*(?:${CORNER}(?:\\s+${CORNER})+\\s*(?:;\\s*|$))+$`);
 
 /**
  * Finds what a type checker can't see in HTML: tags, attributes and values that don't exist, and parts out of place.
@@ -151,7 +159,26 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
   const say = (at: number, message: string) => problems.push({ at, message });
   const elements = new Map(meta.elements.map((element) => [element.tag, element]));
   const rules = meta.pages.flatMap((page) => page.children);
+  const pickers = new Set(meta.elements.filter((element) => element.events.some((item) => item.name === 'update') && element.attributes.some((item) => item.name === 'value')).map((element) => element.tag));
   const open: Open[] = [];
+  /** With `spx` on its body the page is drawn with our tokens from the ground up, so the rest of its CSS is ours to read too. */
+  const ours = /<body\b[^>]*\bclass=["'][^"']*\bspx\b/i.test(text);
+
+  /** What a color or a length written by hand should have been. `at` is where the CSS starts. */
+  const styled = (rules: string, at: number) => {
+    for (const { 0: whole, 1: name, 2: value = '', index } of rules.matchAll(/([\w-]+)\s*:\s*([^;{}]+)/g)) {
+      const place = at + index + whole.length - value.length;
+      const hex = /#[\da-f]{3,8}\b/i.exec(value);
+      if (hex) say(place + hex.index, `${hex[0]} in a style. Use a color token, such as var(--spx-color-text).`);
+      // A hairline of 1px is as thin as the glass can draw. `--spx-u` is where px belong.
+      const px = name === '--spx-u' ? undefined : [...value.replace(/var\([^()]*\)/g, blank).matchAll(/(?<![\w.#-])(\d*\.?\d+)px\b/g)].find(([, size]) => Number(size) > 1);
+      if (px) say(place + px.index, `${px[0]} doesn't scale with the display. Write calc(${px[1]} * var(--spx-u)).`);
+    }
+  };
+  if (ours) {
+    for (const { 0: block, index } of text.matchAll(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi)) for (const { 0: body, index: within } of block.matchAll(/\{[^{}]*\}/g)) styled(body, index + within);
+    for (const { 0: found, 2: rules = '', index } of text.matchAll(/\sstyle=(["'])([^"']*)\1/gi)) styled(rules, index + found.length - rules.length - 1);
+  }
 
   const close = (item: Open, at: number) => {
     if (item.unread) return;
@@ -198,15 +225,16 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
         }
       }
       if (known.type === 'boolean' && value.trim().toLowerCase() === 'false') say(place, `${name}="false" switches it on, because an attribute counts by being there. Leave ${name} off.`);
+      if (element.tag === 'spx-pipe' && known.name === 'points' && value.trim() && !RUNS.test(value)) say(place, `points takes the corners of a run as x,y with spaces between them, and a semicolon before the next run: "0,40 90,40; 90,40 90,90".`);
       if (known.type === 'number' && value.trim() && Number.isNaN(Number(value))) say(place, `${name} takes a number, and "${value}" isn't one.`);
     }
 
-    const style = given.get('style');
-    const hex = style?.match(/#[\da-f]{3,8}\b/i)?.[0];
+    const hex = ours ? undefined : given.get('style')?.match(/#[\da-f]{3,8}\b/i)?.[0];
     if (hex) say(at, `${hex} in a style. Use a color token, such as var(--spx-color-text).`);
     const name = element.attributes.find((item) => item.name === 'heading' || item.name === 'label')?.name;
     if (given.has('title') && name && !given.has(name) && !open) say(at, `title is a tooltip. Name <${element.tag}> with ${name}.`);
-    if (element.tag === 'spx-readout' && !given.has('unit') && !open && /^[−+-]?\d+(\.\d+)?\s*(°|%|[a-zµ]+(\/[a-z]+)?)$/i.test(given.get('value') ?? '')) say(at, `The unit goes in unit, so it is set smaller than the number: value="${given.get('value')!.match(/^[−+-]?\d+(\.\d+)?/)![0]}".`);
+    const number = !given.has('unit') && !open && element.attributes.some((item) => item.name === 'unit' && item.type === 'string') && WITH_UNIT.exec(given.get('value') ?? '')?.[1];
+    if (number) say(at, `The unit goes in unit, so it is set smaller than the number: value="${number}".`);
     return given;
   };
 
@@ -242,6 +270,14 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
     const homes = rules.filter((rule) => rule.child === tag).map((rule) => rule.parent);
     if (homes.length && !homes.some((home) => open.some((item) => item.tag === home)) && (parent || !/^import /m.test(text))) say(at, `<${tag}> only works inside <${homes.join('> or <')}>.`);
 
+    const value = given.get('value');
+    const picker = homes.length && value ? open.findLast((item) => pickers.has(item.tag)) : undefined;
+    if (picker) {
+      picker.taken ??= new Set();
+      if (picker.taken.has(value!)) say(at, `Another part of this <${picker.tag}> is called "${value}" too, so picking one picks both.`);
+      picker.taken.add(value!);
+    }
+
     const slot = given.get('slot');
     const slots = parent && elements.get(parent.tag)?.slots;
     if (slot && slots && !parent.unread && !slots.some((item) => item.name === slot)) say(at, `<${parent.tag}> has no slot "${slot}". It has ${slots.map((item) => item.name || 'the default one').join(', ')}.`);
@@ -249,6 +285,10 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
     if (tag === 'spx-button' && given.has('icon') && !given.has('label') && !parts.open && (closed || /^\s*<\/spx-button>/.test(text.slice(end)))) say(at, 'A button with only a glyph needs label, or nobody using a screen reader knows what it does.');
     if (!closed) open.push({ tag, at, end, children: new Map() });
   }
+
+  // A page may write its keys from a script, so the whole of it counts. A part of a page may stand beside its keys somewhere else.
+  const command = page && /<body\b|<!doctype html/i.test(text) && !/action=["']?execute/.test(text) ? /<spx-button\b[^>]*\bkind=["']?(command|halt)\b/.exec(text) : null;
+  if (command) say(command.index, `Nothing on this page can send a ${command[1]}. Add <spx-key action="execute"> to it.`);
 
   const variables = new Set([...VARIABLES, ...Object.entries(meta.tokens).flatMap(([category, group]) => Object.keys(group).map((key) => `--spx-${category}-${key}`)), ...meta.elements.flatMap((element) => element.cssProperties.map((item) => item.name))]);
   for (const match of text.matchAll(/--spx-[a-z][\w-]*/g)) {

@@ -208,14 +208,14 @@ test('guard: the keys under a closed cover don’t answer, and the cover closes 
   await expect(page.locator('spx-guard')).not.toHaveAttribute('open', '');
 });
 
-test('alert: a press says it was seen, once', async ({ page }) => {
+test('alert: a press says it was seen, once, and the next one still reaches the page', async ({ page }) => {
   await mount(page, '<spx-alert status="caution" time="14:22:40">Loop A flow low</spx-alert>');
-  await listen(page, 'acknowledge');
-  await page.getByRole('button', { name: /Loop A flow low/ }).click();
+  await listen(page, 'acknowledge', 'click');
+  await page.getByRole('button', { name: /Loop A flow low.*press to acknowledge/ }).click();
   await expect(page.locator('spx-alert')).toHaveAttribute('acknowledged', '');
-  await expect(page.getByRole('button', { name: /Loop A flow low/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Loop A flow low.*seen/ })).toBeEnabled();
   await page.locator('spx-alert').click();
-  expect(await heard(page)).toHaveLength(1);
+  expect((await heard(page)).map((line) => line.split(' ')[0]).sort()).toEqual(['acknowledge', 'click', 'click']);
 });
 
 test('display: asleep it is one button, and a touch wakes it', async ({ page }) => {

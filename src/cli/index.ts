@@ -16,7 +16,7 @@ const HELP = `spacex-unofficial-design-system <command>
   screen [name]         a finished screen to start from
   icons                 the names of the glyphs
   tokens [category]     the CSS variables: color, font, size, space, line, shape, motion
-  check <files...>      finds tags, attributes, values and variables that don't exist
+  check <files...>      finds what doesn't exist or doesn't fit: tags, values, units, colors
   init                  tells the agents in this project how the system works
   mcp                   the same answers as tools, over the Model Context Protocol`;
 
@@ -42,6 +42,7 @@ const fail = (message: string) => {
 };
 
 const [command, ...rest] = process.argv.slice(2);
+const help = !command || command === 'help' || [command, ...rest].some((word) => word === '--help' || word === '-h');
 const meta = readMeta();
 
 /** Prints one entry of a list, or says what the list holds. */
@@ -50,7 +51,8 @@ const pick = (list: Record<string, string>, name: string, what: string, read: (n
   else fail(`No ${what} called "${name}". They are ${Object.keys(list).join(', ')}.`);
 };
 
-if (command === 'rules') pick(meta.rules, rest[0] ?? 'overview', 'topic', (name) => meta.rules[name]!);
+if (help) console.log(HELP);
+else if (command === 'rules') pick(meta.rules, rest[0] ?? 'overview', 'topic', (name) => meta.rules[name]!);
 else if (command === 'pattern' && !rest[0]) console.log(patternsText(meta));
 else if (command === 'pattern') pick(meta.patterns, rest[0]!, 'pattern', (name) => meta.patterns[name]!);
 else if (command === 'screen' && !rest[0]) console.log(Object.entries(meta.screens).map(([name, title]) => `${name}: ${title}`).join('\n'));
@@ -80,7 +82,8 @@ else if (command === 'tokens') {
       if (count) fail(`\n${count} ${count === 1 ? 'problem' : 'problems'} in ${read}.`);
       else console.log(`No problems in ${read}.`);
     } catch (error) {
-      fail((error as Error).message);
+      const { code, path, message } = error as NodeJS.ErrnoException;
+      fail(code === 'ENOENT' ? `There is no file or folder called ${path}.` : message);
     }
   }
 } else if (command === 'init') {
@@ -92,5 +95,4 @@ else if (command === 'tokens') {
   }
 } else if (command === 'mcp') serve(meta);
 else if (command === '--version' || command === '-v') console.log(meta.version);
-else if (!command || command === 'help' || command === '--help' || command === '-h') console.log(HELP);
 else fail(`No command called "${command}".\n\n${HELP}`);

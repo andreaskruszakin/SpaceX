@@ -128,8 +128,8 @@ const run = (points: Point[]) =>
 const picked = (list: string, i: number) => list.trim() === 'all' || list.split(/\s+/).includes(String(i + 1));
 
 /**
- * Pipes of a schematic that belong together. A full one is solid, an empty one is hollow, and in one that flows the marks move the way
- * it goes. A screen reader is told about the parts, so it isn't told about the pipes.
+ * Pipes of a schematic that belong together. A full one is solid, an empty one is hollow, one nobody can vouch for is dotted, and in one
+ * that flows the marks move the way it goes. A screen reader is told about the parts, so it isn't told about the pipes.
  *
  * @element spx-pipe
  */
@@ -164,6 +164,16 @@ export class SpxPipe extends SpxElement {
       [data-is='empty'] .bore {
         opacity: 1;
       }
+      /* Two dotted walls and nothing said about what is between them. */
+      [data-is='unknown'] path {
+        stroke: ${c('line-strong')};
+        stroke-dasharray: 3 7;
+      }
+      [data-is='unknown'] .bore {
+        stroke: ${c('canvas')};
+        stroke-dasharray: none;
+        opacity: 1;
+      }
       [data-is='flow'] path {
         stroke: color-mix(in srgb, ${c('rate')} 42%, ${c('canvas')});
       }
@@ -193,6 +203,9 @@ export class SpxPipe extends SpxElement {
   /** The runs with nothing in them, by their number from 1, or `all`. */
   @property({ useDefault: true }) empty = '';
 
+  /** The runs nobody can vouch for, by their number from 1, or `all`: behind a valve whose switches disagree, or when its sensor is quiet. */
+  @property({ useDefault: true }) unknown = '';
+
   protected override render() {
     const runs = this.points
       .split(';')
@@ -205,7 +218,7 @@ export class SpxPipe extends SpxElement {
     return html`<svg viewBox="${n(left)} ${n(top)} ${n(width)} ${n(height)}" style="left:${at(left)};top:${at(top)};width:${at(width)};height:${at(height)}" aria-hidden="true">
       ${runs.map((points, i) => {
         const d = run(points);
-        const is = picked(this.flow, i) ? 'flow' : picked(this.empty, i) ? 'empty' : 'full';
+        const is = picked(this.unknown, i) ? 'unknown' : picked(this.flow, i) ? 'flow' : picked(this.empty, i) ? 'empty' : 'full';
         return svg`<g data-is=${is}><path d=${d}/><path class="bore" d=${d}/><path class="marks" d=${d}/></g>`;
       })}
     </svg>`;
@@ -304,19 +317,20 @@ abstract class SpxPart extends SpxElement implements Part {
   }
 }
 
-const KINDS = { valve: 'valve', regulator: 'regulator', check: 'check valve', filter: 'filter', joint: 'joint', outlet: 'outlet' } as const;
+const KINDS = { valve: 'valve', pump: 'pump', regulator: 'regulator', check: 'check valve', filter: 'filter', joint: 'joint', outlet: 'outlet' } as const;
 type Kind = keyof typeof KINDS;
 type Stands = 'open' | 'closed' | 'moving' | 'wrong';
 /** What a state is called on each kind. A check valve moves by itself, so it isn't commanded open. */
 const STANDS: Partial<Record<Kind, Record<Stands, string>>> = {
   valve: { open: 'open', closed: 'closed', moving: 'moving', wrong: 'not where it was sent' },
+  pump: { open: 'running', closed: 'stopped', moving: 'on its way', wrong: 'not doing what it was told' },
   check: { open: 'passing', closed: 'shut', moving: 'moving', wrong: 'stuck' },
   regulator: { open: 'regulating', closed: 'holding', moving: 'moving', wrong: 'out of its limits' },
 };
 
 /**
- * One fitting in a pipe: a valve, a regulator, a check valve, a filter, a joint or an outlet. How it stands is a shape as well as a
- * color. The bar lies along the pipe while a valve is open, and across it while it is closed.
+ * One fitting in a pipe: a valve, a pump, a regulator, a check valve, a filter, a joint or an outlet. How it stands is a shape as well
+ * as a color. The bar lies along the pipe while a valve is open, and across it while it is closed.
  *
  * @element spx-fitting
  */
@@ -354,7 +368,11 @@ export class SpxFitting extends SpxPart {
         stroke: ${FAINT};
         stroke-width: 3;
       }
-      :host([kind='valve'][state='open']) .body {
+      /* A joint and an outlet are too small to be lit as a tile, so the current one has a ring round it. */
+      .ring {
+        fill: none;
+      }
+      :host(:is([kind='valve'], [kind='pump'])[state='open']) .body {
         fill: color-mix(in srgb, ${c('nominal')} 34%, ${c('raised')});
         stroke: color-mix(in srgb, ${c('nominal')} 38%, ${c('line')});
       }
@@ -368,7 +386,8 @@ export class SpxFitting extends SpxPart {
       :host([locked]) .sign {
         stroke: ${FAINT};
       }
-      :host([kind='check'][state='closed']) .solid {
+      :host([kind='check'][state='closed']) .solid,
+      :host([locked]) .solid {
         fill: ${FAINT};
       }
       :host([kind='check'][state='open']) .sign {
@@ -398,12 +417,20 @@ export class SpxFitting extends SpxPart {
       :host([value][selected]) .solid {
         fill: ${c('text-invert')};
       }
-      :host([value][selected]) .dome {
+      :host([value][selected]) :is(.dome, .outlet) {
         fill: ${c('text')};
       }
+      :host([value][selected]) :is(.joint, .ring) {
+        stroke: ${c('text')};
+        stroke-width: 3;
+      }
       @media (hover: hover) {
-        button:hover .body {
+        button:hover .body,
+        button:hover .ring {
           stroke: ${c('text')};
+        }
+        button:hover .ring {
+          stroke-width: 1;
         }
       }
       /* The names stand clear of a gloved finger on the part. A short one is centered on it, and a long one starts where the part does and runs on. */
@@ -411,19 +438,37 @@ export class SpxFitting extends SpxPart {
         left: ${u(-30)};
         justify-content: center;
         min-width: ${u(60)};
-        bottom: ${u(52)};
+        bottom: ${u(34)};
       }
       :host([side='below']) .caption {
-        top: ${u(52)};
+        top: ${u(34)};
         bottom: auto;
+      }
+      /* A regulator has its dome up there. */
+      :host([kind='regulator'][side='above']) .caption {
+        bottom: ${u(40)};
+      }
+      /* Beside a pipe that goes up and down, a name above or below would lie on the pipe. */
+      :host(:is([side='left'], [side='right'])) .caption {
+        bottom: auto;
+        translate: 0 -50%;
+      }
+      :host([side='right']) .caption {
+        left: ${u(34)};
+        justify-content: flex-start;
+      }
+      :host([side='left']) .caption {
+        right: ${u(34)};
+        left: auto;
+        justify-content: flex-end;
       }
     `,
   ];
 
-  /** A `valve` opens and closes on command. A `regulator` holds what is behind it at one pressure. A `check` lets things through one way. A `filter`, a `joint` where pipes meet, and an `outlet` where the drawing ends do nothing. */
+  /** A `valve` opens and closes on command, and a `pump` runs and stops. A `regulator` holds what is behind it at one pressure. A `check` lets things through one way. A `filter`, a `joint` where pipes meet, and an `outlet` where the drawing ends do nothing. */
   @property({ reflect: true }) kind: Kind = 'valve';
 
-  /** `open` and `closed`. A valve that was told to go is `moving` until its switches say it is there. `wrong` is one that isn't where it should be. */
+  /** `open` lets something through and `closed` doesn't, so a pump that runs is `open`. A valve that was told to go is `moving` until its switches say it is there. `wrong` is one that isn't where it should be. */
   @property({ reflect: true }) state: Stands = 'closed';
 
   /** Nobody can command it from here, so it is drawn as an outline. */
@@ -432,8 +477,11 @@ export class SpxFitting extends SpxPart {
   /** The pipe through it goes up and down. */
   @property({ type: Boolean, reflect: true }) vertical = false;
 
-  /** Where the caption stands. */
-  @property({ reflect: true }) side: 'above' | 'below' = 'above';
+  /** What a pump or a check valve lets through goes to the left, or up in a vertical pipe. */
+  @property({ type: Boolean, reflect: true }) reversed = false;
+
+  /** Where the caption stands. On a pipe that goes up and down, `left` and `right` keep it off the pipe. */
+  @property({ reflect: true }) side: 'above' | 'below' | 'left' | 'right' = 'above';
 
   protected override said() {
     const how = STANDS[this.kind]?.[this.state];
@@ -442,10 +490,10 @@ export class SpxFitting extends SpxPart {
 
   protected override figure() {
     const kind = this.kind in KINDS ? this.kind : 'valve';
-    if (kind === 'joint') return html`<svg viewBox="-30 -30 60 60" aria-hidden="true">${svg`<circle class="joint" r="7.5"/>`}</svg>`;
-    if (kind === 'outlet') return html`<svg viewBox="-30 -30 60 60" aria-hidden="true">${svg`<circle class="outlet" r="10"/>`}</svg>`;
-    // What is stuck looks the same on every kind.
-    const tile = svg`<rect class="body" x="-17" y="-13" width="34" height="26" rx="3"/>`;
+    if (kind === 'joint') return html`<svg viewBox="-30 -30 60 60" aria-hidden="true">${svg`<circle class="ring" r="15"/><circle class="joint" r="7.5"/>`}</svg>`;
+    if (kind === 'outlet') return html`<svg viewBox="-30 -30 60 60" aria-hidden="true">${svg`<circle class="ring" r="17"/><circle class="outlet" r="10"/>`}</svg>`;
+    // What is stuck has the same cross on every kind.
+    const tile = kind === 'pump' ? svg`<circle class="body" r="19"/>` : svg`<rect class="body" x="-17" y="-13" width="34" height="26" rx="3"/>`;
     const wrong = this.state === 'wrong';
     const check = kind === 'check';
     // A check valve that lets something through has a gap in its bar. It has a tile only while it is the current part.
@@ -459,8 +507,10 @@ export class SpxFitting extends SpxPart {
             ? svg`${tile}<path class="sign" d="M-7 -7L7 7M7 -7L-7 7"/>`
             : this.state === 'moving'
               ? svg`${tile}<path class="solid" clip-path="url(#pane)" d=${STRIPES}/>`
-              : svg`${!check || this.selected ? tile : nothing}${check ? svg`<path class="solid" d="M-12 -10L6 0L-12 10Z"/>` : nothing}<path class="sign" d=${sign}/>`;
-    return html`<svg viewBox="-30 -30 60 60" aria-hidden="true">${svg`<clipPath id="pane"><path d="M-13 -9H13V9H-13Z"/></clipPath><g transform=${this.vertical ? 'rotate(90)' : nothing}>${figure}</g>`}</svg>`;
+              : kind === 'pump'
+                ? svg`${tile}${this.state === 'open' ? svg`<path class="solid" d="M-7 -10.5L12 0L-7 10.5Z"/>` : svg`<path class="sign" d="M-5 -7.5L8.5 0L-5 7.5Z"/>`}`
+                : svg`${!check || this.selected ? tile : nothing}${check ? svg`<path class="solid" d="M-12 -10L6 0L-12 10Z"/>` : nothing}<path class="sign" d=${sign}/>`;
+    return html`<svg viewBox="-30 -30 60 60" aria-hidden="true">${svg`<clipPath id="pane"><path d="M-13 -9H13V9H-13Z"/></clipPath><g transform="rotate(${(this.vertical ? 90 : 0) + (this.reversed && (check || kind === 'pump') ? 180 : 0)})">${figure}</g>`}</svg>`;
   }
 }
 

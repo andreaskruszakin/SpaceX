@@ -336,6 +336,7 @@ No frame shows these. They follow the rest, and they may be wrong.
 - Which hook had the bad switch on Crew-6. Ours is the fifth.
 - On the propulsion screen: every word and every number, since none can be read. That includes what the parts are called, the pipes we call escape and purge, the filter, the two words on the switch at the lower left, and 3480 psi of helium.
 - What an empty pipe, a moving valve and a stuck one look like. Everything in the photograph is full and still.
+- The pump and the dotted pipe of `spx-schematic`. Neither is in a photograph. The circle with a triangle in it is what a pump looks like in an engineer's [drawing of pipes](https://en.wikipedia.org/wiki/Piping_and_instrumentation_diagram), and the dots are ours.
 - The day on the clock of that screen. It is the one Demo-1 flew on. Nobody was on board, so the two people in the photograph were practising.
 - Where the hand controls stand on a docking screen, and the list of contact limits. The limits are the ones in the [docking standard](https://ntrs.nasa.gov/citations/20220011643). Dragon's own aren't public.
 - The scale of most gauges in `vehicle.html`. A tick shows how far round a limit is, and which value that is depends on where the scale starts and ends.

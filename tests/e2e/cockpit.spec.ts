@@ -148,17 +148,19 @@ test.describe('cockpit', () => {
     const { took, least, most } = await cockpit(page).evaluate(async (element, busy) => {
       const canvas = element.shadowRoot!.querySelector('canvas')!;
       const most = canvas.width;
+      // The frames come from here, so that a machine with much to do can't add a slow one of its own.
+      const waiting: FrameRequestCallback[] = [];
+      window.requestAnimationFrame = (run) => waiting.push(run);
       const start = performance.now();
-      let least = most;
+      let [now, least] = [start, most];
       element.setAttribute('look', 'center');
       await (element as unknown as { updateComplete: Promise<unknown> }).updateComplete;
       do {
-        await new Promise(requestAnimationFrame);
+        now += busy;
+        for (const run of waiting.splice(0)) run(now);
         least = Math.min(least, canvas.width);
-        const until = performance.now() + busy;
-        while (performance.now() < until);
-      } while (element.hasAttribute('moving'));
-      return { took: performance.now() - start, least, most: canvas.width === most ? most : 0 };
+      } while (element.hasAttribute('moving') && now < start + 10_000);
+      return { took: now - start, least, most: canvas.width === most ? most : 0 };
     }, busy);
     // The spring is 1.2 seconds long. Counted in frames it would be four.
     expect(took).toBeLessThan(3000);

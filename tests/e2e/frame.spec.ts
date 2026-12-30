@@ -421,6 +421,24 @@ test.describe('on a desk', () => {
     await expect(parts.getByRole('button', { name: 'Tokens' })).toBeFocused();
   });
 
+  test('the list that search reads is fetched once, and what was picked keeps the focus', async ({ page }) => {
+    // The pointer on the button, opening it and the letters each want the list. Three answers used to come one after the other, and the last one drew the row of parts again under the finger.
+    let asked = 0;
+    await page.route('**/search.json', async (route) => {
+      await new Promise((done) => setTimeout(done, 300 * ++asked));
+      await route.continue();
+    });
+    await open(page, '/');
+    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('searchbox').fill('caution');
+    const tokens = page.getByRole('group', { name: 'Show only' }).getByRole('button', { name: 'Tokens' });
+    await tokens.click();
+    await expect(tokens).toBeFocused();
+    await page.waitForTimeout(900);
+    await expect(tokens).toBeFocused();
+    expect(asked).toBe(1);
+  });
+
   test('nothing on a page moves while it loads and plays', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'only Chromium counts layout shifts');
     await page.addInitScript(() => {

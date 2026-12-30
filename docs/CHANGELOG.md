@@ -16,6 +16,7 @@ A cockpit you can sit in, a launch you can watch, a docking you can fly, the hoo
 - `examples/mechanisms.html`: the hooks, latches, seats, parachutes and pumps, from a photograph of the crew of Inspiration4 in training. On the website they move: the nosecone opens, the ring retracts, twelve hooks close, and one of them can fail.
 - `examples/propulsion.html`: helium, six tanks and the valves between them, from a photograph of two people in suits in front of the displays. On the website it burns, a check valve sticks, a tank leaks, and every valve takes a command.
 - `spx-schematic` with `spx-pipe`, `spx-fitting` and `spx-tank`: a drawing of a system where a part is pressed to read it. What is open, what flows and what is empty each have a shape of their own. It is one stop for Tab, and the arrows go along the pipes.
+- `spx-fitting` has `kind="pump"`, with `reversed` for one that points the other way. `spx-pipe` has `unknown` for a pipe nobody can vouch for, and draws it dotted.
 - `spx-state-tile`: one fact about a mechanism, answered with a ring for no, a square for yes, stripes while it is on its way, and an amber cross when its switches disagree.
 - `spx-docking-hooks`: the docking mechanism from the front, with a tile on each of its twelve hooks, three latches and two umbilicals.
 - `spx-bar` takes a second line in `clock`, for the time since liftoff.
@@ -34,8 +35,14 @@ A cockpit you can sit in, a launch you can watch, a docking you can fly, the hoo
 - `spx-check` has `compact`, with the expected value under the name.
 - Three glyphs: `busy`, `roll-left` and `roll-right`.
 
+- `npx spacex-unofficial-design-system check` finds more: a color or a fixed length in the CSS of a page with the class `spx`, a unit such as m³/h in a value, two parts with one name, a pipe with no corners, and a command nothing on the page can send. A page that passed before can get a problem from it.
+- Every command takes `--help`.
+
 ### Changed
 
+- A `spx-button` that waits for Execute lets go when it is hidden, or when something round it is. Before, Execute still sent a command nobody could see.
+- A `spx-alert` that was seen takes a press, so a page can show the part it is about. It was switched off.
+- A screen printed with `npx spacex-unofficial-design-system screen` has the keys that send its commands. The Forward View and the procedure could arm a command and never send it.
 - The keys, the cover and the handle are drawn again from photographs of the cabin. The keys lie flat and a hairline apart, the plate ends in a lip, a cover is hinged on that lip and hangs from it when it is open, and the handle is a bar on a stem over a disc that says EJECT.
 - The keys of the console carry the words in the photographs. Among them are the ones for the parachutes, the flight computers and the displays.
 - The colors of the displays are corrected, in the dark and in the white mode. The grounds are a dark gray, the labels are neutral, and the blue and the green are stronger. Yellow, orange and red stay. The names stay too, so your code doesn't change and your screens do. [The evidence](EVIDENCE.md#where-the-blue-comes-from) has one screen in one film that is black from the front and blue from the side.
@@ -43,6 +50,7 @@ A cockpit you can sit in, a launch you can watch, a docking you can fly, the hoo
 - A label on a panel measures 11.3:1, where it was 10:1.
 - On a slow line a `spx-display` holds its place as an empty dark screen until its script is there. Before, its words poured out over the page under it. On the website nothing under an example moves any more when the scripts arrive.
 - On the website the page of every finished screen names its photographs, what was read from them and what is ours. Ten of them have a switch, Live or Measured, that lays a ring over each part where the photograph has it.
+- On a slow line the search of the website fetches its list once. It fetched it up to three times, and each answer took the focus from what you had pressed.
 - On a slow line the words of the website stay where they are when Lato arrives. The font that stood in for it was too narrow, so a long paragraph on a phone wrapped a second time.
 - `spx-dock` lets a press through beside its own keys. It lay over the full width of a screen, so on the vehicle screen the switch between Cautions and Every part couldn't be pressed.
 - On an open `spx-timeline` the name of a phase stays in its column. A long word without a space ran under the glyph beside it.

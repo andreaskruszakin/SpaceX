@@ -82,7 +82,7 @@ test('a command the craft carries out can’t be pressed, armed or sent, and say
   await listen(page, 'arm', 'execute');
   const button = page.getByRole('button', { name: 'Hold' });
   await expect(button).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.getByRole('status')).toHaveText('The craft is carrying it out.');
+  await expect(page.getByRole('status')).toHaveText('Being carried out.');
   await page.locator('spx-button').click();
   await page.locator('spx-button').evaluate((element) => ((element as HTMLElement & { armed: boolean }).armed = true));
   await page.getByRole('button', { name: 'Execute' }).click();

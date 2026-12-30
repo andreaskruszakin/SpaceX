@@ -23,6 +23,17 @@ describe('what it finds', () => {
     ['a variable that does not exist', '<p style="color: var(--spx-color-success)">', /There is no --spx-color-success/],
     ['a copied color', '<spx-panel style="background: #1c2858"></spx-panel>', /Use a color token/],
     ['a unit inside the value', '<spx-readout label="Altitude" value="393.3km"></spx-readout>', /The unit goes in unit/],
+    ['a unit with a space, a raised number and a slash', '<spx-readout label="Flow" value="38 m³/h"></spx-readout>', /value="38"/],
+    ['a unit inside the value of a check', '<spx-check label="Closing speed" value="0.07 m/s"></spx-check>', /value="0.07"/],
+    ['two parts with one name', '<spx-schematic><spx-fitting value="inlet"></spx-fitting><spx-tank value="inlet"></spx-tank></spx-schematic>', /Another part of this <spx-schematic> is called "inlet" too/],
+    ['two phases with one name', '<spx-timeline><spx-phase-group><spx-phase value="a" label="A"></spx-phase></spx-phase-group><spx-phase-group><spx-phase value="a" label="B"></spx-phase></spx-phase-group></spx-timeline>', /<spx-timeline> is called "a" too/],
+    ['a valve outside a drawing', '<spx-panel><spx-fitting x="1"></spx-fitting></spx-panel>', /only works inside <spx-schematic>/],
+    ['a pipe with no corners', '<spx-schematic><spx-pipe points="nonsense"></spx-pipe></spx-schematic>', /corners of a run as x,y/],
+    ['a pipe with one corner', '<spx-schematic><spx-pipe points="0,40 90,40; 90,40"></spx-pipe></spx-schematic>', /corners of a run as x,y/],
+    ['a color in the CSS of a page that is ours', '<body class="spx"><style>p { color: #fff }</style>', /#fff in a style/],
+    ['a color in the style of any tag there', '<body class="spx spx-white"><p style="color: #1c2858">', /#1c2858 in a style/],
+    ['a length that doesn\'t scale', '<body class="spx"><style>@media (min-width: 900px) { main { padding: 0 24px } }</style>', /24px doesn't scale with the display\. Write calc\(24 \* var\(--spx-u\)\)/],
+    ['a command that nothing can send', '<!doctype html><body class="spx"><spx-button kind="command">Burn</spx-button>', /can send a command\. Add <spx-key action="execute">/],
     ['an event in the wrong case for React', '<spx-stepper label="Trim" onUpdate={go} />', /onupdate, in lower case/],
     ['a handler that a browser never calls', '<spx-scroll label="A" onend="done()"></spx-scroll>', /never runs.*addEventListener\('end'/],
     ['a switch that is written off and stays on', '<spx-dialog heading="A" open="false"></spx-dialog>', /open="false" switches it on.*Leave open off/],
@@ -44,6 +55,10 @@ describe('what it finds', () => {
     expect(said(icon, 'a.vue')).toBe('');
     expect(said(`<!doctype html>${icon}`, 'layout.astro')).toBe('');
   });
+  it('says each thing once, at the value it is about', () => {
+    expect(check('<body class="spx">\n<spx-panel style="color: #1c2858; width: 30px"></spx-panel>', meta, 'a.html')).toMatchObject([{ line: 2, column: 26 }, { line: 2, column: 42 }]);
+    expect(check('<body class="spx"><style>\n  p { gap: 24px }\n</style>', meta, 'a.html')).toMatchObject([{ line: 2, column: 12 }]);
+  });
   it('names the line and the column', () => {
     expect(check('<main>\n  <spx-card></spx-card>\n</main>', meta)[0]).toMatchObject({ line: 2, column: 3 });
   });
@@ -55,6 +70,12 @@ describe('what it leaves alone', () => {
     ['a value from Vue', '<spx-stepper label="Trim" :value="trim" @update="trim = $event.detail.value"></spx-stepper>'],
     ['a value from Lit', '<spx-gauge label="A" value=${this.pressure}></spx-gauge>'],
     ['a list that is filled in by a loop', '<spx-bar>{tabs.map((tab) => <spx-tab key={tab} value={tab} icon="orbit" label={tab} />)}</spx-bar>'],
+    ['a size of its own, a hairline, a screen width and a fallback', '<body class="spx"><style>:root { --spx-u: 0.75px } @media (max-width: 700px) { p { border: 1px solid; margin: 0px; gap: calc(4 * var(--spx-u, 2px)) } }</style>'],
+    ['CSS on a page that only borrows a gauge', '<!doctype html><style>p { color: #fff; padding: 24px }</style><body><spx-gauge label="A" value="1"></spx-gauge>'],
+    ['a part of a page, whose keys stand elsewhere', '<spx-button kind="command">Burn</spx-button>'],
+    ['a page that writes its keys from a script', '<!doctype html><spx-button kind="command">Burn</spx-button><script>add(`<spx-key action="execute"></spx-key>`)</script>'],
+    ['the same reading twice in a bar', '<spx-bar><spx-tab value="a" icon="orbit" label="A"></spx-tab><spx-readout slot="mode" label="B" value="a"></spx-readout></spx-bar>'],
+    ['words that start with a number', '<spx-readout label="Holds" value="242 to 248" unit="psia"></spx-readout><spx-readout label="Tank" value="1 of 2"></spx-readout>'],
     ['global attributes', '<spx-panel id="a" class="b" data-x="1" aria-label="c" hidden></spx-panel>'],
     ['a comment', '<!-- <spx-card> would be wrong here -->\n<spx-panel heading="A"></spx-panel>'],
     ['a comment in JSX', 'export const A = () => <main>{/* <spx-card /> was here */}<spx-panel heading="A" /></main>;'],

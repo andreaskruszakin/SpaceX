@@ -77,7 +77,11 @@ test('a ring says how far off its part is, to a mouse and to the arrow keys', as
   await show(page, 'Measured');
   const said = page.locator('.said');
   const names = await page.locator(rings).evaluateAll((all) => all.map((ring) => ring.ariaLabel!.split(', off by')[0]!));
-  await page.locator(rings).nth(3).hover();
+  // By hand: after a scroll on a slow machine, Bonker's hover() can keep `pointerenter` from the page (andreaskruszakin/Bonker#95).
+  const ring = page.locator(rings).nth(3);
+  await ring.scrollIntoViewIfNeeded();
+  const box = (await ring.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await expect(said).toContainText(`${names[3]}: `);
   await expect(said).toContainText(/px off in demo1_3\.$/);
   await page.locator(rings).first().focus();

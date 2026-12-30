@@ -22,6 +22,8 @@ test.describe('a part', () => {
     ['<spx-fitting label="Check valve" kind="check" state="wrong"></spx-fitting>', 'Check valve, stuck'],
     ['<spx-fitting label="Regulator" kind="regulator"></spx-fitting>', 'Regulator, holding'],
     ['<spx-fitting label="Filter" kind="filter"></spx-fitting>', 'Filter'],
+    ['<spx-fitting label="Coolant pump" kind="pump" state="open"></spx-fitting>', 'Coolant pump, running'],
+    ['<spx-fitting label="Coolant pump" kind="pump"></spx-fitting>', 'Coolant pump, stopped'],
     ['<spx-tank label="Tank 1" level="93.6"></spx-tank>', 'Tank 1, 94% full'],
     ['<spx-tank label="Tank 1" level="120"></spx-tank>', 'Tank 1, 100% full'],
     ['<spx-tank label="Tank 1" level="12" status="caution"></spx-tank>', 'Tank 1, 12% full, caution'],
@@ -64,6 +66,32 @@ test.describe('a part', () => {
     expect(Math.max(...off)).toBeLessThan(0.6);
   });
 
+  test('has its name beside it, clear of a finger and off the pipe', async ({ page }) => {
+    const at = (kind: string, side: string, i: number) => `<spx-fitting value="${kind}${side}" kind="${kind}" side="${side}" x="${120 + 200 * i}" y="80" caption="Radiator" label="${kind} ${side}"></spx-fitting>`;
+    await mount(page, `<spx-schematic width="900" height="160">${['above', 'below', 'left', 'right'].map((side, i) => at('valve', side, i)).join('')}</spx-schematic><spx-schematic width="300" height="160">${at('regulator', 'above', 0)}</spx-schematic>`);
+    const gaps = await page.locator('spx-fitting').evaluateAll((all) =>
+      all.map((one) => {
+        const [part, name] = ['.part', '.caption'].map((which) => one.shadowRoot!.querySelector(which)!.getBoundingClientRect()) as [DOMRect, DOMRect];
+        return { above: part.top - name.bottom, below: name.top - part.bottom, left: part.left - name.right, right: name.left - part.right }[one.getAttribute('side') as 'above'];
+      }),
+    );
+    // Close enough to belong to it, and never under the finger that presses it.
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(3.5);
+    for (const gap of gaps) expect(gap).toBeLessThanOrEqual(10.5);
+  });
+
+  test('points the way the stream goes, whichever way the pipe does', async ({ page }) => {
+    await mount(page, `<spx-schematic width="500" height="100">${['', 'reversed', 'vertical', 'vertical reversed'].map((how, i) => `<spx-fitting kind="pump" x="${50 + 110 * i}" y="50" ${how}></spx-fitting>`).join('')}</spx-schematic>`);
+    const ways = await page.locator('spx-fitting').evaluateAll((all) =>
+      all.map((one) => {
+        const path = one.shadowRoot!.querySelector<SVGPathElement>('.body ~ path')!;
+        const { a, b } = path.getScreenCTM()!;
+        return Math.abs(a) > Math.abs(b) ? (a > 0 ? 'right' : 'left') : b > 0 ? 'down' : 'up';
+      }),
+    );
+    expect(ways).toEqual(['right', 'left', 'down', 'up']);
+  });
+
   test('is told apart without its color: along the pipe is open, across it is closed', async ({ page }) => {
     await mount(page, '<spx-schematic width="300" height="100"><spx-fitting x="50" y="50" state="open"></spx-fitting><spx-fitting x="150" y="50"></spx-fitting><spx-fitting x="250" y="50" state="open" vertical></spx-fitting></spx-schematic>');
     const lies = await page.locator('spx-fitting').evaluateAll((all) => all.map((one) => {
@@ -75,11 +103,14 @@ test.describe('a part', () => {
     // The bar of a check valve is whole while it is shut, and has a gap in it while something passes.
     await mount(page, '<spx-schematic width="300" height="100"><spx-fitting kind="check" x="50" y="50"></spx-fitting><spx-fitting kind="check" x="150" y="50" state="open"></spx-fitting></spx-schematic>');
     expect(await page.locator('spx-fitting').evaluateAll((all) => all.map((one) => one.shadowRoot!.querySelector('.sign')!.getAttribute('d')!.split('M').length - 1))).toEqual([1, 2]);
+    // A pump that stopped keeps its triangle and loses what fills it.
+    await mount(page, '<spx-schematic width="300" height="100"><spx-fitting kind="pump" x="50" y="50" state="open"></spx-fitting><spx-fitting kind="pump" x="150" y="50"></spx-fitting><spx-fitting kind="pump" x="250" y="50" locked></spx-fitting></spx-schematic>');
+    expect(await page.locator('spx-fitting').evaluateAll((all) => all.map((one) => getComputedStyle(one.shadowRoot!.querySelector('.body ~ path')!).fill === 'none'))).toEqual([false, true, true]);
   });
 });
 
 test.describe('the current part', () => {
-  for (const html of ['state="open"', '', 'state="moving"', 'state="wrong"', 'locked', 'kind="check" state="open"', 'kind="check"', 'kind="regulator"', 'kind="filter"']) {
+  for (const html of ['state="open"', '', 'state="moving"', 'state="wrong"', 'locked', 'kind="check" state="open"', 'kind="check"', 'kind="regulator"', 'kind="filter"', 'kind="pump" state="open"', 'kind="pump"', 'kind="pump" locked']) {
     test(`is white with a dark sign on it: ${html || 'closed'}`, async ({ page }) => {
       await mount(page, `<spx-schematic width="200" height="120" value="one"><spx-fitting value="one" x="90" y="60" ${html}></spx-fitting></spx-schematic>`);
       const paint = () => page.locator('spx-fitting').evaluate((one) => {
@@ -90,6 +121,16 @@ test.describe('the current part', () => {
       await expect.poll(async () => (await paint()).body).toBe(text);
       for (const sign of (await paint()).signs) expect(sign).not.toBe(text);
     });
+  }
+});
+
+test('a joint and an outlet show that they are the current part', async ({ page }) => {
+  for (const kind of ['joint', 'outlet']) {
+    await mount(page, `<spx-schematic width="200" height="120"><spx-fitting value="one" kind="${kind}" x="90" y="60"></spx-fitting></spx-schematic>`);
+    const ring = page.locator('spx-fitting .ring');
+    await expect(ring).toHaveCSS('stroke', 'none');
+    await page.locator('spx-schematic').evaluate((drawing) => drawing.setAttribute('value', 'one'));
+    await expect(ring).toHaveCSS('stroke', await page.locator('spx-schematic').evaluate((one) => getComputedStyle(one).color));
   }
 });
 
@@ -142,6 +183,9 @@ test.describe('the drawing', () => {
     expect(await runs()).toEqual(['full', 'flow', 'empty']);
     await page.locator('spx-pipe').evaluate((pipe) => Object.assign(pipe, { flow: 'all' }));
     await expect.poll(runs).toEqual(['flow', 'flow', 'flow']);
+    // Nobody can say that something flows in a pipe nobody can vouch for.
+    await page.locator('spx-pipe').evaluate((pipe) => Object.assign(pipe, { unknown: '1 3' }));
+    await expect.poll(runs).toEqual(['unknown', 'flow', 'unknown']);
     // One corner is no pipe, and neither is a word.
     await mount(page, '<spx-schematic width="300" height="100"><spx-pipe points="0,20; left,right 4,4; 0,50 300,50"></spx-pipe><spx-pipe></spx-pipe></spx-schematic>');
     expect(await page.locator('spx-pipe').evaluateAll((all) => all.map((pipe) => pipe.shadowRoot!.querySelectorAll('g').length))).toEqual([1, 0]);

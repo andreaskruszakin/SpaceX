@@ -207,7 +207,7 @@ define('spx-key', SpxKey);
 
 /**
  * The black plate a set of keys sits in, over the lip that its cover is hinged on. The label on the lip is red when a key in
- * it can't be taken back.
+ * it can't be taken back, and Execute is one of those.
  *
  * @element spx-keys
  * @slot - `spx-key` elements in rows, or one `spx-guard` with the keys in it.
@@ -287,7 +287,7 @@ export class SpxKeys extends SpxElement {
   /** Keys in a row. */
   @property({ type: Number }) columns = 5;
 
-  /** `red` when what these keys do can't be undone. */
+  /** `red` on a plate with a key that can't be taken back: an emergency, a pyro, or the Execute that sends a command. */
   @property({ reflect: true }) lip: 'dark' | 'red' = 'dark';
 
   /** The word on the lip, such as "Emergency". */

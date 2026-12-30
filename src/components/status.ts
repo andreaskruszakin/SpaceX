@@ -144,7 +144,7 @@ export class SpxAlert extends SpxArrival {
 
   protected override render() {
     const word = this.status === 'warning' ? 'Warning' : this.status === 'rate' ? 'Advice' : 'Caution';
-    return html`<button aria-disabled=${this.acknowledged} @click=${this.press}>
+    return html`<button @click=${this.press}>
       <spx-icon name=${this.status === 'warning' ? 'emergency' : 'interrupt'} label=${word}></spx-icon>
       <span class="text"><slot></slot></span>
       <span class="time">${this.time}</span>

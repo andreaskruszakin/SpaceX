@@ -5,7 +5,7 @@ import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { api } from '../dist/cli/docs.js';
 import { tools as toolList } from '../dist/cli/mcp.js';
-import { examples, page as screenPage } from '../scripts/examples.mjs';
+import { ANSWER, examples, page as screenPage } from '../scripts/examples.mjs';
 import { llms } from '../scripts/meta.mjs';
 import { GROUPS, readPatterns } from '../scripts/pages.mjs';
 import { bundle } from './src/assets.mjs';
@@ -245,8 +245,6 @@ const SAID = {
   console: 'Three displays over their keys, laid flat.',
   cockpit: 'The cabin in three dimensions. Every display and every key in it works.',
 };
-/** A command on a screen needs the two keys that answer it. */
-const ANSWER = '<div class="answer"><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys></div>';
 /** What stands under a screen on its page, on the same dark ground. */
 const UNDER = { 'forward-view': ANSWER, docking: ANSWER, procedure: ANSWER, propulsion: ANSWER, ascent: '<div class="answer"><spx-handle></spx-handle></div>' };
 /** Where a screen can go to: a launch in seconds after liftoff, the mechanisms by the names in `site/src/mechanisms.js`. */
@@ -283,7 +281,7 @@ put('templates/introduction', {
   body: `<h1>Templates</h1><p class="lead">Thirteen finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? COCKPIT : screen.html}</div>` })), 'faces screens')}`,
 });
 for (const screen of screens) {
-  const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js' });
+  const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js', start: true });
   put(`templates/${screen.name}`, {
     title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name], name: `Crew Dragon ${screen.title.toLowerCase()} display`, picture: SHOTS[screen.name] && { file: SHOTS[screen.name], says: `The ${screen.title.toLowerCase()} display of SpaceX's Crew Dragon, rebuilt as web components` }, scripts: ['docs'],
     body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark">${screen.html}${UNDER[screen.name] ?? ''}</div><p class="acts">${measured(screen.name)}${MOMENTS[screen.name] ?? ''}<a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p>${origin(screen.name)}<h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,

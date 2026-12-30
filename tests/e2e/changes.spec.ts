@@ -97,11 +97,28 @@ test.describe('a command that changes while it waits', () => {
       expect(await heard(page)).toEqual(['arm null', 'disarm null']);
     });
   }
+  for (const [what, hide] of [
+    ['is hidden', "burn.hidden = true"],
+    ['stands in something that is hidden', "burn.parentElement.style.display = 'none'"],
+  ] as const) {
+    test(`${what}: the lamps go out and Execute sends nothing`, async ({ page }) => {
+      await mount(page, pair.replace(/(<spx-button.*<\/spx-button>)/, '<div>$1</div>'));
+      await listen(page, 'execute', 'disarm');
+      const change = () => page.evaluate((words) => new Function('burn', words)(document.querySelector('#burn')), hide);
+      await page.locator('#burn').click();
+      await expect(page.locator('spx-key .ready')).toHaveCount(2);
+      await change();
+      await expect(page.locator('spx-key .ready')).toHaveCount(0);
+      await expect(page.locator('#burn')).not.toHaveAttribute('armed');
+      await execute(page);
+      expect(await heard(page)).toEqual(['disarm null']);
+    });
+  }
   test('changed and executed in the same breath, it still sends nothing', async ({ page }) => {
     await mount(page, pair);
     await listen(page, 'execute', 'disarm');
-    for (const change of ['disabled = true', 'armed = false', "kind = 'halt'"]) {
-      await page.locator('#burn').evaluate((element) => Object.assign(element, { disabled: false, kind: 'command' }));
+    for (const change of ['disabled = true', 'armed = false', "kind = 'halt'", 'hidden = true']) {
+      await page.locator('#burn').evaluate((element) => Object.assign(element, { disabled: false, kind: 'command', hidden: false }));
       await page.locator('#burn').click();
       await page.evaluate((words) => {
         new Function('burn', `burn.${words}`)(document.querySelector('#burn'));
@@ -109,7 +126,7 @@ test.describe('a command that changes while it waits', () => {
       }, change);
       await expect(page.locator('#burn')).not.toHaveAttribute('armed', '');
     }
-    expect(await heard(page)).toEqual(['disarm null', 'disarm null', 'disarm null']);
+    expect(await heard(page)).toEqual(Array(4).fill('disarm null'));
   });
   test('armed by the page, it waits like any other: the keys light up and answer it', async ({ page }) => {
     await mount(page, pair.replace('id="burn"', 'id="burn" armed'));

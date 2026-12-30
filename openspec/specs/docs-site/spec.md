@@ -76,6 +76,11 @@ Search SHALL open from its button and from Ctrl or ⌘ with K, and find a page b
 - **WHEN** the words match no page
 - **THEN** the panel says so and offers the page of all components
 
+#### Scenario: The index is slow
+
+- **WHEN** someone opens the search, types and picks a kind before the index has arrived
+- **THEN** the index is fetched once, and what they pressed keeps the focus when it arrives
+
 #### Scenario: The index can't be loaded
 
 - **WHEN** the connection drops before the index arrives

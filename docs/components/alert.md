@@ -52,7 +52,7 @@ Name the system first, then what it is doing.
 
 ## Accessibility
 
-A button that says its level, its words and its time. After it is pressed it stays in the list and stops flashing. Under reduced motion the glyph stays lit.
+A button that says its level, its words, its time and whether it was seen. After it is pressed it stays in the list and stops flashing, and a press still reaches a page that [shows the part it is about](../patterns/alerts.md#from-the-words-to-the-part). Under reduced motion the glyph stays lit.
 
 ### Keyboard
 

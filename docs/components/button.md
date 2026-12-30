@@ -43,11 +43,11 @@ Does it change what the craft does?
 
 ### A command and the keys that answer it
 
-Arm it, then press Execute. Cancel, a second press on the button or 30 seconds without an answer lets it go.
+Arm it, then press Execute. Cancel, a second press on the button or 30 seconds without an answer lets it go. So does hiding the button, or whatever it stands in: nobody sends what they can't see.
 
 ```html
 <spx-button kind="command">Far field pointing</spx-button>
-<spx-keys label="Answer" columns="2">
+<spx-keys label="Answer" columns="2" lip="red">
   <spx-key label="Cancel" icon="cancel" action="cancel"></spx-key>
   <spx-key label="Execute" icon="execute" action="execute"></spx-key>
 </spx-keys>
@@ -85,7 +85,7 @@ The words say what happens.
 
 ## Accessibility
 
-A native button. `label` names one that has only a glyph. When a command arms, a live region says "Armed. Press Execute to send, or Cancel." While it is `running` the region says "The craft is carrying it out", and the button keeps its focus. Enter held down counts as one press.
+A native button. `label` names one that has only a glyph. When a command arms, a live region says "Armed. Press Execute to send, or Cancel." While it is `running` the region says "Being carried out", and the button keeps its focus. Enter held down counts as one press.
 
 ### Keyboard
 

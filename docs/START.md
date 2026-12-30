@@ -25,7 +25,7 @@ Open it through a server, such as `npx vite`. A browser doesn't load modules fro
 
 Everything is dark, as in the cabin. `class="spx spx-white"` turns the page white for reading in daylight, `class="spx spx-system"` follows the light or dark of the reader's system, and `class="spx-dark"` on a box keeps that box dark. [Color](design/color.md#the-white-mode) says when to use which.
 
-Or start from a finished screen. `npx spacex-unofficial-design-system screen` lists eight, and this writes one as a whole page:
+Or start from a finished screen. `npx spacex-unofficial-design-system screen` lists them, and this writes one as a whole page. A screen with a command on it brings the two keys that answer it.
 
 ```sh
 npx spacex-unofficial-design-system screen orbit > orbit.html
@@ -111,4 +111,4 @@ npx spacex-unofficial-design-system check src
 src/cabin.html:4:7  kind="danger" doesn't exist on <spx-button>. It takes outline, command, halt, pill.
 ```
 
-Six commands answer the rest: `rules`, `components`, `component <tag>`, `pattern <name>`, `screen <name>` and `tokens`.
+These answer the rest: `rules`, `components`, `component <tag>`, `pattern <name>`, `screen <name>` and `tokens`.

@@ -184,10 +184,10 @@ export class SpxButton extends SpxElement implements Armable {
   /** On, for a button that stays on. Drawn white. */
   @property({ type: Boolean, reflect: true }) selected = false;
 
-  /** Pressed, and waiting for Execute. Set it to false to let the command go, for example when what it is about has changed. */
+  /** Pressed, and waiting for Execute. Set it to false to let the command go, for example when what it is about has changed. Hiding the button does the same. */
   @property({ type: Boolean, reflect: true }) armed = false;
 
-  /** The craft is carrying this command out. Set it after `execute` and take it off when the craft reports that it is done. Nothing can be pressed meanwhile. */
+  /** The command is being carried out. Set it after `execute` and take it off when the craft, or whatever it went to, reports that it is done. Nothing can be pressed meanwhile. */
   @property({ type: Boolean, reflect: true }) running = false;
 
   /** Can't be used now. Say why beside it. */
@@ -200,18 +200,26 @@ export class SpxButton extends SpxElement implements Armable {
   /** The kind it was armed as. */
   private as?: string;
 
-  /** Execute sends what was armed. Switched off, let go or turned into another kind, there is nothing left to send. */
+  /** Execute sends what was armed. Switched off, hidden, let go or turned into another kind, there is nothing left to send. */
   private get stands() {
-    return this.armed && this.sends && !this.disabled && !this.running && this.kind === this.as && this.isConnected;
+    return this.armed && this.sends && !this.disabled && !this.running && this.kind === this.as && this.isConnected && this.checkVisibility();
   }
+
+  /** A button that is hidden, or stands in something that is, loses its size. Nobody could see what they would send, so it is let go. */
+  private unseen?: ResizeObserver;
 
   override disconnectedCallback() {
     super.disconnectedCallback();
+    this.unseen?.disconnect();
     if (this.armed) disarm(this);
   }
 
   protected override updated() {
-    if (this.armed) this.as ??= this.kind;
+    if (this.armed) {
+      this.as ??= this.kind;
+      this.unseen ??= new ResizeObserver(() => this.armed && !this.checkVisibility() && disarm(this));
+      this.unseen.observe(this);
+    } else this.unseen?.disconnect();
     if (this.stands) arm(this);
     else {
       disarm(this);
@@ -257,7 +265,7 @@ export class SpxButton extends SpxElement implements Armable {
       >
         ${icon ? html`<spx-icon name=${icon}></spx-icon>` : nothing}${bare ? nothing : html`<slot></slot>`}${this.armed ? html`<svg class="waits" style="--hold:${ARMED_FOR}ms" aria-hidden="true"><rect pathLength="1" /></svg>` : nothing}</button>
       ${this.caption ? html`<span class="caption" aria-hidden="true">${this.caption}</span>` : nothing}
-      <span class="sr" role="status">${this.armed ? 'Armed. Press Execute to send, or Cancel.' : this.running ? 'The craft is carrying it out.' : ''}</span>`;
+      <span class="sr" role="status">${this.armed ? 'Armed. Press Execute to send, or Cancel.' : this.running ? 'Being carried out.' : ''}</span>`;
   }
 }
 
