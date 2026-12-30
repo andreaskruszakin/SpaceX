@@ -63,6 +63,9 @@ export class SpxDialog extends SpxElement {
         background: color-mix(in srgb, ${c('canvas')} 94%, transparent);
         opacity: 0;
         pointer-events: none;
+      }
+      /* A closed dialog on a page whose code is still coming would hold on to being seen, so only one that was open does. */
+      :host(:state(used)) {
         transition:
           opacity ${m('leave')} ${m('ease')},
           display ${m('leave')} allow-discrete;
@@ -71,7 +74,7 @@ export class SpxDialog extends SpxElement {
         display: grid;
         opacity: 1;
         pointer-events: auto;
-        transition-duration: ${m('enter')};
+        transition: opacity ${m('enter')} ${m('ease')};
       }
       /* Under the one that answers, wherever it stands in the page. */
       :host([inert]) {
@@ -141,6 +144,7 @@ export class SpxDialog extends SpxElement {
   /** The outcome in a few words, for example "Procedure complete". */
   @property() state = '';
 
+  private readonly states = this.attachInternals().states;
   private screen: ParentNode | null = null;
   private back: HTMLElement | null = null;
   private watch?: MutationObserver;
@@ -169,6 +173,7 @@ export class SpxDialog extends SpxElement {
   private enter() {
     const screen = this.parentNode;
     if (this.screen || !screen || !this.isConnected) return;
+    this.states.add('used');
     this.screen = screen;
     this.back = focused();
     waiting.push(this);

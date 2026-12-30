@@ -1,6 +1,6 @@
-name: Website
+name: Old address of the website
 
-# Builds the docs from main and puts them on GitHub Pages. SITE_BASE is the folder they live in there, and SITE_URL makes the sitemap.
+# Vercel builds the site from main. GitHub Pages had it before, and each page there now sends people to the same page on the new address.
 on:
   push:
     branches: [main]
@@ -24,12 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm site
-        env:
-          SITE_BASE: /${{ github.event.repository.name }}
-          SITE_URL: https://${{ github.repository_owner }}.github.io
+      - run: pnpm site && node site/moved.mjs
       - uses: actions/upload-pages-artifact@v3
-        with: { path: site/out }
+        with: { path: out/moved }
   publish:
     needs: build
     runs-on: ubuntu-latest

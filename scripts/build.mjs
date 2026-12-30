@@ -1,10 +1,11 @@
 // Builds dist/: modules and types, one bundled file, stylesheets, token files, metadata and the docs an agent reads.
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { FONTS, mainCss, tailwindCss, tokensCss, tokensJson } from './css.mjs';
+import { tight } from './tight.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = `${root}dist/`;
@@ -28,16 +29,6 @@ for (const family of ['lato', 'barlow']) cpSync(require.resolve(`@fontsource/${f
 cpSync(`${root}assets/earth.webp`, `${dist}earth.webp`);
 cpSync(`${root}assets/models`, `${dist}models`, { recursive: true });
 
-/** Lines inside a css`` template are only indented for us. */
-const tight = {
-  name: 'tight-css',
-  setup(pass) {
-    pass.onLoad({ filter: /dist\/.*\.js$/ }, ({ path }) => ({
-      contents: readFileSync(path, 'utf8').replace(/css`[^`]*`/g, (text) => text.replace(/\/\*[^*]*\*\//g, '').replace(/\s*\n\s*/g, ' ')),
-      loader: 'js',
-    }));
-  },
-};
 /** `models.js` is a file of its own, with what it shares with `spacex.js` in it, so a page that shows no vehicle never loads one. */
 const bundle = (entry, outfile) =>
   build({ entryPoints: [`${dist}${entry}`], outfile: `${dist}${outfile}`, bundle: true, minify: true, format: 'esm', target: 'es2022', legalComments: 'none', plugins: [tight], logLevel: 'warning' });

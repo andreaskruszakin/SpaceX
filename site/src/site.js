@@ -1,17 +1,116 @@
-import { cabin } from './cabin.js';
-import { clock, count, draft } from './moves.js';
-import { configurator } from './config.js';
+// What every page has: the menu on a phone, the search, the list of what is on the page, the stars, and the way from one page to the next.
 import { el, keep, more } from './dom.js';
-import { fly } from './flight.js';
-import { frame } from './frame.js';
-import { getLanguage, LANGUAGES, onLanguage, play, setLanguage } from './play.js';
-import { readings } from './readings.js';
-import { search } from './search.js';
-import { select } from './select.js';
 
-frame();
-clock(document.querySelector('[data-clock]'));
-search(document.querySelector('[data-search]'));
+const root = document.documentElement;
+const narrow = matchMedia('(max-width: 999.98px)');
+
+// On a phone the menu is a sheet over the page. It takes the focus with it, and gives it back.
+const menu = document.getElementById('menu');
+const shade = el('div', { class: 'shade', hidden: true, onclick: () => sheet(false) });
+const opener = document.querySelector('.c-bar [data-menu]');
+document.body.append(shade);
+const sheet = (open) => {
+  root.toggleAttribute('data-menu', open);
+  opener.setAttribute('aria-expanded', String(open));
+  shade.hidden = !open;
+  if (open) menu.scrollTop = 0;
+  for (const part of document.querySelectorAll('.c-main, .c-top, .c-bar')) part.inert = open;
+  (open ? menu.querySelector('.shut') : opener).focus({ preventScroll: true });
+};
+document.addEventListener('click', ({ target }) => target.closest?.('[data-menu]:not(html)') && sheet(!root.hasAttribute('data-menu')));
+document.addEventListener('keydown', (event) => event.key === 'Escape' && !event.defaultPrevented && root.hasAttribute('data-menu') && !document.querySelector('dialog[open]') && sheet(false));
+narrow.addEventListener('change', () => root.hasAttribute('data-menu') && sheet(false));
+// Coming back with the back button brings a page that was left with its sheet open.
+addEventListener('pageshow', ({ persisted }) => {
+  if (!persisted) return;
+  if (root.hasAttribute('data-menu')) sheet(false);
+  for (const face of document.querySelectorAll('.face')) face.style.removeProperty('view-transition-name');
+});
+// The menu keeps its place from page to page.
+addEventListener('pagehide', () => {
+  try {
+    sessionStorage.setItem('menu', `${menu.dataset.place} ${Math.round(menu.scrollTop)}`);
+  } catch {}
+});
+// The picture on a card grows into the element on the page it leads to. A browser that can't do it opens the page as it always has.
+addEventListener('pageswap', ({ viewTransition, activation }) => {
+  if (!viewTransition || !activation?.entry?.url) return;
+  const card = [...document.querySelectorAll('.faces a')].find(({ href }) => href === activation.entry.url);
+  card?.closest('li').querySelector('.face').style.setProperty('view-transition-name', 'stage');
+});
+
+// The search comes when somebody is about to use it.
+const find = document.querySelector('[data-search]');
+const search = () => import('./search.js');
+for (const event of ['pointerenter', 'focus']) find.addEventListener(event, () => search().then(({ warm }) => warm()), { once: true });
+find.addEventListener('click', () => search().then(({ open }) => open()));
+find.querySelector('kbd').textContent = /Mac|iP/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+addEventListener('keydown', (event) => {
+  const typing = /^(input|textarea|select)$/i.test(event.target.localName ?? '') || event.target.isContentEditable;
+  if ((event.key === 'k' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey)) {
+    event.preventDefault();
+    search().then(({ open }) => open());
+  }
+});
+
+/** The list of what is on the page follows the reader: one mark glides to the part that has reached the top third of the window. */
+const follow = (toc) => {
+  const list = toc.querySelector('ul');
+  const mark = list.querySelector('.mark');
+  const rows = [...list.querySelectorAll('a')].map((link) => [link, document.getElementById(decodeURIComponent(link.hash.slice(1)))]);
+  let now;
+  let waiting = false;
+  const place = () => {
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = now;
+    for (const [name, value] of Object.entries({ x: offsetLeft, y: offsetTop, w: offsetWidth, h: offsetHeight })) mark.style.setProperty(`--${name}`, value);
+    if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: offsetLeft - (list.clientWidth - offsetWidth) / 2, behavior: 'smooth' });
+  };
+  const say = () => {
+    waiting = false;
+    const line = Math.min(300, innerHeight / 3);
+    const tops = rows.map(([, head]) => head.getBoundingClientRect().top);
+    let at = Math.max(0, tops.findLastIndex((top) => top < line));
+    // The last parts of a page may be too short to ever reach the top. There the one that was asked for counts, or else the last.
+    if (scrollY + innerHeight >= root.scrollHeight - 2) {
+      const asked = rows.findIndex(([link], i) => link.hash === location.hash && tops[i] < innerHeight);
+      at = asked >= 0 && tops[asked] >= 0 ? asked : rows.length - 1;
+    }
+    if (rows[at][0] === now) return;
+    now?.removeAttribute('aria-current');
+    now = rows[at][0];
+    now.setAttribute('aria-current', 'location');
+    place();
+  };
+  const soon = () => {
+    if (!waiting) requestAnimationFrame(say);
+    waiting = true;
+  };
+  say();
+  requestAnimationFrame(() => mark.toggleAttribute('data-on', true));
+  addEventListener('scroll', soon, { passive: true });
+  new ResizeObserver(() => now && place()).observe(list);
+  more(list);
+};
+document.querySelectorAll('.toc').forEach(follow);
+
+// A row wider than its page says on which side there is more.
+document.querySelectorAll('.table, .pick').forEach(more);
+
+// A line under the strip on top, once something is under it.
+const lift = () => root.toggleAttribute('data-moved', scrollY > 8);
+addEventListener('scroll', lift, { passive: true });
+lift();
+
+/** Every display on the page, dark or white. The class of none of them changes: the page says it once, and assets.mjs has the rule. */
+const turns = document.querySelectorAll('[data-mode-to]');
+const turn = (mode) => {
+  keep('mode', mode);
+  if (mode) root.dataset.mode = mode;
+  else delete root.dataset.mode;
+  for (const button of turns) button.setAttribute('aria-pressed', String(button.dataset.modeTo === mode));
+};
+for (const button of turns) button.addEventListener('click', () => turn(button.dataset.modeTo));
+if (root.dataset.mode) turn(root.dataset.mode);
 
 document.addEventListener('click', async ({ target }) => {
   const button = target.closest?.('[data-copy]');
@@ -27,159 +126,20 @@ document.addEventListener('click', async ({ target }) => {
   button.timer = setTimeout(() => (button.textContent = words), 1400);
 });
 
-for (const square of document.querySelectorAll('.tokens.motion .draw')) square.addEventListener('click', () => square.toggleAttribute('data-moved'));
-
-document.querySelectorAll('[data-play]').forEach(play);
-
-// A row wider than its page starts with the current one in view, and says on which side there is more.
-for (const row of document.querySelectorAll('.tabs, .readings .pick, .flight .pick, .table')) {
-  const here = row.querySelector('[aria-current]');
-  if (here) row.scrollLeft = here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
-  more(row);
-}
-
-// What holds for the whole site: the language of the code, and how large a display is drawn.
-const settings = document.getElementById('settings');
-const SIZES = [['', 'Full'], ['desk', 'Three quarters'], ['half', 'Half']];
-const inCode = select({ label: 'Code language', options: LANGUAGES, value: getLanguage(), onpick: setLanguage });
-onLanguage(inCode.set);
-const size = select({
-  label: 'Size of the examples',
-  options: SIZES,
-  value: document.documentElement.dataset.size ?? '',
-  onpick: (next) => {
-    keep('size', next);
-    if (next) document.documentElement.dataset.size = next;
-    else delete document.documentElement.dataset.size;
-    document.querySelectorAll('.stage').forEach(fit);
-  },
-});
-const MODES = [['', 'Dark, as in the cabin'], ['white', 'White']];
-const turns = document.querySelectorAll('[data-mode-to]');
-/** Every display on the page, dark or white. The class of none of them changes: the page says it once, and site/build.mjs has the rule. */
-const setMode = (next) => {
-  keep('mode', next);
-  if (next) document.documentElement.dataset.mode = next;
-  else delete document.documentElement.dataset.mode;
-  mode.set(next);
-  for (const button of turns) button.setAttribute('aria-pressed', String(button.dataset.modeTo === next));
+// How many stars the repo has, asked of GitHub once an hour at most, when the page has nothing else to do. No answer counts as asked.
+const HOUR = 36e5;
+const stars = document.querySelector('[data-stars]');
+const count = async () => {
+  const number = stars.querySelector('b');
+  const [, asked = 0] = (keep('stars') ?? '').split(' ');
+  if (Date.now() - asked < HOUR) return;
+  keep('stars', `${number.textContent} ${Date.now()}`);
+  // Somebody who leaves the page in the middle of it stops it, and that is no error.
+  const repo = await fetch(`https://api.github.com/repos${stars.pathname}`).then((answer) => answer.ok && answer.json()).catch(() => undefined);
+  if (!repo) return;
+  const { stargazers_count: all } = repo;
+  const words = !all ? '' : all < 1000 ? String(all) : `${(all / 1000).toFixed(1).replace('.0', '')}k`;
+  keep('stars', `${words} ${Date.now()}`);
+  number.textContent = words;
 };
-const mode = select({ label: 'Displays', options: MODES, value: '', onpick: setMode });
-for (const button of turns) button.addEventListener('click', () => setMode(button.dataset.modeTo));
-setMode(document.documentElement.dataset.mode ?? '');
-settings.querySelector('[data-global]').append(...[['Code language', inCode], ['Displays', mode], ['Size of the examples', size]].map(([words, control]) => el('div', { class: 'set-row' }, el('span', { class: 'label' }, words), control)));
-document.querySelectorAll('[data-config]').forEach((root) => configurator(root, settings));
-
-/** The smallest a bar is drawn on its own. Under that nobody can read its words, so the rest of it scrolls into view. */
-const LEAST = 0.5;
-// A bar is made for a screen 1920 wide. In a preview it is drawn smaller, the way a display would draw it, until it fits.
-function fit(stage) {
-  stage.style.removeProperty('--spx-u');
-  stage.style.removeProperty('--spx-type-floor');
-  const { paddingLeft, paddingRight } = getComputedStyle(stage);
-  const room = stage.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-  const unit = parseFloat(getComputedStyle(stage).getPropertyValue('--spx-u')) || 1;
-  const wide = (child) => {
-    if (child.localName === 'spx-bar') return 1920 * unit;
-    // A dock is as wide as its row, and what hangs out on the left of a row in the middle is in no scrollWidth.
-    if (child.localName === 'spx-dock') return child.shadowRoot.querySelector('nav')?.offsetWidth ?? 0;
-    return Math.max(child.offsetWidth, child.scrollWidth);
-  };
-  const widest = Math.max(0, ...[...stage.children].map(wide));
-  if (widest <= room + 1) return;
-  const bar = [...stage.children].some(({ localName }) => localName === 'spx-bar');
-  stage.style.setProperty('--spx-u', `${Math.max(bar ? Math.min(LEAST, unit) : 0, (unit * room) / widest)}px`);
-  stage.style.setProperty('--spx-type-floor', '0px');
-}
-const shrink = (face) => {
-  const box = { width: face.clientWidth - 32, height: face.clientHeight - 32 };
-  let unit = 0.75;
-  // Words wrap at some sizes and not at others, so the second round measures what the first one made.
-  for (let round = 0; round < 3; round++) {
-    face.style.setProperty('--spx-u', `${unit}px`);
-    const child = face.firstElementChild;
-    const size = { width: Math.max(child.offsetWidth, child.scrollWidth), height: child.offsetHeight };
-    const by = Math.min(1, box.width / size.width, box.height / size.height);
-    if (by > 0.99) break;
-    unit *= by;
-  }
-};
-// Fitting changes a stage's height, so it waits for the next frame: Safari reports a loop when an observed box resizes itself.
-const sizes = new ResizeObserver((entries) =>
-  requestAnimationFrame(() => entries.forEach(({ target }) => target.lastWidth !== target.clientWidth && ((target.lastWidth = target.clientWidth), fit(target)))),
-);
-customElements.whenDefined('spx-timeline').then(async () => {
-  // An element draws a moment after it is defined, and has no width before that.
-  await Promise.all([...document.querySelectorAll('.doc .stage *')].map((node) => node.updateComplete));
-  document.querySelectorAll('.doc .stage').forEach((stage) => {
-    stage.lastWidth = stage.clientWidth;
-    fit(stage);
-    sizes.observe(stage);
-  });
-  // Every example has its height now, so the room that was held for it can go.
-  requestAnimationFrame(() => (document.documentElement.dataset.drawn = ''));
-  // A card on the index holds the real component, small enough to fit both ways.
-  const faces = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach(({ target }) => shrink(target))));
-  document.querySelectorAll('.face.small').forEach((face) => faces.observe(face));
-});
-document.querySelectorAll('[data-readings]').forEach(readings);
-document.querySelectorAll('[data-cabin]').forEach(cabin);
-document.querySelectorAll('[data-count]').forEach(count);
-document.querySelectorAll('[data-draft]').forEach(draft);
-document.querySelectorAll('.show > spx-display, .show .screens > spx-display').forEach(fly);
-
-// The trial on the home page: a trim, the gauge that follows it, and the alert it raises.
-const trial = document.querySelector('[data-trial]');
-trial?.addEventListener('update', ({ target, detail }) => {
-  if (target.localName !== 'spx-stepper') return;
-  const gauge = trial.querySelector('spx-gauge');
-  gauge.value = detail.value;
-  const level = detail.value < 12 ? 'warning' : detail.value < 13.9 ? 'caution' : '';
-  const place = trial.querySelector('.alerts');
-  if (place.dataset.level === level) return;
-  place.dataset.level = level;
-  if (!level) return place.replaceChildren();
-  const alert = document.createElement('spx-alert');
-  alert.status = level;
-  alert.textContent = level === 'warning' ? 'Cabin pressure too low' : 'Cabin pressure low';
-  place.replaceChildren(alert);
-});
-
-// What the two presses did, in words, beside the pair on the home page.
-const pair = document.querySelector('[data-pair]');
-if (pair) {
-  const say = (words) => (pair.querySelector('.log').textContent = words);
-  pair.addEventListener('arm', () => say('Armed. Nothing has been sent.'));
-  pair.addEventListener('execute', () => say('Sent.'));
-  pair.addEventListener('disarm', () => say('Let go. Nothing was sent.'));
-}
-
-// Four seconds of the reading test. Where a person asks for less motion the words stay put and show how far they would go.
-document.querySelectorAll('[data-shake]').forEach((button) => {
-  const words = button.closest('figure').querySelector('.shaken');
-  const set = (on) => {
-    button.setAttribute('aria-pressed', on);
-    words.classList.toggle('on', on);
-  };
-  button.addEventListener('click', () => set(!words.classList.contains('on')));
-  words.addEventListener('animationend', () => set(false));
-});
-
-// The Earth on the home page turns to its place once, and then the craft goes round it at the speed the station does.
-const earth = document.querySelector('[data-earth] spx-globe');
-if (earth) {
-  const DEGREES_A_SECOND = 360 / 5560;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const start = { longitude: earth.longitude, along: earth.along };
-  if (!calm.matches) {
-    const began = performance.now();
-    const turn = (now) => {
-      const left = (1 - Math.min(1, (now - began) / 1800)) ** 4;
-      earth.longitude = start.longitude - 50 * left;
-      earth.along = start.along - 70 * left;
-      if (left && !earth.matches(':active')) requestAnimationFrame(turn);
-    };
-    requestAnimationFrame(turn);
-    setInterval(() => !document.hidden && earth.getBoundingClientRect().bottom > 0 && (earth.along += DEGREES_A_SECOND), 1000);
-  }
-}
+addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(count));

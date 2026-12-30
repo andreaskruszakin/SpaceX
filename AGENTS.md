@@ -14,7 +14,9 @@ second one under it.
 - build: `pnpm build`; checks: `pnpm typecheck`, `pnpm test`. The unit tests read `dist/`, so build first
 - site: `pnpm site` builds the package and the site, `pnpm dev` serves both on http://127.0.0.1:4177 without a reload. Run `pnpm site` again
   after a change, or `node site/build.mjs` when only the site changed. `/examples/orbit` is one screen alone. The build stops at a link that
-  leads nowhere. `.github/workflows/site.yml` puts main on https://andreaskruszakin.github.io/SpaceX/
+  leads nowhere. Vercel builds `main` and puts it on https://spacex-unofficial-design-system.vercel.app/, and every branch on an address
+  of its own. `vercel.json` has the headers and the redirects, which `pnpm dev` reads too. `site/moved.mjs` writes what is left on GitHub
+  Pages: each old address, sending people on
 - browser tests: `pnpm e2e` (Bonker, in `chromium`, `firefox`, `webkit` and `touch`). They start a server of their own on port 4179 and read `dist/`
   and `site/out/`, so run `pnpm site` first
 - closeness: `pnpm fidelity` prints how far each word, glyph and edge is from the photograph, and fails when one has moved more than 2 px
@@ -45,15 +47,17 @@ second one under it.
   `html wrong` are the pair near the end of a page; wrong ones are drawn and never tested
 - `examples/*.html` are whole screens. `bar.html` is the bar they share, filled in by `scripts/examples.mjs`. Every rule in a screen's
   styles starts with its name, such as `.orbit`, because our docs put several screens on one page
-- The site is plain HTML from `site/build.mjs`, on the layout of Porsche Design System's. `site/src/map.mjs` is its menu, `shell.mjs` the frame
-  around every page, `home.mjs` the front page, and `site.js` starts the scripts. A component's page is five pages there, and `config.js`
-  draws the settings from `meta.json`. `docs/patterns/*.md` are its patterns. A class of the site's own must not be one a screen uses, and a
-  test compares the two
+- The site is plain HTML from `site/build.mjs`. `site/src/map.mjs` is its menu and `shell.mjs` the frame around every page. `home.mjs` is the
+  front page. `docs/patterns/*.md` are its patterns. A class of the site's own must not be one a screen uses, and a test compares the two
+- `site.js` runs on every page, `docs.js` where there are live examples and `home.js` on the front page. `assets.mjs` puts the styles in the page and bundles, so a page
+  loads the elements that are on it and no others. A page waits for `html[data-drawn]`, and so does a test, with `open()` from the helpers
+- A component's page opens with the element, a control for each attribute (`config.js`, from `meta.json`) and its code. `demos.js` lists the
+  states it plays once by itself, there and on its card. The controls and the code follow along. Give a new component a line there
 - The site is this system with `spx-system`, so it is white or dark as the reader's system is, and the screens on it are `spx-dark` until a
-  reader changes the Displays setting. Look at a change to the site in both.
-  `site/src/site.css` takes every color and size from the tokens. `moves.js` holds the clock, the numbers that count and the drawing on the
-  home page. `node site/draft.mjs` writes that drawing again from the live orbit screen, so run it when that screen changes
-- `site/src/flight.js` moves the screens on the site. The package itself has no simulation in it
+  reader presses White. Look at a change to the site in both. `site/src/site.css` takes every color and size from the tokens
+- `moves.js` holds the numbers that count and the drawing on the home page. `node site/draft.mjs` writes that drawing again from the live orbit
+  screen, so run it when that screen changes
+- `site/src/flight.js` moves the screens on the site, while one is in the window. The package itself has no simulation in it
 - `src/cli/` reads `dist/meta.json` only, so a new element needs no change there
 
 ## Rules that are easy to break

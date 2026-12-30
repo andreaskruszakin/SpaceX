@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /** Read by `bonker test`, which is what `pnpm e2e` runs, and by Playwright as it is. Build first: the pages load dist/ and site/out. */
-const PORT = 4179;
+const PORT = Number(process.env.PORT ?? 4179);
 
 export default defineConfig({
   testDir: 'tests/e2e',

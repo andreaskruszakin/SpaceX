@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { page, readExample } from './examples.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+/** The addresses that moved, as the host has them. It writes a part as `:name`, or as `:name(this|that)`. */
+const MOVED = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).redirects.map(({ source, destination }) => [new RegExp(`^${source.replace(/:(\w+)(\([^)]+\))?/g, (_, name, some) => `(?<${name}>${some ?? '[^/]+'})`)}?$`), destination]);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/markdown', '.txt': 'text/plain', '.mp4': 'video/mp4', '.gif': 'image/gif', '.ico': 'image/x-icon' };
 
 export const serve = (port = 0) =>
@@ -16,6 +18,11 @@ export const serve = (port = 0) =>
         path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
       } catch {
         response.writeHead(400, { 'content-type': 'text/plain' }).end('Not an address');
+        return;
+      }
+      const [moved, to] = MOVED.map(([from, where]) => [path.match(from), where]).find(([match]) => match) ?? [];
+      if (moved) {
+        response.writeHead(308, { location: to.replace(/:(\w+)/g, (_, name) => moved.groups[name]) }).end();
         return;
       }
       const example = path.match(/^\/examples\/([\w-]+)\/?$/)?.[1];

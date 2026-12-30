@@ -63,11 +63,13 @@ await page.evaluate((all) => {
 }, points);
 await save('measured', await page.screenshot());
 
-// The site on an element's page, with its settings open. Twice the pixels, because its words are small beside a 1920 px screen.
+// The site on an element's page, while the element plays its states. Twice the pixels, because its words are small beside a 1920 px screen.
 const site = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+// The count of stars is a number of one day, so the picture has none.
+await site.route('https://api.github.com/**', (route) => route.abort());
 await site.goto(`http://127.0.0.1:${server.port}/components/gauge/`);
-await site.waitForFunction(() => document.fonts.status === 'loaded' && document.documentElement.dataset.drawn !== undefined);
-await site.waitForTimeout(400);
+await site.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('.config spx-gauge').getAttribute('value') === '2.4');
+await site.waitForTimeout(600);
 await save('site', await site.screenshot());
 
 // What a link to the site or the repo looks like when somebody shares it: the top of the home page without what is there to press. A PNG,
@@ -75,7 +77,7 @@ await save('site', await site.screenshot());
 const card = await browser.newPage({ viewport: { width: 1280, height: 640 } });
 await card.goto(`http://127.0.0.1:${server.port}/`);
 await card.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('.earth spx-globe').hasAttribute('ready'));
-await card.evaluate(() => document.querySelectorAll('.c-tools, .acts, [data-toggle="start"]').forEach((node) => node.remove()));
+await card.evaluate(() => document.querySelectorAll('.find, .stars, .acts, .c-bar').forEach((node) => node.remove()));
 await card.waitForTimeout(800);
 writeFileSync(new URL('../../assets/social.png', out), await card.screenshot());
 console.log('assets/social.png');

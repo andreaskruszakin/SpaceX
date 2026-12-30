@@ -31,7 +31,7 @@ Without a bundler, load `dist/models.js` in a second script tag. The craft carry
 Drag it, or use the arrow keys. It runs on a little after you let go, and Home puts it back.
 
 ```html
-<div style="height: calc(720 * var(--spx-u)); width: 100%; max-width: calc(900 * var(--spx-u))">
+<div style="height: calc(440 * var(--spx-u)); width: 100%; max-width: calc(620 * var(--spx-u))">
   <spx-model name="dragon" yaw="-24" pitch="12" turnable></spx-model>
 </div>
 ```

@@ -5,7 +5,7 @@ description: Build flight display screens with spacex-unofficial-design-system, 
 
 # SpaceX Unofficial Design System (spacex-unofficial-design-system)
 
-44 web components and the rules for using them. Look things up with the command and never write a tag from memory: attributes take a
+45 web components and the rules for using them. Look things up with the command and never write a tag from memory: attributes take a
 closed set of values, and a wrong one fails without a message.
 
 ## Steps

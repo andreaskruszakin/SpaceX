@@ -19,6 +19,9 @@ const DRAFT = readFileSync(new URL('draft.svg', import.meta.url), 'utf8').trim()
 /** The package is a file on a release until it is on npm. */
 export const installLine = (version) => `npm install ${REPO}/releases/download/v${version}/spacex-unofficial-design-system-${version}.tgz`;
 
+// A slow line can take seconds to bring the console. A press on one of its buttons counts from the start, and the console opens there.
+const PICK = `document.currentScript.parentElement.addEventListener('click',({target,currentTarget:root})=>{const on=target.closest('button[data-look]');if(!on||'ready'in root.dataset)return;root.dataset.look=on.dataset.look;for(const each of on.parentElement.children)each.ariaPressed=each===on})`;
+
 export const home = ({ base, meta, results, screens, questions }) => {
   const install = installLine(meta.version);
   const plain = (name) => screens.find((item) => item.name === name).html.replace(/<style>[\s\S]*?<\/style>/g, '').trim();
@@ -58,7 +61,7 @@ export const home = ({ base, meta, results, screens, questions }) => {
 </section>
 
 <section class="flown wide" aria-labelledby="flown">
-  <picture><source media="(max-width: 700px)" srcset="${base}/photos/iss064e004635-phone.webp" width="900" height="1227"><img src="${base}/photos/iss064e004635.webp" width="1920" height="1078" loading="lazy" alt="Crew Dragon Resilience over white clouds with its nose open, a few minutes from the space station"></picture>
+  <picture><source media="(max-width: 700px)" srcset="${base}/photos/crew-dragon-resilience-phone.webp" width="900" height="1227"><img src="${base}/photos/crew-dragon-resilience.webp" width="1920" height="1078" loading="lazy" alt="Crew Dragon Resilience over white clouds with its nose open, a few minutes from the space station"></picture>
   <div>
     <h2 id="flown">Every value names its photograph</h2>
     <p>Each color, size and line says which picture it was read from. A guess says that it is one.</p>
@@ -73,7 +76,8 @@ export const home = ({ base, meta, results, screens, questions }) => {
     <div><h2 id="console">The whole console</h2><p>Three displays over one row of keys. A command on a screen waits for a key under it.</p></div>
     <div class="picks"><div class="pick" role="group" aria-label="Where to look"><button type="button" data-look="console" aria-pressed="true">Console</button><button type="button" data-look="left" aria-pressed="false">Left</button><button type="button" data-look="center" aria-pressed="false">Center</button><button type="button" data-look="right" aria-pressed="false">Right</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
   </div>
-  <div class="window spx-dark">${plain('console')}</div>
+  <script>${PICK}</script>
+  <div class="window spx-dark"><template data-screen="console">${plain('console')}</template></div>
   ${['orbit', 'forward-view', 'vehicle', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
 </section>
 

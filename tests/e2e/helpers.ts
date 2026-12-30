@@ -19,16 +19,19 @@ export const meta = JSON.parse(readFileSync(new URL('dist/meta.json', root), 'ut
 export const sheets: (typeof meta)['pages'] = [...meta.pages, ...readPatterns()];
 
 /**
- * Two things a browser logs as errors although nothing is wrong. WebKit refuses to fetch the next page ahead of time over plain HTTP,
+ * Three things a browser logs as errors although nothing is wrong. WebKit refuses to fetch the next page ahead of time over plain HTTP,
  * which only a test server uses. Firefox reports a font whose page was left while it loaded, with the code for a request that was
- * stopped, 0x804B0002. A font that is missing or broken has another code and still fails.
+ * stopped, 0x804B0002. A font that is missing or broken has another code and still fails. Firefox also reports that it didn't fade from
+ * one page to the next because nobody can see the window, which is so for every window of a test.
  */
-const HARMLESS = /^Prefetch request denied|downloadable font: download failed .*status=2152398850 /;
+const HARMLESS = /^Prefetch request denied|downloadable font: download failed .*status=2152398850 |Skipped ViewTransition due to document being hidden/;
 
-/** Fails a test when the page it opened logs an error or throws. */
+/** Fails a test when the page it opened logs an error or throws. The site asks GitHub for the stars, and no test does: the answer is always this one. */
+export const STARS = 12345;
 export const test = base.extend<{ quiet: void }>({
   quiet: [
     async ({ page }, use) => {
+      await page.route('https://api.github.com/**', (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { stargazers_count: STARS } }));
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(String(error)));
       page.on('console', (message) => message.type() === 'error' && !HARMLESS.test(message.text()) && errors.push(`${message.text()} ${message.location().url}`));
@@ -39,6 +42,13 @@ export const test = base.extend<{ quiet: void }>({
   ],
 });
 export { expect };
+
+/** Opens a page of the site and waits until everything on it has drawn itself, letters included. */
+export const open = async (page: Page, path: string) => {
+  await page.goto(path);
+  await page.waitForFunction(() => 'drawn' in document.documentElement.dataset);
+  await page.evaluate(() => document.fonts.ready);
+};
 
 /** Puts markup on an empty page that has the package loaded, and waits until every element has drawn itself. */
 export const mount = async (page: Page, html: string) => {

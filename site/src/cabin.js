@@ -7,6 +7,8 @@ const WHERE = ['left', 'center', 'right'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 export const cabin = (root) => {
+  const glass = root.querySelector('.window');
+  glass.append(root.querySelector('template[data-screen="console"]').content.cloneNode(true));
   const dash = root.querySelector('.dash');
   const buttons = [...root.querySelectorAll('[data-look]')];
   const displays = () => [...dash.querySelectorAll('.screens > spx-display')];
@@ -21,12 +23,11 @@ export const cabin = (root) => {
     if (!next) return;
     land(display);
     display.replaceWith(next);
-    fly(next);
+    fly(next, false);
     // The bar is the same thing on every screen, so focus stays on the tab that was pressed.
     next.querySelector(`spx-bar spx-tab[value="${next.querySelector('spx-bar').getAttribute('value')}"]`)?.focus?.();
   };
 
-  const glass = root.querySelector('.window');
   let shot = { scale: 1, x: 0, y: 0 };
 
   /** Where the camera has to stand for `look`, measured with the console at its own size. */
@@ -138,10 +139,10 @@ export const cabin = (root) => {
   });
   lamps.observe(dash.querySelector('.screens'), { attributes: true, attributeFilter: ['asleep'], subtree: true, childList: true });
 
-  displays().forEach(fly);
+  displays().forEach((display) => fly(display));
   new ResizeObserver(() => aim(false)).observe(glass);
-  // A phone starts close to one of them, because three side by side are a stripe there.
-  if (root.clientWidth < 720) look = 'left';
+  // It opens where somebody already asked for. Otherwise a phone starts close to one display, because three side by side are a stripe there.
+  look = root.dataset.look ?? (root.clientWidth < 720 ? 'left' : 'console');
   aim(false);
   root.toggleAttribute('data-ready', true);
 };

@@ -43,8 +43,15 @@ export const section = (source, name, keep = false) => {
 
 const stage = (html, extra = '') => `<div class="stage spx spx-dark${extra}" data-stage>${html}</div>`;
 const LANGUAGES = [['html', 'HTML'], ['react', 'React'], ['vue', 'Vue']];
+const pick = (label, options) => `<div class="pick" role="group" aria-label="${label}">${options.map(([attribute, words], i) => `<button type="button" ${attribute} aria-pressed="${i === 0}">${words}</button>`).join('')}</div>`;
+const languages = pick('Code for', LANGUAGES.map(([key, words]) => [`data-code="${key}"`, words]));
 /** A live example over its code. The browser writes the React and the Vue of it from the HTML. */
-export const playground = (html, wide = false, settings = false) => `<div class="play framed" data-play>${stage(html, wide ? ' wide' : '')}<div class="play-bar"><div class="pick" role="group" aria-label="Code for">${LANGUAGES.map(([key, words], i) => `<button type="button" data-code="${key}" aria-pressed="${i === 0}">${words}</button>`).join('')}</div>${settings ? '<button class="button open-settings" type="button" data-toggle="end">Settings</button>' : ''}</div>${code(html, 'html')}</div><!-- /play -->`;
+const playground = (html, wide = false) => `<div class="play" data-play>${stage(html, wide ? ' wide' : '')}<div class="play-bar">${languages}</div>${code(html, 'html')}</div><!-- /play -->`;
+/** The element a page is about, with a control for each of its attributes beside it. The browser fills the panel. */
+export const configurable = (html, parts, wide) => {
+  const rows = parts.find(({ tag }) => html.includes(`<${tag}`)).attributes.length;
+  return `<div class="play config${wide ? ' wide' : ''}" data-play data-config='${escape(JSON.stringify(parts)).replaceAll("'", '&#39;')}' style="--rows:${rows}">${stage(html, wide ? ' wide' : '')}<div class="play-bar">${languages}${pick('Colors of the display', [['data-mode-to=""', 'Dark'], ['data-mode-to="white"', 'White']])}</div>${code(html, 'html')}<div class="panel" role="group" aria-label="Attributes"></div></div><!-- /play -->`;
+};
 const SCREENS = /<spx-(display|bar|strip|timeline|dock|seats|forward-view|globe|tray)\b/;
 
 /** `right` and `wrong` sit side by side, each with the sentence that follows it. */
@@ -78,8 +85,9 @@ const table = (token, wide) => {
   return `<div class="table ${kind}">${roles(kind === 'story' ? headed(html, token) : html, kind)}</div>`;
 };
 
-/** Returns the HTML of a page and its second level headings. `live` renders html fences as previews, and `wide` names a kind of table. */
-export const render = (source, { live = false, link = (href) => href, wide = '' } = {}) => {
+/** Returns the HTML of a page and its second level headings. `live` renders html fences as previews, `wide` names a kind of table, and `used`
+ *  holds the ids a page has already, when several pieces make one page. */
+export const render = (source, { live = false, link = (href) => href, wide = '', used = new Set() } = {}) => {
   const tokens = marked.lexer(source);
   const heads = [];
   let html = '';
@@ -90,7 +98,9 @@ export const render = (source, { live = false, link = (href) => href, wide = '' 
     const token = tokens[i];
     if (token.type === 'heading') {
       const words = marked.parseInline(token.text);
-      const id = slug(token.text);
+      let id = slug(token.text);
+      for (let i = 2; used.has(id); i++) id = `${slug(token.text)}-${i}`;
+      used.add(id);
       if (token.depth === 2) heads.push({ id, words });
       html += `<h${token.depth} id="${id}">${words}</h${token.depth}>`;
     } else if (token.type === 'code' && live && /^html (right|wrong)$/.test(token.lang)) {
