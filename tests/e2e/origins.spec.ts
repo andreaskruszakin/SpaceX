@@ -47,6 +47,30 @@ for (const name of measured) {
   });
 }
 
+test('a ring lies on the tile it is about', async ({ page }) => {
+  // Every one of them once lay 7 px to the left: the runner took the middle of the hidden stripes for that of the tile.
+  await open(page, '/templates/mechanisms/');
+  await show(page, 'Measured');
+  const far = await page.locator('.show > .plot').evaluate((plot) => {
+    const middle = (node: Element) => {
+      const { left, right, top, bottom } = node.getBoundingClientRect();
+      return [(left + right) / 2, (top + bottom) / 2] as const;
+    };
+    const unit = plot.getBoundingClientRect().width / 1920;
+    const holders = [...plot.querySelectorAll('spx-state-tile, spx-docking-hooks')];
+    const tiles = holders.flatMap((holder) => [...holder.shadowRoot!.querySelectorAll('.tile rect')].map(middle));
+    return [...plot.querySelectorAll<HTMLElement>('.spots button')]
+      .filter((ring) => / tile(, \d+)?, off by/.test(ring.ariaLabel!))
+      .map((ring) => {
+        const [x, y] = middle(ring);
+        const off = Number(/off by ([\d.]+)/.exec(ring.ariaLabel!)![1]);
+        return [ring.ariaLabel, Math.min(...tiles.map(([left, top]) => Math.hypot(left - x, top - y))) / unit - off] as const;
+      });
+  });
+  expect(far.length).toBeGreaterThan(20);
+  expect(far.filter(([, by]) => by > 1)).toEqual([]);
+});
+
 test('a ring says how far off its part is, to a mouse and to the arrow keys', async ({ page }) => {
   await open(page, '/templates/propulsion/');
   await show(page, 'Measured');

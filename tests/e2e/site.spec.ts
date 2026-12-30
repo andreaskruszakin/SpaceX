@@ -414,3 +414,37 @@ test('the words need nothing but the page, and stay where they are when the rest
     await page.unroute('**/assets/**');
   }
 });
+
+test('a paragraph on a phone keeps its lines when Lato arrives late', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium says how far a page moved');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const seen = Object.assign(globalThis, { moved: 0 });
+    new PerformanceObserver((list) => list.getEntries().forEach((entry) => (seen.moved += (entry as unknown as { value: number }).value))).observe({ type: 'layout-shift', buffered: true });
+  });
+  // The pages with the longest paragraphs. The stand-in was too narrow for them, and one of them moved by 0.2.
+  const lato = () => page.evaluate(() => [...document.fonts].filter(({ family, status }) => /^"?Lato"?$/.test(family) && status === 'loaded').length);
+  /** What moved is told a frame after it was drawn. */
+  const told = () => page.evaluate(() => new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(next, 100)))));
+  for (const path of ['/evidence/photographs/', '/evidence/geometry/', '/evidence/guesses/', '/patterns/space/']) {
+    const arrive: Record<string, () => void> = {};
+    // On a slow line the regular comes before the bold, and each of them moves the words on its own.
+    const [regular, bold] = ['400', '700'].map((weight) => new Promise<void>((done) => (arrive[weight] = done)));
+    await page.goto('about:blank');
+    await page.route('**/*.woff2', async (route) => {
+      await (route.request().url().includes('700') ? bold : regular);
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect.poll(() => page.evaluate(() => performance.getEntriesByName('first-contentful-paint').length)).toBe(1);
+    expect(await lato(), `${path} has Lato too early to show anything`).toBe(0);
+    for (const weight of ['400', '700']) {
+      const before = await lato();
+      arrive[weight]!();
+      await expect.poll(lato).toBeGreaterThan(before);
+      await told();
+    }
+    expect(await page.evaluate(() => (globalThis as unknown as { moved: number }).moved), `${path} moved`).toBeLessThan(0.1);
+    await page.unroute('**/*.woff2');
+  }
+});

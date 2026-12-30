@@ -32,7 +32,8 @@ const partsOf = () => {
       if (child.nodeType !== 1 || ['STYLE', 'SCRIPT', 'TITLE'].includes(child.nodeName)) continue;
       const style = getComputedStyle(child);
       if (style.visibility === 'hidden' || style.opacity === '0' || style.clipPath === 'inset(50%)') continue;
-      const { left, right, top, bottom, width, height } = child.getBoundingClientRect();
+      // A tile holds the stripes of a tile that moves too, cut to its shape and wider than it. Its middle is that of the square.
+      const { left, right, top, bottom, width, height } = (child.matches('.tile') ? child.querySelector('rect') : child).getBoundingClientRect();
       const own = child.getAttribute('heading') ?? child.getAttribute('label') ?? (child.localName === 'spx-button' ? child.textContent.trim() || child.getAttribute('icon') : null) ?? owner;
       if (child.localName === 'spx-icon') {
         if (width > 1) add(`${child.name} glyph`, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
