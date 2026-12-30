@@ -38,8 +38,16 @@ The system, then what it is doing. The newest is on top. An alert flashes until 
 </div>
 ```
 
+## From the words to the part
+
+A press on an alert says that someone has seen it, and that press can show them where. Listen for `click`, which comes from an alert that was seen before as well.
+
+```js
+alert.addEventListener('click', () => (schematic.value = 'supply'));
+```
+
 ## Get it right
 
-- Red means act now and yellow means look soon. If neither is true, the value is white.
+- Red means act now and yellow means look soon. If neither is true, the value is white. Orange isn't for an alert: it marks one part that isn't where it should be, on a tile or in a drawing.
 - Take the alert away when the cause is gone, and keep it in a log of your own.
 - Open a `spx-dialog` only when the crew has to answer before going on. It covers its own display and leaves the others working.

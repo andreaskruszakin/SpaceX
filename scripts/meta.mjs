@@ -178,7 +178,7 @@ const writeScreens = (dist) => {
   mkdirSync(`${dist}examples`, { recursive: true });
   return Object.fromEntries(
     examples().map((example) => {
-      writeFileSync(`${dist}examples/${example.name}.html`, page(example, { css: '../spacex.css', js: '../spacex.js', models: '../models.js' }));
+      writeFileSync(`${dist}examples/${example.name}.html`, page(example, { css: '../spacex.css', js: '../spacex.js', models: '../models.js', start: true }));
       return [example.name, example.title];
     }),
   );

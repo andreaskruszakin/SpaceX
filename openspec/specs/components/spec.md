@@ -41,7 +41,7 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 
 #### Scenario: The command is switched off while it waits
 
-- **WHEN** a command is armed and the app sets `disabled`, sets `armed` to false or changes its `kind`
+- **WHEN** a command is armed and the app sets `disabled`, sets `armed` to false, changes its `kind`, or hides the button or something it stands in
 - **THEN** it sends `disarm`, and Execute does nothing
 
 #### Scenario: It shows how long it waits
@@ -52,7 +52,7 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 #### Scenario: The craft is still carrying it out
 
 - **WHEN** a command has `running`
-- **THEN** it stays raised with a ring in place of its four dots, a press, `armed` and Execute do nothing, and a screen reader hears that the craft is on it
+- **THEN** it stays raised with a ring in place of its four dots, a press, `armed` and Execute do nothing, and a screen reader hears "Being carried out"
 
 ### Requirement: A craft can be flown by hand
 
@@ -145,7 +145,7 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 
 ### Requirement: A drawing of pipes is read without its colors
 
-`spx-fitting` SHALL draw open, closed, moving and wrong with a shape each: a bar along the pipe, a bar across it, stripes and a cross. `spx-pipe` SHALL draw what flows, what is full and what is empty differently, by the number of each run. `spx-tank` SHALL light its wall as high as it is full. A part MUST say in words what it is and how it stands.
+`spx-fitting` SHALL draw open, closed, moving and wrong with a shape each: a bar along the pipe, a bar across it, stripes and a cross. The triangle of a pump that runs is filled, and the one of a pump that stopped is an outline. `spx-pipe` SHALL draw what flows, what is full, what is empty and what nobody can vouch for differently, by the number of each run. `spx-tank` SHALL light its wall as high as it is full. A part MUST say in words what it is and how it stands.
 
 #### Scenario: Someone who can't tell green from blue
 
@@ -156,6 +156,16 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 
 - **WHEN** it comes to a tank with `level` 93.6 and to a check valve that is `wrong`
 - **THEN** it says "94% full" and "stuck", each after the part's label
+
+#### Scenario: A sensor goes quiet
+
+- **WHEN** a run is named in `unknown` and in `flow`
+- **THEN** its walls are dotted and nothing flows in it
+
+#### Scenario: The current part has no plate
+
+- **WHEN** a joint or an outlet is picked
+- **THEN** a ring stands round it
 
 #### Scenario: A point that isn't one
 
@@ -542,12 +552,22 @@ The class `spx-white` SHALL give every color of the displays a value for a white
 
 ### Requirement: The checker finds names that don't exist
 
-`npx spacex-unofficial-design-system check` SHALL name the file, line and column of every tag, attribute, value, slot and `--spx-` variable that the package doesn't have, and of a hex color written on one of its tags, and exit with 1. It MUST exit with 0 on every example the package ships.
+`npx spacex-unofficial-design-system check` SHALL name the file, line and column of every tag, attribute, value, slot and `--spx-` variable that the package doesn't have, and exit with 1. It SHALL do the same for a unit inside a value, a hex color or a fixed length in the CSS of a page with the class `spx`, two parts of one element with the same `value`, and a page with a command and no key that sends it. It MUST exit with 0 on every example and every page the package ships.
 
 #### Scenario: An agent invents a kind
 
 - **WHEN** a file holds `<spx-button kind="danger">`
 - **THEN** the checker prints its place and the four kinds that exist
+
+#### Scenario: A page can arm a command and never send it
+
+- **WHEN** a whole page has a `spx-button kind="command"` and no `spx-key action="execute"`
+- **THEN** the checker says that nothing on the page can send it, and which tag to add
+
+#### Scenario: A page borrows one gauge
+
+- **WHEN** a page without the class `spx` has colors and lengths of its own
+- **THEN** nothing is reported about them
 
 #### Scenario: A comment talks about a tag
 
@@ -556,7 +576,12 @@ The class `spx-white` SHALL give every color of the displays a value for a white
 
 ### Requirement: An agent can read everything a person can
 
-The `spacex-unofficial-design-system` command and its MCP server SHALL give the design rules, each element with its examples, each pattern, and each finished screen as text, from the same source as the site.
+The `spacex-unofficial-design-system` command and its MCP server SHALL give the design rules, each element with its examples, each pattern, and each finished screen as text, from the same source as the site. A printed screen MUST be a whole page that works when it is saved and opened.
+
+#### Scenario: A screen that has a command and no keys of its own
+
+- **WHEN** an agent prints the propulsion screen, which leaves Execute to the keys of the cabin
+- **THEN** the page brings a row of keys under the display, and a command on it can be sent
 
 #### Scenario: A project is set up
 

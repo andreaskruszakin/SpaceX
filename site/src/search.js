@@ -3,14 +3,19 @@ import { CLOSE, el, icon, more } from './dom.js';
 
 const MOST = 30;
 const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-let pages;
-const load = async (base) => {
-  if (pages) return pages;
+const read = async (base) => {
   const answer = await fetch(`${base}/search.json`);
   if (!answer.ok) throw new Error(String(answer.status));
   const list = await answer.json();
-  return (pages = list.map((page) => ({ ...page, title: plain(page.t), all: plain(page.x), heads: page.h.map(([id, words]) => [id, words, plain(words)]) })));
+  return list.map((page) => ({ ...page, title: plain(page.t), all: plain(page.x), heads: page.h.map(([id, words]) => [id, words, plain(words)]) }));
 };
+let pages;
+/** The pointer on Search, opening it and the first letter all ask for the list. They share one answer, and one that failed is asked for again. */
+const load = (base) =>
+  (pages ??= read(base).catch((error) => {
+    pages = undefined;
+    throw error;
+  }));
 
 /** Every word has to be somewhere on the page. A title counts for more than a heading, and a heading for more than the text. */
 const look = (list, asked) => {

@@ -31,18 +31,29 @@ export const examples = () =>
     .filter((name) => !PARTS.includes(name))
     .map(readExample);
 
-/** One screen alone on a page, at the size a photograph is compared with. `models` is where the vehicles are, for a screen that has one. */
-export const page = ({ title, html, wide, whole }, { css, js, models } = { css: '/dist/spacex.css', js: '/dist/spacex.js', models: '/dist/models.js' }) => `<!doctype html>
+/** A command on a screen needs the two keys that answer it. */
+export const ANSWER = '<div class="answer"><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys></div>';
+/** What somebody who starts from a screen finds in it. */
+const START = '<!-- The readings stand still until you write your own into the attributes. Listen for the events of each element. -->';
+
+/**
+ * One screen alone on a page, at the size a photograph is compared with. `models` is where the vehicles are, for a screen that has one.
+ * With `start` it is a page to go on from, and has the keys that its commands wait for.
+ */
+export const page = ({ title, html, wide, whole }, { css, js, models, start } = { css: '/dist/spacex.css', js: '/dist/spacex.js', models: '/dist/models.js' }) => {
+  const keys = start && /kind="(command|halt)"/.test(html) && !html.includes('action="execute"');
+  return `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>${title}</title>
 <link rel="stylesheet" href="${css}">
 <script type="module" src="${js}"></script>${models && /<spx-(model|seat|docking-camera|cockpit)\b/.test(html) ? `\n<script type="module" src="${models}"></script>` : ''}
-<style>html{background:#000}body{margin:0}${whole ? 'main{height:100svh}' : ''}${wide || whole ? '' : 'main>spx-display{width:100%;max-width:calc(100vh*16/9);margin:auto}'}main>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}</style>
+<style>html{background:#000}body{margin:0}${whole ? 'main{height:100svh}' : ''}${wide || whole ? '' : `main>spx-display{width:100%;max-width:calc(${keys ? '(100vh - 13rem)' : '100vh'}*16/9);margin:auto}`}${keys ? '.answer{--spx-u:.75px;display:grid;place-items:center;height:13rem}' : ''}main>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}</style>
 <main>
-<h1>${title}</h1>
-${html}
+${start ? `${START}\n` : ''}<h1>${title}</h1>
+${html}${keys ? `\n${ANSWER}` : ''}
 </main>
 </html>
 `;
+};

@@ -42,7 +42,15 @@ describe('the commands', () => {
     expect([status, out.split('\n')[0]]).toEqual([1, expect.stringContaining('a.html:1:13')]);
     expect(err).toContain('1 problem in 1 file');
   });
-  it('says so when the file is not there', () => expect(run('check', 'gone.html').err).toContain('gone.html'));
+  it('says so when the file is not there', () => expect(run('check', 'gone.html').err).toBe('There is no file or folder called gone.html.\n'));
+  it.each([['check', '--help'], ['screen', '-h'], ['--help'], ['help'], []])('%s %s prints the help', (...args) => {
+    const { out, status } = run(...args);
+    expect([status, out.split('\n')[0]]).toEqual([0, 'spacex-unofficial-design-system <command>']);
+  });
+  it('prints a screen with a command on it together with the keys that send it', () => {
+    for (const name of ['docking', 'procedure', 'propulsion', 'forward-view', 'cockpit', 'console']) expect(run('screen', name).out.match(/action="execute"/g), name).not.toBeNull();
+    expect(run('screen', 'orbit').out).not.toContain('action="execute"');
+  });
 });
 
 describe('init', () => {
