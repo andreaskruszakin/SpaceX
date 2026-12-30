@@ -134,6 +134,28 @@ export class SpxCheck extends SpxElement {
         color: ${c('text')};
         font-weight: 700;
       }
+      :host([compact]) {
+        grid-template-columns: minmax(0, 1fr) auto ${u(24)};
+        row-gap: ${u(2)};
+        min-height: ${u(57)};
+        padding-inline: ${u(2)};
+      }
+      :host([compact]) .label {
+        align-self: end;
+        grid-area: 1 / 1;
+      }
+      :host([compact]) .expected {
+        align-self: start;
+        grid-area: 2 / 1;
+      }
+      :host([compact]) .now {
+        grid-area: 1 / 2 / 3 / 3;
+        font-size: max(${u(20)}, var(--spx-type-floor, 11px));
+        text-align: end;
+      }
+      :host([compact]) spx-icon {
+        grid-area: 1 / 3 / 3 / 4;
+      }
       spx-icon {
         margin: calc((${u(24)} - var(--spx-icon-size)) / 2);
         color: ${c('text-soft')};
@@ -155,6 +177,9 @@ export class SpxCheck extends SpxElement {
 
   /** The unit, set small against the value. */
   @property() unit = '';
+
+  /** Puts what it should read under the name, for a column too narrow to hold both beside the value. */
+  @property({ type: Boolean, reflect: true }) compact = false;
 
   /** The value is where it should be. The dot fills. */
   @property({ type: Boolean, reflect: true }) met = false;

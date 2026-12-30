@@ -1,7 +1,7 @@
 // The vehicles in three dimensions. They come after everything else on a page, and until then a picture of each stands in the same place.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** Asks for them. */
-export const craft = () => import('../../dist/components/model.js');
+export const craft = () => import('../../dist/components/models.js');
 
 /** In the line-up a vehicle turns while the pointer or the focus is on it. */
 const TURN = 70;

@@ -218,21 +218,25 @@ define('spx-attitude-ball', SpxAttitudeBall);
 /** The sixteen thrusters: four in front, and four pods of three. The names are ours. */
 export const THRUSTERS = ['f1', 'f2', 'f3', 'f4', 'a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'c1', 'c2', 'c3', 'd1', 'd2', 'd3'] as const;
 
-const JETS: ReadonlyArray<readonly [string, number, number, number]> = [
-  ['f1', -15, -15, 5.4],
-  ['f2', 15, -15, 5.4],
-  ['f3', 15, 15, 5.4],
-  ['f4', -15, 15, 5.4],
+/** Where each one is, and for the eight that turn the craft the way their gas goes: along the hull and away from the middle of the pod. */
+const JETS: ReadonlyArray<{ name: string; x: number; y: number; blows?: number }> = [
+  { name: 'f1', x: -15, y: -15 },
+  { name: 'f2', x: 15, y: -15 },
+  { name: 'f3', x: 15, y: 15 },
+  { name: 'f4', x: -15, y: 15 },
   ...(['a', 'b', 'c', 'd'] as const).flatMap((pod, i) => {
     // Pod a is upper right, and the rest follow clockwise.
     const [sx, sy] = [[1, -1], [1, 1], [-1, 1], [-1, -1]][i] as [number, number];
+    const way = (x: number, y: number) => n(Math.atan2(y, x) / RAD);
     return [
-      [`${pod}1`, 31 * sx, 61 * sy, 3.4],
-      [`${pod}2`, 46 * sx, 46 * sy, 5.4],
-      [`${pod}3`, 61 * sx, 31 * sy, 3.4],
-    ] as const;
+      { name: `${pod}1`, x: 31 * sx, y: 61 * sy, blows: way(-61 * sx, 31 * sy) },
+      { name: `${pod}2`, x: 46 * sx, y: 46 * sy },
+      { name: `${pod}3`, x: 61 * sx, y: 31 * sy, blows: way(31 * sx, -61 * sy) },
+    ];
   }),
 ];
+/** The gas of one, drawn to the right of its nozzle. */
+const PLUME = 'M0 -3.4C12 -4.6 24 -7.6 33 -10.6Q41 0 33 10.6C24 7.6 12 4.6 0 3.4Z';
 
 const out = (r: number, a: number) => polar(0, 0, r, a).map(n).join(' ');
 /** The craft's outline: a circle that steps out round each of the four pods, which sit 60° and 120° from the top. */
@@ -244,9 +248,12 @@ const HULL = `M${out(95, -37)}A95 95 0 0 1 ${out(95, 37)}${[
 ]
   .map(([from, to], i) => `${i ? `A95 95 0 0 1 ${out(95, from!)}` : ''}L${out(106, from! + 5)}A106 106 0 0 1 ${out(106, to! - 5)}L${out(95, to!)}`)
   .join('')}Z`;
+/** Two round openings in each of the four pods. */
+const VENTS = [51.2, 67.1, 112.9, 128.8, 231.2, 247.1, 292.9, 308.8].map((a) => polar(0, 0, 98.4, a));
 
 /**
- * Which thrusters are firing, seen from the front. A quiet one is a dim dot, a firing one is white with a halo.
+ * Which thrusters are firing, seen from the front. The four in front and the middle one of each pod push the craft along, and
+ * light up inside a ring. The two beside it turn the craft, and their gas shows which way it goes.
  *
  * @element spx-thrusters
  */
@@ -257,30 +264,52 @@ export class SpxThrusters extends SpxElement {
     css`
       .jet {
         fill: ${c('text-soft')};
-        opacity: 0.75;
+        opacity: 0.8;
         transition:
           fill ${m('press')} linear,
           opacity ${m('press')} linear;
       }
-      .jet.on {
-        fill: ${c('text')};
-        opacity: 1;
+      .collar {
+        fill: none;
+        stroke: ${c('text-soft')};
+        stroke-width: 1.7;
+        opacity: 0.5;
+        transition: opacity ${m('change')} linear;
       }
-      .halo {
-        fill: ${c('rate')};
+      .plume {
+        fill: url(#gas);
         opacity: 0;
         /* It bursts out of the nozzle and dies down slower than it came. */
         transform: scale(0.5);
-        transform-box: fill-box;
-        transform-origin: center;
         transition:
           opacity ${m('change')} linear,
           transform ${m('change')} ${m('ease')};
       }
-      .halo.on {
-        opacity: 0.45;
+      .on .jet {
+        fill: ${c('text')};
+        opacity: 1;
+      }
+      .on .collar {
+        stroke: ${c('text')};
+        opacity: 1;
+        transition-duration: ${m('press')};
+      }
+      .on .plume {
+        opacity: 1;
         transform: none;
         transition-duration: ${m('press')};
+      }
+      .off rect {
+        fill: ${c('text-soft')};
+      }
+      .off path {
+        stroke: ${c('well')};
+        stroke-width: 2.6;
+      }
+      .vent {
+        fill: ${c('well')};
+        stroke: ${c('line-soft')};
+        stroke-width: 1.2;
       }
       .hull {
         fill: none;
@@ -296,11 +325,28 @@ export class SpxThrusters extends SpxElement {
   /** The names of the ones firing, with spaces between them: `f1` to `f4` in front, then `a1` to `d3` round the pods. */
   @property() firing = '';
 
+  /** The names of the ones that are switched off, each drawn as a tile with a minus. Switch off `f1 f2 f3 f4` near a station, so no gas goes that way. */
+  @property() off = '';
+
   protected override render() {
-    const on = new Set(this.firing.split(/\s+/).filter(Boolean));
-    return html`<svg viewBox="-128 -128 256 256" role="img" aria-label=${on.size ? `Thrusters firing: ${[...on].join(', ')}` : 'Thrusters quiet'}>
-      ${svg`<circle class="disc" r="126"/><path class="hull plate" fill-rule="evenodd" d="${HULL}M0 -88A88 88 0 1 0 0 88A88 88 0 1 0 0 -88Z"/><circle class="hull" r="40.5"/>
-      ${JETS.map(([name, x, y, r]) => svg`<circle class="halo ${on.has(name) ? 'on' : ''}" cx=${x} cy=${y} r=${r * 2.1}/><circle class="jet ${on.has(name) ? 'on' : ''}" cx=${x} cy=${y} r=${r}/>`)}`}
+    const [on, off] = [this.firing, this.off].map((names) => new Set(names.split(/\s+/).filter(Boolean))) as [Set<string>, Set<string>];
+    // One that is switched off can't fire.
+    for (const name of off) on.delete(name);
+    const said = [on.size ? `Thrusters firing: ${[...on].join(', ')}` : 'Thrusters quiet', ...(off.size ? [`Switched off: ${[...off].join(', ')}`] : [])].join('. ');
+    return html`<svg viewBox="-128 -128 256 256" role="img" aria-label=${said}>
+      ${svg`<defs><linearGradient id="gas" gradientUnits="userSpaceOnUse" x1="0" x2="38" y1="0" y2="0"><stop stop-color="var(--spx-color-text)" stop-opacity=".85"/><stop offset=".45" stop-color="var(--spx-color-text)" stop-opacity=".34"/><stop offset="1" stop-color="var(--spx-color-text)" stop-opacity="0"/></linearGradient></defs>
+      <circle class="disc" r="126"/><path class="hull plate" fill-rule="evenodd" d="${HULL}M0 -88A88 88 0 1 0 0 88A88 88 0 1 0 0 -88Z"/><circle class="hull" r="40.5"/>
+      ${VENTS.map(([x, y]) => svg`<circle class="vent" cx=${n(x)} cy=${n(y)} r="4.7"/>`)}
+      ${JETS.map(({ name, x, y, blows }) => {
+        if (off.has(name)) {
+          const half = blows === undefined ? 9.2 : 5.6;
+          return svg`<g class="off" transform="translate(${x} ${y})"><rect x=${-half} y=${-half} width=${half * 2} height=${half * 2} rx=${half * 0.2}/><path d="M${-half * 0.52} 0H${half * 0.52}"/></g>`;
+        }
+        return svg`<g class=${on.has(name) ? 'on' : ''} transform="translate(${x} ${y})">
+          ${blows === undefined ? svg`<circle class="collar" r="8.1"/>` : svg`<g transform="rotate(${blows})"><path class="plume" d=${PLUME}/></g>`}
+          <circle class="jet" r=${blows === undefined ? 4.2 : 3.4}/>
+        </g>`;
+      })}`}
     </svg>`;
   }
 }

@@ -32,7 +32,7 @@ export const page = ({ title, html, wide }, { css, js, models } = { css: '/dist/
 <meta name="viewport" content="width=device-width">
 <title>${title}</title>
 <link rel="stylesheet" href="${css}">
-<script type="module" src="${js}"></script>${models && /<spx-(model|seat)\b/.test(html) ? `\n<script type="module" src="${models}"></script>` : ''}
+<script type="module" src="${js}"></script>${models && /<spx-(model|seat|docking-camera)\b/.test(html) ? `\n<script type="module" src="${models}"></script>` : ''}
 <style>html{background:#000}body{margin:0}${wide ? '' : 'main>spx-display{width:100%;max-width:calc(100vh*16/9);margin:auto}'}main>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}</style>
 <main>
 <h1>${title}</h1>

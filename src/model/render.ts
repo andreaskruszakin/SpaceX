@@ -27,7 +27,13 @@ const STUFF = [
   [0.02, 0.021, 0.025, 0.7, 5, 0.2, 0.1, 0.2], // belts
   [0.24, 0.23, 0.225, -0.45, 1, 0.3, 0.4, 0.15], // cast titanium
   [0.075, 0.08, 0.098, 0.5, 0.53, 0.1, 0.2, 0.05], // the fins beside the solar cells
+  [0.03, 0.03, 0.034, 0.7, 1, 0, 0.1, 0], // what is between the bars of a docking guide
+  [0.76, 0.77, 0.79, 0.5, 1, 0.05, 0.2, 0.02], // the small guides beside them
+  [0.15, 0.153, 0.16, 0.5, 2, 0.06, 0.25, 0.03], // the gray ring of a docking port
+  [0.05, 0.052, 0.058, 0.6, 0.7, 0.3, 0.3, 0.08], // the modules behind it, which stand in the shade
+  [0.3, 0.305, 0.315, 0.62, 1, 0.05, 0.2, 0.01], // the white of the target, which is print and doesn't shine
 ];
+const GUIDES = [20, 21];
 
 /** A soft box: the way to it, how bright it is, and half its width and height at one meter, and how much of it a matt surface gets. One below zero takes light away. */
 type Lamp = readonly [x: number, y: number, z: number, bright: number, wide: number, high: number, spread: number];
@@ -55,6 +61,23 @@ const DAYLIGHT = set([0.42, 0.45, 0.52], [0.72, 0.75, 0.8], [
   [-0.99, 0.05, -0.22, -0.5, 0.16, 2.4, 0.75],
   [0.5, 0, 0.85, 0.25, 0.4, 1.2, 0.3],
   [0.25, 0.1, 0.95, -0.3, 0.12, 2, 0.1],
+]);
+
+/** Out in space and close to a wall: one hard light over the right shoulder, the craft's own lamp beside the camera, and little else. */
+const OUTSIDE = set([0.012, 0.013, 0.016], [0.05, 0.052, 0.06], [
+  [0.42, 0.5, 0.75, 1.9, 0.5, 0.5, 0.72],
+  [-0.1, -0.12, 1, 0.75, 0.5, 0.5, 0.55],
+  [-0.9, 0.3, 0.1, 0.5, 0.2, 1.6, 0.2],
+  [0.95, 0.1, 0.05, 1.2, 0.2, 1.8, 0.24],
+  [0, 0.98, 0.1, 1.1, 1.4, 0.4, 0.3],
+]);
+/** The same with the day on it, for a white page. */
+const OUTSIDE_DAY = set([0.34, 0.35, 0.37], [0.62, 0.63, 0.66], [
+  [0.42, 0.5, 0.75, 1.1, 0.5, 0.5, 0.6],
+  [-0.1, -0.12, 1, 0.3, 0.5, 0.5, 0.4],
+  [-0.9, 0.3, 0.1, -0.35, 0.2, 1.6, 0.4],
+  [0.95, 0.1, 0.05, -0.3, 0.2, 1.8, 0.4],
+  [0, 0.98, 0.1, 0.3, 1.4, 0.4, 0.3],
 ]);
 
 /** `quick` while the card still reads the program with the wear in it, and `none` when this browser has no WebGL2, or has just taken the card away. */
@@ -268,15 +291,21 @@ export interface View {
   /** From meters to the picture: across, up, depth, and how much nearer things grow. */
   lens: readonly number[];
   day: boolean;
+  /** What the light has to be sharp in: half as wide, the lowest and the highest point. It is all of it when nothing is said. */
+  box?: Piece['box'];
+  /** From how many meters off things fade, and how much each meter. */
+  fade?: readonly [from: number, rate: number];
+  /** The color the guides of a docking port are marked in: red, green and blue from 0 to 1. */
+  marked?: readonly number[];
 }
 
 /** Draws one model into the upper left corner of a canvas and hands that canvas over, to be copied at once. */
-export const drawModel = (across: number, down: number, { pieces, moves, look, lens, day }: View): HTMLCanvasElement | undefined => {
+export const drawModel = (across: number, down: number, { pieces, moves, look, lens, day, box, fade, marked }: View): HTMLCanvasElement | undefined => {
   if (models === 'none' || !gl || !canvas) return undefined;
   const card = gl;
   const all = pieces.map(({ piece, at = HERE }) => ({ ...shapeOf(card, piece), parts: partsOf(piece, moves, at) }));
-  const [wide, low, high] = [0, 1, 2].map((i) => (i === 1 ? Math.min : Math.max)(...pieces.map(({ piece, at = HERE }) => piece.box[i]! + (i ? at[13]! : 0))));
-  const studio = day ? DAYLIGHT : SCREEN;
+  const [wide, low, high] = box ?? [0, 1, 2].map((i) => (i === 1 ? Math.min : Math.max)(...pieces.map(({ piece, at = HERE }) => piece.box[i]! + (i ? at[13]! : 0))));
+  const studio = fade ? (day ? OUTSIDE_DAY : OUTSIDE) : day ? DAYLIGHT : SCREEN;
   // The lights stay where they are when the craft turns, so seen from the craft they go round it.
   const key = [0, 4, 8].map((i) => look[i]! * studio.lamps[0]! + look[i + 1]! * studio.lamps[1]! + look[i + 2]! * studio.lamps[2]!);
   const draw = ({ run, put }: Program, rough: boolean) => {
@@ -314,13 +343,15 @@ export const drawModel = (across: number, down: number, { pieces, moves, look, l
   card.activeTexture(card.TEXTURE2);
   card.useProgram(main.run);
   ['grain', 'dark', 'open'].forEach((name, i) => card.uniform1i(main.put(name), i));
-  card.uniform4fv(main.put('stuff'), STUFF.flatMap((one) => one.slice(0, 4)));
+  card.uniform4fv(main.put('stuff'), STUFF.flatMap((one, i) => (marked && GUIDES.includes(i) ? [...marked.map((part) => part ** 2.2 * (i === 20 ? 0.4 : 1)), one[3]!] : one.slice(0, 4))));
   card.uniform4fv(main.put('wear'), STUFF.flatMap((one) => one.slice(4)));
   card.uniform3fv(main.put('low'), studio.low);
   card.uniform3fv(main.put('high'), studio.high);
   card.uniform4fv(main.put('lamps'), studio.lamps);
   card.uniform4fv(main.put('cards'), studio.cards);
   card.uniform4fv(main.put('lens'), lens);
+  // Near a craft the boxes that light it stand a few meters off. From inside a scene they are all far away.
+  card.uniform3f(main.put('air'), fade ? 0 : lens[1]! * 0.22, ...(fade ?? [0, 0]));
   card.uniformMatrix4fv(main.put('view'), false, look);
   draw(main, false);
   card.bindFramebuffer(card.READ_FRAMEBUFFER, paper);

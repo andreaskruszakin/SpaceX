@@ -27,6 +27,17 @@ One value to verify: what it is, what it should be, what it is now, and a dot th
 <spx-check label="Seat 1 delta pressure" value="0.02" unit="psid"></spx-check>
 ```
 
+### In a narrow column
+
+`compact` puts what the value should be under its name.
+
+```html
+<div style="width: calc(262 * var(--spx-u))">
+  <spx-check compact label="Closing speed" expected="0.05 to 0.10" value="0.07" unit="m/s" met></spx-check>
+  <spx-check compact label="Side offset" expected="under 0.10" value="0.32" unit="m"></spx-check>
+</div>
+```
+
 ## Right and wrong
 
 ```html right

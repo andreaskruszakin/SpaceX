@@ -1,7 +1,7 @@
 import { css, html, nothing, svg, type SVGTemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, define, SpxElement, u } from '../base.ts';
-import { fixed } from '../flight/format.ts';
+import { fixed, signed } from '../flight/format.ts';
 import { Glide } from '../glide.ts';
 import { arc, band, polar } from '../flight/geometry.ts';
 import { marks, project, turn } from '../flight/projection.ts';
@@ -128,14 +128,17 @@ const HORIZON: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** What moves in the view. Every figure on it is the value itself. */
-type Shape = 'pitch' | 'yaw' | 'roll' | 'pitchError' | 'yawError' | 'pitchRate' | 'yawRate' | 'rollRate' | 'targetRight' | 'targetUp';
+type Shape = 'pitch' | 'yaw' | 'roll' | 'pitchError' | 'yawError' | 'pitchRate' | 'yawRate' | 'rollRate' | 'targetRight' | 'targetUp' | 'sunRight' | 'sunUp' | 'zoom';
+
+/** Eight small rays between the disc of the sun and its ring. */
+const RAYS = Array.from({ length: 8 }, (_, i) => `M${at(21, i * 45)}L${at(14.6, i * 45 - 13)}L${at(14.6, i * 45 + 13)}Z`).join('');
 
 /**
  * The view out of the front, with the craft's attitude around it. Green is how far off you are, blue is how fast that is
  * changing, white is where you are. When the green and the blue numbers are near zero there is nothing to do.
  *
  * @element spx-forward-view
- * @slot camera - A video or a picture behind everything. The ring darkens it so the numbers read over anything.
+ * @slot camera - What is out there, behind everything: a video, a picture or `spx-docking-camera`. The ring darkens it so the numbers read over anything.
  * @slot top-left - An instrument, 256 display px across: `spx-gauge` with `look="well"`.
  * @slot top-right - An instrument: `spx-thrusters`.
  * @slot bottom-left - An instrument: `spx-attitude-ball`.
@@ -286,11 +289,36 @@ export class SpxForwardView extends SpxElement {
         fill: ${c('rate')};
         stroke: none;
       }
-      .rim {
-        fill: none;
-        stroke: ${c('line')};
-        stroke-width: 2;
-        opacity: 0.35;
+      .sun {
+        fill: ${c('caution')};
+        stroke: none;
+      }
+      .sun circle:first-child {
+        fill: color-mix(in srgb, ${c('canvas')} 55%, transparent);
+        stroke: ${c('caution')};
+        stroke-width: 2.4;
+      }
+      .far text {
+        fill: ${c('text')};
+        font-size: 21px;
+        text-anchor: middle;
+      }
+      .far .name {
+        fill: ${c('text-soft')};
+        font-size: 12.4px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .far .second {
+        fill: ${c('text-soft')};
+        font-size: 16.6px;
+        opacity: 0.82;
+      }
+      .close text {
+        paint-order: stroke;
+        stroke: color-mix(in srgb, ${c('canvas')} 62%, transparent);
+        stroke-width: 4;
+        stroke-linejoin: round;
       }
       .corner {
         position: absolute;
@@ -360,36 +388,59 @@ export class SpxForwardView extends SpxElement {
   /** At this many degrees a minute the arc beside an axis turns yellow. */
   @property({ type: Number, attribute: 'caution-rate' }) cautionRate = 60;
 
-  /** Degrees to the right of straight ahead to the thing you are flying to. Leave both off when there is none. */
+  /** Degrees the blue ring is to the right of straight ahead: where you are going, or the way the craft is moving. Leave both off for none. */
   @property({ type: Number, attribute: 'target-right' }) targetRight?: number;
 
-  /** Degrees above straight ahead to the thing you are flying to. */
+  /** Degrees the blue ring is above straight ahead. */
   @property({ type: Number, attribute: 'target-up' }) targetUp?: number;
 
+  /** Degrees to the right of straight ahead to the sun, which blinds a camera. Leave both off when it doesn't matter. */
+  @property({ type: Number, attribute: 'sun-right' }) sunRight?: number;
+
+  /** Degrees above straight ahead to the sun. */
+  @property({ type: Number, attribute: 'sun-up' }) sunUp?: number;
+
+  /** Meters to the thing you are flying to. With it the ring shows how far that is. */
+  @property({ type: Number }) range?: number;
+
+  /** The same distance from a second sensor, in smaller type under the first. Two that disagree are the first sign that one is wrong. */
+  @property({ type: Number, attribute: 'second-range' }) secondRange?: number;
+
+  /** How fast the distance changes, in meters a second. Below zero you are getting closer. */
+  @property({ type: Number, attribute: 'range-rate' }) rangeRate?: number;
+
+  /** The same speed from a second sensor. */
+  @property({ type: Number, attribute: 'second-range-rate' }) secondRangeRate?: number;
+
+  /** How far the view is zoomed in. At 2, which is for docking, a degree is twice as long and the scales have a figure every 2°. */
+  @property({ type: Number }) zoom = 1;
+
   /** The scales, the arcs and the marks glide. The craft comes in at its own attitude, and only the arcs and the errors start from zero. */
-  private readonly glide = new Glide<Shape>(this, { pitchError: 0, yawError: 0, pitchRate: 0, yawRate: 0, rollRate: 0 }, ['pitch', 'yaw', 'roll', 'targetRight']);
+  private readonly glide = new Glide<Shape>(this, { pitchError: 0, yawError: 0, pitchRate: 0, yawRate: 0, rollRate: 0 }, ['pitch', 'yaw', 'roll', 'targetRight', 'sunRight']);
   private drawn = {} as Record<Shape, number>;
 
   private scale(axis: 'pitch' | 'yaw'): SVGTemplateResult[] {
     const center = this.drawn[axis];
     const place = (value: number) => {
       const off = axis === 'pitch' ? value - center : turn(center, value);
-      return axis === 'pitch' ? project(0, off, this.drawn.roll) : project(off, 0, this.drawn.roll);
+      return axis === 'pitch' ? project(0, off, this.drawn.roll, this.drawn.zoom) : project(off, 0, this.drawn.roll, this.drawn.zoom);
     };
+    // Twice as close there is room for twice as many.
+    const [half, step] = this.zoom >= 2 ? [12, 2] : [24, 4];
     // The numbers near the ring and the reticle are left out: the readouts are there.
     const hidden = (r: number) => r < 74 || (r > 180 && r < RING + 34);
     const out: SVGTemplateResult[] = [];
     // Dim beside the ring and bright at the edge, so the scale never competes with the readouts.
     const glow = (r: number) => (r < RING ? (r < 150 ? 0.4 : 0.22) : n2(Math.min(1, Math.max(0.35, (r - RING) / 150))));
     const wrap = (value: number) => (axis === 'yaw' ? turn(0, value) : value);
-    for (const value of marks(center, 24, 4)) {
+    for (const value of marks(center, half, step)) {
       const p = place(value);
       if (!p) continue;
       const r = Math.hypot(...p);
       if (hidden(r) || Math.abs(p[0]) > W || Math.abs(p[1]) > H) continue;
       out.push(svg`<text opacity=${glow(r)} x=${n(p[0])} y=${n(p[1] + 5.6)}>${fixed(wrap(value))}</text>`);
     }
-    for (const value of marks(center, 24, 4, 2)) {
+    for (const value of marks(center, half, step, step / 2)) {
       const p = place(value);
       if (!p) continue;
       const r = Math.hypot(...p);
@@ -415,18 +466,27 @@ export class SpxForwardView extends SpxElement {
     return svg`<path class="worm ${Math.abs(this[name]) >= this.cautionRate ? 'fast' : ''}" d=${arc(0, 0, RING - 5, from, from + way * length)}/>`;
   }
 
-  private target() {
-    if (this.targetRight === undefined || this.targetUp === undefined) return nothing;
-    const { targetRight, targetUp, roll } = this.drawn;
-    const p = project(targetRight, targetUp, roll);
+  /** Something that is out there in a direction. Out of view, it waits on the rim and points the way. */
+  private marker(name: 'target' | 'sun', right: number | undefined, up: number | undefined, shape: SVGTemplateResult) {
+    if (right === undefined || up === undefined) return nothing;
+    const [x0, y0] = [this.drawn[`${name}Right`], this.drawn[`${name}Up`]];
+    const p = project(x0, y0, this.drawn.roll, this.drawn.zoom);
     const far = !p || Math.hypot(...p) > RING - 40;
-    // Out of view, it waits on the rim and points the way.
-    const angle = p ? Math.atan2(p[1], p[0]) : Math.atan2(-targetUp, targetRight);
+    const angle = p ? Math.atan2(p[1], p[0]) : Math.atan2(-y0, x0);
     const [x, y] = far ? [RIM * Math.cos(angle), RIM * Math.sin(angle)] : p;
-    return svg`<g class="target" transform="translate(${n(x)} ${n(y)})">
-      <circle r="25"/><circle r="15.5"/><path class="solid" d="M-5 -4H5L0 4.5Z"/>
-      ${far ? svg`<path class="solid" d="M24 -10L36 0L24 10A26 26 0 0 0 24 -10Z" transform="rotate(${n((angle * 180) / Math.PI)})"/>` : nothing}
+    return svg`<g class=${name} transform="translate(${n(x)} ${n(y)})">
+      ${shape}${far ? svg`<path class="solid" d="M24 -10L36 0L24 10A26 26 0 0 0 24 -10Z" transform="rotate(${n((angle * 180) / Math.PI)})"/>` : nothing}
     </g>`;
+  }
+
+  /** How far and how fast, at the foot of the ring on both sides, each with the second sensor under it. */
+  private distance() {
+    const block = (x: number, name: string, unit: string, values: Array<number | undefined>, write: (value: number) => string) => {
+      if (values[0] === undefined) return nothing;
+      const [first, second] = values;
+      return svg`<text class="name" x=${x} y="144.4">${name}</text><text x=${x} y="168">${write(first)} ${unit}</text>${second === undefined ? nothing : svg`<text class="second" x=${x} y="188">${write(second)} ${unit}</text>`}`;
+    };
+    return svg`<g class="far">${block(-190, 'RANGE', 'm', [this.range, this.secondRange], (value) => fixed(value, 2))}${block(190, 'RANGE RATE', 'm/s', [this.rangeRate, this.secondRangeRate], (value) => signed(value, 2))}</g>`;
   }
 
   private readings(x: number, y: number, error: number, rate: number) {
@@ -436,22 +496,25 @@ export class SpxForwardView extends SpxElement {
   private get said() {
     const axis = (name: string, value: number, error: number, rate: number) =>
       `${name} ${fixed(value, 1)} degrees, ${fixed(error, 1)} off, turning ${fixed(rate, 1)} degrees a minute`;
-    return `Attitude. ${axis('Pitch', this.pitch, this.pitchError, this.pitchRate)}. ${axis('Yaw', this.yaw, this.yawError, this.yawRate)}. ${axis('Roll', this.roll, this.rollError, this.rollRate)}.`;
+    const far = this.range === undefined ? '' : ` ${fixed(this.range, 2)} meters away${this.rangeRate === undefined ? '' : `, ${this.rangeRate > 0 ? 'moving away' : 'getting closer'} at ${fixed(Math.abs(this.rangeRate), 2)} meters a second`}.`;
+    return `Attitude. ${axis('Pitch', this.pitch, this.pitchError, this.pitchRate)}. ${axis('Yaw', this.yaw, this.yawError, this.yawRate)}. ${axis('Roll', this.roll, this.rollError, this.rollRate)}.${far}`;
   }
 
   protected override render() {
     const { pitch, yaw, roll, pitchError, yawError, pitchRate, yawRate, rollRate } = this;
-    this.drawn = this.glide.to({ pitch, yaw, roll, pitchError, yawError, pitchRate, yawRate, rollRate, targetRight: this.targetRight ?? Number.NaN, targetUp: this.targetUp ?? Number.NaN });
+    this.drawn = this.glide.to({ pitch, yaw, roll, pitchError, yawError, pitchRate, yawRate, rollRate, targetRight: this.targetRight ?? Number.NaN, targetUp: this.targetUp ?? Number.NaN, sunRight: this.sunRight ?? Number.NaN, sunUp: this.sunUp ?? Number.NaN, zoom: this.zoom });
     const tilt = `rotate(${n(-this.drawn.roll)})`;
     // The errors are measured on the craft's own axes, so this mark doesn't lean with the horizon.
-    const wanted = project(this.drawn.yawError, this.drawn.pitchError);
+    const wanted = project(this.drawn.yawError, this.drawn.pitchError, 0, this.drawn.zoom);
     const reach = wanted ? Math.hypot(...wanted) : 0;
+    // Close to a port the picture is what you steer by, so the ring darkens it less, and the numbers carry a dark edge of their own.
+    const shade = 0.92 - 0.4 * Math.min(1, Math.max(0, this.drawn.zoom - 1));
     const held = wanted && reach > 246 ? wanted.map((v) => (v * 246) / reach) : wanted;
     return html`<div class="camera"><slot name="camera"></slot></div>
       <svg class="still" viewBox=${BOX} aria-hidden="true">
         ${svg`<defs>
           <radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r=${SHADE.at(-1)![0]}>
-            ${SHADE.map(([r, dark]) => svg`<stop offset=${n2(r / SHADE.at(-1)![0])} stop-color="var(--spx-color-canvas)" stop-opacity=${n2(dark * 0.92)}/>`)}
+            ${SHADE.map(([r, dark]) => svg`<stop offset=${n2(r / SHADE.at(-1)![0])} stop-color="var(--spx-color-canvas)" stop-opacity=${n2(dark * shade)}/>`)}
           </radialGradient>
           <radialGradient id="edge" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="640">
             <stop offset=".39" stop-color="var(--spx-color-line-strong)" stop-opacity="0"/>
@@ -472,7 +535,7 @@ export class SpxForwardView extends SpxElement {
         <path class="heavy" d=${heavy}/>
         <path class="inner" d="${arc(0, 0, INNER, 58, 87.2)}L${INNER - 10} 0L${at(INNER, 92.8)}${arc(0, 0, INNER, 92.8, 122)}${arc(0, 0, INNER, 238, 267.2)}L${10 - INNER} 0L${at(INNER, 272.8)}${arc(0, 0, INNER, 272.8, 302)}"/>
         `}</svg>
-      <svg viewBox=${BOX} role="img" aria-label=${this.said}>
+      <svg class=${this.zoom > 1 ? 'close' : nothing} viewBox=${BOX} role="img" aria-label=${this.said}>
         ${svg`<g class="scale">${this.scale('pitch')}${this.scale('yaw')}</g>
         ${this.worm(0, 'rollRate')}${this.worm(90, 'pitchRate')}${this.worm(180, 'yawRate')}
         <text class="axis" x="0" y="-287.6">ROLL</text>
@@ -485,7 +548,9 @@ export class SpxForwardView extends SpxElement {
         ${[this.pitch, this.yaw, this.roll].map((value, i) => svg`<text class="here" x="-218.5" y=${(i - 1) * 22 + 7}>${fixed(value, 1)}°</text>`)}
         <g class="reticle"><circle r="25"/><path d="M-20 0H-6M6 0H20M0 -20V-6M0 6V20"/><circle r="1.2" fill="currentColor"/></g>
         ${held ? svg`<path class="mark" d=${MARK} transform="translate(${n(held[0]!)} ${n(held[1]!)})"/>` : nothing}
-        ${this.target()}`}
+        ${this.distance()}
+        ${this.marker('sun', this.sunRight, this.sunUp, svg`<circle r="25"/><circle r="10.8"/><path d=${RAYS}/>`)}
+        ${this.marker('target', this.targetRight, this.targetUp, svg`<circle r="25"/><circle r="15.5"/><path class="solid" d="M-5 -4H5L0 4.5Z"/>`)}`}
       </svg>
       <div class="corner tl"><slot name="top-left"></slot></div>
       <div class="corner tr"><slot name="top-right"></slot></div>

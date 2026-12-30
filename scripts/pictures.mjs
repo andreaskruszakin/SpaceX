@@ -31,11 +31,11 @@ const save = async (name, png) => {
 const open = async (screen, width = 1920, height = 1080) => {
   await page.setViewportSize({ width, height });
   await page.goto(`http://127.0.0.1:${server.port}/examples/${screen}`);
-  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('spx-globe')].every((globe) => globe.hasAttribute('ready')));
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('spx-globe, spx-docking-camera')].every((globe) => globe.hasAttribute('ready')));
   await page.waitForTimeout(400);
 };
 
-for (const screen of ['orbit', 'forward-view', 'vehicle', 'procedure', 'cabin', 'map']) {
+for (const screen of ['orbit', 'forward-view', 'docking', 'vehicle', 'procedure', 'cabin', 'map']) {
   await open(screen);
   await save(screen, await page.screenshot());
 }

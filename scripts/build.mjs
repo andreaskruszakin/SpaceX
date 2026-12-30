@@ -32,7 +32,7 @@ cpSync(`${root}assets/models`, `${dist}models`, { recursive: true });
 /** `models.js` is a file of its own, with what it shares with `spacex.js` in it, so a page that shows no vehicle never loads one. */
 const bundle = (entry, outfile) =>
   build({ entryPoints: [`${dist}${entry}`], outfile: `${dist}${outfile}`, bundle: true, minify: true, format: 'esm', target: 'es2022', legalComments: 'none', plugins: [tight], logLevel: 'warning' });
-await Promise.all([bundle('index.js', 'spacex.js'), bundle('components/model.js', 'models.js')]);
+await Promise.all([bundle('index.js', 'spacex.js'), bundle('components/models.js', 'models.js')]);
 
 if (!quick) await (await import('./meta.mjs')).writeMeta({ root, dist, parts });
 if (existsSync(`${dist}cli/index.js`)) execFileSync('chmod', ['+x', `${dist}cli/index.js`]);

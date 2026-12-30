@@ -4,6 +4,19 @@ What changed for people who use `spacex-unofficial-design-system`, newest first.
 
 ## Unreleased
 
+A docking you can fly. The screen of the last twenty meters is there, with the port in three dimensions, and it answers to a finger, a mouse and the arrow keys.
+
+### New
+
+- `examples/docking.html`: the Forward View close to the station, the limits for a contact, two hand controls, and Hold and Retreat. On the website it flies itself in and docks after a minute and a half. Touch a control and it is yours.
+- `spx-docking-camera` draws the docking port from where the craft is. It comes with `spacex-unofficial-design-system/models`.
+- `spx-hand-control` moves or turns the craft by hand, one pulse a press.
+- `spx-forward-view` has `zoom` for a docking, `range` and `range-rate` with a second sensor each, and a mark for the sun.
+- `spx-thrusters` shows the gas of a thruster that turns the craft, and `off` puts a tile over the ones that are switched off.
+- `spx-button` has `running` for a command the craft is still carrying out.
+- `spx-check` has `compact`, with the expected value under the name.
+- Three glyphs: `busy`, `roll-left` and `roll-right`.
+
 ### Changed
 
 - Under an example on the website the languages and Copy are on one line, over the code on a strip of its own. Dark and White are the last row of the settings, and what a setting does is said right under them, after its name.

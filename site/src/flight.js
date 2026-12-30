@@ -1,5 +1,6 @@
 // A small flight for the screens on the site: a coast in orbit, a slew when someone sends one, and a suit leak check.
 import { fixed } from '../../dist/flight/index.js';
+import { approach, FIRING } from './docking.js';
 
 const EARTH = 6371;
 const GRAVITY = 398600.4;
@@ -50,7 +51,8 @@ const steer = (dt) => {
   }
 };
 
-const FIRING = { pitch: { 1: 'f1 a1 c1', '-1': 'f3 a3 c3' }, yaw: { 1: 'f2 b1 b2', '-1': 'f4 d1 d2' }, roll: { 1: 'a2 b3 c2 d3', '-1': 'a3 b1 c3 d1' } };
+/** The screens that show a docking, each with an approach of its own. */
+const dockings = new WeakMap();
 
 /** When each screen was last written. */
 const shown = new WeakMap();
@@ -70,7 +72,9 @@ const show = (display) => {
   const clock = find('[slot=clock]');
   if (clock) clock.textContent = `${begin.day}/${two(Math.floor(seconds / 3600) % 24)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}Z`;
 
-  const view = find('spx-forward-view');
+  const docking = dockings.get(display);
+  docking?.show();
+  const view = !docking && find('spx-forward-view');
   if (view) {
     const { attitude, aim, rate, push, target } = flight;
     const error = Object.fromEntries(AXES.map((axis) => [axis, turn(attitude[axis], aim[axis])]));
@@ -148,6 +152,7 @@ const seen = new IntersectionObserver((entries) => {
 /** Connects a screen to the flight. It stops when the screen leaves the window. One that comes `on` lets its instruments come up from empty. */
 export const fly = (display, on = true) => {
   if (on) off.add(display);
+  if (display.querySelector('spx-docking-camera')) dockings.set(display, approach(display));
   seen.observe(display);
   display.addEventListener('execute', ({ target }) => {
     const words = target.textContent.trim().toLowerCase();
@@ -216,6 +221,8 @@ const frame = (real) => {
     for (; dt > 0; dt -= 0.05) steer(Math.min(dt, 0.05));
     for (const display of live) {
       if (display.asleep) continue;
+      const docking = dockings.get(display);
+      for (let left = docking ? Math.min(gap, 1.5) : 0; left > 0; left -= 0.05) docking.step(Math.min(left, 0.05));
       // Only the view from the front moves fast enough to see. The rest is numbers and a slow orbit, four times a second.
       if (display.querySelector('spx-forward-view') || now - (shown.get(display) ?? -Infinity) > 250) {
         shown.set(display, now);
