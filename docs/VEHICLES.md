@@ -33,7 +33,7 @@ Crew Dragon as it flies now, with its trunk. `capsule` takes the trunk away, and
 | Four fins, 0.7 m deep | | measured | `ui1` |
 | Hinge of the cap, 115° at most | | judged | |
 
-**Where it differs from the real one.** On the vehicle screen the dark half of the trunk is to the right of the claw, and our drawing and this model follow the screen. In NASA's photographs the cells are on the half away from the hatch, about a quarter turn further round. The screen may have its own reason. We kept to it, because this system is about the screens.
+**Where it differs from the real one.** On the vehicle screen the dark half of the trunk is to the right of the claw, and our drawing and this model follow the screen. In NASA's photographs the cells are on the half away from the hatch, about a quarter turn further round. The screen may have its own reason. We kept to it, because this system is about the screens. The screen also draws that half in mid gray, where a photograph shows it nearly black. Ours is in between.
 
 ## Falcon 9
 

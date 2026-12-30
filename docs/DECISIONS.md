@@ -25,7 +25,7 @@ What this system does a certain way, and why. Several of these had a wrong versi
 - **A heading has a level you can set.** Panels, columns and sections draw a `role="heading"` with `heading-level`. They used to draw an `h3`, which skipped a level as soon as a page had no `h2` above it.
 - **Words that don't fit break, then end in an ellipsis.** A gauge, a key and a seat hold two or three lines. "Donaudampfschifffahrtsgesellschaftskapitän" is in the tests.
 
-- **The vehicles have no 3D library behind them.** three.js alone is several times the size of our whole script, and it would be there to draw six things that never change. `src/model/` makes their shapes from measurements, in meters, and lights them in one shader. `dist/models.js` is 21 KB without Lit, and 27 KB with it.
+- **The vehicles have no 3D library behind them.** three.js alone is several times the size of our whole script, and it would be there to draw six things that never change. `src/model/` makes their shapes from measurements, in meters, and lights them in one shader. `dist/models.js` is 22 KB compressed without Lit, and 28 KB with it.
 - **The vehicles are a file of their own.** `spx-model` isn't in `spacex.js`, because most screens show no vehicle. `spx-seat` looks whether it is on the page and draws in three dimensions when it is. It never asks for it.
 - **All models on a page share one graphics context.** A browser gives a page about sixteen and takes the oldest one away without a word. Each model copies its picture into a canvas of its own, as the globes do.
 - **A model at eye level has no perspective.** The vehicle screen shows the craft the way an engineer draws it, so a flat base is flat and a measure is true. Depth comes in as you look up or down.

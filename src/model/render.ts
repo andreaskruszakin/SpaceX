@@ -114,7 +114,7 @@ const STUFF = [
   [0.6, 0.61, 0.62, -0.26], // stainless steel
   [0.028, 0.03, 0.034, 0.5], // tile
   [0, 0, 0, 0], // a ship's hull is steel or tile, dot by dot
-  [0.011, 0.014, 0.032, 0.3], // solar cells
+  [0.1, 0.1, 0.125, 0.44], // solar cells, between the gray of the screen and the near black of a photograph
   [0.3, 0.285, 0.28, -0.4], // engine bells and cast titanium
   [0.016, 0.017, 0.022, 0.6], // what is too deep to see
   [0.006, 0.008, 0.016, 0.1], // glass
@@ -123,7 +123,7 @@ const STUFF = [
   [0.32, 0.07, 0.05, 0.6], // the red seal under the nose cap
   [0.6, 0.61, 0.62, -0.3], // steel with stiffeners
   [0.72, 0.73, 0.75, 0.5], // a seat's shell
-  [0.075, 0.08, 0.098, 0.62], // its padding
+  [0.075, 0.08, 0.098, 0.62], // its padding, and the fins beside the solar cells
 ].flat();
 
 /** A soft box: the way to it, how bright it is, and half its width and height at one meter, and how much of it a matt surface gets. One below zero takes light away. */

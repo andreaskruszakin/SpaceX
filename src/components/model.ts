@@ -233,9 +233,9 @@ export class SpxModel extends SpxElement {
     return this.extent(this.glides.nose.at, this.glides.legs.at);
   }
 
-  /** How far its shadow reaches on the ground, in meters from the middle. */
+  /** How far its shadow reaches on the ground, in meters from the shadow's middle. */
   private shadow(pitch: number, wide: number) {
-    return this.afloat ? 0 : (this.craft.foot ?? wide) * (1.3 - 0.2 * Math.sin((pitch * TAU) / 360));
+    return this.afloat ? 0 : (this.craft.foot?.[0] ?? wide) * (1.3 - 0.2 * Math.sin((pitch * TAU) / 360));
   }
 
   /** Room under the craft for its shadow, as a share of its width. */
@@ -363,15 +363,16 @@ export class SpxModel extends SpxElement {
 
   /** What it stands on: a soft shadow, painted behind it. It goes when the craft leans or you look from below. */
   private ground(paper: CanvasRenderingContext2D, across: number, down: number, day: boolean) {
-    const { pitch, roll, meters } = this.glides;
+    const { yaw, pitch, roll, meters } = this.glides;
     const { wide, low } = this.now;
     const [up, lean] = [Math.sin((pitch.at * TAU) / 360), Math.abs(Math.sin((roll.at * TAU) / 360))];
     const strength = between(0, 1, 1 + up * 6) * between(0, 1, 1 - lean * 4);
     if (!strength) return;
-    const [, y] = this.spot([0, low, 0]);
-    const radius = Math.min(across / 2, (this.shadow(pitch.at, wide) * down) / meters.at);
+    const [front, turned] = [this.craft.foot?.[1] ?? 0, (yaw.at * TAU) / 360];
+    const [x, y] = this.spot([front * Math.sin(turned), low, front * Math.cos(turned)]).map((at) => (at * down) / this.clientHeight) as [number, number];
+    const radius = Math.min(x, across - x, (this.shadow(pitch.at, wide) * down) / meters.at);
     paper.globalCompositeOperation = 'destination-over';
-    paper.setTransform(radius, 0, 0, radius * Math.max(0.0875, up), across / 2, (y * down) / this.clientHeight);
+    paper.setTransform(radius, 0, 0, radius * Math.max(0.0875, up), x, y);
     const soft = paper.createRadialGradient(0, 0, 0, 0, 0, 1);
     for (const [at, dark] of [[0.3, 0.8], [0.6, 0.55], [0.8, 0.2], [1, 0]] as const) soft.addColorStop(at, `rgb(${day ? '132 142 164' : '5 8 22'} / ${dark * strength})`);
     paper.fillStyle = soft;

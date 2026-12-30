@@ -170,8 +170,8 @@ const dragon = (trunk: boolean): Piece => ({
     // The picture on the screen has the left fin a hand higher than the right one, and that is the only source there is.
     for (const [angle, up] of [[0, 0], [90, -0.1], [180, 0], [270, 0.05]] as const)
       mesh.in(turn(1, (angle - 90) * DEGREE), () => {
-        mesh.material = angle === 90 ? BLACK : WHITE;
-        mesh.slab([[1.8, 0.03], [2.568, 0.03], [2.562, 1.44 + up], [2.515, 1.66 + up], [1.88, 2.88 + up], [1.8, 2.88 + up]], 0.12, 0.03, angle === 180 ? BLACK : mesh.material);
+        mesh.material = angle === 90 ? PAD : WHITE;
+        mesh.slab([[1.8, 0.03], [2.568, 0.03], [2.562, 1.44 + up], [2.515, 1.66 + up], [1.88, 2.88 + up], [1.8, 2.88 + up]], 0.12, 0.03, angle === 180 ? PAD : mesh.material);
       });
     // The claw carries the lines from the trunk to the capsule.
     mesh.material = WHITE;
@@ -545,8 +545,8 @@ export interface Craft {
   tall: number;
   /** The same with the legs out: half the width, and how far below the base they reach. */
   out?: { wide: number; low: number };
-  /** Half the width of what stands on the ground, where that is less. */
-  foot?: number;
+  /** What stands on the ground, where that is less than the whole: half its width, and how far in front of the middle it is. */
+  foot?: readonly [wide: number, front: number];
   /** Diameter and height as they are published, in meters. */
   across: number;
   high: number;
@@ -573,5 +573,5 @@ export const CRAFT: Record<ModelName, Craft> = {
   'super-heavy': { says: 'Super Heavy', pose: [40, 6, 0], wide: 9.2, tall: 72.3, across: 9, high: 72.3, pieces: () => [{ piece: superHeavy }] },
   starship: { says: 'Starship', pose: [-42, 6, 0], wide: 8.6, tall: TALL, across: 9, high: TALL, pieces: () => [{ piece: starship }] },
   'starship-stack': { says: 'Starship on Super Heavy', pose: [-42, 6, 0], wide: 9.2, tall: 124.4, across: 9, high: 124.4, pieces: () => [{ piece: superHeavy }, { piece: starship, at: move(0, 72.3) }] },
-  seat: { says: 'A crew seat', pose: [-24, 8, 0], wide: 0.4, foot: 0.24, tall: 1.326, across: 0.63, high: 1.33, pieces: () => [{ piece: seat }] },
+  seat: { says: 'A crew seat', pose: [-24, 8, 0], wide: 0.4, foot: [0.24, 0.16], tall: 1.326, across: 0.63, high: 1.33, pieces: () => [{ piece: seat }] },
 };
