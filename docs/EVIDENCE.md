@@ -126,7 +126,7 @@ From two sessions on Reddit, [June 2020](https://web.archive.org/web/20200607052
 
 | Who | Words | What it decided here |
 | --- | --- | --- |
-| Asher Dunn | "we aim for a 'quiet-dark' philosophy–if the vehicle is behaving nominally, the interface is streamlined and minimal, but still shows overall system status" | The package's name, and the rule that a healthy value is white |
+| Asher Dunn | "we aim for a 'quiet-dark' philosophy–if the vehicle is behaving nominally, the interface is streamlined and minimal, but still shows overall system status" | The rule that a healthy value is white |
 | Sofian Hnaide | "The Crew Displays onboard Dragon runs Chromium with HTML, Javascript & CSS." and "We use Web Components extensively." | Web components |
 | Jeff Dexter | "we have physical Execute and Cancel buttons on the control panel for most commands that you can initiate from the displays" | A command arms first |
 | Jarrett Farnitano | "All buttons in the UI have a minimum size which we do not go past and which still works with thicker gloved fingers." | A floor of 60 px |
@@ -137,11 +137,11 @@ The people who designed, tested and flew the displays have said more since then.
 
 | Who | Words | What it tells us |
 | --- | --- | --- |
-| The principal designer of the last three years, to [Adobe](https://blog.adobe.com/en/publish/2022/01/20/ux-in-space-the-role-of-human-centered-design-in-space-exploration), 2022 | "More important UI elements like the command buttons are in the top of the interface, outside of high activity areas, so that interacting with them was always intentional." | Where a [command](patterns/command.md) goes |
+| The principal designer for the last three years of the project, to Adobe in 2022 | ["More important UI elements like the command buttons are in the top of the interface, outside of high activity areas, so that interacting with them was always intentional."](https://blog.adobe.com/en/publish/2022/01/20/ux-in-space-the-role-of-human-centered-design-in-space-exploration) | Where a [command](patterns/command.md) goes |
 | The same | "We designed the interface with a lot of padding and white space to let the information breathe" | A screen with room left over is finished |
 | Adobe, on the tests | People in crew helmets sat in crew seats on a vibration table, and read words and numbers of random sizes, colors and places that shook as well. "This helped confirm that the readability decisions the team had made held up under extreme environmental conditions." | The reading test on [Design for space](patterns/space.md) is a small copy of it |
-| Doug Hurley, after flying Dragon by hand, [in RocketSTEM](https://www.rocketstem.org/2020/11/12/from-cell-phones-to-spacecraft-touchscreens-are-taking-over-ui/) | "you've got to be very deliberate when you're putting in input, relative to what you would do with a stick" | A touch screen gives nothing back to the hand, so the state on it has to |
-| Shane Mielke, [June 2020](https://x.com/shanemielke/status/1273700757393387521) | "Colors are way off. The blue comes from the cameras." | Our ground is [bluer than the real one](#the-blue-may-come-from-the-cameras) |
+| Doug Hurley, after flying Dragon by hand, in RocketSTEM | ["you've got to be very deliberate when you're putting in input, relative to what you would do with a stick"](https://www.rocketstem.org/2020/11/12/from-cell-phones-to-spacecraft-touchscreens-are-taking-over-ui/) | A touch screen gives nothing back to the hand, so the state on it has to |
+| Shane Mielke, in June 2020 | ["Colors are way off. The blue comes from the cameras."](https://x.com/shanemielke/status/1273700757393387521) | Our ground is [bluer than the real one](#the-blue-may-come-from-the-cameras) |
 
 ## Where we used a standard
 
