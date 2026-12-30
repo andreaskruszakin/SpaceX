@@ -493,7 +493,7 @@ export class SpxEngines extends SpxElement {
     const places = circles.flatMap(([count, far, first]) => Array.from({ length: count }, (_, i) => polar(0, 0, far, first + (i * 360) / count)));
     const listed = (names: string) => {
       const all = names.split(/\s+/).filter(Boolean);
-      return new Set(all.includes('all') ? places.map((_, i) => i + 1) : all.map(Number).filter((name) => name >= 1 && name <= places.length));
+      return new Set(all.includes('all') ? places.map((_, i) => i + 1) : all.map(Number).filter((name) => places[name - 1]));
     };
     const [on, out] = [listed(this.firing), listed(this.out)];
     // One that is out can't run.

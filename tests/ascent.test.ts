@@ -41,7 +41,7 @@ describe('the ascent of Crew-2', () => {
     const one = screen();
     expect(one.read()).toEqual([1256, 48.37, 3.25]);
     expect(one.gauge).toMatchObject({ target: 3.35, targetName: 'Stage 1 Peak' });
-    expect(['pitch', 'yaw', 'roll', 'pitchError', 'yawError', 'rollError', 'pitchRate', 'yawRate', 'rollRate'].map((name) => round(one.view[name]!))).toEqual([41.7, -11.3, -178.8, 0.2, -0.1, 0.5, -0.7, -0.6, -0.2]);
+    expect(['pitch', 'yaw', 'roll', 'pitchError', 'yawError', 'rollError', 'pitchRate', 'yawRate', 'rollRate'].map((name) => round(one.view[name]!))).toEqual([41.7, -11.3, -176.8, 0.2, -0.1, 0.5, -0.7, -0.6, -0.2]);
     expect(['targetRight', 'targetUp', 'sunRight', 'sunUp'].map((name) => round(one.view[name]!, 0))).toEqual([-5, 12, 20, 29]);
     expect(one.state()).toBe('Stage 1B');
     expect(one.engines).toMatchObject({ stage: 'falcon-9', firing: 'all' });

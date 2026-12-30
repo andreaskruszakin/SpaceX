@@ -1,6 +1,6 @@
 // How far each word, glyph and edge of our screens sits from the same one in the photograph, in px on a 1920 wide display.
 // Usage: node fidelity/run.mjs [--write] [--all]. Fails when a part has moved further from its photograph than results.json says.
-// --write saves results.json and the lines in README.md and docs/EVIDENCE.md, for a move that is meant.
+// --write saves results.json and the lines in README.md, docs/EVIDENCE.md and docs/QUESTIONS.md, for a move that is meant.
 // --parts <folder> saves a picture and the parts of every screen, which is what read.py compares with the photographs.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -101,8 +101,12 @@ const spread = Object.values(landmarks).flatMap((photos) => {
   const [one, two] = Object.values(photos);
   return two ? Object.keys(one).filter((name) => name in two).map((name) => (Array.isArray(one[name]) ? Math.hypot(one[name][0] - two[name][0], one[name][1] - two[name][1]) : Math.abs(one[name] - two[name]))) : [];
 });
+const all = summary(rows);
+const count = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][screens.length];
 const results = {
-  all: summary(rows),
+  // The sentence the website and docs/QUESTIONS.md say.
+  said: `${all.parts} words, glyphs and edges on ${count} screens sit ${all.mean} px from the photographs on average, on a display 1920 px wide. The worst is ${all.worst} px off.`,
+  all,
   twice: { parts: spread.length, mean: Number((spread.reduce((sum, value) => sum + value, 0) / spread.length).toFixed(1)) },
   screens: screens.flatMap((screen) => Object.keys(landmarks[screen]).map((photo) => ({ screen, photo, ...summary(rows.filter((row) => row.screen === screen && row.photo === photo)) }))),
   rows: rows.map(({ screen, photo, name, off, there, here }) => [screen, photo, name, off, there, here]),
@@ -114,19 +118,21 @@ console.log(results.all, results.twice);
 
 if (process.argv.includes('--write')) {
   writeFileSync(new URL('results.json', here), `${JSON.stringify(results).replace('"rows":[', '"rows":[\n').replaceAll(']],[', ']],\n[')}\n`);
-  const { all, twice } = results;
+  const { twice, said } = results;
   const line = (cells) => `| ${cells.join(' | ')} |`;
   const table = [
     line(['Screen', 'Photograph', 'Parts', 'Mean', 'Median', 'Worst']),
     line(['---', '---', '---', '---', '---', '---']),
     ...results.screens.map((row) => line([`[${row.screen}]({examples}/${row.screen}.html)`, row.photo, row.parts, `${row.mean} px`, `${row.median} px`, `${row.worst} px`])),
-    line(['**All seven**', '', `**${all.parts}**`, `**${all.mean} px**`, `**${all.median} px**`, `**${all.worst} px**`]),
+    line([`**All ${count}**`, '', `**${all.parts}**`, `**${all.mean} px**`, `**${all.median} px**`, `**${all.worst} px**`]),
   ].join('\n');
   const text = `${table}\n\n${all.within2} of the ${all.parts} parts are within 2 px. ${twice.parts} of them show in two photographs of the same screen, and the two photographs differ from each other by ${twice.mean} px on average, so that much of the distance is the reading and not the design.`;
   for (const [file, examples] of [['../README.md', 'examples'], ['../docs/EVIDENCE.md', '../examples']]) {
     const path = new URL(file, here);
     writeFileSync(path, readFileSync(path, 'utf8').replace(/(<!-- fidelity -->\n)[\s\S]*?(<!-- \/fidelity -->)/, `$1\n${text.replaceAll('{examples}', examples)}\n\n$2`));
   }
+  const questions = new URL('../docs/QUESTIONS.md', here);
+  writeFileSync(questions, readFileSync(questions, 'utf8').replace(/\d+ words, glyphs and edges on .*? px off\./, said));
 } else {
   const before = new Map(json('results.json').rows.map(([screen, photo, name, off]) => [`${screen} ${photo} ${name}`, off]));
   const moved = rows.filter((row) => row.off > (before.get(`${row.screen} ${row.photo} ${row.name}`) ?? Infinity) + SLACK);

@@ -199,7 +199,7 @@ The home page SHALL draw the orbit screen as lines with its measurements, and tu
 
 ### Requirement: The home page has a cockpit you can use
 
-The home page SHALL hold the cabin with three working displays and the whole row of keys. Two phases of the flight, in orbit and docking, put their screens on the displays. A command that is armed on a display MUST take the camera to the keys that answer it, and back once they have. What is too small to press MUST be `inert`: a display seen narrower than 1056 px and the keys in a picture narrower than 720 px. The camera goes there all the same.
+The home page SHALL hold the cabin with three working displays and the whole row of keys. Three phases of the flight, launch, orbit and docking, put their screens on the displays. A command that is armed on a display MUST take the camera to the keys that answer it, and back once they have. What is too small to press MUST be `inert`: a display seen narrower than 1056 px and the keys in a picture narrower than 720 px. The camera goes there all the same.
 
 #### Scenario: Someone sends a command
 
@@ -211,6 +211,11 @@ The home page SHALL hold the cabin with three working displays and the whole row
 - **WHEN** they press "Docking"
 - **THEN** the center display is the docking, which flies itself until a control on it is touched
 
+#### Scenario: Someone launches
+
+- **WHEN** they press "Launch"
+- **THEN** the center display is the way up, a few seconds before liftoff, and all three displays say the same time and the same state
+
 #### Scenario: Someone passes by with the keyboard
 
 - **WHEN** Tab reaches the cockpit
@@ -220,6 +225,20 @@ The home page SHALL hold the cabin with three working displays and the whole row
 
 - **WHEN** a finger taps a display, where a button would be 12 px high
 - **THEN** the camera goes to it and nothing on it can be pressed by accident, and the way back is a 44 px button
+
+### Requirement: A launch can be watched and left
+
+The page of the ascent screen SHALL open on the moment of its photograph, 2 minutes 14 seconds after liftoff, and fly on from there by itself. What happens when MUST follow the published timeline of Crew-2. It has a button each for liftoff, max Q, separation and orbit, and the escape handle, which works until the craft is in orbit.
+
+#### Scenario: Someone jumps to a moment
+
+- **WHEN** they press "Separation"
+- **THEN** the screen is a few seconds before it, and the engines stop and the first stage falls away in front of them
+
+#### Scenario: Someone pulls the handle on the way up
+
+- **WHEN** the handle is pulled and turned before orbit
+- **THEN** Dragon leaves the rocket with 3.3 g, the state and an alert say so, and it comes down under its parachutes
 
 ### Requirement: The site works before its script does
 

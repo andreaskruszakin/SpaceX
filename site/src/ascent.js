@@ -109,14 +109,15 @@ const swing = (axis, t) => {
 const AIM = {
   pitch: (t) => at(t).pitch,
   yaw: (t) => -11.4 * (soft(t, 12, 60) - soft(t, 200, 480)),
-  roll: (t) => -130.3 - 48 * soft(t, 8, 24),
+  roll: (t) => -130.3 - 46 * soft(t, 8, 24),
 };
 const AXES = ['pitch', 'yaw', 'roll'];
 
 /** The escape: eight engines on the craft itself, for eight seconds. The peak is the one of the test in January 2020. Then it falls, and the
- *  parachutes come out at the heights NASA gives, five and a half and 1.8 kilometers. */
+ *  parachutes come out at the heights NASA gives: 18,000 and 6,000 feet.
+ *  https://www.nasa.gov/humans-in-space/top-10-things-to-know-for-nasas-spacex-demo-2-return/ */
 const ESCAPE = { felt: 3.3, seconds: 8, drogues: 5.5, mains: 1.83 };
-/** How fast it still falls under each, in kilometers a second near the sea. */
+/** How fast it still falls under each, in kilometers a second near the sea. The first is NASA's 119 miles an hour, the second is ours. */
 const FALLS = { drogues: 0.053, mains: 0.0072 };
 
 /** One launch, for one screen. It starts at the time the screen's own clock says. */

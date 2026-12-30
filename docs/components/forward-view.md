@@ -50,7 +50,7 @@ The yaw error is 8° and closing at 123.4° a minute, which is past `caution-rat
 `waist` pulls the sides of the field in, and the slots `left` and `right` hold a [tape](tape.md) each: how fast, and how high.
 
 ```html
-<spx-forward-view waist pitch="41.7" yaw="-11.3" roll="-178.8" pitch-error="0.2" yaw-error="-0.1" roll-error="0.5"
+<spx-forward-view waist pitch="41.7" yaw="-11.3" roll="-176.8" pitch-error="0.2" yaw-error="-0.1" roll-error="0.5"
   pitch-rate="-0.7" yaw-rate="-0.6" roll-rate="-0.2" target-right="-5" target-up="12" sun-right="20" sun-up="29">
   <spx-tape slot="left" label="Velocity" value="1256" unit="m/s" step="100"></spx-tape>
   <spx-tape slot="right" label="Altitude" value="48.37" unit="km" step="1" digits="2"></spx-tape>

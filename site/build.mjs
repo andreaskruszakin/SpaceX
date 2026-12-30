@@ -296,7 +296,7 @@ const overlay = () => {
       return [name, [...parts.values()]];
     }),
   );
-  // One word each, so all seven stand on one line.
+  // One word each, so all of them stand on one line.
   const short = (name) => `${name[0].toUpperCase()}${name.slice(1).replace('-', ' ')}`;
   return `<div class="readings" data-readings='${escape(JSON.stringify(spots)).replaceAll("'", '&#39;')}'>
 <div class="pick" role="group" aria-label="Screen">${names.map((name, i) => `<button type="button" data-screen="${name}" aria-pressed="${i === 0}">${short(name)}</button>`).join('')}</div>
@@ -304,7 +304,7 @@ const overlay = () => {
 <p class="said" role="status"></p></div>`;
 };
 const EVIDENCE = 'docs/EVIDENCE.md';
-const RESULT = results ? `<p class="lead">${results.all.parts} words, glyphs and edges on seven screens sit ${results.all.mean} px from the photographs on average, on a display 1920 px wide. The worst is ${results.all.worst} px off. Each ring below is one of them.</p>` : '';
+const RESULT = results ? `<p class="lead">${results.said} Each ring below is one of them.</p>` : '';
 fromFile('evidence/closeness', 'How close it is', EVIDENCE, { sections: ['How close it is'], lead: false, before: `${RESULT}${overlay()}`, scripts: ['docs'] });
 fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'How a number was read'], lead: false });
 fromFile('evidence/color', 'Where the blue comes from', EVIDENCE, { sections: ['Where the blue comes from'] });

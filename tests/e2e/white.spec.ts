@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, mount, open, test } from './helpers.ts';
 
@@ -177,10 +178,11 @@ test.describe('on the website', () => {
     await page.setViewportSize({ width: 1440, height: 700 });
     await open(page, '/');
     const parts = page.locator('[data-count]').nth(1);
-    await expect(parts.locator('span:not([aria-hidden])')).toHaveText('866');
+    const measured = String(JSON.parse(readFileSync('fidelity/results.json', 'utf8')).all.parts);
+    await expect(parts.locator('span:not([aria-hidden])')).toHaveText(measured);
     const width = (await parts.boundingBox())!.width;
     await parts.scrollIntoViewIfNeeded();
-    await expect(parts.locator('[aria-hidden]')).toHaveText('866');
+    await expect(parts.locator('[aria-hidden]')).toHaveText(measured);
     expect(Math.abs((await parts.boundingBox())!.width - width)).toBeLessThan(0.5);
   });
 });

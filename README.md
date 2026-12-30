@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 48 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
+  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 50 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ Then put this in a page:
 
 The gauge is yellow, because 13.2 is under its caution limit. It needs no build step and no framework. [Get started](docs/START.md) has bundlers, React, Vue and Tailwind.
 
-Or start from a whole screen. Ten come with it:
+Or start from a whole screen. Eleven come with it:
 
 ```sh
 npx spacex-unofficial-design-system screen orbit > orbit.html
@@ -89,7 +89,7 @@ An agent without MCP gets the same answers from the command, and there is a [ski
 
 ![The orbit screen with a yellow ring at each place read off the photograph, and a white dot where this system drew that part. The dots sit inside the rings](docs/images/measured.webp)
 
-A yellow ring is where a part sits in the photograph. The white dot in it is where this system draws that part. `pnpm fidelity` opens seven of our screens at 1920 by 1080 and measures the distance for every word, glyph and edge the photographs show clearly enough:
+A yellow ring is where a part sits in the photograph. The white dot in it is where this system draws that part. `pnpm fidelity` opens every screen that has a photograph, at 1920 by 1080, and measures the distance for every word, glyph and edge the photographs show clearly enough:
 
 <!-- fidelity -->
 
@@ -106,9 +106,10 @@ A yellow ring is where a part sits in the photograph. The white dot in it is whe
 | [audio](examples/audio.html) | discovery6 | 73 | 1.1 px | 0.9 px | 4.8 px |
 | [audio](examples/audio.html) | discovery11 | 42 | 1.1 px | 0.8 px | 5.6 px |
 | [vehicle](examples/vehicle.html) | ui1 | 48 | 0.9 px | 0.7 px | 5.6 px |
-| **All seven** |  | **866** | **1.1 px** | **0.9 px** | **7 px** |
+| [ascent](examples/ascent.html) | crew2_2 | 65 | 3.1 px | 2.8 px | 8.2 px |
+| **All eight** |  | **931** | **1.3 px** | **0.9 px** | **8.2 px** |
 
-745 of the 866 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
+766 of the 931 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
 
 <!-- /fidelity -->
 
@@ -244,7 +245,7 @@ An element is described once, in its source. Its page, the types, the checker an
 | [`src/flight/`](src/flight) | The math: the camera, the orbit, the clock, and the two steps of a command |
 | [`src/cli/`](src/cli) | `spacex-unofficial-design-system`, its checker and the seven tools |
 | [`docs/`](docs) | The design rules, a page per element and per pattern, the evidence |
-| [`examples/`](examples) | Ten whole screens |
+| [`examples/`](examples) | Eleven whole screens |
 | [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
 | [`bench/`](bench) | How fast a page with it loads, with the raw rows |
 | [`site/`](site) | [The website](https://spacex-unofficial-design-system.vercel.app/): plain HTML written from the docs and the source |
