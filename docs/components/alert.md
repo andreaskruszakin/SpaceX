@@ -28,6 +28,14 @@ One alert: what is wrong, since when, and whether the crew has seen it. Its glyp
 <spx-alert status="caution" time="14:22:40" acknowledged>Loop A flow low</spx-alert>
 ```
 
+### Taking one away
+
+Set `hidden`. The alert fades out in 140 ms, and comes back the same way when you unset it.
+
+```js
+alert.hidden = true;
+```
+
 ## Right and wrong
 
 ```html right

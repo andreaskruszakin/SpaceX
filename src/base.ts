@@ -1,6 +1,7 @@
 import { css, type CSSResult, html, LitElement, nothing, type PropertyValues, unsafeCSS } from 'lit';
 import { color, font, line, motion, shape, size } from './tokens/index.ts';
 import { property } from 'lit/decorators.js';
+import { stands, time } from './glide.ts';
 import type { Token } from './tokens/types.ts';
 
 /**
@@ -81,6 +82,11 @@ const shared = css`
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     ${grippable}
+    /* How long a pressed thing takes. It is down at once and comes back up slower than it went. */
+    --travel: ${m('change')};
+  }
+  button:active {
+    --travel: ${m('press')};
   }
   button:focus-visible {
     ${focusRing}
@@ -97,11 +103,34 @@ const shared = css`
     white-space: nowrap;
   }
   @media (prefers-reduced-motion: reduce) {
+    :host,
     *,
     *::before,
     *::after {
       transition: none !important;
       animation: none !important;
+    }
+  }
+`;
+
+/** How a `SpxArrival` comes up into its place, and goes quicker than it came. A browser that can't animate `display` takes it away at once. */
+export const arrives = (from: number, duration: 'arrive' | 'enter') => css`
+  :host {
+    transition:
+      opacity ${m(duration)} ${m('ease')},
+      transform ${m(duration)} ${m('ease')},
+      display ${m(duration)} allow-discrete;
+  }
+  :host([hidden]) {
+    opacity: 0;
+    transform: translateY(${u(from)});
+    pointer-events: none;
+    transition-duration: ${m('leave')};
+  }
+  @starting-style {
+    :host(:state(comes)) {
+      opacity: 0;
+      transform: translateY(${u(from)});
     }
   }
 `;
@@ -154,6 +183,34 @@ export class SpxElement extends LitElement {
   }
 }
 
+/**
+ * What a page puts in or takes away with `hidden`. It arrives then, and only then: a page that opens, or one that turns to
+ * another screen, shows it standing in its place.
+ */
+export class SpxArrival extends SpxElement {
+  static override get observedAttributes() {
+    return [...super.observedAttributes, 'hidden'];
+  }
+
+  private readonly states = this.attachInternals().states;
+
+  override attributeChangedCallback(name: string, old: string | null, value: string | null) {
+    super.attributeChangedCallback(name, old, value);
+    if (name === 'hidden' && value === null) this.comes();
+  }
+
+  override connectedCallback() {
+    super.connectedCallback();
+    if (document.readyState === 'complete') this.comes();
+  }
+
+  /** CSS reads this once, in the first frame that shows the element. After that it would take a turned page for an arrival. */
+  private comes() {
+    this.states.add('comes');
+    setTimeout(() => this.states.delete('comes'), 100);
+  }
+}
+
 /** One of a set, such as a tab. `selected` is written by the set around it. */
 export interface PickItem extends HTMLElement {
   value: string;
@@ -163,6 +220,21 @@ export interface PickItem extends HTMLElement {
 
 /** What an item calls when it has something new for its set, so the set looks at every item again. The first update counts, which is how an item added deep inside is found. */
 export const tellSet = (item: Element, set: 'spx-bar' | 'spx-dock' | 'spx-options' | 'spx-seats' | 'spx-timeline') => item.closest<Partial<SpxElement> & Element>(set)?.requestUpdate?.();
+
+const markerOf = (item?: PickItem) => item?.shadowRoot?.querySelector('.marker');
+
+/** Starts the marker of an item from the place another one had, and lets it go home. Caught on the way, it goes on from there. */
+const slide = async (item: PickItem & Partial<SpxElement>, from: DOMRect) => {
+  await item.updateComplete;
+  const marker = markerOf(item);
+  if (!marker || stands()) return;
+  const to = marker.getBoundingClientRect();
+  if (!to.width || !from.width) return;
+  // In shares of its own size, so it holds inside a display that is scaled.
+  const start = `translate(${((from.x - to.x) / to.width) * 100}%, ${((from.y - to.y) / to.height) * 100}%) scale(${from.width / to.width}, ${from.height / to.height})`;
+  const easing = getComputedStyle(marker).getPropertyValue('--spx-motion-ease') || motion.ease.value;
+  marker.animate({ transform: [start, 'none'], transformOrigin: ['0 0', '0 0'] }, { duration: time(marker, 'change'), easing });
+};
 
 /** A set where one item is current. The items are its children, so a page can write them as plain HTML. */
 export abstract class SpxPicker extends SpxElement {
@@ -196,9 +268,18 @@ export abstract class SpxPicker extends SpxElement {
     if (value !== this.value && this.emit('update', { value }, true)) this.value = value;
   }
 
-  protected sync = () => {
-    for (const item of this.items) item.selected = item.value === this.value;
-  };
+  /** Writes which item is current. An item that draws a `.marker` gets it from the one before. */
+  protected mark() {
+    const { items } = this;
+    const next = items.find((item) => item.value === this.value);
+    const last = next && !next.selected ? markerOf(items.find((item) => item.selected)) : undefined;
+    const from = last?.getBoundingClientRect();
+    for (const animation of last?.getAnimations() ?? []) animation.cancel();
+    for (const item of items) item.selected = item.value === this.value;
+    if (next && from) void slide(next, from);
+  }
+
+  protected sync = () => this.mark();
 
   protected override updated() {
     this.sync();
@@ -251,5 +332,5 @@ export const control = css`
     background-color ${m('press')} linear,
     border-color ${m('press')} linear,
     color ${m('press')} linear,
-    transform ${m('press')} ${m('ease')};
+    transform var(--travel) ${m('ease')};
 `;

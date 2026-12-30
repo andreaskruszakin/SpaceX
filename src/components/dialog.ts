@@ -61,22 +61,21 @@ export class SpxDialog extends SpxElement {
         padding: ${u(32)};
         overflow: auto;
         background: color-mix(in srgb, ${c('canvas')} 94%, transparent);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity ${m('leave')} ${m('ease')},
+          display ${m('leave')} allow-discrete;
       }
       :host([open]) {
         display: grid;
+        opacity: 1;
+        pointer-events: auto;
+        transition-duration: ${m('enter')};
       }
       /* Under the one that answers, wherever it stands in the page. */
       :host([inert]) {
         z-index: 9;
-      }
-      :host([open]) .box {
-        animation: enter ${m('enter')} ${m('ease')};
-      }
-      @keyframes enter {
-        from {
-          opacity: 0;
-          transform: translateY(${u(12)});
-        }
       }
       .box {
         display: grid;
@@ -85,6 +84,21 @@ export class SpxDialog extends SpxElement {
         max-width: ${u(860)};
         text-align: center;
         outline: none;
+        /* It grows out of what opened it, and goes back there. */
+        transform: scale(0.96);
+        transition: transform ${m('leave')} ${m('ease')};
+      }
+      :host([open]) .box {
+        transform: none;
+        transition-duration: ${m('enter')};
+      }
+      @starting-style {
+        :host([open]) {
+          opacity: 0;
+        }
+        :host([open]) .box {
+          transform: scale(0.96);
+        }
       }
       .eyebrow {
         ${type('body')}
@@ -161,7 +175,15 @@ export class SpxDialog extends SpxElement {
     settle(screen);
     this.watch = new MutationObserver(() => settle(screen));
     this.watch.observe(screen, { childList: true });
-    this.renderRoot.querySelector<HTMLElement>('.box')?.focus();
+    const box = this.renderRoot.querySelector<HTMLElement>('.box');
+    if (!box) return;
+    if (this.back && this.back !== document.body) {
+      // It is drawn a little smaller while it comes in. Around its middle that leaves the middle where it is.
+      box.style.transformOrigin = '';
+      const [from, own] = [this.back.getBoundingClientRect(), box.getBoundingClientRect()];
+      box.style.transformOrigin = `calc(50% + ${from.x + from.width / 2 - own.x - own.width / 2}px) calc(50% + ${from.y + from.height / 2 - own.y - own.height / 2}px)`;
+    }
+    box.focus();
   }
 
   private leave() {

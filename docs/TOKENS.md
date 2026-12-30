@@ -98,7 +98,10 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 | Variable | Value | Use | Basis | Read from |
 | --- | --- | --- | --- | --- |
 | `--spx-motion-press` | `80ms` | A control answering a finger. | standard | NASA-STD-3001 V2 Table 10.2-1, 0.1 s for a press |
-| `--spx-motion-change` | `180ms` | A selection moving, a value changing color. | ours | No footage shows it |
-| `--spx-motion-enter` | `260ms` | A dialog, a guard or a rail opening. | standard | Table 10.2-1, 0.5 s for a popup, and this stays well inside it |
+| `--spx-motion-change` | `180ms` | A selection moving, a value changing color, a key coming back up. | ours | No footage shows it |
+| `--spx-motion-glide` | `420ms` | A needle, a bar or a ball on its way to a new value. Nine tenths of the way is done in 180 ms. | ours | No footage shows it |
+| `--spx-motion-arrive` | `220ms` | An alert coming into its list. | ours | No footage shows it, and it stays inside the 0.5 s of Table 10.2-1 |
+| `--spx-motion-enter` | `260ms` | A dialog, a tray or a guard opening. | standard | Table 10.2-1, 0.5 s for a popup, and this stays well inside it |
+| `--spx-motion-leave` | `140ms` | Whatever closes. It is done with, so it goes quicker than it came. | ours | No footage shows it |
 | `--spx-motion-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` | Everything that moves. | ours | No footage shows it |
 | `--spx-motion-flash-slow` | `1250ms` | A caution that nobody has seen yet. 0.8 Hz, lit 70% of the time. | standard | NASA-STD-3001 V2 F.5.11 |

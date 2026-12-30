@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, m, SpxElement, statusTones, type, u, wrapsControl } from '../base.ts';
+import { arrives, c, caps, define, m, SpxArrival, SpxElement, statusTones, type, u, wrapsControl } from '../base.ts';
 import { clock } from '../flight/format.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line } from '../tokens/index.ts';
@@ -77,11 +77,12 @@ define('spx-status', SpxStatus);
  * @slot - What is wrong, in the fewest words that name the system.
  * @fires {CustomEvent<null>} acknowledge - Emitted when someone presses an alert that hasn't been seen. Cancel it to keep it flashing.
  */
-export class SpxAlert extends SpxElement {
+export class SpxAlert extends SpxArrival {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
     ...SpxElement.styles,
     statusTones,
+    arrives(8, 'arrive'),
     css`
       :host {
         display: block;

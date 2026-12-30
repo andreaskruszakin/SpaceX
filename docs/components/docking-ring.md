@@ -26,6 +26,8 @@ The docking ring from the front: three petals that guide it in, twelve hooks tha
 <spx-docking-ring state="latched" hooks="12"></spx-docking-ring>
 ```
 
+When `hooks` changes, the hooks close or open one after another. The count a screen reader hears is the new one at once.
+
 ## Right and wrong
 
 ```html right
