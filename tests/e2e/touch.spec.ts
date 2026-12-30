@@ -127,3 +127,17 @@ test('the logo, the word beside it and every button of the header fit, on the na
     expect(Math.min(...room), `${width} px wide: ${room}`).toBeGreaterThanOrEqual(4);
   }
 });
+
+test('a display picked before the console has loaded is the one it opens on', async ({ page }) => {
+  let arrive = () => {};
+  const late = new Promise<void>((done) => (arrive = done));
+  await page.route('**/assets/*.js', async (route) => {
+    await late;
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.getByRole('button', { name: /^Right/ }).tap();
+  await expect(page.getByRole('button', { name: /^Right/ })).toHaveAttribute('aria-pressed', 'true');
+  arrive();
+  await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).toBe('right');
+});

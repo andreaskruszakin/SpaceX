@@ -134,9 +134,10 @@ const count = async () => {
   const [, asked = 0] = (keep('stars') ?? '').split(' ');
   if (Date.now() - asked < HOUR) return;
   keep('stars', `${number.textContent} ${Date.now()}`);
-  const answer = await fetch(`https://api.github.com/repos${stars.pathname}`).catch(() => undefined);
-  if (!answer?.ok) return;
-  const { stargazers_count: all } = await answer.json();
+  // Somebody who leaves the page in the middle of it stops it, and that is no error.
+  const repo = await fetch(`https://api.github.com/repos${stars.pathname}`).then((answer) => answer.ok && answer.json()).catch(() => undefined);
+  if (!repo) return;
+  const { stargazers_count: all } = repo;
   const words = !all ? '' : all < 1000 ? String(all) : `${(all / 1000).toFixed(1).replace('.0', '')}k`;
   keep('stars', `${words} ${Date.now()}`);
   number.textContent = words;

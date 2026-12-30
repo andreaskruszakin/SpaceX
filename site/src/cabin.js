@@ -141,8 +141,8 @@ export const cabin = (root) => {
 
   displays().forEach((display) => fly(display));
   new ResizeObserver(() => aim(false)).observe(glass);
-  // A phone starts close to one of them, because three side by side are a stripe there.
-  if (root.clientWidth < 720) look = 'left';
+  // It opens where somebody already asked for. Otherwise a phone starts close to one display, because three side by side are a stripe there.
+  look = root.dataset.look ?? (root.clientWidth < 720 ? 'left' : 'console');
   aim(false);
   root.toggleAttribute('data-ready', true);
 };
