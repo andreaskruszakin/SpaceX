@@ -116,6 +116,12 @@ The photographs were taken with a wide lens, some of them from the side. We work
 
 SpaceX has never published this design, so there is no original to copy from. Every value here was read from sixteen pictures and a NASA video, or taken from what SpaceX's engineers wrote in public. Of the 60 tokens, 31 were measured, 23 are judgments because glare or blur hid the number, 4 come from a NASA standard and 2 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
 
+## The website
+
+[![The page for the gauge on the website: the menu of elements on the left, three live gauges in the middle, and on the right a field for each of the gauge's attributes](docs/images/site.webp)](https://andreaskruszakin.github.io/spacex-unofficial-design-system/components/gauge/)
+
+[Every element has a page](https://andreaskruszakin.github.io/spacex-unofficial-design-system/components/introduction/) where you change its settings and copy the code that comes out, in HTML, React or Vue. Beside that are its examples, when to use it, its keys and names for a screen reader, and its API. `pnpm site` builds the same site on your own machine.
+
 ## What is in it
 
 ![The console: three displays side by side over the panel of physical keys](docs/images/console.webp)
