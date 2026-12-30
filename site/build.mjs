@@ -66,7 +66,7 @@ const put = (path, { words, ...page }) => {
 /** Where the headings of our long files ended up, since a file on GitHub is several pages here. */
 const PARTS = {
   'docs/START.md': { '': 'developing/introduction', install: 'developing/introduction', 'in-a-page': 'developing/html', 'with-a-bundler': 'developing/bundler', react: 'developing/react', vue: 'developing/vue', tailwind: 'developing/tailwind', 'with-an-agent': 'agents/introduction' },
-  'docs/EVIDENCE.md': { '': 'evidence/closeness', 'how-close-it-is': 'evidence/closeness', 'the-frames': 'evidence/photographs', 'how-a-number-was-read': 'evidence/photographs', 'the-forward-view-is-a-camera': 'evidence/geometry', 'the-globe-the-map-and-the-orbit': 'evidence/geometry', 'the-vehicle-screen': 'evidence/geometry', 'what-spacex-has-said': 'evidence/engineers', 'where-we-used-a-standard': 'evidence/engineers', 'what-is-a-guess': 'evidence/guesses', 'where-the-blue-comes-from': 'evidence/color' },
+  'docs/EVIDENCE.md': { '': 'evidence/closeness', 'how-close-it-is': 'evidence/closeness', 'the-frames': 'evidence/photographs', 'the-screens': 'evidence/photographs', 'how-a-number-was-read': 'evidence/photographs', 'the-forward-view-is-a-camera': 'evidence/geometry', 'at-a-docking': 'evidence/geometry', 'at-a-launch': 'evidence/geometry', 'at-the-hooks': 'evidence/geometry', 'at-the-pipes': 'evidence/geometry', 'the-globe-the-map-and-the-orbit': 'evidence/geometry', 'the-vehicle-screen': 'evidence/geometry', 'what-spacex-has-said': 'evidence/engineers', 'where-we-used-a-standard': 'evidence/engineers', 'what-is-a-guess': 'evidence/guesses', 'where-the-blue-comes-from': 'evidence/color' },
   'docs/VEHICLES.md': { '': 'vehicles/introduction', ...Object.fromEntries(VEHICLES.map(({ name }) => [name, `vehicles/${name}`])), 'the-seat': 'vehicles/introduction', 'the-docking-port': 'vehicles/introduction', 'the-light': 'vehicles/introduction' },
   'docs/TOKENS.md': { '': 'tokens/introduction', ...Object.fromEntries(Object.keys(meta.tokens).map((key) => [key, `tokens/${key}`])) },
 };
@@ -256,6 +256,28 @@ const MOMENTS = {
   mechanisms: moments('flight', [['Seats', 'seats'], ['Nosecone', 'nosecone'], ['Soft capture', 'soft'], ['Hard capture', 'hard'], ['Failed switch', 'switch'], ['Splashdown', 'splashdown']]),
   propulsion: moments('propulsion', [['Burn', 'burn'], ['Stuck check valve', 'stuck'], ['Leaking tank', 'leak'], ['Escape', 'escape']]),
 };
+
+const EVIDENCE = 'docs/EVIDENCE.md';
+/** Each part of a screen once, with what every photograph of it says: `[name, [photo, off, x, y], …]`. */
+const spots = (name) => {
+  const parts = new Map();
+  for (const [, photo, part, off, there] of results.rows.filter(([screen]) => screen === name)) parts.set(part, [...(parts.get(part) ?? [part]), [photo, off, ...there]]);
+  return [...parts.values()];
+};
+/** Data for a script, inside single quotes. */
+const data = (value) => escape(JSON.stringify(value)).replaceAll("'", '&#39;');
+const origins = Object.fromEntries([...section(read(EVIDENCE), 'The screens').matchAll(/^\| \[([\w-]+)\]\(\S+\) \| (.+) \| (.+) \| (.+) \|$/gm)].map(([, name, ...cells]) => [name, cells]));
+/** What a screen was read from, how close it came, and what in it is a guess. */
+const origin = (name) => {
+  const [seen, taken, ours] = origins[name].map((cell) => render(cell, { link: linkFrom(EVIDENCE) }).html);
+  const found = results?.screens.filter(({ screen }) => screen === name) ?? [];
+  const parts = found.reduce((sum, one) => sum + one.parts, 0);
+  const close = `<p>${parts} parts compared with the ${found.length > 1 ? 'photographs' : 'photograph'}, ${(found.reduce((sum, one) => sum + one.parts * one.mean, 0) / parts).toFixed(1)} px off on average and ${Math.max(...found.map(({ worst }) => worst))} px at worst. <a href="${base}/evidence/closeness/">How it was measured</a></p>`;
+  const rows = [['Seen in', seen], ...(parts ? [['How close it is', close]] : []), ['Read from it', taken], ['Ours', ours]];
+  return `<h2 id="where-it-comes-from">Where it comes from</h2><dl class="links">${rows.map(([label, html]) => `<div><dt>${label}</dt><dd>${html}</dd></div>`).join('')}</dl>`;
+};
+/** Turns the screen into the one of the photograph, with a ring on every part that was measured. */
+const measured = (name) => (results?.rows.some(([screen]) => screen === name) ? `<span class="pick" role="group" aria-label="Show the screen" data-measured='${data(spots(name))}'><button type="button" aria-pressed="true">Live</button><button type="button" aria-pressed="false">Measured</button></span>` : '');
 put('templates/introduction', {
   title: 'Templates', description: 'Thirteen finished flight displays to start from.', scripts: ['docs'],
   body: `<h1>Templates</h1><p class="lead">Thirteen finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? COCKPIT : screen.html}</div>` })), 'faces screens')}`,
@@ -264,7 +286,7 @@ for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js' });
   put(`templates/${screen.name}`, {
     title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name], name: `Crew Dragon ${screen.title.toLowerCase()} display`, picture: SHOTS[screen.name] && { file: SHOTS[screen.name], says: `The ${screen.title.toLowerCase()} display of SpaceX's Crew Dragon, rebuilt as web components` }, scripts: ['docs'],
-    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark">${screen.html}${UNDER[screen.name] ?? ''}</div><p class="acts">${MOMENTS[screen.name] ?? ''}<a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
+    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark">${screen.html}${UNDER[screen.name] ?? ''}</div><p class="acts">${measured(screen.name)}${MOMENTS[screen.name] ?? ''}<a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p>${origin(screen.name)}<h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
   });
   write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js`, models: `${base}/dist/models.js` }));
 }
@@ -296,25 +318,16 @@ write('docs/TOKENS.md', read('docs/TOKENS.md'));
 const overlay = () => {
   if (!results) return '';
   const names = [...new Set(results.screens.map(({ screen }) => screen))];
-  /** Each part once, with what every photograph of it says: `[name, [photo, off, x, y], …]`. */
-  const spots = Object.fromEntries(
-    names.map((name) => {
-      const parts = new Map();
-      for (const [, photo, part, off, there] of results.rows.filter(([screen]) => screen === name)) parts.set(part, [...(parts.get(part) ?? [part]), [photo, off, ...there]]);
-      return [name, [...parts.values()]];
-    }),
-  );
   // One word each, so all of them stand on one line.
   const short = (name) => `${name[0].toUpperCase()}${name.slice(1).replace('-', ' ')}`;
-  return `<div class="readings" data-readings='${escape(JSON.stringify(spots)).replaceAll("'", '&#39;')}'>
+  return `<div class="readings" data-readings='${data(Object.fromEntries(names.map((name) => [name, spots(name)])))}'>
 <div class="pick" role="group" aria-label="Screen">${names.map((name, i) => `<button type="button" data-screen="${name}" aria-pressed="${i === 0}">${short(name)}</button>`).join('')}</div>
-<div class="plot framed spx-dark">${names.map((name, i) => `<div data-for="${name}"${i ? ' hidden' : ''}>${screens.find((screen) => screen.name === name).html}</div>`).join('')}<div class="spots"></div></div>
+<div class="plot framed spx-dark">${names.map((name, i) => `<div data-for="${name}" inert${i ? ' hidden' : ''}>${screens.find((screen) => screen.name === name).html}</div>`).join('')}<div class="spots"></div></div>
 <p class="said" role="status"></p></div>`;
 };
-const EVIDENCE = 'docs/EVIDENCE.md';
 const RESULT = results ? `<p class="lead">${results.said} Each ring below is one of them.</p>` : '';
 fromFile('evidence/closeness', 'How close it is', EVIDENCE, { sections: ['How close it is'], lead: false, before: `${RESULT}${overlay()}`, scripts: ['docs'] });
-fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'How a number was read'], lead: false });
+fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'The screens', 'How a number was read'], lead: false });
 fromFile('evidence/color', 'Where the blue comes from', EVIDENCE, { sections: ['Where the blue comes from'] });
 fromFile('evidence/geometry', 'Cameras and orbits', EVIDENCE, { sections: ['The Forward View is a camera', 'The globe, the map and the orbit', 'The vehicle screen'], lead: false });
 fromFile('evidence/engineers', "What SpaceX's engineers said", EVIDENCE, { sections: ['What SpaceX has said', 'Where we used a standard'], lead: false });

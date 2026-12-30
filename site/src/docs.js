@@ -6,12 +6,14 @@ import { more } from './dom.js';
 import { drawn } from './drawn.js';
 import { fly, jump, leave } from './flight.js';
 import { play } from './play.js';
-import { readings } from './readings.js';
+import { measured, readings } from './readings.js';
 
 for (const square of document.querySelectorAll('.tokens.motion .draw')) square.addEventListener('click', () => square.toggleAttribute('data-moved'));
 document.querySelectorAll('[data-play]').forEach(play);
 document.querySelectorAll('[data-readings]').forEach(readings);
 document.querySelectorAll('[data-config]').forEach(configurator);
+// Before anything flies, because it keeps a copy of the screen as it was.
+document.querySelectorAll('[data-measured]').forEach(measured);
 document.querySelectorAll('.show > spx-display, .show .screens > spx-display, .show spx-cockpit > spx-display').forEach((display) => fly(display));
 // A launch and a docking mechanism go to any of their moments, and the handle takes the craft off its rocket.
 const moments = document.querySelector('[data-moments]');

@@ -42,6 +42,7 @@ A cockpit you can sit in, a launch you can watch, a docking you can fly, the hoo
 - `spx-globe` and the drawings on the vehicle and cabin screens follow. The land was violet, and now it is gray.
 - A label on a panel measures 11.3:1, where it was 10:1.
 - On a slow line a `spx-display` holds its place as an empty dark screen until its script is there. Before, its words poured out over the page under it. On the website nothing under an example moves any more when the scripts arrive.
+- On the website the page of every finished screen names its photographs, what was read from them and what is ours. Ten of them have a switch, Live or Measured, that lays a ring over each part where the photograph has it.
 - `spx-dock` lets a press through beside its own keys. It lay over the full width of a screen, so on the vehicle screen the switch between Cautions and Every part couldn't be pressed.
 - On an open `spx-timeline` the name of a phase stays in its column. A long word without a space ran under the glyph beside it.
 - On the home page the headline comes 0.4 seconds sooner on one bar of signal. The screens of the cockpit are in a file that loads when somebody gets near it.

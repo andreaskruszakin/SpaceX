@@ -162,6 +162,7 @@ html:has(.home):not([data-moved]) .c-top { background: none; }
 .text > h2 + h3 { margin-top: 0; }
 .text > h1 + :is(h2, h3) { margin-top: 32px; }
 .text > p, .text > ul:not([class]), .text > ol, .lead, .why { max-width: 68ch; }
+.text > .acts { max-width: none; }
 .text > p + p, .text > :is(ul:not([class]), ol) + p, .lead p + p, .lead + p, .text > ul:not([class]), .text > ol { margin-top: 16px; }
 .lead { font-size: clamp(1.125rem, 1.9cqi, 1.3125rem); line-height: 1.5; color: var(--soft); }
 .text > :is(ul:not([class]), ol) > li { position: relative; margin-top: 8px; padding-left: 24px; }
@@ -551,6 +552,8 @@ button.draw { width: 100%; cursor: pointer; }
 .spots button::after { content: ''; position: absolute; inset: 4.5px; border-radius: 50%; border: 1.5px solid; box-shadow: 0 0 0 1px color-mix(in srgb, var(--spx-color-canvas) 70%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--spx-color-canvas) 70%, transparent); transition: scale 120ms var(--ease); }
 .spots button[data-on]::after { scale: 1.6; }
 .said { margin-top: 12px; min-height: 3em; color: var(--soft); }
+.show > .plot { margin: 0; border-radius: 0; }
+.show > [hidden] { display: none; }
 
 /* Home */
 /* Every section starts at one edge, the ones over the whole width too. */

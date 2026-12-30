@@ -73,6 +73,26 @@ Shane Mielke led the interface design from 2018 to 2020 and [shows the displays 
 | discovery1, 3, 7 and 10, [training2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/training2.jpg) | The panel over the screens and the keys under them | Covers 5 and 6, the words on the pyrotechnic and display keys, EJECT on the disc, the small screen beside the handle |
 | [Dragon Downlink](https://images.nasa.gov/details/Dragon%20Downlink) | Inside the craft in orbit. The Forward View from 2:46, the keys from 3:20 | The color of lit keys, the ring in motion |
 
+## The screens
+
+What each finished screen took from its pictures, and what in it is ours. Every screen's page on the website has its own row, and [What is a guess](#what-is-a-guess) has the whole list.
+
+| Screen | Seen in | Read from it | Ours |
+| --- | --- | --- | --- |
+| [cockpit](../examples/cockpit.html) | jsc2022e068616, jsc2022e068617 | The three displays and the row of keys to scale, the plates and the lips under them, the clear covers, the handle and the trays | The small screen beside the handle, which stays empty, and the room behind the panel |
+| [orbit](../examples/orbit.html) | discovery7, discovery6 | The strip, the rail, the panels and the cut corners. The place of the camera over the Earth, and [an orbit](#the-globe-the-map-and-the-orbit) that stays within 3.4 px of the one in the picture | What the red part of the path means, and the two small arrows beside a radio link |
+| [ascent](../examples/ascent.html) | crew2_2 | [The waist in the field](#at-a-launch), the two tapes, nine engines seen from below, and the 3.35 g that the green point marks. The flight runs on the times of Crew-2 | The names of the states before liftoff and in orbit, and the time on the clock |
+| [forward-view](../examples/forward-view.html) | discovery9, discovery16 | [A camera](#the-forward-view-is-a-camera) with a focal length of 1650 px, which puts every figure where it stands. Sixteen dots for sixteen thrusters, and a ball with its poles at the sides | What an alert looks like under "Alert activity", and which thrusters fire for which push |
+| [docking](../examples/docking.html) | [iss_docking](https://shanemielke.com/media/spacex-crew-dragon-displays/iss_docking.mp4) | [The same camera with twice the focal length](#at-a-docking), the range and its rate inside the ring, a port 1.48 m across, and the square that takes over from the guides | Where the hand controls stand, and the limits for a contact. Dragon's own aren't public, so these are from the docking standard |
+| [procedure](../examples/procedure.html) | discovery1, discovery2 | The steps, their values, the command and the halt, and the caution beside them | Steps 2.1, 2.2, 2.5 and 2.6, which are under the fold |
+| [vehicle](../examples/vehicle.html) | ui1 | [Gauges](#the-vehicle-screen) that run through 280° with a tick at each limit, numbers that stay white, and the outline of the craft | The names in the list on the left, which is a blur, and the scale of most gauges |
+| [propulsion](../examples/propulsion.html) | demo1_3 | [Two halves that mirror each other](#at-the-pipes), green valves in front of the tanks and slate ones behind them, the shape of a tank, and a panel with eight values for the part that is picked | Every word and every number. None of them can be read in the photograph |
+| [mechanisms](../examples/mechanisms.html) | inspiration4_2 | [Twelve hooks](#at-the-hooks) 30° apart with six of them closed, a ring for no and a square for yes, the turns of the four seats, and the words beside the right column | The words of the left column, and which hooks close first |
+| [map](../examples/map.html) | discovery10, discovery11 | [4.6 px to a degree](#the-globe-the-map-and-the-orbit), the path, the pad of buttons, and a night side that agrees with the clock | The word "Burn" on the ring, where the photograph has a word that can't be read |
+| [audio](../examples/audio.html) | discovery6, discovery11, discovery5 | The four seats and the cabin between them, the five values of a seat with their keys, and the tray they stand in | The drawing of the seat, set to the proportions in the photographs |
+| [cabin](../examples/cabin.html) | discovery7 | The four columns of options, what is picked in each, and the light in the room behind them | The drawing of the room and its seats, set to the proportions in the photograph |
+| [console](../examples/console.html) | discovery3, discovery7, discovery10 | Three displays over one row of keys, the words on the pyrotechnic and display keys, the covers, and EJECT on the disc | The face on the keys, which is close and not the same, and the words on the lips under them |
+
 ## How a number was read
 
 **Position.** Eight of the frames come from one wide camera, and a wide lens bends straight lines. The frames and hairlines of the screens are straight, so they give the bend: a point at distance r from the middle of the picture moves to r (1 + 0.358 r² + 0.265 r⁴), with r counted in half widths. Once that is undone, the outline of a screen is straight to between 0.05 and 0.3 px, and four corners are enough to lay it flat at 1920 by 1080. The two numbers and the matrix for every photograph are in `fidelity/cameras.json`.

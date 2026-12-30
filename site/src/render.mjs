@@ -22,7 +22,7 @@ const tree = (source) => {
 marked.use({ renderer: { codespan: ({ text }) => `<code${text.length <= 30 ? ' class="short"' : ''}>${escape(text)}</code>` } });
 
 /** The name of a photograph leads to that photograph, on the site of whoever made it. What is a link already stays as it is. */
-const FRAME = /\b(?:(discovery\d+|ui1)|(jsc\d+e\d+))\b/g;
+const FRAME = /\b(?:(discovery\d+|ui1|crew2_2|inspiration4_2|demo1_3)|(jsc\d+e\d+))\b/g;
 export const photographs = (html) => {
   let inside = 0;
   return html.replace(/<(\/?)a\b[^>]*>|<[^>]+>|[^<]+/g, (part, closes) => {
