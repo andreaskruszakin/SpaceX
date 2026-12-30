@@ -3,7 +3,7 @@ import { configurator } from './config.js';
 import { craft } from './craft.js';
 import { rehearse } from './demo.js';
 import { drawn } from './drawn.js';
-import { fly } from './flight.js';
+import { fly, jump, leave } from './flight.js';
 import { play } from './play.js';
 import { readings } from './readings.js';
 
@@ -12,6 +12,17 @@ document.querySelectorAll('[data-play]').forEach(play);
 document.querySelectorAll('[data-readings]').forEach(readings);
 document.querySelectorAll('[data-config]').forEach(configurator);
 document.querySelectorAll('.show > spx-display, .show .screens > spx-display, .show spx-cockpit > spx-display').forEach((display) => fly(display));
+// A launch goes to any of its moments, and the handle takes the craft off its rocket.
+const launch = document.querySelector('.show > spx-display:has(spx-engines)');
+if (launch) {
+  const handle = document.querySelector('.show spx-handle');
+  handle.addEventListener('release', () => leave(launch));
+  document.querySelector('[data-moments]').addEventListener('click', ({ target }) => {
+    if (!target.dataset.moment) return;
+    handle.released = false;
+    jump(launch, Number(target.dataset.moment));
+  });
+}
 
 /** The smallest a bar and a row of seats are drawn on their own. Under that nobody can read their words, so the rest scrolls into view. */
 const LEAST = { 'spx-bar': 0.5, 'spx-seats': 0.46 };

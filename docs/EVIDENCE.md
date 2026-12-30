@@ -34,13 +34,14 @@ Each photograph was laid flat at the size of our screens, 1920 by 1080. Then we 
 | [audio](../examples/audio.html) | discovery6 | 73 | 1.1 px | 0.9 px | 4.8 px |
 | [audio](../examples/audio.html) | discovery11 | 42 | 1.1 px | 0.8 px | 5.6 px |
 | [vehicle](../examples/vehicle.html) | ui1 | 48 | 0.9 px | 0.7 px | 5.6 px |
-| **All seven** |  | **866** | **1.1 px** | **0.9 px** | **7 px** |
+| [ascent](../examples/ascent.html) | crew2_2 | 65 | 3.1 px | 2.8 px | 8.2 px |
+| **All eight** |  | **931** | **1.3 px** | **0.9 px** | **8.2 px** |
 
-745 of the 866 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
+766 of the 931 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
 
 <!-- /fidelity -->
 
-The worst rows have reasons. discovery2 shows another revision of the leak check, with its rows 6 to 7 px lower, and we drew the one in discovery1. The edges of the camera buttons on the map read 4 to 5 px too wide, because they shine over bright land.
+The worst rows have reasons. The ascent is 3.1 px off, and its photograph shows that screen at a quarter of its size: one pixel there is about four of ours, so the parts sit within one pixel of the picture. Its left corners are outside the picture, so it was laid flat with the words on it. discovery2 shows another revision of the leak check, with its rows 6 to 7 px lower, and we drew the one in discovery1. The edges of the camera buttons on the map read 4 to 5 px too wide, because they shine over bright land.
 
 `fidelity/landmarks.json` holds every position a photograph gave. `node fidelity/run.mjs --all` prints each part with its distance. If you have a better photograph, `fidelity/read.py` reads it.
 
@@ -62,6 +63,7 @@ Shane Mielke led the interface design from 2018 to 2020 and [shows the displays 
 | [discovery10](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery10.jpg), [11](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery11.jpg) | The flat map | `map.html`, and a second reading of `audio.html` |
 | [discovery15](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery15.jpg) | Manual chute deploy | The next state in the bar |
 | [ui1](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/ui1.jpg) | The vehicle screen | `vehicle.html`, gauges, levels, the dock |
+| [crew2_2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/crew2_2.jpg) | The crew of Crew-2 in training, with the Forward View as it is during a launch | `ascent.html`, `spx-tape`, `spx-engines`, the target on the acceleration, the outline with a waist |
 | [iss_docking](https://shanemielke.com/media/spacex-crew-dragon-displays/iss_docking.mp4) | A film of 17 seconds: the Forward View 19.82 m and 4.44 m from the station, and the flight commands beside it | `docking.html`, the port, the range, the sun, what `zoom` does, the ring round a command that runs |
 | [jsc2022e068616](https://images.nasa.gov/details/jsc2022e068616), [jsc2022e068617](https://images.nasa.gov/details/jsc2022e068617) | The console with its keys, in daylight | `spx-cockpit`, the plates and the lips under them, the clear covers, the handle, the trays |
 | discovery1, 3, 7 and 10, [training2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/training2.jpg) | The panel over the screens and the keys under them | Covers 5 and 6, the words on the pyrotechnic and display keys, EJECT on the disc, the small screen beside the handle |
@@ -74,6 +76,8 @@ Shane Mielke led the interface design from 2018 to 2020 and [shows the displays 
 The two outer screens stand at an angle, and glare hides one of their corners. We laid those flat with the words and glyphs on them. One part in the wrong place still shows up there, but a whole outer screen shifted by the same amount would not.
 
 **A part.** `fidelity/read.py` takes a word, a glyph or an edge from our screen, blurs it as much as the photograph is blurred, and slides it over the photograph until the two shapes agree best. A part counts when they agree by 0.8 or more and when no other place within 14 px does nearly as well. Edges next to burned-out white are left out, because light spills over them. So are edges with another edge close by.
+
+**A number too blurred to read.** The words on crew2_2 are 3 to 5 pixels tall. So we set each number it could be on our screen, blurred that as the photograph is blurred, and took the one that agrees best. Out of 40 pitches 41.7° comes first, out of 30 yaws −11.3°, and out of 100 values each 48.37 km, 3.25 g and 14.77 psia. The velocity of 1256 m/s is third of 31, the 57.31 psi of a loop second of 100 and the roll rate second of 199, each a hair behind the first. For the roll the digits left two readings, −176.8° and −178.8°. The scales round the ring settle it: seven of their figures put it at −177.0°, give or take 0.15.
 
 **Type size.** 35 strings were measured from their first letter to their last. Setting the same words in Lato gives a width per px of size, and the division gives the size. The results fall on seven values: 11, 16, 20, 24, 32, 40 and 72. A few parts use a size between two of them, such as the next state in the bar at 14 px and the number in the acceleration dial at 28 px. The elements set those themselves.
 
@@ -157,6 +161,36 @@ Mielke's film shows the same view on the way in to the station, and it is the sa
 - In the dial of the thrusters the middle one of each pod has a ring round it, and the two beside it blow along the hull. Four pale tiles with a minus cover the ones in front.
 - A command that runs stays raised, with a filled blue ring in front of its word. HOLD turns into RESUME in the same place. RETREAT is under it, and a third button under that is cut off after PROXIM.
 
+### At a launch
+
+crew2_2 shows the crew of Crew-2 in training, with a launch on the screen. It is the Forward View, and most of what stands round the ring is different from the view in orbit.
+
+- The field has a waist. Its edge runs in at the height of the ring, and the two tapes stand in the room that leaves.
+- A tape is a scale that slides behind a number that stands still: the velocity at the left, with a figure every 100 m/s, and the altitude at the right, with one every kilometer.
+- The dial at the lower right is the bottom of the rocket. Nine white discs stand the way the nine engines of a Falcon 9 do, so we read a disc as an engine that burns.
+- The acceleration has a second number to compare with. A green point on the arc marks it, and under the value it says "Target" and "Stage 1 Peak". The point stands at 3.35 g.
+- All sixteen thrusters wear the pale tile with a minus, because the rocket does the steering. Outside them stand eight white dots in four pairs.
+- The bar says "Stage 1B" for the state and "None" for the pointing mode.
+- The figures round the ring fit the same camera, with the nose 41.7° up and the crew's heads down.
+
+**The flight on the website.** Its moments are the ones of [the Crew-2 timeline](https://spaceflightnow.com/2021/04/22/crew-2-mission-timeline/), and [NASA's own](https://www.nasa.gov/blogs/commercialcrew/2021/04/23/a-look-at-todays-key-milestones-for-nasas-spacex-crew-2-mission) agrees with it. Between them the speed and the height are worked out from the published thrust of a Falcon 9, and fitted so that 2:14 after liftoff the screen says what the photograph says.
+
+| After liftoff | What happens | The state on the bar |
+| --- | --- | --- |
+| 0:00 | Liftoff | Stage 1A |
+| 1:02 | The air presses hardest | |
+| 1:14 | | Stage 1B |
+| 2:35 | | Stage 2A |
+| 2:36 | The nine engines stop, and three seconds later the first stage falls away | |
+| 2:47 | The engine of the second stage starts | |
+| 8:05 to 8:44 | | Stage 2B to 2E |
+| 8:47 | Orbit | Orbit Insertion |
+| 11:58 | Dragon leaves the second stage | Dragon Separation |
+
+The states are the ways to leave the rocket. 2B to 2E and their times were written down for Demo-2, and we found them in [a copy of that article](https://www.hjkc.de/_blog/15359-raumfahrt-examining-crew-dragons-launch-abort-modes-and-splashdown-locations/) only.
+
+**The escape.** Pull the handle and Dragon leaves the rocket. The crew feels 3.3 g at most, as in [the test of January 2020](https://spaceflightnow.com/2020/01/23/spacex-releases-preliminary-results-from-crew-dragon-abort-test/), which used the same eight engines. The parachutes come from [NASA](https://www.nasa.gov/humans-in-space/top-10-things-to-know-for-nasas-spacex-demo-2-return/): two small ones 18,000 feet up and four big ones at 6,000 feet, where the craft still falls at 119 miles an hour.
+
 ## The globe, the map and the orbit
 
 **The globe.** Sliding NASA's picture of the Earth over discovery7 until the coasts agree gives the camera: 3.6 Earth radii from the center, over 19.9° N 20.5° E, turned by −13.9°. Four different amounts of blur gave 3.54 to 3.61 radii. Six stretches of coast, checked one by one, sit 0.4 to 4.6 px from the photograph.
@@ -221,6 +255,11 @@ No frame shows these. They follow the rest, and they may be wrong.
 - The `contact` and `latched` states of the docking ring.
 - That the tiles with a minus on the thrusters mean switched off, and which thrusters fire for which push.
 - Why the film marks the guides of the port in green and then the target. On our docking screen the square is what to aim at, and the guides turn green once the craft is inside the limits for a contact.
+- That the eight dots round the thrusters are the eight engines of the escape, and how their gas looks.
+- What the rounded diamond round the mark in the middle of the ring is for. It is on the ascent only, and we draw it with `waist`.
+- The other rockets of `spx-engines`, what a lost engine looks like, and the numbers in the discs.
+- On the ascent: the names of the states before liftoff, in orbit and during an escape, the 4.2 g the second stage reaches, how the rocket rolls and yaws on its way, and how fast the craft meets the water.
+- The clock on the ascent. The photograph has two lines at that end of the bar, and they can't be read.
 - Where the hand controls stand on a docking screen, and the list of contact limits. The limits are the ones in the [docking standard](https://ntrs.nasa.gov/citations/20220011643). Dragon's own aren't public.
 - The scale of most gauges in `vehicle.html`. A tick shows how far round a limit is, and which value that is depends on where the scale starts and ends.
 - The rows under the fold. Steps 2.1, 2.2, 2.5 and 2.6 of the leak check, and the list on the vehicle screen, are our words.
@@ -241,6 +280,7 @@ No frame shows these. They follow the rest, and they may be wrong.
 - **Chips over the map.** Their ground covers 62% of what is behind it. The photograph has about 38%, and white words over the ice are hard to read there.
 - **Arrows.** Back and forward sit in the middle of their buttons. In two photographs they sit 2.5 px to the left.
 - **Not drawn.** The box with the range at the left edge of the Forward View in discovery10, which the film has inside the ring, and the 0 on the pitch line of the ball.
+- **Not drawn on the ascent.** A third gauge under the two loops. The edge of the photograph cuts its label off, and only "R PRESS" is left.
 - **Not there.** A small panel with two marks at the commander's far left, which no photograph shows whole, and the line engraved at the right of the pyrotechnic keys.
 - **A little off.** Three place names on the map by about 3 px, and the minus and plus glyphs, which are a bit larger and thinner than the real ones.
 

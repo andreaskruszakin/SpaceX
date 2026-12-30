@@ -4,7 +4,7 @@ What changed for people who use `spacex-unofficial-design-system`, newest first.
 
 ## Unreleased
 
-A cockpit you can sit in, and a docking you can fly. The cabin stands round your displays in three dimensions, and every screen and every key in it works. The last twenty meters to the station answer to a finger, a mouse and the arrow keys. The displays lose their navy. It came from the cameras, and the screens are a dark gray.
+A cockpit you can sit in, a launch you can watch and a docking you can fly. The cabin stands round your displays in three dimensions, and every screen and every key in it works. The way up follows the timeline of Crew-2, and the handle gets you out of it. The last twenty meters to the station answer to a finger, a mouse and the arrow keys. The displays lose their navy. It came from the cameras, and the screens are a dark gray.
 
 ### New
 
@@ -12,6 +12,12 @@ A cockpit you can sit in, and a docking you can fly. The cabin stands round your
 - `spx-guard` has the slots `start` and `end` for a key its cover leaves free, and `outline="none"` for keys that name themselves.
 - `spx-key` has `glyph-only`, and `spx-keys` has `mark`, the word on the lip under the plate.
 - Three glyphs for the keys that switch a display: `display-1`, `display-2` and `display-3`.
+- `examples/ascent.html`: the Forward View on the way up, from a photograph of the crew of Crew-2 in training. On the website it flies by itself, with a button each for liftoff, max Q, separation and orbit. Pull the handle and Dragon leaves the rocket.
+- `spx-tape`: a scale that runs past a number which stands still, for speed and altitude.
+- `spx-engines`: the engines of a stage from below, which of them run and which are lost. It knows Falcon 9 and its second stage, Super Heavy and Starship.
+- `spx-forward-view` has `waist`, an outline that leaves room for something at its left and its right, and the slots `left` and `right` for it.
+- `spx-gauge` has `target` and `target-name`, a green point to compare the value with, and `bare` for a small one that is mostly its number.
+- `spx-thrusters` has `escape` for the eight engines that pull the craft away, and takes `off="all"`.
 - `examples/docking.html`: the Forward View close to the station, the limits for a contact, two hand controls, and Hold and Retreat. On the website it flies itself in and docks after a minute and a half. Touch a control and it is yours.
 - `spx-docking-camera` draws the docking port from where the craft is. It comes with `spacex-unofficial-design-system/models`.
 - `spx-hand-control` moves or turns the craft by hand, one pulse a press.

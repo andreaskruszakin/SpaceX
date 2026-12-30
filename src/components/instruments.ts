@@ -248,7 +248,7 @@ const HULL = `M${out(95, -37)}A95 95 0 0 1 ${out(95, 37)}${[
 ]
   .map(([from, to], i) => `${i ? `A95 95 0 0 1 ${out(95, from!)}` : ''}L${out(106, from! + 5)}A106 106 0 0 1 ${out(106, to! - 5)}L${out(95, to!)}`)
   .join('')}Z`;
-/** Two round openings in each of the four pods. */
+/** The eight engines that carry the craft away from a rocket in trouble, two in each pod. Lit in a photograph of an ascent, dark in orbit. */
 const VENTS = [51.2, 67.1, 112.9, 128.8, 231.2, 247.1, 292.9, 308.8].map((a) => polar(0, 0, 98.4, a));
 
 /**
@@ -310,6 +310,13 @@ export class SpxThrusters extends SpxElement {
         fill: ${c('well')};
         stroke: ${c('line-soft')};
         stroke-width: 1.2;
+        transition:
+          fill ${m('change')} ${m('ease')},
+          stroke ${m('change')} ${m('ease')};
+      }
+      :host([escape]) .vent {
+        fill: ${c('text')};
+        stroke: ${c('text')};
       }
       .hull {
         fill: none;
@@ -325,23 +332,23 @@ export class SpxThrusters extends SpxElement {
   /** The names of the ones firing, with spaces between them: `f1` to `f4` in front, then `a1` to `d3` round the pods. */
   @property() firing = '';
 
-  /** The names of the ones that are switched off, each drawn as a tile with a minus. Switch off `f1 f2 f3 f4` near a station, so no gas goes that way. */
+  /** The names of the ones that are switched off, each drawn as a tile with a minus, or `all`. Switch off `f1 f2 f3 f4` near a station, so no gas goes that way, and all of them on the way up. */
   @property() off = '';
 
+  /** The eight escape engines, two on each pod. `ready` can fire at any moment, and its dots are white. `firing` shows their gas. */
+  @property({ reflect: true }) escape?: 'ready' | 'firing';
+
   protected override render() {
-    const [on, off] = [this.firing, this.off].map((names) => new Set(names.split(/\s+/).filter(Boolean))) as [Set<string>, Set<string>];
+    const [on, off] = [this.firing, this.off].map((names) => new Set(names.trim() === 'all' ? JETS.map(({ name }) => name) : names.split(/\s+/).filter(Boolean))) as [Set<string>, Set<string>];
     // One that is switched off can't fire.
     for (const name of off) on.delete(name);
-    const said = [on.size ? `Thrusters firing: ${[...on].join(', ')}` : 'Thrusters quiet', ...(off.size ? [`Switched off: ${[...off].join(', ')}`] : [])].join('. ');
+    const said = [on.size ? `Thrusters firing: ${[...on].join(', ')}` : 'Thrusters quiet', ...(off.size === JETS.length ? ['All switched off'] : off.size ? [`Switched off: ${[...off].join(', ')}`] : []), ...(this.escape ? [`Escape engines ${this.escape}`] : [])].join('. ');
     return html`<svg viewBox="-128 -128 256 256" role="img" aria-label=${said}>
       ${svg`<defs><linearGradient id="gas" gradientUnits="userSpaceOnUse" x1="0" x2="38" y1="0" y2="0"><stop stop-color="var(--spx-color-text)" stop-opacity=".85"/><stop offset=".45" stop-color="var(--spx-color-text)" stop-opacity=".34"/><stop offset="1" stop-color="var(--spx-color-text)" stop-opacity="0"/></linearGradient></defs>
       <circle class="disc" r="126"/><path class="hull plate" fill-rule="evenodd" d="${HULL}M0 -88A88 88 0 1 0 0 88A88 88 0 1 0 0 -88Z"/><circle class="hull" r="40.5"/>
-      ${VENTS.map(([x, y]) => svg`<circle class="vent" cx=${n(x)} cy=${n(y)} r="4.7"/>`)}
+      ${VENTS.map(([x, y]) => svg`<g class=${this.escape === 'firing' ? 'on' : ''} transform="translate(${n(x)} ${n(y)})"><g transform="rotate(${n((Math.atan2(y, x) * 180) / Math.PI)})"><path class="plume" d=${PLUME}/></g><circle class="vent" r="4.7"/></g>`)}
       ${JETS.map(({ name, x, y, blows }) => {
-        if (off.has(name)) {
-          const half = blows === undefined ? 9.2 : 5.6;
-          return svg`<g class="off" transform="translate(${x} ${y})"><rect x=${-half} y=${-half} width=${half * 2} height=${half * 2} rx=${half * 0.2}/><path d="M${-half * 0.52} 0H${half * 0.52}"/></g>`;
-        }
+        if (off.has(name)) return svg`<g class="off" transform="translate(${x} ${y})"><rect x="-9.2" y="-9.2" width="18.4" height="18.4" rx="1.8"/><path d="M-4.8 0H4.8"/></g>`;
         return svg`<g class=${on.has(name) ? 'on' : ''} transform="translate(${x} ${y})">
           ${blows === undefined ? svg`<circle class="collar" r="8.1"/>` : svg`<g transform="rotate(${blows})"><path class="plume" d=${PLUME}/></g>`}
           <circle class="jet" r=${blows === undefined ? 4.2 : 3.4}/>
@@ -428,8 +435,83 @@ export class SpxDockingRing extends SpxElement {
 
 define('spx-docking-ring', SpxDockingRing);
 
+/** Where the engines stand on each stage, looking up at them, as circles of so many: `[engines, radius, first angle]`, and how large one is drawn. */
+const STAGES = {
+  // A photograph taken on the way up shows these nine, all lit. The other three are ours, from photographs of the stages.
+  'falcon-9': { circles: [[8, 66, 22.5], [1, 0, 0]], r: 19.5 },
+  'falcon-9-upper': { circles: [[1, 0, 0]], r: 52 },
+  'super-heavy': { circles: [[20, 98, 0], [10, 58, 18], [3, 21, 0]], r: 11.5 },
+  starship: { circles: [[3, 70, 0], [3, 25, 60]], r: 18 },
+} as const;
+
+/**
+ * The engines of a stage, looking up at them. One that runs is white.
+ *
+ * @element spx-engines
+ */
+export class SpxEngines extends SpxElement {
+  static override styles = [
+    ...SpxElement.styles,
+    well,
+    css`
+      .engine {
+        fill: ${c('well')};
+        stroke: ${c('line')};
+        stroke-width: 2;
+        transition:
+          fill ${m('change')} ${m('ease')},
+          stroke ${m('change')} ${m('ease')};
+      }
+      .on {
+        fill: ${c('text')};
+        stroke: ${c('text')};
+      }
+      .out .engine {
+        fill: ${c('warning')};
+        stroke: ${c('warning')};
+      }
+      /* Cut out of the red, which reads at 5.4:1 or more on both grounds. */
+      .out path {
+        fill: none;
+        stroke: ${c('well')};
+        stroke-width: 3;
+        stroke-linecap: round;
+      }
+    `,
+  ];
+
+  /** Whose engines. The nine of a Falcon 9, the one of its second stage, the 33 of a Super Heavy or the six of a Starship. */
+  @property({ reflect: true }) stage: 'falcon-9' | 'falcon-9-upper' | 'super-heavy' | 'starship' = 'falcon-9';
+
+  /** The engines that run, with a space between them, or `all`. They are counted clockwise from the top of the outer circle, and the last one is in the middle. */
+  @property({ useDefault: true }) firing = '';
+
+  /** The engines that stopped when they should run. They turn red and are crossed out. */
+  @property({ useDefault: true }) out = '';
+
+  protected override render() {
+    const { circles, r } = STAGES[this.stage] ?? STAGES['falcon-9'];
+    const places = circles.flatMap(([count, far, first]) => Array.from({ length: count }, (_, i) => polar(0, 0, far, first + (i * 360) / count)));
+    const listed = (names: string) => {
+      const all = names.split(/\s+/).filter(Boolean);
+      return new Set(all.includes('all') ? places.map((_, i) => i + 1) : all.map(Number).filter((name) => places[name - 1]));
+    };
+    const [on, out] = [listed(this.firing), listed(this.out)];
+    // One that is out can't run.
+    for (const name of out) on.delete(name);
+    const said = [`${on.size} of ${places.length} engine${places.length === 1 ? '' : 's'} running`, ...(out.size ? [`Stopped: ${[...out].join(', ')}`] : [])].join('. ');
+    const cross = n(r * 0.36);
+    return html`<svg viewBox="-128 -128 256 256" role="img" aria-label=${said}>
+      ${svg`<circle class="disc" r="126"/>${places.map(([x, y], i) => svg`<g class=${out.has(i + 1) ? 'out' : ''} transform="translate(${n(x)} ${n(y)})"><circle class="engine ${on.has(i + 1) ? 'on' : ''}" r=${r - 1}/>${out.has(i + 1) ? svg`<path d="M${-cross} ${-cross}L${cross} ${cross}M${-cross} ${cross}L${cross} ${-cross}"/>` : nothing}</g>`)}`}
+    </svg>`;
+  }
+}
+
+define('spx-engines', SpxEngines);
+
 declare global {
   interface HTMLElementTagNameMap {
+    'spx-engines': SpxEngines;
     'spx-attitude-ball': SpxAttitudeBall;
     'spx-thrusters': SpxThrusters;
     'spx-docking-ring': SpxDockingRing;

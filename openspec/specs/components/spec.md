@@ -92,6 +92,43 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 - **WHEN** the browser has no WebGL2
 - **THEN** the picture stays empty, and the Forward View shows range, speed and attitude as before
 
+### Requirement: The Forward View makes room for a launch
+
+`spx-forward-view` SHALL draw its field with a waist when `waist` is set, and hold what is in its slots `left` and `right` in the room that leaves. Without `waist` it MUST look as it did, and the ring, the scales and the four corners stand where they stood either way.
+
+#### Scenario: Speed and altitude beside the ring
+
+- **WHEN** a `waist` view has a `spx-tape` in each of the two slots
+- **THEN** both stand beside the field at the height of the ring, and neither covers a figure of its scales
+
+### Requirement: A tape runs and its number stands still
+
+`spx-tape` SHALL draw a scale that slides past the value, with a figure every `step` and a dash half way. The number MUST be the value itself from the first frame, and MUST stay in one place while the scale runs. It has as many decimals as the scale unless `digits` says otherwise. With `min` nothing is drawn under it.
+
+#### Scenario: On the pad
+
+- **WHEN** the value is 0 and `min` is 0
+- **THEN** the scale has figures over the number and none under it
+
+#### Scenario: Someone listens
+
+- **WHEN** a screen reader reads the tape
+- **THEN** it says the name, the value and the unit, and none of the figures on the scale
+
+### Requirement: An engine is on, off or lost
+
+`spx-engines` SHALL draw each engine of its stage where it stands, seen from below, and say in words how many run and which are lost. A lost engine MUST have a shape of its own as well as a color, and it never counts as one that runs.
+
+#### Scenario: One stops on the way up
+
+- **WHEN** `firing` is `all` and `out` is `3`
+- **THEN** eight discs are white, the third is red with a cross, and a screen reader hears "8 of 9 engines running. Stopped: 3"
+
+#### Scenario: A number the stage doesn't have
+
+- **WHEN** `firing` holds a number higher than the stage has engines, or a word it doesn't know
+- **THEN** it is left out, and nothing is counted for it
+
 ### Requirement: A person can sit in the cabin and use it
 
 `spx-cockpit` SHALL draw the front of the cabin in three dimensions and hold a page's own displays and keys in their places in it. They MUST stay elements: a press, the keyboard and a screen reader work on them where they are seen. From the whole cabin what is on them is `inert`, and each display and each third of the keys is one button that takes the camera there.

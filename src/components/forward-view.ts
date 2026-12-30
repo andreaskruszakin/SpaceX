@@ -1,4 +1,4 @@
-import { css, html, nothing, svg, type SVGTemplateResult } from 'lit';
+import { css, html, nothing, svg, type SVGTemplateResult, unsafeCSS } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, define, SpxElement, u } from '../base.ts';
 import { fixed, signed } from '../flight/format.ts';
@@ -127,6 +127,44 @@ const HORIZON: ReadonlyArray<readonly [string, string]> = [
   ['outer', sweep(RIM, 180, 19.7, 36.9)],
 ];
 
+/**
+ * With `waist` the field steps in from both sides and leaves room for a scale beside it. Read off a photograph of an ascent:
+ * the step is 70 px deep, runs straight for 147 px either side of the middle and is back at full width at 247.
+ */
+const STEP = 70;
+const FLANK = [
+  [-H, 0],
+  [-247, 0],
+  [-147, STEP],
+  [147, STEP],
+  [247, 0],
+  [H, 0],
+] as const;
+/** Every corner of it is rounded: 28 px at the four outer ones, and 34 where the sides bend. */
+const ROUND = [28, 34, 34, 34, 34, 28] as const;
+const OUTLINE = ((): Array<[number, number]> => {
+  const right = FLANK.map(([y, step], i) => ({ x: W - step, y, r: ROUND[i]! }));
+  const around = [...right, ...right.map(({ x, y, r }) => ({ x: -x, y: -y, r }))];
+  return around.flatMap(({ x, y, r }, i) => {
+    const [a, b] = [around.at(i - 1)!, around[(i + 1) % around.length]!];
+    const toward = (p: typeof a): [number, number] => {
+      const far = Math.hypot(p.x - x, p.y - y);
+      const by = Math.min(r, far / 2) / far;
+      return [x + (p.x - x) * by, y + (p.y - y) * by];
+    };
+    const [from, to] = [toward(a), toward(b)];
+    // A quadratic curve through the corner, as eight straight pieces.
+    return Array.from({ length: 9 }, (_, k): [number, number] => {
+      const t = k / 8;
+      const at = (j: 0 | 1, p: number) => (1 - t) ** 2 * from[j] + 2 * t * (1 - t) * p + t * t * to[j];
+      return [at(0, x), at(1, y)];
+    });
+  });
+})();
+/** In shares of the field, so it scales with the display. */
+const CUT = unsafeCSS(`polygon(${OUTLINE.map(([x, y]) => `${n2((50 * (x + W)) / W)}% ${n2((50 * (y + H)) / H)}%`).join(', ')})`);
+const RIDGE = `M${OUTLINE.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z`;
+
 /** What moves in the view. Every figure on it is the value itself. */
 type Shape = 'pitch' | 'yaw' | 'roll' | 'pitchError' | 'yawError' | 'pitchRate' | 'yawRate' | 'rollRate' | 'targetRight' | 'targetUp' | 'sunRight' | 'sunUp' | 'zoom';
 
@@ -142,7 +180,9 @@ const RAYS = Array.from({ length: 8 }, (_, i) => `M${at(21, i * 45)}L${at(14.6, 
  * @slot top-left - An instrument, 256 display px across: `spx-gauge` with `look="well"`.
  * @slot top-right - An instrument: `spx-thrusters`.
  * @slot bottom-left - An instrument: `spx-attitude-ball`.
- * @slot bottom-right - An instrument: `spx-docking-ring`.
+ * @slot bottom-right - An instrument: `spx-docking-ring`, or `spx-engines` on the way up.
+ * @slot left - With `waist`, a scale to the left of the field: `spx-tape`.
+ * @slot right - With `waist`, a scale to the right of the field.
  * @slot mode - A `spx-chip` at the top of the pitch scale.
  * @slot frame - A `spx-chip` lower left of the ring.
  * @slot view - A `spx-chip` lower right of the ring.
@@ -168,6 +208,41 @@ export class SpxForwardView extends SpxElement {
         border: ${u(2)} solid color-mix(in srgb, ${c('line')} 26%, transparent);
         border-radius: inherit;
         pointer-events: none;
+      }
+      :host([waist]) {
+        overflow: visible;
+        border-radius: 0;
+        background: none;
+      }
+      :host([waist])::after {
+        content: none;
+      }
+      .ground {
+        position: absolute;
+        inset: 0;
+        background: ${c('field')};
+      }
+      :host([waist]) :is(.ground, .camera, svg:not(.ridge)) {
+        clip-path: ${CUT};
+      }
+      .camera {
+        position: absolute;
+        inset: 0;
+      }
+      .ridge {
+        fill: none;
+        stroke: ${c('line')};
+        stroke-width: 2;
+        opacity: 0.26;
+      }
+      .side {
+        position: absolute;
+        top: 50%;
+        left: ${u(29)};
+        translate: -50% -50%;
+      }
+      .side.right {
+        left: calc(100% - ${u(29)});
       }
       .camera ::slotted(*) {
         position: absolute;
@@ -274,6 +349,13 @@ export class SpxForwardView extends SpxElement {
         stroke: ${c('text')};
         stroke-width: 2;
       }
+      /* It stands round the reticle on the way up. What it says isn't known. */
+      .lozenge {
+        fill: none;
+        stroke: ${c('line-strong')};
+        stroke-width: 2;
+        opacity: 0.45;
+      }
       .mark {
         fill: none;
         stroke: ${c('nominal')};
@@ -285,6 +367,9 @@ export class SpxForwardView extends SpxElement {
         stroke: ${c('rate')};
         stroke-width: 2.6;
       }
+      .target circle:first-child {
+        fill: color-mix(in srgb, ${c('canvas')} 85%, transparent);
+      }
       .target .solid {
         fill: ${c('rate')};
         stroke: none;
@@ -294,7 +379,7 @@ export class SpxForwardView extends SpxElement {
         stroke: none;
       }
       .sun circle:first-child {
-        fill: color-mix(in srgb, ${c('canvas')} 55%, transparent);
+        fill: color-mix(in srgb, ${c('canvas')} 85%, transparent);
         stroke: ${c('caution')};
         stroke-width: 2.4;
       }
@@ -412,6 +497,9 @@ export class SpxForwardView extends SpxElement {
   /** The same speed from a second sensor. */
   @property({ type: Number, attribute: 'second-range-rate' }) secondRangeRate?: number;
 
+  /** The field steps in from both sides, so a scale stands beside it: speed in `left` and altitude in `right`. For a launch. */
+  @property({ type: Boolean, reflect: true }) waist = false;
+
   /** How far the view is zoomed in. At 2, which is for docking, a degree is twice as long and the scales have a figure every 2°. */
   @property({ type: Number }) zoom = 1;
 
@@ -510,7 +598,7 @@ export class SpxForwardView extends SpxElement {
     // Close to a port the picture is what you steer by, so the ring darkens it less, and the numbers carry a dark edge of their own.
     const shade = 0.92 - 0.4 * Math.min(1, Math.max(0, this.drawn.zoom - 1));
     const held = wanted && reach > 246 ? wanted.map((v) => (v * 246) / reach) : wanted;
-    return html`<div class="camera"><slot name="camera"></slot></div>
+    return html`${this.waist ? html`<div class="ground"></div>` : nothing}<div class="camera"><slot name="camera"></slot></div>
       <svg class="still" viewBox=${BOX} aria-hidden="true">
         ${svg`<defs>
           <radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r=${SHADE.at(-1)![0]}>
@@ -546,12 +634,18 @@ export class SpxForwardView extends SpxElement {
         ${this.readings(232.5, 2.3, this.pitchError, this.pitchRate)}
         ${this.readings(0, 254.3, this.yawError, this.yawRate)}
         ${[this.pitch, this.yaw, this.roll].map((value, i) => svg`<text class="here" x="-218.5" y=${(i - 1) * 22 + 7}>${fixed(value, 1)}°</text>`)}
+        ${this.waist ? svg`<path class="lozenge" d="M-4 -34L-34 -4Q-38 0 -34 4L-4 34Q0 38 4 34L34 4Q38 0 34 -4L4 -34Q0 -38 -4 -34Z"/>` : nothing}
         <g class="reticle"><circle r="25"/><path d="M-20 0H-6M6 0H20M0 -20V-6M0 6V20"/><circle r="1.2" fill="currentColor"/></g>
         ${held ? svg`<path class="mark" d=${MARK} transform="translate(${n(held[0]!)} ${n(held[1]!)})"/>` : nothing}
         ${this.distance()}
         ${this.marker('sun', this.sunRight, this.sunUp, svg`<circle r="25"/><circle r="10.8"/><path d=${RAYS}/>`)}
         ${this.marker('target', this.targetRight, this.targetUp, svg`<circle r="25"/><circle r="15.5"/><path class="solid" d="M-5 -4H5L0 4.5Z"/>`)}`}
       </svg>
+      ${this.waist
+        ? html`<svg class="ridge" viewBox=${BOX} aria-hidden="true"><path d=${RIDGE}/></svg>
+            <div class="side left"><slot name="left"></slot></div>
+            <div class="side right"><slot name="right"></slot></div>`
+        : nothing}
       <div class="corner tl"><slot name="top-left"></slot></div>
       <div class="corner tr"><slot name="top-right"></slot></div>
       <div class="corner bl"><slot name="bottom-left"></slot></div>

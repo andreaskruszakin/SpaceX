@@ -39,6 +39,30 @@ describe('every Markdown file', () => {
   });
 });
 
+describe('a number in a sentence', () => {
+  // Everything here was wrong once, because someone added a screen or read a token again and the README didn't hear of it.
+  const words = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  const readme = read('README.md');
+  const basis = Object.fromEntries([...read('docs/EVIDENCE.md').matchAll(/^\| `(\w+)` \|.*\| (\d+) \|$/gm)].map(([, name, count]) => [name, count]));
+
+  it('counts the elements and the screens there are', () => {
+    expect(readme).toContain(`${meta.elements.length} web components`);
+    const screens = words[Object.keys(meta.screens).length]!;
+    for (const file of ['README.md', 'docs/DESIGN.md']) expect(read(file).toLowerCase(), file).toMatch(new RegExp(`${screens} (come with it|finished screens)`));
+    expect(readme.toLowerCase()).toContain(`${screens} whole screens`);
+  });
+  it('counts the tokens the way the evidence does', () => {
+    const { measured, inferred, standard, ours } = basis;
+    const all = [measured, inferred, standard, ours].reduce((sum, count) => sum + Number(count), 0);
+    expect(readme).toMatch(new RegExp(`Of the ${all} tokens, ${measured} were measured, ${inferred} are judgments .*, ${standard} come from a NASA standard and ${ours} are our own`));
+    expect(readme).toContain(`${all} tokens name the picture`);
+  });
+  it('says how close it is the way the last measurement did', () => {
+    const { said } = JSON.parse(read('fidelity/results.json')) as { said: string };
+    expect(read('docs/QUESTIONS.md')).toContain(said);
+  });
+});
+
 describe('an agent', () => {
   it('finds the overview short enough to read whole', () => expect(read('docs/DESIGN.md').split('\n').length).toBeLessThanOrEqual(100));
   it.each(readdirSync(join(root, 'docs/design')))('finds %s under 150 lines', (file) => expect(read(`docs/design/${file}`).split('\n').length).toBeLessThanOrEqual(150));

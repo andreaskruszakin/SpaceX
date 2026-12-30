@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 48 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
+  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 50 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ Then put this in a page:
 
 The gauge is yellow, because 13.2 is under its caution limit. It needs no build step and no framework. [Get started](docs/START.md) has bundlers, React, Vue and Tailwind.
 
-Or start from a whole screen. Ten come with it:
+Or start from a whole screen. Eleven come with it:
 
 ```sh
 npx spacex-unofficial-design-system screen orbit > orbit.html
@@ -89,7 +89,7 @@ An agent without MCP gets the same answers from the command, and there is a [ski
 
 ![The orbit screen with a yellow ring at each place read off the photograph, and a white dot where this system drew that part. The dots sit inside the rings](docs/images/measured.webp)
 
-A yellow ring is where a part sits in the photograph. The white dot in it is where this system draws that part. `pnpm fidelity` opens seven of our screens at 1920 by 1080 and measures the distance for every word, glyph and edge the photographs show clearly enough:
+A yellow ring is where a part sits in the photograph. The white dot in it is where this system draws that part. `pnpm fidelity` opens every screen that has a photograph, at 1920 by 1080, and measures the distance for every word, glyph and edge the photographs show clearly enough:
 
 <!-- fidelity -->
 
@@ -106,15 +106,16 @@ A yellow ring is where a part sits in the photograph. The white dot in it is whe
 | [audio](examples/audio.html) | discovery6 | 73 | 1.1 px | 0.9 px | 4.8 px |
 | [audio](examples/audio.html) | discovery11 | 42 | 1.1 px | 0.8 px | 5.6 px |
 | [vehicle](examples/vehicle.html) | ui1 | 48 | 0.9 px | 0.7 px | 5.6 px |
-| **All seven** |  | **866** | **1.1 px** | **0.9 px** | **7 px** |
+| [ascent](examples/ascent.html) | crew2_2 | 65 | 3.1 px | 2.8 px | 8.2 px |
+| **All eight** |  | **931** | **1.3 px** | **0.9 px** | **8.2 px** |
 
-745 of the 866 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
+766 of the 931 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
 
 <!-- /fidelity -->
 
-The photographs were taken with a wide lens, some of them from the side. We worked out the bend of the lens and the angle of each screen first, and [both are in the repo](fidelity/cameras.json). The leak check in discovery2 scores worst because that photograph shows another revision of it, with its rows 6 to 7 px lower.
+The photographs were taken with a wide lens, some of them from the side. We worked out the bend of the lens and the angle of each screen first, and [both are in the repo](fidelity/cameras.json). The ascent scores worst because its photograph shows that screen at a quarter of its size, so 3.1 px here is less than one pixel there. The leak check in discovery2 comes next: that photograph shows another revision of it, with its rows 6 to 7 px lower.
 
-SpaceX has never published this design, so there is no original to copy from. Every value here was read from sixteen pictures, a NASA video and a film on the designer's own site, or taken from what SpaceX's engineers wrote in public. Of the 63 tokens, 31 were measured, 23 are judgments because glare or blur hid the number, 4 come from a NASA standard and 5 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
+SpaceX has never published this design, so there is no original to copy from. Every value here was read from eighteen pictures, a NASA video and a film on the designer's own site, or taken from what SpaceX's engineers wrote in public. Of the 63 tokens, 30 were measured, 24 are judgments because glare or blur hid the number, 4 come from a NASA standard and 5 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
 
 ## The website
 
@@ -148,13 +149,19 @@ The figures round the ring aren't placed by hand. They are directions in space, 
 
 ![The Forward View, with the ring, the attitude ball, the thrusters and the acceleration dial](docs/images/forward-view.webp)
 
+### A launch you can leave
+
+The way up, second by second as Crew-2 flew it on 23 April 2021. The photograph of this screen shows it 2 minutes and 14 seconds after liftoff, and ours says the same then: 1256 m/s, 48.37 km, 3.25 g. `spx-tape` runs the speed and the altitude past the ring, and `spx-engines` has the nine engines. Pull the handle and Dragon leaves the rocket with 3.3 g and comes down under its parachutes. [Launch it](https://spacex-unofficial-design-system.vercel.app/templates/ascent/).
+
+![The ascent screen: the ring of the Forward View between a scale for the velocity and one for the altitude, with the acceleration and its target at the upper left and nine lit engines at the lower right](docs/images/ascent.webp)
+
 ### A docking you can fly
 
 The last twenty meters to the station. It flies itself in and docks after a minute and a half. Put a hand on one of the two controls and it is yours: every press is one pulse, and nothing takes it back. The limits for a contact are the ones of the [docking standard](https://ntrs.nasa.gov/citations/20220011643), so a craft that comes in too fast is refused. [Fly it](https://spacex-unofficial-design-system.vercel.app/templates/docking/).
 
 ![The docking screen: the station's port in the ring of the Forward View, its guides marked in green, the limits for a contact on the left, and a hand control on each side](docs/images/docking.webp)
 
-`spx-docking-camera` draws the port from where the craft is, and `spx-hand-control` sends the pulses. The simulation behind them is on the website and not in the package, because your craft has its own.
+`spx-docking-camera` draws the port from where the craft is, and `spx-hand-control` sends the pulses. The simulations behind the launch and the docking are on the website and not in the package, because your craft has its own.
 
 ### A globe and a flat map
 
@@ -244,7 +251,7 @@ An element is described once, in its source. Its page, the types, the checker an
 | [`src/flight/`](src/flight) | The math: the camera, the orbit, the clock, and the two steps of a command |
 | [`src/cli/`](src/cli) | `spacex-unofficial-design-system`, its checker and the seven tools |
 | [`docs/`](docs) | The design rules, a page per element and per pattern, the evidence |
-| [`examples/`](examples) | Ten whole screens |
+| [`examples/`](examples) | Eleven whole screens |
 | [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
 | [`bench/`](bench) | How fast a page with it loads, with the raw rows |
 | [`site/`](site) | [The website](https://spacex-unofficial-design-system.vercel.app/): plain HTML written from the docs and the source |

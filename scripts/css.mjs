@@ -115,7 +115,7 @@ spx-cockpit:not(:defined) {
   overflow: hidden;
   visibility: hidden;
 }
-:is(spx-attitude-ball, spx-docking-ring, spx-thrusters):not(:defined) {
+:is(spx-attitude-ball, spx-docking-ring, spx-thrusters, spx-engines):not(:defined) {
   display: block;
   width: calc(256 * var(--spx-u));
   aspect-ratio: 1;

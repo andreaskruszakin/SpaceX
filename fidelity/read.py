@@ -6,7 +6,7 @@ landmarks.json. Run it when a screen gains parts, or when you have a better phot
 
 docs/EVIDENCE.md links every photograph. They belong to the people who took them, so none is in this repository.
 cameras.json holds what turns each one flat: two numbers for the bend of its lens, and the 3 by 3 matrix that takes the
-straightened picture to a display of 1920 by 1080 px."""
+straightened picture to a display of 1920 by 1080 px. A photograph that shows the display small has `blurs` of its own."""
 import json, pathlib, re, subprocess, sys, tempfile
 import cv2, numpy as np
 
@@ -72,7 +72,7 @@ def main(folder):
     with tempfile.TemporaryDirectory() as out:
         subprocess.run(['node', str(HERE / 'run.mjs'), '--parts', out], check=True)
         for screen, photos in cameras.items():
-            ours = [gray(cv2.imread(f'{out}/{screen}.png'), blur) for blur in BLURS]
+            drawn = cv2.imread(f'{out}/{screen}.png')
             parts = json.loads(pathlib.Path(out, f'{screen}.json').read_text())
             for part in parts:
                 axis = 'xy'.find(part['kind'])
@@ -82,6 +82,7 @@ def main(folder):
                 source = cv2.imread(str(pathlib.Path(folder, f'{name}.jpg')))
                 if source is None: sys.exit(f'{name}.jpg is not in {folder}')
                 photo, found = gray(flatten(source, camera), 0.6), {}
+                ours = [gray(drawn, blur) for blur in camera.get('blurs', BLURS)]
                 for part in parts:
                     seen = [hit for picture in ours if (hit := find(picture, photo, part))]
                     if not seen: continue

@@ -154,9 +154,11 @@ test.describe('a value on its way', () => {
   });
 
   test('every other shape glides too, and lands', async ({ page }) => {
+    // What is out of the window doesn't glide, and all of these have to be in it.
+    await page.setViewportSize({ width: 1280, height: 1400 });
     await show(page, `<spx-globe view="map" inclination="0" node="0" longitude="0" style="position: absolute; top: 0; right: 0; width: 200px; height: 200px"></spx-globe>
       <spx-level label="Fuel" value="90"></spx-level><spx-signal label="GND"><spx-pass label="GND" seconds="300" left="0.9"></spx-pass></spx-signal>
-      <spx-phase label="Coast" progress="0.1"></spx-phase><spx-attitude-ball></spx-attitude-ball><spx-docking-ring></spx-docking-ring><spx-forward-view style="--spx-u: 0.4px"></spx-forward-view>`);
+      <spx-phase label="Coast" progress="0.1"></spx-phase><spx-attitude-ball></spx-attitude-ball><spx-docking-ring></spx-docking-ring><spx-tape label="Velocity" value="1000"></spx-tape><spx-forward-view style="--spx-u: 0.4px"></spx-forward-view>`);
     const all = await page.evaluate(async (glide) => {
       const { t } = window;
       const cases: Array<[string, object, () => number, number]> = [
@@ -167,6 +169,8 @@ test.describe('a value on its way', () => {
         ['spx-docking-ring', { hooks: 12 }, () => t.$('spx-docking-ring').shadowRoot!.querySelectorAll('.hook.on').length, 12],
         ['spx-forward-view', { roll: -30 }, () => t.number(t.part('spx-forward-view', '.still g').getAttribute('transform')), 30],
         ['spx-globe', { along: 60 }, () => t.number(t.part('spx-globe', '.craft').getAttribute('transform')), 702.2],
+        // How far the first figure of the scale stands from the number. The scale runs, and the number is the new one at once.
+        ['spx-tape', { value: 1040 }, () => t.number(t.part('spx-tape', '.scale span:nth-of-type(2)').style.transform.replace(/.*calc\(/, '')), 24],
       ];
       const done = [];
       for (const [tag, values, read, end] of cases) {

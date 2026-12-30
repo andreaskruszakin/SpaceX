@@ -86,4 +86,4 @@ This is complete. Copy it, then replace the middle.
 </spx-display>
 ```
 
-Then run `npx spacex-unofficial-design-system check your-file.html`. Ten finished screens come with the package: `npx spacex-unofficial-design-system screen orbit` prints one, and `npx spacex-unofficial-design-system screen` lists them.
+Then run `npx spacex-unofficial-design-system check your-file.html`. Eleven finished screens come with the package: `npx spacex-unofficial-design-system screen orbit` prints one, and `npx spacex-unofficial-design-system screen` lists them.

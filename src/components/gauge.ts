@@ -9,6 +9,8 @@ import { fixed } from '../flight/format.ts';
 const START = -140;
 /** Outer radius, the arc's radius and how far the arc goes. Radii are px on a 1920 px display. */
 const DIAL = { ring: [98, 93.3, 280], small: [67.5, 63, 280], well: [128, 95.7, 230] } as const;
+/** In a well the arc is a broad band inside the track. At zero it is still this much of it, in degrees either side. */
+const BAND = { r: 88.7, wide: 18.6, least: 1.6 } as const;
 
 /**
  * A number on an arc that starts at the lower left and ends in a needle. Give it limits and it colors itself: blue
@@ -82,8 +84,34 @@ export class SpxGauge extends SpxElement {
         stroke: ${c('text')};
         stroke-width: 4;
       }
-      :host([look='well']) .needle {
-        stroke-width: 5;
+      :host([look='well']) .value-arc {
+        stroke-width: ${BAND.wide};
+      }
+      /* Once the arc has passed the mark, a dark edge keeps the two apart. */
+      .aim {
+        fill: ${c('nominal')};
+        stroke: ${c('well')};
+        stroke-width: 2;
+        paint-order: stroke;
+      }
+      .target {
+        position: absolute;
+        /* From the middle of the dial to the first line of the two. */
+        top: calc(50% + ${u(49)});
+        display: grid;
+        justify-items: center;
+        gap: ${u(6)};
+        color: ${c('text')};
+      }
+      .target > :first-child {
+        ${type('fine', 'regular', 1.2)}
+        ${caps}
+        color: ${c('text-soft')};
+      }
+      .target > :last-child {
+        ${type('label', 'bold', 1.2)}
+        max-width: ${u(124)};
+        ${clamp(1)}
       }
       .text {
         position: relative;
@@ -164,6 +192,9 @@ export class SpxGauge extends SpxElement {
   /** `ring` floats on the screen. `small` is the same for a second row. `well` is the filled dial over the Forward View. */
   @property({ reflect: true }) look: 'ring' | 'small' | 'well' = 'ring';
 
+  /** Only the needle, without the arc behind it. For a value that should stay where it is, such as the pressure of a cooling loop. */
+  @property({ type: Boolean, reflect: true }) bare = false;
+
   /** At or below this the gauge turns yellow. */
   @property({ type: Number, attribute: 'caution-low' }) cautionLow?: number;
 
@@ -175,6 +206,12 @@ export class SpxGauge extends SpxElement {
 
   /** At or above this the gauge turns red. */
   @property({ type: Number, attribute: 'warning-high' }) warningHigh?: number;
+
+  /** Where the value is going. A green mark points at it from inside the arc. */
+  @property({ type: Number }) target?: number;
+
+  /** What the target is, such as "Stage 1 Peak". A well has room to show it. */
+  @property({ attribute: 'target-name', useDefault: true }) targetName = '';
 
   /** Set from the limits. Read it, don't write it. */
   @property({ reflect: true }) status: Status = 'rate';
@@ -203,27 +240,31 @@ export class SpxGauge extends SpxElement {
     const cuts = [START, ...limits.filter((a) => a < now).sort((a, b) => a - b), now];
     const gap = 60 / r;
     const pieces = cuts.slice(1).map((to, i) => [cuts[i]! + (i ? gap : 0), to - (i < cuts.length - 2 ? gap : 0)] as const);
+    const [tip, half, tall] = well ? [BAND.r - 3, 8, 9.5] : [r - 5, 6, 7];
+    const aim = this.target === undefined ? nothing : svg`<path class="aim" transform="rotate(${at(this.target).toFixed(1)})" d="M0 ${-tip}L${half} ${tall - tip}H${-half}Z"/>`;
     const words = this.status === 'warning' ? ', warning' : this.status === 'caution' ? ', caution' : '';
     const number = fixed(this.value, this.digits);
+    const goal = this.target === undefined ? '' : `, target ${[this.targetName, fixed(this.target, this.digits), this.unit].filter(Boolean).join(' ')}`;
     // Seven characters fill the dial. A longer number is set smaller, on the same line.
     const digits = number.length > 7 ? html`<span style="font-size:${(7 / number.length).toFixed(2)}em">${number}</span>` : number;
     return html`<svg viewBox="${-size} ${-size} ${2 * size} ${2 * size}" aria-hidden="true">
         ${well ? svg`<circle class="disc" r=${size - 2}/>` : nothing}
-        <path class="track" d=${arc(0, 0, r, START, stop)}/>
-        <path class="end" d=${well ? spoke(r - 7.6, r + 1, stop) : spoke(r - 4.5, r + 4.5, stop)}/>
-        ${well
-          ? nothing
+        ${this.bare ? nothing : svg`<path class="track" d=${arc(0, 0, r, START, stop)}/><path class="end" d=${well ? spoke(r - 7.6, r + 1, stop) : spoke(r - 4.5, r + 4.5, stop)}/>`}
+        ${well && !this.bare
+          ? svg`<path class="value-arc" d=${arc(0, 0, BAND.r, START - BAND.least, now + BAND.least)}/>`
           : [
               ...limits.filter((a) => a > now).map((a) => svg`<path class="limit" d=${spoke(r - 4.5, r + 4.5, a)}/>`),
-              ...pieces.filter(([from, to]) => to > from).map(([from, to]) => svg`<path class="value-arc" d=${arc(0, 0, r, from, to)}/>`),
+              ...(this.bare ? [] : pieces).filter(([from, to]) => to > from).map(([from, to]) => svg`<path class="value-arc" d=${arc(0, 0, r, from, to)}/>`),
+              svg`<path class="needle" d=${spoke(r * 0.85, r + 4.5, now)}/>`,
             ]}
-        <path class="needle" d=${well ? spoke(r - 16.3, r + 2.3, now) : spoke(r * 0.85, r + 4.5, now)}/>
+        ${aim}
       </svg>
-      <div class="text" role="meter" aria-label=${this.label} aria-valuenow=${this.value} aria-valuemin=${this.min} aria-valuemax=${this.max} aria-valuetext="${number} ${this.unit}${words}">
+      <div class="text" role="meter" aria-label=${this.label} aria-valuenow=${this.value} aria-valuemin=${this.min} aria-valuemax=${this.max} aria-valuetext="${number} ${this.unit}${words}${goal}">
         <span class="label" title=${this.label}><span>${this.label}</span></span>
         <span class="number">${digits}${well && this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}</span>
         ${!well && this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}
-      </div>`;
+      </div>
+      ${well && this.target !== undefined && this.targetName ? html`<div class="target" aria-hidden="true"><span>Target</span><span title=${this.targetName}>${this.targetName}</span></div>` : nothing}`;
   }
 }
 

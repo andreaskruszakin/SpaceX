@@ -88,6 +88,8 @@ svg:not(.solid) > path:only-child { fill: none; stroke: currentColor; stroke-wid
 /* Two or more to pick one from, as the Systems and Seats switch of the vehicle screen. */
 .pick { display: flex; width: fit-content; border: 1.5px solid var(--edge); border-radius: var(--round); }
 .pick[hidden] { display: none; }
+.acts > .pick { box-sizing: border-box; height: 40px; }
+.acts > .pick button { height: auto; }
 .pick button { height: 33px; padding-inline: 14px; border-radius: 1px; color: var(--soft); font-size: 13px; font-weight: 700; white-space: nowrap; transition: background-color 140ms, color 140ms; }
 .pick button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
 @media (hover: hover) { .pick button:not([aria-pressed='true']):hover { background: var(--press); color: var(--ink); } }
@@ -160,7 +162,7 @@ html:has(.home):not([data-moved]) .c-top { background: none; }
 .text > h2 + h3 { margin-top: 0; }
 .text > h1 + :is(h2, h3) { margin-top: 32px; }
 .text > p, .text > ul:not([class]), .text > ol, .lead, .why { max-width: 68ch; }
-.text > p + p, .lead p + p, .lead + p, .text > ul:not([class]), .text > ol { margin-top: 16px; }
+.text > p + p, .text > :is(ul:not([class]), ol) + p, .lead p + p, .lead + p, .text > ul:not([class]), .text > ol { margin-top: 16px; }
 .lead { font-size: clamp(1.125rem, 1.9cqi, 1.3125rem); line-height: 1.5; color: var(--soft); }
 .text > :is(ul:not([class]), ol) > li { position: relative; margin-top: 8px; padding-left: 24px; }
 .text > ul:not([class]) > li::before { content: ''; position: absolute; left: 0; top: calc(0.775em - 0.75px); width: 10px; height: 1.5px; background: var(--ink); }
@@ -314,6 +316,8 @@ html:not([data-drawn]) .stage > * { visibility: hidden; }
 .show > .cockpit { height: min(100svh - 340px, 56cqi); min-height: min(112cqi, 440px); }
 .show .answer { display: flex; justify-content: center; box-sizing: border-box; min-height: 204px; padding-block: 24px 8px; --spx-u: 0.75px; }
 .show .answer > :not(:defined) { visibility: hidden; }
+/* A handle that is twisted stands upright, so it gets the height of its own length. */
+.show .answer:has(> spx-handle) { align-items: center; min-height: 326px; padding-block: 0; --spx-u: 0.45px; }
 /* What the displays hang on. It is part of the cabin, so it stays black when the displays are white. */
 :root { --rack: #050608; }
 /* A white display on a white page needs an edge. */
@@ -856,6 +860,8 @@ button.draw { width: 100%; cursor: pointer; }
 @media (pointer: coarse) {
   .tool, .field, .button, .entry { height: 44px; min-width: 44px; }
   .pick button { height: 44px; }
+  .acts:has(> .pick) > * { height: 47px; }
+  .show .answer:has(> spx-handle) { min-height: 380px; --spx-u: 0.53px; }
   .pages a { padding-block: 11px; }
   .toc a { padding-block: 12px; }
   .c-foot > ul a { padding-block: 14px; }
