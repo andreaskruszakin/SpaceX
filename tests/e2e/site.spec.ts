@@ -43,8 +43,6 @@ for (const file of pages) {
     // The examples marked wrong are wrong on purpose. A page of examples repeats names and starts headings anywhere.
     await page.evaluate(() => document.querySelectorAll('.wrong .stage').forEach((stage) => stage.remove()));
     expect(await problems(page, 'html', ['landmark-unique', 'heading-order'])).toEqual([]);
-    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
-    expect(await problems(page, 'html', ['landmark-unique', 'heading-order']), 'where the system is dark').toEqual([]);
   });
 }
 
@@ -214,13 +212,48 @@ test('the reading test shakes for four seconds, and not at all for someone who a
 test('a table of sentences is a list of rows on a phone, each value under the name of its column', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await open(page, '/patterns/space/');
-  const cells = page.locator('.story').first().locator('tbody tr').first().getByRole('cell');
-  await expect(cells).toHaveCount(3);
-  const [first, second, third] = (await Promise.all([0, 1, 2].map((i) => cells.nth(i).boundingBox()))).map((box) => box!);
+  const row = page.locator('.story').first().locator('tbody tr').first();
+  const cells = row.getByRole('cell');
+  await expect(cells).toHaveCount(2);
+  const [first, second, third] = (await Promise.all([row.getByRole('rowheader'), cells.nth(0), cells.nth(1)].map((one) => one.boundingBox()))).map((box) => box!);
   expect([second!.x, third!.x]).toEqual([first!.x, first!.x]);
   expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
   expect(second!.width).toBeGreaterThan(300);
-  expect(await cells.nth(1).evaluate((cell) => getComputedStyle(cell, '::before').content)).toBe('"In a spacecraft"');
+  expect(await cells.nth(0).evaluate((cell) => getComputedStyle(cell, '::before').content)).toBe('"In a spacecraft"');
+});
+
+test('the sizes of a craft stand in groups by how sure they are, with the number as the largest thing in a row', async ({ page }) => {
+  await open(page, '/vehicles/starship/');
+  const sizes = page.locator('.sizing');
+  await expect(sizes.getByRole('columnheader')).toHaveText(['What', 'Size', 'Source']);
+  await expect(sizes.locator('.group')).toHaveText(['Published', 'Measured in a photograph', 'Judged by eye']);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [name, number] = await sizes.locator('tr:has(.figure b)').first().evaluate((row) => [row.querySelector('th')!, row.querySelector('.figure b')!].map((one) => parseFloat(getComputedStyle(one).fontSize)));
+    expect(number!, `${width} px`).toBeGreaterThan(name! * 1.3);
+    // Its foot stands on the line of the words beside it.
+    const feet = await sizes.locator('tr:has(.figure b)').first().evaluate((row) =>
+      ['th', '.figure b'].map((selector) => {
+        const mark = Object.assign(document.createElement('span'), { style: 'display:inline-block' });
+        row.querySelector(selector)!.append(mark);
+        const { bottom } = mark.getBoundingClientRect();
+        mark.remove();
+        return bottom;
+      }),
+    );
+    expect(Math.abs(feet[0]! - feet[1]!), `${width} px`).toBeLessThanOrEqual(1);
+  }
+});
+
+test('bars in a table of numbers have one scale for each unit', async ({ page }) => {
+  await open(page, '/evidence/closeness/');
+  const wrong = await page.locator('.compare').evaluate((table) => {
+    const bars = [...table.querySelectorAll<HTMLElement>('.bar')].map((cell) => ({ value: parseFloat(cell.textContent!), part: Number(cell.style.getPropertyValue('--at')) }));
+    const most = Math.max(...bars.map(({ value }) => value));
+    return { count: bars.length, wrong: bars.filter(({ value, part }) => Math.abs(value / most - part) > 0.001) };
+  });
+  expect(wrong.count).toBeGreaterThan(20);
+  expect(wrong.wrong).toEqual([]);
 });
 
 test('picking one moves none of the others', async ({ page }) => {

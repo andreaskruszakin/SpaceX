@@ -161,7 +161,7 @@ The figures round the ring aren't placed by hand. They are directions in space, 
 
 ### A white mode for daylight
 
-`class="spx spx-white"` turns a page white and keeps every color's job. `spx-dark` keeps a screen inside it dark. With `spx-system` the page follows the light or dark of the reader's system, and the website does that.
+`class="spx spx-white"` turns a page white and keeps every color's job. `spx-dark` keeps a screen inside it dark. With `spx-system` the page follows the light or dark of the reader's system.
 
 ```html
 <body class="spx spx-system">

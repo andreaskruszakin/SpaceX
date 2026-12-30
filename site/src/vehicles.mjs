@@ -55,8 +55,8 @@ export const attributes = (values) => Object.entries(values).map(([key, value]) 
 /** The stills the pages open with: a file, and the model on it. `scripts/stills.mjs` draws them. */
 export const STILLS = VEHICLES.map(({ name, views: [[, view]] }) => [`${name}-3d-model`, `name="${name}"${attributes(view)}`]);
 
-/** The still stands where the model will, in the reader's own light or dark. */
-const still = (file, alt, more = '') => `<picture><source media="(prefers-color-scheme: dark)" srcset="${file}-dark.webp"><img src="${file}-white.webp" alt="${escape(alt)}"${more}></picture>`;
+/** The still stands where the model will. */
+const still = (file, alt, more = '') => `<img src="${file}-white.webp" alt="${escape(alt)}"${more}>`;
 
 /** All of them on one line, with a rule across every 25 meters. */
 export const lineUp = (base) => {

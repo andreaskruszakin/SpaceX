@@ -62,7 +62,7 @@ export const shell = ({ base, site, version, map, ground, assets, stars }) => {
     <p>Designed and built by <a href="${MAKER.at}">${MAKER.name}</a>, a design engineer and a fan. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo and the names of its vehicles belong to Space Exploration Technologies Corp. The structure of these docs started from <a href="https://designsystem.porsche.com">Porsche Design System</a>.</p>
   </footer>`;
     return `<!doctype html>
-<html lang="en" class="spx-system"${scripts.length ? '' : ' data-drawn'}>
+<html lang="en" class="spx-white"${scripts.length ? '' : ' data-drawn'}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -78,8 +78,7 @@ ${index ? `<link rel="canonical" href="${here}">` : '<meta name="robots" content
 <meta property="og:image" content="${whole(`${base}/${picture.file}`)}">
 <meta property="og:image:alt" content="${escape(picture.says)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="${ground.white}">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="${ground.value}">
+<meta name="theme-color" content="${ground.white}">
 <script>${EARLY}</script>
 <link rel="icon" href="${base}/icon.svg" type="image/svg+xml">
 ${fonts.map((file) => `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin>`).join('\n')}

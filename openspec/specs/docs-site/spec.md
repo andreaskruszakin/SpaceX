@@ -115,26 +115,40 @@ The header SHALL link to the repository with its number of stars. The page MUST 
 
 ### Requirement: The site is drawn with the system it documents
 
-The site SHALL use this system for its own pages: its typeface, the strip on top, the bar below, and its white mode where the reader's system is light or its flight colors where that is dark. It MUST take every color from the tokens. The SpaceX logo stands in the header with the word "Unofficial" beside it.
+The site SHALL use this system for its own pages: its typeface, the strip on top, the bar below and its white mode, whatever the reader's system is set to. It MUST take every color from the tokens. The SpaceX logo stands in the header with the word "Unofficial" beside it.
 
 #### Scenario: A color is corrected
 
 - **WHEN** a token's white value changes and the site is built
 - **THEN** the pages show the new color with nothing edited in the site
 
-#### Scenario: The reader's system turns dark
+#### Scenario: The reader's system is dark
 
-- **WHEN** it does so while a page is open
-- **THEN** the page and the bar of the browser turn dark with it, and every word still measures 4.5 to 1 or more
+- **WHEN** they open a page, or their system turns dark while it is open
+- **THEN** the page and the bar of the browser are white, and the displays on it are as dark as before
 
 #### Scenario: Someone wonders whose site it is
 
 - **WHEN** they read the header, the title of the tab or the foot of any page
 - **THEN** each says that it is unofficial, and the foot names the person who made it with a link to their site
 
+### Requirement: A table is drawn for what it holds
+
+A table SHALL be drawn by its columns: sizes in groups by how sure they are with the number largest, numbers to compare with a bar on one scale per unit, keys as key caps. It MUST have the same words as the docs, and stay a table to a screen reader at every width.
+
+#### Scenario: Someone looks up how tall a craft is
+
+- **WHEN** they open the page of Starship
+- **THEN** its published sizes come first under that word, then what was measured in a photograph, then what was judged by eye
+
+#### Scenario: A table of sentences on a phone
+
+- **WHEN** the window is 390 px wide
+- **THEN** each row is a block with every value beside the name of its column, and nothing scrolls sideways
+
 ### Requirement: Words on a photograph can be read
 
-Words that stand on a photograph SHALL be white in both modes, and MUST measure 4.5 to 1 or more against the lightest pixel behind them at every width.
+Words that stand on a photograph SHALL be white, and MUST measure 4.5 to 1 or more against the lightest pixel behind them at every width.
 
 #### Scenario: The clouds behind a sentence
 

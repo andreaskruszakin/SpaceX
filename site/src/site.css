@@ -1,6 +1,6 @@
-/* The site is drawn with the system it documents. Its colors are the system's variables, white where the reader's system is light and the
-   displays' own where it is dark (`spx-system` on the page). A strip on top holds the name and the search, the places float in a bar over
-   the foot of the page, the menu of a place is on the left, and what is on the page is on the right. */
+/* The site is drawn with the system it documents. Its colors are the system's variables in the white mode, so the dark displays on it stand
+   out. A strip on top holds the name and the search, the places float in a bar over the foot of the page, the menu of a place is on the left,
+   and what is on the page is on the right. */
 :root {
   --ink: var(--spx-color-text);
   --soft: var(--spx-color-text-soft);
@@ -26,9 +26,6 @@
   --float: 0 0 0 1px var(--edge), 0 12px 32px -8px rgb(10 16 41 / 0.14);
   /* What lies over the page while the menu or the search is open. */
   --scrim: rgb(10 16 41 / 0.32);
-}
-@media (prefers-color-scheme: dark) {
-  :root { --float: 0 0 0 1px var(--edge), 0 12px 32px -8px rgb(4 7 20 / 0.6); --scrim: rgb(4 7 20 / 0.62); }
 }
 :root:has(.c-menu.alone) { --start: 0px; }
 /* Until Lato is here its words stand in a font the device has, cut to Lato's own widths and lines, so nothing moves when it arrives. */
@@ -305,14 +302,13 @@ html:not([data-drawn]) .stage > * { visibility: hidden; }
 .long .code { max-height: 480px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .show { padding: clamp(8px, 1.6cqi, 16px); border-radius: var(--round); background: var(--rack); margin-block: 32px 20px; }
 .show .answer { display: flex; justify-content: center; padding-block: 24px 8px; --spx-u: 0.75px; }
-/* What the displays hang on. It is part of the cabin, so it stays black in both modes. */
+/* What the displays hang on. It is part of the cabin, so it stays black when the displays are white. */
 :root { --rack: #050608; }
-/* A white display on a white page needs an edge, and so does a dark one on a dark page. */
+/* A white display on a white page needs an edge. */
 html[data-mode='white'] :is(.tile, .cards > li:has(> .face), .play:has(.stage), .case .stage, .benefit .picture:has(.stage)) { box-shadow: 0 0 0 1px var(--line); }
-@media (prefers-color-scheme: dark) { :is(.tile, .cards > li:has(> .face), .play:has(.stage), .case .stage, .benefit .picture:has(.stage)) { box-shadow: 0 0 0 1px var(--line); } }
 
 /* A vehicle. It stands on the page itself, with no box round it, and its still has the same place. */
-spx-model > picture, spx-model > picture > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+spx-model > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .portrait { display: grid; grid-template: 'words model' 1fr 'pick model' auto 'code code' auto / minmax(0, 5fr) minmax(0, 6fr); gap: 24px clamp(24px, 4cqi, 56px); }
 .portrait-words { grid-area: words; align-self: center; }
 .portrait-words .lead { max-width: 30ch; }
@@ -367,20 +363,52 @@ spx-model > picture, spx-model > picture > img { display: block; width: 100%; he
 .wrong .verdict { color: var(--spx-color-warning-text); } .wrong .verdict circle { fill: currentColor; }
 .why { padding-top: 12px; color: var(--soft); }
 
-/* Tables and trees, as rows of checks */
-.table { margin-block: 16px; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; line-height: 1.5; }
-th, td { padding: 12px 16px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-thead tr { border-bottom: 1.5px solid var(--edge); }
-th { font-size: 0.8125rem; font-weight: 400; color: var(--soft); white-space: nowrap; }
-tbody td:first-child { font-weight: 700; }
-td:first-child { min-width: 9ch; }
+/* Tables: strips on a tinted ground, like the settings beside an element. Every kind has this, and what follows is what one kind needs more. */
+.table { margin-block: 16px; padding: 0 10px 7px; overflow-x: auto; border-radius: var(--round); background: var(--panel); scrollbar-width: none; }
+table { width: 100%; border-collapse: separate; border-spacing: 0 3px; font-size: 0.9375rem; line-height: 1.5; }
+:is(th, td) { padding: 11px 12px; text-align: left; vertical-align: baseline; font-weight: 400; }
+thead th { padding-block: 10px 6px; font-size: 0.8125rem; color: var(--soft); white-space: nowrap; }
+tbody { --strip: var(--paper); }
+tbody :is(th:not(.group), td) { background: var(--strip); transition: background-color 140ms, box-shadow 140ms; }
+/* On a screen at 125 or 150% two cells meet inside a dot, and the ground shows between them. So each one reaches a pixel under the next. */
+tbody tr > :not(.group, :last-child) { box-shadow: 1px 0 var(--strip); }
+tr > :first-child { border-radius: var(--round) 0 0 var(--round); } tr > :last-child { border-radius: 0 var(--round) var(--round) 0; }
+tbody th { position: relative; min-width: 9ch; font-weight: 700; }
+tbody th:not(.group):has(> i) { white-space: nowrap; }
+tbody th code { padding: 0; background: none; }
+/* The row under the pointer has the mark the menus have. */
+tbody th:not(.group)::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--ink); transform: scaleY(0); transition: transform 140ms; }
+@media (hover: hover) {
+  tbody tr:hover { --strip: color-mix(in srgb, var(--paper) 62%, var(--panel)); }
+  tbody tr:hover > * { transition-duration: 90ms; }
+  tbody tr:hover > th::before { transform: none; transition: transform 160ms var(--ease); }
+}
+.chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.chips code { padding-inline: 6px; }
+.table kbd { display: inline-block; min-width: 26px; margin-right: 4px; padding: 1px 7px; border-radius: var(--round); background: var(--press); font: inherit; font-size: 0.8125rem; text-align: center; }
+.hex::before, .ground { content: ''; display: inline-block; width: 14px; height: 14px; margin: 0 6px 0 1px; border-radius: 2px; background: var(--c); vertical-align: -2px; }
+.sure { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.sure.published { background: var(--ink); } .sure.measured { background: linear-gradient(to right, var(--ink) 50%, transparent 50%); }
 /* A long list of values would take the room of the sentence that explains them. */
-.props :is(th, td):nth-child(2):nth-last-child(3) { width: 34%; }
+.props :is(th, td):nth-child(2):nth-last-child(3) { width: 34%; color: var(--soft); }
 .props :is(th, td):last-child { width: 44%; }
 /* Sentences beside each other. Tables with the same columns line up under one another. */
-.story table:not(:has(th:nth-child(4))) :is(th, td):first-child { width: 22%; }
-.story table:not(:has(th:nth-child(4))) :is(th, td):last-child { width: 36%; }
+.story :is(th, td):first-child { width: 22%; }
+.story :is(th, td):nth-child(3):last-child { width: 36%; }
+/* Numbers to compare. Each has a bar like a level's on a display, and all bars of one unit have one scale. */
+.amount { text-align: right; white-space: nowrap; }
+.compare tbody > tr > * { padding-bottom: 16px; }
+.bar { position: relative; }
+.bar::before, .bar::after { content: ''; position: absolute; inset: calc(15px + 1.5em) 12px auto; height: 3px; background: var(--panel); }
+.bar::after { background: var(--spx-color-fill); transform: scaleX(var(--at)); transform-origin: left; }
+/* The sizes of a craft, read for their numbers */
+.sizing thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sizing tr > .group { padding: 16px 12px 5px; font-size: 0.875rem; }
+.sizing tbody th:not(.group) { width: 31%; font-weight: 400; }
+.sizing td { color: var(--soft); }
+.sizing .figure { width: 33%; }
+.figure b { font-size: 1.375rem; font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); } .figure small { font-size: 0.72em; }
+.sizing .source { font-size: 0.875rem; }
 .tree { margin-block: 20px; padding: 16px 24px; border-radius: var(--round); background: var(--panel); }
 .tree li { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 8px 0 8px calc(var(--depth) * 24px); }
 .tree li::before { content: ''; position: absolute; left: calc(var(--depth) * 24px - 16px); top: 0; height: 1.35em; width: 8px; border: solid var(--edge); border-width: 0 0 1.5px 1.5px; }
@@ -462,16 +490,13 @@ li:focus-within > .face .track i { translate: 134px 0; }
 .basis.inferred { background: color-mix(in srgb, var(--spx-color-caution) 16%, var(--paper)); color: color-mix(in srgb, var(--spx-color-caution) 70%, var(--ink)); }
 .basis.standard { background: color-mix(in srgb, var(--accent) 13%, var(--paper)); color: color-mix(in srgb, var(--accent) 80%, var(--ink)); }
 .basis.ours { background: var(--press); color: var(--ink); }
-.swatches, .tokens { border-top: 1px solid var(--line); margin-top: 24px; }
-/* A title has a rule of its own. */
-.text > h2 + .swatches { border-top: 0; margin-top: -20px; }
-.swatch, .tokens li { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding-block: 20px; border-bottom: 1px solid var(--line); }
+.swatches, .tokens { display: grid; gap: 3px; margin-top: 24px; padding: 10px; border-radius: var(--round); background: var(--panel); }
+.swatch, .tokens li { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding: 14px; border-radius: var(--round); background: var(--paper); }
 .tokens li { grid-template-columns: minmax(0, 250px) minmax(0, 1fr) 84px; }
 /* A color twice, as the displays have it and as the white mode does, each over its value. */
 .both { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; font-size: 0.875rem; line-height: 1.4; }
 .chip { display: grid; place-items: center; height: 76px; margin-bottom: 8px; font-size: 22px; }
-@media (prefers-color-scheme: light) { .chip.pale { box-shadow: inset 0 0 0 1px var(--line); } }
-@media (prefers-color-scheme: dark) { .chip.deep { box-shadow: inset 0 0 0 1px var(--line); } }
+.chip.pale { box-shadow: inset 0 0 0 1px var(--line); }
 .chip:has(b) { grid-auto-flow: column; justify-content: center; gap: 10px; }
 .chip .dot { width: 20px; height: 20px; border-radius: 50%; background: currentColor; }
 .chip .stroke { width: 60px; height: 32px; border: 2px solid; }
@@ -481,9 +506,8 @@ li:focus-within > .face .track i { translate: 134px 0; }
 @media (hover: hover) { .name:hover { color: var(--accent); } }
 .from { margin-top: 8px; color: var(--soft); font-size: 0.9375rem; }
 .from .basis { margin-right: 4px; }
-.facts { display: grid; align-content: start; white-space: nowrap; }
-.facts span + span { color: var(--soft); }
-.draw { display: grid; place-items: center start; align-content: center; min-height: 76px; padding: 16px; border-radius: var(--round); background: var(--spx-color-canvas); color: var(--spx-color-text); overflow: hidden; }
+.facts { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; text-align: right; white-space: nowrap; }
+.draw { display: grid; place-items: center start; align-content: center; min-height: 76px; padding-block: 16px; background: var(--spx-color-canvas); color: var(--spx-color-text); overflow: hidden; }
 .draw .set { line-height: 1.1; white-space: nowrap; }
 .draw .gap { display: block; width: min(100%, var(--w)); height: 16px; background: var(--spx-color-rate); }
 .draw .rule { display: block; width: 100%; background: var(--spx-color-line-strong); }
@@ -750,7 +774,9 @@ button.draw { width: 100%; cursor: pointer; }
   .case { grid-template-rows: auto; grid-row: auto; }
   .case + .case { margin-top: 32px; }
   .swatch, .tokens li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .facts { display: flex; gap: 16px; }
+  .tokens li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .tokens li > :nth-child(2) { grid-area: 2 / 1 / auto / -1; }
+  .draw { min-height: 32px; padding-block: 6px; }
   .tree li { flex-direction: column; gap: 2px; }
   .tree b { max-width: none; text-align: left; }
 }
@@ -774,23 +800,26 @@ button.draw { width: 100%; cursor: pointer; }
   .play-bar { padding: 12px 12px 0; }
   .play .code { margin: 12px 12px 20px; }
   .spots button::after { inset: 6px; border-width: 1px; }
-  th, td { min-width: 110px; }
-  /* Four columns don't fit a phone. Each row becomes its name, what it takes beside that, and its sentence at full width. */
-  .props { overflow: visible; }
-  .props thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .props :is(table, tbody) { display: block; }
-  .props tr { display: grid; grid-template-columns: fit-content(60%) minmax(0, 1fr); gap: 6px 12px; padding-block: 14px; border-bottom: 1px solid var(--line); }
-  .props td, .props td:nth-child(2):nth-last-child(3), .props td:last-child { width: auto; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .table { padding: 0 6px 3px; }
+  :is(.swatches, .tokens) { padding: 6px; }
+  .compare :is(th, td) { min-width: 76px; }
+  .compare td:last-child:not(.amount) { min-width: 180px; }
+  .compare tbody th { left: 0; position: sticky; z-index: 1; }
+  /* More than two columns don't fit a phone. Each row becomes a block: its name, and under it every cell with the name of its column. */
+  :is(.props, .story, .sizing) { padding-top: 3px; overflow: visible; }
+  :is(.props, .story, .sizing) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(.props, .story, .sizing) :is(table, tbody) { display: block; }
+  :is(.props, .story, .sizing) tr { position: relative; display: grid; gap: 10px; margin-block: 3px; padding: 14px 12px; border-radius: var(--round); background: var(--paper); }
+  :is(.props, .story, .sizing) tr > :is(th, td, th:first-child, td:last-child, td:nth-child(2):nth-last-child(3)) { width: auto; min-width: 0; padding: 0; background: none; box-shadow: none; overflow-wrap: anywhere; }
+  :is(.props, .story, .sizing) td:empty { display: none; }
+  .story tr > td { display: grid; grid-template-columns: max(92px, 4.2em) minmax(0, 1fr); gap: 12px; text-align: left; }
+  .story td::before { content: attr(data-head); font-size: 0.8125rem; line-height: 1.35; padding-top: 0.15em; color: var(--soft); }
+  .props tr { grid-template-columns: fit-content(60%) minmax(0, 1fr); gap: 6px 12px; }
   .props td:nth-child(n + 3), .props td:nth-child(2):last-child { grid-column: 1 / -1; }
   .props td:nth-child(3):nth-last-child(2)::before { content: 'Default '; color: var(--soft); }
-  .props td:empty { display: none; }
-  .story { overflow: visible; }
-  .story thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .story :is(table, tbody) { display: block; }
-  .story tr { display: grid; gap: 12px; padding-block: 20px; border-bottom: 1px solid var(--line); }
-  .story table:not(:has(th:nth-child(4))) td:is(:first-child, :last-child), .story td { width: auto; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
-  .story td[data-head]::before { content: attr(data-head); display: block; font-size: 0.8125rem; color: var(--soft); }
-  .story td:empty { display: none; }
+  .sizing tr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding-block: 12px; }
+  .sizing tr:has(.group) { padding: 14px 12px 4px; background: none; }
+  .sizing tr > .source { flex-basis: 100%; }
 }
 @media (max-width: 759.98px) {
   .tool.find { padding: 0; }
@@ -833,6 +862,7 @@ button.draw { width: 100%; cursor: pointer; }
   .copy::after, .switch::before { content: ''; position: absolute; inset: -10px; }
   .name { padding-block: 10px; margin-block: -10px; }
   .files a { padding-block: 10px; }
+  tbody th > a { padding-block: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; }

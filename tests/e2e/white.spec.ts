@@ -86,17 +86,19 @@ test.describe('on the website', () => {
     expect(await page.evaluate(() => localStorage.getItem('mode'))).toBeFalsy();
   });
 
-  test('the page turns with the system while it is open, and its displays stay dark', async ({ page }) => {
+  test('the page is white whatever the system says, and its displays stay dark', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
     await open(page, '/components/gauge/');
-    for (const [scheme, ground, ink] of [['light', '#ffffff', '#0a1029'], ['dark', '#0a1029', '#ffffff'], ['light', '#ffffff', '#0a1029']] as const) {
+    for (const scheme of ['dark', 'light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
-      expect([await variable(page, 'body', 'canvas'), await variable(page, 'body', 'text')], scheme).toEqual([ground, ink]);
+      expect([await variable(page, 'body', 'canvas'), await variable(page, 'body', 'text')], scheme).toEqual(['#ffffff', '#0a1029']);
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), `scrollbars and fields, ${scheme}`).toBe('light');
       expect(await variable(page, '[data-stage]', 'canvas'), `the display, ${scheme}`).toBe('#0a1029');
       expect(await page.evaluate(() => [...document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')].filter((meta) => matchMedia(meta.media).matches).map((meta) => meta.content)), `the bar of the browser, ${scheme}`).toEqual([await variable(page, 'body', 'canvas')]);
     }
   });
 
-  test('the words on the photograph are white and stand out from the clouds, by day and by night', async ({ page }) => {
+  test('the words on the photograph are white and stand out from the clouds', async ({ page }) => {
     test.slow();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of [320, 390, 820, 1440]) {

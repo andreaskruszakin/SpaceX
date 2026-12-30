@@ -53,8 +53,10 @@ second one under it.
   loads the elements that are on it and no others. A page waits for `html[data-drawn]`, and so does a test, with `open()` from the helpers
 - A component's page opens with the element, a control for each attribute (`config.js`, from `meta.json`) and its code. `demos.js` lists the
   states it plays once by itself, there and on its card. The controls and the code follow along. Give a new component a line there
-- The site is this system with `spx-system`, so it is white or dark as the reader's system is, and the screens on it are `spx-dark` until a
-  reader presses White. Look at a change to the site in both. `site/src/site.css` takes every color and size from the tokens
+- The site is this system with `spx-white`, whatever the reader's system is, and the screens on it are `spx-dark` until a reader presses
+  White. `site/src/site.css` takes every color and size from the tokens
+- A table in the docs is plain Markdown. `site/src/table.mjs` picks how it is drawn from the names of its columns and from what they hold, so
+  write `What | Size | Basis | Source` for sizes and `Key | What it does` for keys, and put only the number and its unit in a column of numbers
 - `moves.js` holds the numbers that count and the drawing on the home page. `node site/draft.mjs` writes that drawing again from the live orbit
   screen, so run it when that screen changes
 - `site/src/flight.js` moves the screens on the site, while one is in the window. The package itself has no simulation in it
