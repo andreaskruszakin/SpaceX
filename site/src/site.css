@@ -512,8 +512,14 @@ html[data-end='open'] .open-settings { display: none; }
 }
 @media (max-width: 559.98px) {
   .c-tools a.tool { display: none; }
-  .c-logo { font-size: 13px; }
+  /* The middle of what is left between one button and two. */
+  .c-logo { left: calc(50% - 24px); font-size: 13px; }
   .c-logo svg { width: 96px; margin-right: 8px; }
+}
+/* The narrowest phones have no middle left between the buttons, and the word beside the logo is never the part that goes. */
+@media (max-width: 374.98px) {
+  .c-logo { left: 68px; translate: none; }
+  .c-logo svg { width: 72px; margin-right: 6px; }
 }
 /* A finger gets 44 px of everything it presses. */
 @media (pointer: coarse) {

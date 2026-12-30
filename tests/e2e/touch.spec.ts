@@ -101,3 +101,16 @@ test('the menu, the settings and the search on a phone give a finger 44 px too',
   await expect(page.locator('.found a').first()).toBeVisible();
   await expect.poll(() => tooSmall(page, 'dialog.search')).toEqual([]);
 });
+
+test('the word beside the logo is never covered, on the narrowest phone too', async ({ page }) => {
+  await page.goto('/components/button/');
+  for (const width of [320, 360, 390, 600, 1000]) {
+    await page.setViewportSize({ width, height: 700 });
+    await expect(page.locator('.c-logo')).toContainText('Unofficial');
+    const room = await page.evaluate(() => {
+      const [lead, logo, tools] = ['.c-lead', '.c-logo', '.c-tools'].map((part) => document.querySelector(part)!.getBoundingClientRect());
+      return [logo!.left - lead!.right, tools!.left - logo!.right].map(Math.round);
+    });
+    expect(Math.min(...room), `${width} px wide: ${room}`).toBeGreaterThanOrEqual(8);
+  }
+});
