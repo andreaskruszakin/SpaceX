@@ -2,7 +2,9 @@
 
 What changed for people who use `spacex-unofficial-design-system`, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
 
-## Unreleased
+## 0.5.0
+
+30 December 2026
 
 A cockpit you can sit in, a launch you can watch, a docking you can fly, the hooks that hold it, and the pipes behind the thrusters. The cabin stands round your displays in three dimensions, and every screen and every key in it works. The way up follows the timeline of Crew-2, and the handle gets you out of it. The last twenty meters to the station answer to a finger, a mouse and the arrow keys. The displays lose their navy. It came from the cameras, and the screens are a dark gray.
 

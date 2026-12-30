@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 const REPO = 'https://github.com/andreaskruszakin/SpaceX';
 const DATE = /^\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/;
 
-export const releaseNotes = (changelog, version) => {
+/** A version that isn't on npm installs from the file of its GitHub release, which holds the same package. */
+export const releaseNotes = (changelog, version, npm = process.env.NPM_PUBLISH === 'yes') => {
   const entry = changelog.split(/^## /m).find((part) => part.split('\n')[0] === version)?.slice(version.length);
   if (!entry?.trim()) throw new Error(`docs/CHANGELOG.md has no entry for ${version}`);
   const [date, about, ...lists] = entry.trim().split(/\n{2,}/);
@@ -18,7 +19,7 @@ export const releaseNotes = (changelog, version) => {
   return `${about}
 
 \`\`\`sh
-npm install spacex-unofficial-design-system@${version}
+npm install ${npm ? `spacex-unofficial-design-system@${version}` : `${REPO}/releases/download/v${version}/spacex-unofficial-design-system-${version}.tgz`}
 \`\`\`
 
 ${lists.join('\n\n').replace(/^### (.+)$/gm, '**$1**').replace(/\]\((?!https:)/g, `](${REPO}/blob/v${version}/docs/`)}

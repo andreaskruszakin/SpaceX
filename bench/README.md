@@ -4,7 +4,7 @@ There are two sets, and the first is the one that matters here.
 
 ## How close it is
 
-`pnpm fidelity` draws seven of the example screens in a browser at 1920 by 1080 and measures how far each word, glyph and edge sits from the
+`pnpm fidelity` draws ten of the example screens in a browser at 1920 by 1080 and measures how far each word, glyph and edge sits from the
 same one in a photograph of the real display. `fidelity/landmarks.json` has the positions in the photographs, and `fidelity/cameras.json` has
 the bend of the lens and the angle of each screen, which `fidelity/read.py` takes out before it reads. `node fidelity/run.mjs --write` puts
 the result in the README and in `docs/EVIDENCE.md`.
