@@ -54,8 +54,8 @@ const pair = (tokens, at) => {
   return { html: `<div class="pair">${cells.join('')}</div>`, next };
 };
 
-/** Returns the HTML of a page and its second level headings. `live` renders html fences as previews. */
-export const render = (source, { live = false, link = (href) => href } = {}) => {
+/** Returns the HTML of a page and its second level headings. `live` renders html fences as previews, and `wide` names a kind of table. */
+export const render = (source, { live = false, link = (href) => href, wide = '' } = {}) => {
   const tokens = marked.lexer(source);
   const heads = [];
   let html = '';
@@ -80,7 +80,7 @@ export const render = (source, { live = false, link = (href) => href } = {}) => 
       html += `${code(token.text, 'js')}<script type="module">${token.text}</script>`;
     } else if (token.type === 'code' && /[├└]/.test(token.text)) html += tree(token.text);
     else if (token.type === 'code') html += code(token.text, token.lang?.split(' ')[0]);
-    else if (token.type === 'table') html += `<div class="table">${marked.parser([token])}</div>`;
+    else if (token.type === 'table') html += `<div class="table ${wide}">${marked.parser([token])}</div>`;
     else html += marked.parser([token]);
   }
   return { html: html.replace(/<!--[\s\S]*?-->/g, ''), heads };

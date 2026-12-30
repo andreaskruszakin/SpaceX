@@ -77,6 +77,15 @@ test.describe('on a desk', () => {
     await expect(gauge).not.toHaveAttribute('label', 'Loop <B>');
   });
 
+  test('every field has room for what is typed, and every table for its sentences', async ({ page }) => {
+    for (const path of ['/components/gauge/', '/components/button/', '/components/stepper/']) {
+      await ready(page, path);
+      expect(await page.locator('#settings .entry').evaluateAll((all) => all.filter((field) => field.getBoundingClientRect().width < 120).map((field) => field.ariaLabel)), path).toEqual([]);
+      await page.goto(`${path}api/`);
+      expect(await page.locator('.props td:last-child').evaluateAll((all) => all.filter((cell) => cell.getBoundingClientRect().width < 260).map((cell) => cell.textContent)), `${path}api/`).toEqual([]);
+    }
+  });
+
   test('a switch and a list set what they say', async ({ page }) => {
     await ready(page, '/components/button/');
     const button = page.locator('.config .stage qd-button').first();

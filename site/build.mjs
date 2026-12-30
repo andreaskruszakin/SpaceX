@@ -158,7 +158,7 @@ for (const page of meta.pages) {
   });
   const count = page.examples.filter((example) => example.kind !== 'wrong').length;
   tab('accessibility', 'Accessibility', `The role, the name and the keys of ${page.elements.join(', ')}, and how they are tested.`, render(`## Role, name and focus\n\n${part('Accessibility').replace(/^###/gm, '##')}\n\n## Tests\n\n| What | How |\n| --- | --- |\n| Roles, names and contrast | axe-core on ${count === 1 ? 'the example' : `each of the ${count} examples`} of this component, in Chromium, Firefox and WebKit |\n| Target size | Everything that can be pressed measures 60 display px or more |\n| Long words | Each example filled with a very long name, one unbroken word and right-to-left text |\n\n[How the whole package is tested](../ACCESSIBILITY.md), and what nobody has checked yet.`, { link }));
-  tab('api', 'API', `Attributes, slots, events and CSS variables of ${page.elements.join(', ')}.`, render(page.elements.map((tag) => api(meta.elements.find((element) => element.tag === tag)).replace(/^### /, '## ').replace(/^\*\*(.+)\*\*$/gm, '### $1')).join('\n'), { link }));
+  tab('api', 'API', `Attributes, slots, events and CSS variables of ${page.elements.join(', ')}.`, render(page.elements.map((tag) => api(meta.elements.find((element) => element.tag === tag)).replace(/^### /, '## ').replace(/^\*\*(.+)\*\*$/gm, '### $1')).join('\n'), { link, wide: 'props' }));
   write(file, `# ${page.title}\n\n${page.body}\n\n## API\n\n${page.elements.map((tag) => api(meta.elements.find((element) => element.tag === tag))).join('\n')}`);
 }
 /** The first example of a page, without ids or names, since the same page holds many of them. */

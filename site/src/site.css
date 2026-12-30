@@ -75,10 +75,9 @@ svg:not(.solid) > path:only-child { fill: none; stroke: currentColor; stroke-wid
 html[data-start='closed'] :is(.c-bar::before, .c-main) { border-top-left-radius: 0; }
 .c-lead { position: fixed; z-index: 30; left: 24px; top: 10px; display: flex; align-items: center; gap: 12px; }
 .c-name { color: var(--ink); font-size: 15px; font-weight: 700; line-height: 36px; white-space: nowrap; }
-.c-logo { position: absolute; left: 50%; top: 10px; translate: -50% 0; height: 36px; display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 15px; font-weight: 400; white-space: nowrap; }
-.c-logo svg { width: 136px; height: auto; display: block; }
-/* The word stands on the line of the letters. The swoosh above them would lift its middle. */
-.c-logo span { translate: 0 0.34em; }
+/* Set as one line of text, so the word, the letters of the logo and the name on the left all stand on the same line. */
+.c-logo { position: absolute; left: 50%; top: 10px; translate: -50% 0; height: 36px; color: var(--ink); font-size: 15px; font-weight: 400; line-height: 36px; white-space: nowrap; }
+.c-logo svg { width: 136px; height: auto; margin-right: 12px; vertical-align: baseline; }
 .c-tools { position: absolute; right: 24px; top: 10px; display: flex; gap: 8px; }
 .tool.find { padding-inline: 8px 12px; }
 .tool.find kbd { font: inherit; font-size: 14px; color: var(--soft); }
@@ -208,6 +207,9 @@ table { width: 100%; border-collapse: collapse; line-height: 1.5; }
 th, td { padding: 12px 16px 12px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 th { font-weight: 700; white-space: nowrap; }
 td:first-child { min-width: 9ch; }
+/* A long list of values would take the room of the sentence that explains them. */
+.props :is(th, td):nth-child(2):nth-last-child(3) { width: 34%; }
+.props :is(th, td):last-child { width: 44%; }
 .tree { margin-block: 20px; padding: 16px 24px; border-radius: 16px; background: var(--panel); }
 .tree li { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 8px 0 8px calc(var(--depth) * 24px); }
 .tree li::before { content: ''; position: absolute; left: calc(var(--depth) * 24px - 16px); top: 0; height: 1.35em; width: 8px; border: solid #bcbcbc; border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 4px; }
@@ -506,14 +508,14 @@ html[data-end='open'] .open-settings { display: none; }
 }
 @media (max-width: 559.98px) {
   .c-tools a.tool { display: none; }
-  .c-logo { gap: 8px; font-size: 13px; }
-  .c-logo svg { width: 96px; }
+  .c-logo { font-size: 13px; }
+  .c-logo svg { width: 96px; margin-right: 8px; }
 }
 /* A finger gets 44 px of everything it presses. */
 @media (pointer: coarse) {
   .tool, .field, .button, .entry { height: 44px; min-width: 44px; }
   .c-lead, .c-tools, .c-logo, .c-start .shut { top: 6px; }
-  .c-logo { height: 44px; }
+  .c-logo { height: 44px; line-height: 44px; }
   .pick button { height: 44px; }
   .c-start summary { height: 44px; }
   .c-start li a, #versions a { padding-block: 10px; }

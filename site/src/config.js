@@ -79,7 +79,7 @@ export const configurator = (root, panel) => {
       why.popoverTargetElement = tip;
       tip.addEventListener('toggle', ({ newState }) => newState === 'open' && place(tip, why));
       const label = el('span', { class: 'label' }, attribute.name, why);
-      return el('div', { class: `set-row ${attribute.type === 'boolean' ? 'flag' : attribute.type}`, 'data-name': attribute.name }, ...(attribute.type === 'boolean' ? [control, label, tip] : [label, control, tip]));
+      return el('div', { class: `set-row${attribute.type === 'boolean' ? ' flag' : ''}`, 'data-name': attribute.name }, ...(attribute.type === 'boolean' ? [control, label, tip] : [label, control, tip]));
     };
 
     // The words inside an element, when it holds words and nothing else.
