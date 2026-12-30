@@ -33,7 +33,7 @@ One value to verify: what it is, what it should be, what it is now, and a dot th
 <spx-check label="Entry enabled" expected="True" value="False"></spx-check>
 ```
 
-A value that isn't there yet stays white. It is early, and early isn't wrong.
+A value that isn't there yet keeps the color of the text. It is early, and early isn't wrong.
 
 ```html wrong
 <spx-check label="Entry enabled" expected="True" value="False" status="warning"></spx-check>

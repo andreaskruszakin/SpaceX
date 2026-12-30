@@ -53,6 +53,14 @@ export const configurator = (root, panel) => {
       number(attribute) {
         const usual = fallback(attribute);
         const input = el('input', { class: 'entry', type: 'text', inputmode: 'decimal', value: now(attribute) ?? '', placeholder: usual ? `${usual} (default)` : 'none', 'aria-label': attribute.name });
+        const wrong = el('p', { class: 'wrong-value', role: 'status' });
+        const isNumber = () => input.value.trim() === '' || Number.isFinite(Number(input.value));
+        /** Says it once nothing typed after this could make it a number, or when the field is left with half of one. */
+        const judge = (done) => {
+          const bad = !isNumber() && (done || !/^\s*-?\d*\.?\d*$/.test(input.value));
+          input.setAttribute('aria-invalid', String(bad));
+          wrong.textContent = bad ? 'Not a number, so nothing changed.' : '';
+        };
         const step = (by) => {
           // Something that isn't a number goes back to the last one that was.
           const typed = [input.value, now(attribute), usual].find((value) => value?.trim() && Number.isFinite(Number(value)));
@@ -60,15 +68,20 @@ export const configurator = (root, panel) => {
           const size = Number.isInteger(from) ? 1 : 10 ** -(String(from).split('.')[1]?.length ?? 1);
           input.value = String(Number((from + by * size).toFixed(6)));
           set(attribute.name, input.value);
+          judge();
         };
-        input.addEventListener('input', () => (input.value.trim() === '' || Number.isFinite(Number(input.value))) && set(attribute.name, input.value.trim()));
+        input.addEventListener('input', () => {
+          if (isNumber()) set(attribute.name, input.value.trim());
+          judge();
+        });
+        input.addEventListener('change', () => judge(true));
         input.addEventListener('keydown', (event) => {
           const by = { ArrowUp: 1, ArrowDown: -1 }[event.key];
           if (!by) return;
           event.preventDefault();
           step(event.shiftKey ? by * 10 : by);
         });
-        return el('div', { class: 'number' }, input, el('button', { type: 'button', 'aria-label': `Less ${attribute.name}`, onclick: () => step(-1) }, '−'), el('button', { type: 'button', 'aria-label': `More ${attribute.name}`, onclick: () => step(1) }, '+'));
+        return el('div', { class: 'number' }, input, el('button', { type: 'button', 'aria-label': `Less ${attribute.name}`, onclick: () => step(-1) }, '−'), el('button', { type: 'button', 'aria-label': `More ${attribute.name}`, onclick: () => step(1) }, '+'), wrong);
       },
       string(attribute) {
         return el('input', { class: 'entry', type: 'text', value: now(attribute) ?? '', placeholder: fallback(attribute) || 'none', 'aria-label': attribute.name, oninput: ({ target }) => set(attribute.name, target.value) });
@@ -99,6 +112,9 @@ export const configurator = (root, panel) => {
     for (const [event, on] of [['pointerenter', true], ['focusin', true], ['pointerleave', false], ['focusout', false]]) whole.addEventListener(event, () => mark(on || whole.contains(document.activeElement)));
     return whole;
   };
+
+  // A tip stands where its button was, so it goes when the button scrolls away.
+  panel.addEventListener('scroll', () => panel.querySelector('.tip:popover-open')?.hidePopover(), { passive: true });
 
   const fill = () => {
     const there = parts.filter(({ tag }) => source.content.querySelector(tag));

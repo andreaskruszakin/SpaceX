@@ -38,6 +38,8 @@ The project has a new name, SpaceX Unofficial Design System, a white mode, and a
 - The ball, the ring, the thrusters, the gauge and the handle hold their place while the script loads, so the page around them doesn't jump.
 - An alert keeps half its row for what is wrong, however long its time is.
 - The example for `spx-scroll` had a handler that never ran.
+- A number too long for a gauge is set smaller and stays inside the dial.
+- A turnable globe wears its focus ring round the Earth. The ring used to follow a box you couldn't see.
 
 ## 0.2.1
 

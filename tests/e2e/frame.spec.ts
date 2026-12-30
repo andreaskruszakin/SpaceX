@@ -197,16 +197,56 @@ test.describe('on a desk', () => {
     await expect(page.locator(settings)).toBeVisible();
   });
 
+  test('a tip goes when its button scrolls away', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    await page.getByRole('button', { name: 'What label does' }).click();
+    await expect(page.locator('.tip:popover-open')).toBeVisible();
+    await page.locator(settings).evaluate((node) => (node.scrollTop = 200));
+    await expect(page.locator('.tip:popover-open')).toHaveCount(0);
+  });
+
+  test('a number field says when what is in it is no number', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    const value = page.getByRole('textbox', { name: 'value', exact: true });
+    const row = page.locator('.set-row[data-name="value"]');
+    await value.fill('-');
+    await expect(value, 'it may still become one').toHaveAttribute('aria-invalid', 'false');
+    await value.fill('abc');
+    await expect(value).toHaveAttribute('aria-invalid', 'true');
+    await expect(row).toContainText('Not a number, so nothing changed.');
+    await page.getByRole('button', { name: 'More value' }).click();
+    await expect(value).toHaveAttribute('aria-invalid', 'false');
+    await expect(row).not.toContainText('Not a number');
+  });
+
+  test('the row of tabs and the title stay where they are from one tab to the next', async ({ page }) => {
+    for (const width of [1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const places: string[] = [];
+      for (const tab of ['', 'examples/', 'usage/', 'accessibility/', 'api/']) {
+        await ready(page, `/components/button/${tab}`);
+        places.push(
+          await page.evaluate(() => {
+            const [row, title] = ['.tabs a', '.tabs + h1'].map((part) => document.querySelector(part)!);
+            const { left, top } = row!.getBoundingClientRect();
+            return [Math.round(left), Math.round(top), Math.round(title!.getBoundingClientRect().left), getComputedStyle(title!).fontSize].join(' ');
+          }),
+        );
+      }
+      expect([...new Set(places)], `${width} px wide`).toHaveLength(1);
+    }
+  });
+
   test('the code is in one language on every page', async ({ page }) => {
     await ready(page, '/components/gauge/examples/');
     await page.locator('.play').nth(1).getByRole('button', { name: 'React' }).click();
     for (const code of await page.locator('.play .code').all()) await expect(code).toContainText("import 'spacex-unofficial-design-system/components/gauge.js'");
     await ready(page, '/components/level/');
     await expect(page.locator('.play .code')).toContainText('export const Example');
-    await expect(page.getByRole('combobox', { name: 'Code in' })).toHaveText('React');
+    await expect(page.getByRole('combobox', { name: 'Code language' })).toHaveText('React');
     await page.locator('.play').getByRole('button', { name: 'Vue' }).click();
     await expect(page.locator('.play .code')).toContainText('<template>');
-    await expect(page.getByRole('combobox', { name: 'Code in' })).toHaveText('Vue');
+    await expect(page.getByRole('combobox', { name: 'Code language' })).toHaveText('Vue');
   });
 
   test('search opens with a key, finds a page, and goes there', async ({ page }) => {
@@ -225,6 +265,9 @@ test.describe('on a desk', () => {
     await page.getByRole('searchbox').fill('zzz <b>');
     await expect(page.locator('.found')).toContainText('Nothing here matches "zzz <b>".');
     await expect(page.getByRole('group', { name: 'Show only' }), 'nothing to choose between').toBeHidden();
+    await page.getByRole('searchbox').fill('Brzęczyszczykiewicz'.repeat(12));
+    await expect(page.locator('.found')).toContainText('Nothing here matches');
+    expect(await page.locator('.found').evaluate((node) => node.scrollWidth - node.clientWidth), 'a word with nowhere to break').toBe(0);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('searchbox')).toBeHidden();
   });

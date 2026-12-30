@@ -13,7 +13,7 @@ Each element SHALL have a page where it can be changed, a page of examples, a pa
 #### Scenario: Someone moves from one tab to the next
 
 - **WHEN** a reader on `components/gauge` presses "Usage"
-- **THEN** `components/gauge/usage` opens and the row of tabs stays where it was
+- **THEN** `components/gauge/usage` opens, and the row of tabs and the title stay where they were, whether or not the settings stand beside them
 
 #### Scenario: An attribute is renamed in the source
 
@@ -33,6 +33,11 @@ The first page of an element SHALL show one of it, with a control for each attri
 
 - **WHEN** a number field holds only a minus sign
 - **THEN** the element keeps the last number there was, and the next step counts from it
+
+#### Scenario: Someone types a word where a number goes
+
+- **WHEN** a number field holds "abc"
+- **THEN** the field is marked and says that nothing changed
 
 #### Scenario: Someone puts it back
 
@@ -103,6 +108,11 @@ The home page SHALL draw the orbit screen as lines with its measurements, and tu
 - **WHEN** the section reaches the top of the window and the reader scrolls on
 - **THEN** the measurements light up one after the other, and the live screen fades in over the drawing at the same size and place
 
+#### Scenario: The window is low
+
+- **WHEN** the window is 640 px high or more
+- **THEN** every measurement is in view while the section stands still, and in a lower window the section scrolls with the page
+
 #### Scenario: Nothing may move
 
 - **WHEN** the reader asked for less motion or has a narrow window
@@ -110,7 +120,17 @@ The home page SHALL draw the orbit screen as lines with its measurements, and tu
 
 ### Requirement: What is too small to press is a picture
 
-The console on the home page SHALL fly with its own buttons and keys where a finger or a pointer can hit them. Under 720 px wide it MUST be a picture with a name, and the buttons above it still move the camera from display to display.
+The console on the home page SHALL fly with its own buttons and keys where a finger or a pointer can hit them. From the whole console only the keys can be pressed, and a display can once the camera stands at it. Under 1240 px wide all of it MUST be a picture with a name, and the buttons above it still move the camera from display to display.
+
+#### Scenario: Someone presses a display from the whole console
+
+- **WHEN** a pointer or a finger lands on one of the three
+- **THEN** the camera goes to it, and nothing on it is pressed
+
+#### Scenario: Someone passes by with the keyboard
+
+- **WHEN** Tab reaches the console
+- **THEN** the first stop is a link that skips it
 
 #### Scenario: Someone taps the console on a phone
 
@@ -125,6 +145,15 @@ Every page SHALL be plain HTML with its text, its examples and its links in it. 
 
 - **WHEN** the styles have loaded and the script hasn't
 - **THEN** the text, the menu and the code are there, and nothing under an example moves when it draws
+
+### Requirement: Text follows the size a reader has set
+
+What people read on a page SHALL grow with the text size of their browser. At twice the usual size nothing MUST be wider than the window.
+
+#### Scenario: Someone reads with large text
+
+- **WHEN** their browser's text size is 200% and they open the page of colors at 390 px wide
+- **THEN** the words are twice as large and wrap inside the window
 
 ### Requirement: A dead link stops the build
 

@@ -1,7 +1,7 @@
 import { cabin } from './cabin.js';
 import { clock, count, draft } from './moves.js';
 import { configurator } from './config.js';
-import { el, keep } from './dom.js';
+import { el, keep, more } from './dom.js';
 import { fly } from './flight.js';
 import { frame } from './frame.js';
 import { getLanguage, LANGUAGES, onLanguage, play, setLanguage } from './play.js';
@@ -32,21 +32,19 @@ for (const square of document.querySelectorAll('.tokens.motion .draw')) square.a
 document.querySelectorAll('[data-play]').forEach(play);
 
 // A row wider than its page starts with the current one in view, and says on which side there is more.
-for (const row of document.querySelectorAll('.tabs, .readings .pick, .table')) {
-  const say = () => (row.dataset.more = [row.scrollLeft > 1 && 'before', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 && 'after'].filter(Boolean).join(' '));
+for (const row of document.querySelectorAll('.tabs, .readings .pick, .flight .pick, .table')) {
   const here = row.querySelector('[aria-current]');
   if (here) row.scrollLeft = here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
-  row.addEventListener('scroll', say, { passive: true });
-  new ResizeObserver(say).observe(row);
+  more(row);
 }
 
 // What holds for the whole site: the language of the code, and how large a display is drawn.
 const settings = document.getElementById('settings');
-const SIZES = [['', 'On a display, 1 px'], ['desk', 'At a desk, 0.75 px'], ['half', 'Half, 0.5 px']];
-const inCode = select({ label: 'Code in', options: LANGUAGES, value: getLanguage(), onpick: setLanguage });
+const SIZES = [['', 'Full'], ['desk', 'Three quarters'], ['half', 'Half']];
+const inCode = select({ label: 'Code language', options: LANGUAGES, value: getLanguage(), onpick: setLanguage });
 onLanguage(inCode.set);
 const size = select({
-  label: 'Size',
+  label: 'Size of the examples',
   options: SIZES,
   value: document.documentElement.dataset.size ?? '',
   onpick: (next) => {
@@ -69,7 +67,7 @@ const setMode = (next) => {
 const mode = select({ label: 'Displays', options: MODES, value: '', onpick: setMode });
 for (const button of turns) button.addEventListener('click', () => setMode(button.dataset.modeTo));
 setMode(document.documentElement.dataset.mode ?? '');
-settings.querySelector('[data-global]').append(...[['Code in', inCode], ['Displays', mode], ['Size of one display px', size]].map(([words, control]) => el('div', { class: 'set-row' }, el('span', { class: 'label' }, words), control)));
+settings.querySelector('[data-global]').append(...[['Code language', inCode], ['Displays', mode], ['Size of the examples', size]].map(([words, control]) => el('div', { class: 'set-row' }, el('span', { class: 'label' }, words), control)));
 document.querySelectorAll('[data-config]').forEach((root) => configurator(root, settings));
 
 /** The smallest a bar is drawn on its own. Under that nobody can read its words, so the rest of it scrolls into view. */
@@ -143,7 +141,7 @@ trial?.addEventListener('update', ({ target, detail }) => {
   if (!level) return place.replaceChildren();
   const alert = document.createElement('spx-alert');
   alert.status = level;
-  alert.textContent = 'Cabin pressure low';
+  alert.textContent = level === 'warning' ? 'Cabin pressure too low' : 'Cabin pressure low';
   place.replaceChildren(alert);
 });
 

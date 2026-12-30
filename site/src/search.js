@@ -1,5 +1,5 @@
 // Search over every page. The list is fetched the first time somebody opens it.
-import { CLOSE, el, icon } from './dom.js';
+import { CLOSE, el, icon, more } from './dom.js';
 
 const MOST = 30;
 const plain = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
@@ -77,6 +77,7 @@ export const search = (opener) => {
     if (!groups.includes(category)) category = '';
     tabs.hidden = groups.length < 2;
     tabs.replaceChildren(...['', ...groups].map((name) => el('button', { type: 'button', 'aria-pressed': String(name === category), onclick: async () => { category = name; await show(); tabs.querySelector('[aria-pressed="true"]').focus(); } }, name || 'All')));
+    more(tabs);
     const some = (category ? all.filter(({ page }) => page.c === category) : all).slice(0, MOST);
     rows = [];
     at = -1;
@@ -136,7 +137,6 @@ export const search = (opener) => {
   const mac = /Mac|iP/.test(navigator.platform);
   const hint = opener.querySelector('kbd');
   hint.textContent = mac ? '⌘K' : 'Ctrl K';
-  hint.hidden = matchMedia('(pointer: coarse)').matches;
   addEventListener('keydown', (event) => {
     const typing = /^(input|textarea|select)$/i.test(event.target.localName ?? '') || event.target.isContentEditable;
     if ((event.key === 'k' && (event.metaKey || event.ctrlKey)) || (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey)) {

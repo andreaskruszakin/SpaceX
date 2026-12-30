@@ -68,6 +68,7 @@ export const home = ({ base, meta, results, screens, questions }) => {
 </section>
 
 <section class="flight wide" data-cabin aria-labelledby="console">
+  <a class="skip" href="#inside">Skip the console</a>
   <div class="flight-top">
     <div><h2 id="console">The whole console</h2><p>Three displays over one row of keys. A command on a screen waits for a key under it.</p></div>
     <div class="picks"><div class="pick" role="group" aria-label="Where to look"><button type="button" data-look="console" aria-pressed="true">Console</button><button type="button" data-look="left" aria-pressed="false">Left</button><button type="button" data-look="center" aria-pressed="false">Center</button><button type="button" data-look="right" aria-pressed="false">Right</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
@@ -88,7 +89,7 @@ export const home = ({ base, meta, results, screens, questions }) => {
 <section class="benefits" aria-labelledby="benefits">
   <h2 id="benefits">What a dark theme doesn't give you</h2>
   <ul>
-    ${benefit('Color means something', 'The number never changes color. Take the cabin under 13.9 psia and the arc around it turns yellow, and under 12 it turns red. Both times an alert says what is wrong in words, so the color is never alone.', '<div class="stage spx spx-dark" data-trial><spx-gauge label="Cabin pressure" unit="psia" value="14.7" min="0" max="20" caution-low="13.9" warning-low="12"></spx-gauge><spx-stepper label="Trim" value="14.7" min="8" max="20" step="0.7" unit="psia"></spx-stepper><div class="alerts"></div></div>', ['designing/color', 'How color works'])}
+    ${benefit('Color means something', 'The number never changes color. Take the cabin under 13.9 psia and the arc around it turns yellow, and under 12 it turns red. Both times an alert says what is wrong in words, so the color is never alone.', '<div class="stage spx spx-dark" data-trial><spx-gauge label="Cabin pressure" unit="psia" value="14.7" min="0" max="20" caution-low="13.9" warning-low="12" digits="1"></spx-gauge><spx-stepper label="Trim" value="14.7" min="8" max="20" step="0.7" unit="psia"></spx-stepper><div class="alerts"></div></div>', ['designing/color', 'How color works'])}
     ${benefit('A command takes two presses', 'A finger on the screen arms it. A finger on a key sends it. SpaceX puts Execute and Cancel on the panel under the displays, because one touch can be an accident.', '<div class="stage spx spx-dark" data-pair><spx-button kind="command">Far field pointing</spx-button><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys><p class="log" role="status">Nothing is waiting.</p></div>', ['patterns/command', 'How a command works'])}
     ${benefit('Your agent can read all of it', 'One command tells the agents in a project how the system works. They look an element up before they write it, and a checker catches an attribute that doesn\'t exist.', `<div class="talk">${code('npx spacex-unofficial-design-system check src', 'sh')}<p>src/cabin.html:4:8 kind="danger" doesn't exist on &lt;spx-button&gt;. It takes outline, command, halt, pill.</p></div>`, ['agents/introduction', 'Set it up'])}
     ${benefit('Works where you already work', 'Web components run in plain HTML, React 19, Vue and every other framework. TypeScript knows each attribute, and Tailwind gets the tokens as a theme.', `<ul class="frameworks">${[['developing/html', 'HTML'], ['developing/react', 'React'], ['developing/vue', 'Vue'], ['developing/tailwind', 'Tailwind CSS']].map(([href, words]) => `<li><a href="${base}/${href}/"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[words]}"/></svg>${words}</a></li>`).join('')}</ul>`, ['developing/speed', 'How fast it loads'])}
@@ -102,5 +103,6 @@ export const home = ({ base, meta, results, screens, questions }) => {
 
 <section class="last" aria-labelledby="last">
   <spx-display class="spx-dark" label="Get started"><div class="ready"><p>Ready</p><h2 id="last">Build a screen</h2><spx-button data-copy="${install}">Copy the install line</spx-button></div></spx-display>
+  <p class="line">${install}</p>
 </section>`;
 };

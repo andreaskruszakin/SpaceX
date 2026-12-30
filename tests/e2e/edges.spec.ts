@@ -85,6 +85,19 @@ test('numbers out of range are drawn at the end of the scale, and the number its
   expect(over).toBeLessThanOrEqual(1);
 });
 
+test('a number too long for a dial is set smaller, on the same line, and stays inside', async ({ page }) => {
+  const gauge = (value: string) => ['ring', 'small', 'well'].map((look) => `<spx-gauge look="${look}" label="Loop" value="${value}" max="20" unit="psia"></spx-gauge>`).join('');
+  await mount(page, gauge('14.7') + gauge('123456789012'));
+  const boxes = await page.locator('spx-gauge').evaluateAll((all) =>
+    all.map((dial) => {
+      const [host, number] = [dial.getBoundingClientRect(), dial.shadowRoot!.querySelector('.number')!.getBoundingClientRect()];
+      return { spare: Math.min(number.left - host.left, host.right - number.right), top: number.top - host.top };
+    }),
+  );
+  expect(Math.min(...boxes.map(({ spare }) => spare))).toBeGreaterThan(4);
+  for (const i of [0, 1, 2]) expect(Math.abs(boxes[i]!.top - boxes[i + 3]!.top)).toBeLessThan(1);
+});
+
 test('right to left: the text runs the other way and stays inside', async ({ page }) => {
   await mount(page, '<div dir="rtl"><spx-panel heading="مرحلة الالتحام"><spx-row label="الضغط" value="14.7"></spx-row></spx-panel><spx-stepper label="الصوت" value="50"></spx-stepper><spx-alert status="caution" time="14:22:40">ضغط منخفض</spx-alert></div>');
   expect(await spills(page)).toEqual([]);

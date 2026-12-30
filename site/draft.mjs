@@ -157,8 +157,9 @@ const dims = [
   downward('strip', 10, 110, 700, 100),
   across('rail', 10, 124, 992, 114),
   downward('bar', 1008, 1080, 480, 72),
-  `<g class="dim" data-dim="corner"><path d="M1911.5 980V1007.5H1884M1897 994H1640"/><text x="1626" y="1004" text-anchor="end">28</text></g>`,
-  downward('readout', 57, 87, 1856, 40),
+  `<g class="dim" data-dim="corner"><path d="M1911.5 980V1007.5H1884M1897 994H1866"/><text class="slim" x="1854" y="1004" text-anchor="end">28</text></g>`,
+  // Between the last number and the edge there is room for this one and no more.
+  `<g class="dim" data-dim="readout"><path d="M1850 57V87M1842 57h16M1842 87h16"/><text class="slim" x="1864" y="84">40</text></g>`,
   `<g class="dim" data-dim="earth"><path d="M${round(x)} ${round(y)}H${round(x + r)}M${round(x)} ${round(y - 10)}v20M${round(x + r)} ${round(y - 10)}v20"/><text x="${round(x + r / 2)}" y="${round(y - 14)}" text-anchor="middle">379</text></g>`,
 ].join('');
 const picture = `<svg class="plan solid" viewBox="0 0 1920 1080" aria-hidden="true"><path d="${frame}"/><path d="M10 110H1910M124 110V1006M825.500 110V1006"/><path class="thin" d="${drawing.thin}"/><path d="${drawing.boxes}"/>${drawing.glyphs}<path d="${drawing.coast}"/>${dims}</svg>\n`.replace('825.500', '825.5');

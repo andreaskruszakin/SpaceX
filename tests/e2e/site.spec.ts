@@ -117,6 +117,55 @@ test('the console on the home page flies a slew from the glass and the keys', as
   await expect.poll(pointing).toBe('Far Field Pointing');
 });
 
+test('nothing in the console is too small to press, and Tab can go round it', async ({ page }) => {
+  await page.goto('/');
+  await settled(page);
+  for (const width of [1920, 1440, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const look of ['Console', 'Center']) {
+      await page.locator('.flight .pick').getByRole('button', { name: look }).click();
+      await expect.poll(() => page.evaluate(() => (document.querySelector('.flight .dash') as HTMLElement).style.transition), 'the camera has arrived').toBe('none');
+      expect(await problems(page, '.flight', [], ['target-size']), `${look} at ${width} px`).toEqual([]);
+    }
+  }
+  await page.getByRole('link', { name: 'Skip the console' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#inside$/);
+});
+
+test('the drawing on the home page shows all of its measures, on a low window too', async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1366, 650], [1024, 700], [1440, 500], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await settled(page);
+    await page.evaluate(() => {
+      const { top, height } = document.querySelector('.draft')!.getBoundingClientRect();
+      scrollTo(0, scrollY + top + (height - innerHeight) * 0.6);
+    });
+    // Where it stands still, it hides what doesn't fit. Where it doesn't, the page scrolls to the rest.
+    const hidden = () =>
+      page.evaluate(() => {
+        const box = document.querySelector('.draft > div')!;
+        const { top, bottom } = box.getBoundingClientRect();
+        if (getComputedStyle(box).position !== 'sticky') return [];
+        return [...box.querySelectorAll('h2, .spec > div, .sheet')].filter((part) => part.getBoundingClientRect().top < top || part.getBoundingClientRect().bottom > bottom).map((part) => part.textContent!.trim().slice(0, 30));
+      });
+    await expect.poll(hidden, `${width} by ${height}`).toEqual([]);
+  }
+});
+
+test('text twice as large leaves every page inside its window', async ({ page }) => {
+  for (const path of ['/', '/components/button/', '/components/button/api/', '/tokens/color/', '/developing/introduction/']) {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await page.addStyleTag({ content: 'html { font-size: 200% }' });
+      await settled(page);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width} px`).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
 test('a key under the glass puts one display to sleep and wakes it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');

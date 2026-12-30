@@ -75,6 +75,10 @@ test('the home page on a phone: pick a display, read it, go back', async ({ page
   await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).not.toBe('right');
   // A key there is 5 px wide, so the console is a picture and says so.
   await expect(page.getByRole('img', { name: /^Three flight displays/ })).toBeVisible();
+  // A tap on a display goes to it, as its button does.
+  const glass = (await page.locator('.flight div.window').boundingBox())!;
+  await page.touchscreen.tap(glass.x + glass.width / 2, glass.y + glass.height * 0.4);
+  await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).toBe('center');
   expect(await page.locator('div.dash').evaluate((node) => (node as HTMLElement).inert)).toBe(true);
 });
 
@@ -119,14 +123,14 @@ test('the menu, the settings and the search on a phone give a finger 44 px too',
   await expect.poll(() => tooSmall(page, 'dialog.search')).toEqual([]);
 });
 
-test('the word beside the logo is never covered, on the narrowest phone too', async ({ page }) => {
+test('the logo, the word beside it and every button of the header fit, on the narrowest phone too', async ({ page }) => {
   await page.goto('/components/button/');
   for (const width of [320, 360, 390, 600, 1000]) {
     await page.setViewportSize({ width, height: 700 });
     await expect(page.locator('.c-name')).toContainText('Unofficial');
     const room = await page.evaluate(() => {
       const [lead, logo, tools] = ['header [data-toggle="start"]', '.c-name', '.c-tools'].map((part) => document.querySelector(part)!.getBoundingClientRect());
-      return [logo!.left - lead!.right, tools!.left - logo!.right].map(Math.round);
+      return [logo!.left - lead!.right, tools!.left - logo!.right, innerWidth - tools!.right].map(Math.round);
     });
     expect(Math.min(...room), `${width} px wide: ${room}`).toBeGreaterThanOrEqual(8);
   }

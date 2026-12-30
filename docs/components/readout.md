@@ -52,7 +52,7 @@ A value that is fine is white, and its unit is set by `unit`.
 <spx-readout label="Altitude" value="393.3 km" status="good"></spx-readout>
 ```
 
-`good` is no status, and a unit typed into the value is set too large. Green means an error inside its limit, so a healthy number stays white.
+`good` is no status, and a unit typed into the value is set too large. Green means an error inside its limit, so a healthy number keeps the color of the text.
 
 ## Accessibility
 

@@ -18,6 +18,16 @@ export const TICK = 'm4 10.5 4 4 8-9';
 export const CLOSE = 'm4.5 4.5 11 11M15.5 4.5l-11 11';
 export const INFO = 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM10 9.2v4.3M10 6.3v.1';
 
+/** Says on which side a row that scrolls has more. The stylesheet fades that end. */
+export const more = (row) => {
+  const say = () => (row.dataset.more = [row.scrollLeft > 1 && 'before', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 && 'after'].filter(Boolean).join(' '));
+  if (row.dataset.more === undefined) {
+    row.addEventListener('scroll', say, { passive: true });
+    new ResizeObserver(say).observe(row);
+  }
+  say();
+};
+
 /** Puts something open in the top layer under what opened it, or above when there is no room below. */
 export const place = (pop, by, { wide = false } = {}) => {
   const from = by.getBoundingClientRect();

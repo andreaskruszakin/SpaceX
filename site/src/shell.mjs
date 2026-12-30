@@ -71,13 +71,13 @@ ${process.env.SITE_URL ? `<link rel="canonical" href="${process.env.SITE_URL}${h
 <header>
   <div class="c-bar">
     <button class="tool" type="button" data-toggle="start" aria-controls="menu" aria-expanded="true" aria-label="Menu">${ICONS.menu}</button>
-    <a class="c-name" href="${href('')}">${logo} <span><i>Unofficial</i> Design System</span></a>
-    <div class="c-tools"><button class="tool find" type="button" data-search aria-haspopup="dialog">${ICONS.search}<span>Search</span> <kbd hidden></kbd></button><a class="tool" href="${REPO}" aria-label="GitHub">${ICONS.github}</a><button class="tool" type="button" data-toggle="end" aria-controls="settings" aria-expanded="false" aria-label="Settings">${ICONS.settings}</button></div>
+    <a class="c-name" href="${href('')}">${logo} <span><i>Unofficial</i> <b>Design System</b></span></a>
+    <div class="c-tools"><button class="tool find" type="button" data-search aria-haspopup="dialog">${ICONS.search}<span>Search</span> <kbd></kbd></button><a class="tool" href="${REPO}" aria-label="GitHub">${ICONS.github}</a><button class="tool" type="button" data-toggle="end" aria-controls="settings" aria-expanded="false" aria-label="Settings">${ICONS.settings}</button></div>
   </div>
   <div class="c-base">
     <nav aria-label="Places">${PLACES.map(([key, words, name]) => `<a href="${href(key && `${key}/${map.flatMap((group) => group.sections).find((section) => section.key === key).pages[0][0]}`)}"${(home ? '' : at[0]) === key ? ' aria-current="true"' : ''}>${glyph(name)}<span>${words}</span></a>`).join('')}</nav>
     <dl><div><dt>Version</dt><dd>${version}</dd></div><div><dt>License</dt><dd>Apache 2.0</dd></div><div><dt>Made by</dt><dd>A fan, not SpaceX</dd></div></dl>
-    <time data-clock hidden></time>
+    <time data-clock></time>
   </div>
 </header>
 <div class="c-frame" aria-hidden="true"></div>

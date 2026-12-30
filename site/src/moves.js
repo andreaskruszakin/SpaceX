@@ -11,7 +11,6 @@ export const clock = (time) => {
     time.textContent = `${day}/${now.toISOString().slice(11, 19)}Z`;
   };
   say();
-  time.hidden = false;
   setInterval(say, 1000);
   document.addEventListener('visibilitychange', say);
 };

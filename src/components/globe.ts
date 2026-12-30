@@ -82,6 +82,19 @@ export class SpxGlobe extends SpxElement {
       .hold:focus-visible {
         outline: 3px solid ${c('rate')};
       }
+      /* A whole Earth wears the ring itself, because its box can run past what it is shown in. */
+      .focus {
+        display: none;
+        fill: none;
+        stroke: ${c('rate')};
+        stroke-width: 4;
+      }
+      .hold:focus-visible:has(.focus) {
+        outline: 0;
+      }
+      .hold:focus-visible .focus {
+        display: inline;
+      }
       :host([turnable]) .hold {
         cursor: grab;
         touch-action: none;
@@ -525,6 +538,7 @@ export class SpxGlobe extends SpxElement {
       <svg viewBox="0 0 ${this.wide} ${HIGH}" role="img" aria-label=${this.said}>
         ${svg`
           ${ground === 'none' ? this.grid() : nothing}
+          ${this.turnable && !this.flat && this.zoom === 1 ? svg`<circle class="focus" cx=${this.wide / 2} cy=${HIGH / 2} r=${n(this.scale + 10)}/>` : nothing}
           <path class="path later" d=${this.run([Math.max(bright, 360), Math.max(360, this.ahead)])}/>
           <path class="path round" d=${this.run([bright, Math.max(bright, Math.min(360, this.ahead))])}/>
           <path class="path ahead" d=${this.run([-this.behind, bright])}/>

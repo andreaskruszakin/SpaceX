@@ -63,7 +63,7 @@ export const heard = (page: Page) => page.evaluate(() => (window as unknown as {
 const axe = readFileSync(new URL('node_modules/axe-core/axe.min.js', root), 'utf8');
 
 /** What axe finds, one line a rule, with the element it found it on. */
-export const problems = async (page: Page, selector = '#stage', off: string[] = []): Promise<string[]> => {
+export const problems = async (page: Page, selector = '#stage', off: string[] = [], on: string[] = []): Promise<string[]> => {
   // Words that are still fading in measure too pale, so what ends by itself ends first.
   await page.evaluate(() => {
     const finish = (root: Document | ShadowRoot) => {
@@ -74,11 +74,11 @@ export const problems = async (page: Page, selector = '#stage', off: string[] = 
   });
   await page.evaluate(axe);
   return page.evaluate(
-    async ([where, rules]) => {
+    async ([where, rules, more]) => {
       const { axe } = window as unknown as { axe: { run: (node: Element, options: object) => Promise<{ violations: { id: string; help: string; nodes: { target: unknown[]; failureSummary: string }[] }[] }> } };
-      const { violations } = await axe.run(document.querySelector(where as string)!, { resultTypes: ['violations'], rules: Object.fromEntries((rules as string[]).map((rule) => [rule, { enabled: false }])) });
+      const { violations } = await axe.run(document.querySelector(where as string)!, { resultTypes: ['violations'], rules: Object.fromEntries([...(rules as string[]).map((rule) => [rule, { enabled: false }]), ...(more as string[]).map((rule) => [rule, { enabled: true }])]) });
       return violations.map(({ id, help, nodes }) => `${id}: ${help}. ${nodes.slice(0, 3).map((node) => `${JSON.stringify(node.target)} ${node.failureSummary.split('\n')[1] ?? ''}`).join(' | ')}`);
     },
-    [selector, off] as const,
+    [selector, off, on] as const,
   );
 };

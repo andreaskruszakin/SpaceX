@@ -12,8 +12,8 @@ export const cabin = (root) => {
   const displays = () => [...dash.querySelectorAll('.screens > spx-display')];
   let look = 'console';
   let from;
-  /** Too narrow for a finger to hit one key of it. There it is a picture, and the buttons above it still move the camera. */
-  const small = () => root.clientWidth < 720;
+  /** Too narrow to hit one key of it. There it is a picture, and the buttons above it still move the camera. */
+  const small = () => root.clientWidth < 1240;
 
   /** Puts another screen in the same place. The new one starts from its template. */
   const change = (display, name) => {
@@ -63,9 +63,10 @@ export const cabin = (root) => {
     } else rest(shot);
     root.dataset.look = look;
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.look === look));
-    // What the camera has left behind can't be reached by Tab.
+    // Only the display the camera stands at can be pressed. From the whole console its tabs are 14 px high, so there the keys are live and the
+    // glass is something to look at, except the display with a command that waits for its key.
     const index = WHERE.indexOf(look);
-    displays().forEach((item, i) => (item.inert = index >= 0 && i !== index));
+    displays().forEach((item, i) => (item.inert = i !== index && WHERE[i] !== from));
     dash.querySelector('.ledge').inert = index >= 0;
     dash.inert = small();
     glass.role = small() ? 'img' : null;
@@ -83,6 +84,15 @@ export const cabin = (root) => {
       go(button.dataset.look);
     });
   }
+  // A press on a display brings the camera to it. The buttons do the same for a keyboard.
+  glass.addEventListener('click', ({ clientX, clientY }) => {
+    if (look !== 'console' || from) return;
+    const at = displays().findIndex((item) => {
+      const { left, right, top, bottom } = item.getBoundingClientRect();
+      return clientX > left && clientX < right && clientY > top && clientY < bottom;
+    });
+    if (at >= 0) go(WHERE[at]);
+  });
   root.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && look !== 'console' && !event.defaultPrevented) {
       go('console');
@@ -130,7 +140,8 @@ export const cabin = (root) => {
 
   displays().forEach(fly);
   new ResizeObserver(() => aim(false)).observe(glass);
-  if (small()) look = 'left';
+  // A phone starts close to one of them, because three side by side are a stripe there.
+  if (root.clientWidth < 720) look = 'left';
   aim(false);
   root.toggleAttribute('data-ready', true);
 };
