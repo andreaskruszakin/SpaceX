@@ -37,6 +37,8 @@ export const DEMOS = {
   step: [{ done: true, for: 1600 }],
   stepper: [{ value: 6 }, { value: 0 }, { value: -12 }, { value: 9 }],
   strip: [{ on: 'spx-readout', value: 'Deorbit Burn' }, { on: 'spx-readout', value: 'Entry' }],
+  tape: [{ value: 1300 }, { value: 1420 }, { value: 1560, for: 1500 }, { value: 1256 }],
+  engines: [{ firing: '9' }, { firing: '1 5 9' }, { firing: '' }, { firing: 'all', out: '3', for: 1500 }],
   thrusters: [{ firing: 'f1 a1 c1' }, { firing: 'f3 a3 c3' }, { firing: 'a2 b3 c2 d3' }, { firing: 'f2 b1 b2' }, { off: 'f1 f2 f3 f4', firing: 'b3 d3', for: 1500 }],
   timeline: [{ on: 'spx-phase:nth-child(2)', progress: 0.8 }, { on: 'spx-phase:nth-child(2)', progress: 1 }, { on: 'spx-phase:nth-child(2)', state: 'done', for: 300 }, { on: 'spx-phase:nth-child(3)', state: 'running', progress: 0.3, for: 1600 }],
   tray: [{ on: 'spx-stepper', value: 4 }, { on: 'spx-stepper:last-child', value: 65 }, { hidden: true, for: 500 }, { hidden: null, for: 900 }],

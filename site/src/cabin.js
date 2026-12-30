@@ -1,9 +1,13 @@
 // The cockpit on the home page: three displays that can each show any screen, over their keys. The camera is the cockpit's own.
-import { fly, land, pointFar } from './flight.js';
+import { agree, fly, follow, jump, land, leave, pointFar } from './flight.js';
 
 /** What stands on the three displays, from left to right. */
-const PHASES = { coast: ['forward-view', 'audio', 'orbit'], docking: ['vehicle', 'docking', 'orbit'] };
-const TABS = { orbit: 'orbit', attitude: 'forward-view', vehicle: 'vehicle', procedures: 'procedure', settings: 'audio' };
+const PHASES = { launch: ['ascent', 'audio', 'procedure'], coast: ['forward-view', 'audio', 'orbit'], docking: ['vehicle', 'docking', 'orbit'] };
+/** The view out of the front in each of them. */
+const AHEAD = { launch: 'ascent', coast: 'forward-view', docking: 'docking' };
+/** A launch begins ten seconds before it. */
+const START = -10;
+const TABS = { orbit: 'orbit', vehicle: 'vehicle', procedures: 'procedure', settings: 'audio' };
 const DOCK = { audio: 'audio', cabin: 'cabin' };
 const WHERE = ['left', 'center', 'right'];
 
@@ -12,6 +16,7 @@ export const cabin = (root) => {
   glass.append(root.querySelector('template[data-screen="cockpit"]').content.cloneNode(true));
   const cockpit = glass.querySelector('spx-cockpit');
   const buttons = [...root.querySelectorAll('[data-phase]')];
+  const handle = cockpit.querySelector('spx-handle');
   const displays = () => WHERE.map((slot) => cockpit.querySelector(`:scope > spx-display[slot=${slot}]`));
   let phase = 'coast';
 
@@ -28,17 +33,31 @@ export const cabin = (root) => {
     const next = root.querySelector(`template[data-screen="${name}"]`)?.content.firstElementChild.cloneNode(true);
     if (!next) return;
     next.slot = display.slot;
+    // It is the same craft, so the new screen goes on at the time and in the state of the one before it.
+    if (!on) agree(next, display);
     land(display);
     const held = display.matches(':focus-within');
     display.replaceWith(next);
     fly(next, on);
+    if (next.querySelector('spx-engines')) launch(next, on);
+    follow(displays().find((one) => one.querySelector('spx-forward-view')), displays());
     small();
     // The bar is the same thing on every screen, so focus stays on the tab that was pressed.
     if (held) next.querySelector(`spx-bar spx-tab[value="${next.querySelector('spx-bar').getAttribute('value')}"]`)?.focus?.();
   };
+  /** The handle belongs to the rocket on the screen, so with a new one it is back in its place. */
+  const launch = (display, again) => {
+    if (handle) handle.released = false;
+    if (again) jump(display, START);
+  };
   const set = (next) => {
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.phase === next));
-    if (next === phase) return;
+    if (next === phase) {
+      // Pressed once more, the launch starts from the top.
+      const rocket = cockpit.querySelector('spx-display:has(spx-engines)');
+      if (rocket) launch(rocket, true);
+      return;
+    }
     const was = PHASES[phase];
     phase = next;
     displays().forEach((display, i) => PHASES[phase][i] !== was[i] && change(display, PHASES[phase][i], true));
@@ -51,8 +70,7 @@ export const cabin = (root) => {
       glass.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       return;
     }
-    // Near the station the view out of the front is the docking.
-    const tab = phase === 'docking' && detail.value === 'attitude' ? 'docking' : TABS[detail.value];
+    const tab = detail.value === 'attitude' ? AHEAD[phase] : TABS[detail.value];
     const name = target.localName === 'spx-bar' ? tab : target.localName === 'spx-dock' && target.label === 'Settings' ? DOCK[detail.value] : undefined;
     if (name) {
       event.preventDefault();
@@ -83,12 +101,14 @@ export const cabin = (root) => {
     if (screen) displays()[screen - 1].asleep = !displays()[screen - 1].asleep;
     if (target.label === 'Far field pointing') pointFar();
   });
+  cockpit.addEventListener('release', () => displays().forEach(leave));
   const lamps = new MutationObserver(() => {
     for (const key of cockpit.querySelectorAll('spx-key[label^="Display "]')) key.lamp = displays()[Number(key.label.slice(-1)) - 1]?.asleep ? 'off' : 'blue';
   });
   lamps.observe(cockpit, { attributes: true, attributeFilter: ['asleep'], subtree: true });
 
   displays().forEach((display) => fly(display));
+  follow(displays()[0], displays());
   new ResizeObserver(small).observe(glass);
   set(root.dataset.phase ?? 'coast');
   root.toggleAttribute('data-ready', true);

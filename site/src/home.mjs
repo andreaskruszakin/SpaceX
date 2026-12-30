@@ -73,11 +73,11 @@ export const home = ({ base, meta, results, screens, questions }) => {
   <a class="skip" href="#inside">Skip the cockpit</a>
   <div class="flight-top">
     <div><h2 id="cockpit">Sit in the cockpit</h2><p>Three displays over one row of keys, where they are in the capsule. Every one of them works, and a command on a screen waits for a key under it.</p></div>
-    <div class="picks"><div class="pick" role="group" aria-label="What the craft is doing"><button type="button" data-phase="coast" aria-pressed="true">In orbit</button><button type="button" data-phase="docking" aria-pressed="false">Docking</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
+    <div class="picks"><div class="pick" role="group" aria-label="What the craft is doing"><button type="button" data-phase="launch" aria-pressed="false">Launch</button><button type="button" data-phase="coast" aria-pressed="true">In orbit</button><button type="button" data-phase="docking" aria-pressed="false">Docking</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
   </div>
   <script>${PICK}</script>
   <div class="window spx-dark"><template data-screen="cockpit">${plain('cockpit')}</template></div>
-  ${['orbit', 'forward-view', 'docking', 'vehicle', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
+  ${['orbit', 'ascent', 'forward-view', 'docking', 'vehicle', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
 </section>
 
 <section class="fleet" data-fleet aria-labelledby="fleet">

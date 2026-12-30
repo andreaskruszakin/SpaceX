@@ -1,5 +1,6 @@
 // A small flight for the screens on the site: a coast in orbit, a slew when someone sends one, and a suit leak check.
 import { fixed } from '../../dist/flight/index.js';
+import { ascent } from './ascent.js';
 import { approach, FIRING } from './docking.js';
 
 const EARTH = 6371;
@@ -51,8 +52,18 @@ const steer = (dt) => {
   }
 };
 
-/** The screens that show a docking, each with an approach of its own. */
-const dockings = new WeakMap();
+/** The screens that show a docking or a launch, each with one of its own. */
+const trips = new WeakMap();
+/** In a cockpit all the displays belong to one craft, so they say the time and the state of the one that flies it. */
+const leads = new WeakMap();
+const IN_COMMON = ['[slot=clock]', '[slot=state]', 'spx-readout[slot=mode]'];
+/** Gives one screen the time and the state of another. */
+export const agree = (display, other) => {
+  for (const selector of IN_COMMON) {
+    const [mine, theirs] = [display, other].map((one) => one.querySelector(selector));
+    if (mine && theirs) mine['value' in mine ? 'value' : 'textContent'] = theirs['value' in theirs ? 'value' : 'textContent'];
+  }
+};
 
 /** When each screen was last written. */
 const shown = new WeakMap();
@@ -68,13 +79,13 @@ const show = (display) => {
   }
   const begin = started.get(display);
   const passed = flight.at - begin.at;
-  const seconds = Math.floor(begin.clock + passed);
+  const trip = trips.get(display);
+  const seconds = trip?.seconds?.() ?? Math.floor(begin.clock + passed);
   const clock = find('[slot=clock]');
   if (clock) clock.textContent = `${begin.day}/${two(Math.floor(seconds / 3600) % 24)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}Z`;
 
-  const docking = dockings.get(display);
-  docking?.show();
-  const view = !docking && find('spx-forward-view');
+  trip?.show();
+  const view = !trip && find('spx-forward-view');
   if (view) {
     const { attitude, aim, rate, push, target } = flight;
     const error = Object.fromEntries(AXES.map((axis) => [axis, turn(attitude[axis], aim[axis])]));
@@ -88,6 +99,9 @@ const show = (display) => {
     const mode = find('spx-readout[slot=mode]');
     if (mode) mode.value = flight.mode;
   }
+
+  const lead = leads.get(display);
+  if (lead) agree(display, lead);
 
   const globe = find('spx-globe');
   if (globe) {
@@ -152,7 +166,8 @@ const seen = new IntersectionObserver((entries) => {
 /** Connects a screen to the flight. It stops when the screen leaves the window. One that comes `on` lets its instruments come up from empty. */
 export const fly = (display, on = true) => {
   if (on) off.add(display);
-  if (display.querySelector('spx-docking-camera')) dockings.set(display, approach(display));
+  if (display.querySelector('spx-docking-camera')) trips.set(display, approach(display));
+  if (display.querySelector('spx-engines')) trips.set(display, ascent(display));
   seen.observe(display);
   display.addEventListener('execute', ({ target }) => {
     const words = target.textContent.trim().toLowerCase();
@@ -183,6 +198,17 @@ export const land = (display) => {
   checks.delete(display);
 };
 export const pointFar = point;
+/** Makes displays follow the one that flies the craft. */
+export const follow = (lead, displays) => {
+  for (const display of displays) display === lead ? leads.delete(display) : leads.set(display, lead);
+};
+/** Sends a launch to a moment, in seconds after liftoff. */
+export const jump = (display, moment) => {
+  trips.get(display)?.go?.(moment);
+  show(display);
+};
+/** Takes the craft off its rocket, if it is on one. */
+export const leave = (display) => trips.get(display)?.escape?.();
 
 const watches = new Map();
 const stopwatch = (timer, words) => {
@@ -219,10 +245,13 @@ const frame = (real) => {
     let dt = Math.min(gap, 1.5);
     flight.at += dt;
     for (; dt > 0; dt -= 0.05) steer(Math.min(dt, 0.05));
-    for (const display of live) {
-      if (display.asleep) continue;
-      const docking = dockings.get(display);
-      for (let left = docking ? Math.min(gap, 1.5) : 0; left > 0; left -= 0.05) docking.step(Math.min(left, 0.05));
+    // The one that flies the craft goes on while the camera is on another, or while it sleeps, because the others read from it.
+    const flying = new Set([...live].flatMap((display) => (leads.has(display) ? [leads.get(display), display] : [display])));
+    const leading = new Set([...live].map((display) => leads.get(display)));
+    for (const display of flying) {
+      if (display.asleep && !leading.has(display)) continue;
+      const trip = trips.get(display);
+      for (let left = trip ? Math.min(gap, 1.5) : 0; left > 0; left -= 0.05) trip.step(Math.min(left, 0.05));
       // Only the view from the front moves fast enough to see. The rest is numbers and a slow orbit, four times a second.
       if (display.querySelector('spx-forward-view') || now - (shown.get(display) ?? -Infinity) > 250) {
         shown.set(display, now);

@@ -27,6 +27,7 @@ export * from './components/status.ts';
 export * from './components/stepper.ts';
 export * from './components/strip.ts';
 export * from './components/tab.ts';
+export * from './components/tape.ts';
 export * from './components/timeline.ts';
 export { type Status, STATUSES } from './base.ts';
 export { ICON_NAMES, type IconName } from './icons/icons.ts';
