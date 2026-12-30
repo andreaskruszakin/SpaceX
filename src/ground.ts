@@ -6,7 +6,7 @@ export const F = Math.sqrt(EYE * EYE - 1);
 
 const VERTEX = `attribute vec2 a;varying vec2 p0;void main(){p0=a;gl_Position=vec4(a,0.,1.);}`;
 const FRAGMENT = `precision highp float;
-varying vec2 p0;uniform sampler2D map;uniform mat3 turn;uniform vec3 sun,water,shore,ice;uniform vec2 half_,mid;uniform float px,level;
+varying vec2 p0;uniform sampler2D map;uniform mat3 turn;uniform vec3 sun,water,shore,ice,night,rise;uniform vec2 half_,mid;uniform float px,level;
 const float D=${EYE.toFixed(4)},F=${F.toFixed(5)};
 void main(){
   vec2 p=p0*half_;
@@ -25,7 +25,7 @@ void main(){
   vec2 uv=vec2(atan(w.x,w.z)/6.2831853+.5,.5-asin(clamp(w.y,-1.,1.))/3.1415927);
   float land=texture2D(map,uv).r,day=smoothstep(-.04,.1,dot(w,sun));
   float limb=smoothstep(0.,.34,n.z-1./D);
-  vec3 lit=mix(vec3(.07,.11,.23)+land*.13,mix(shore,ice,clamp(land*2.-1.,0.,1.)),day)*mix(.86,1.,limb);
+  vec3 lit=mix(night+land*rise,mix(shore,ice,clamp(land*2.-1.,0.,1.)),day)*mix(.86,1.,limb);
   gl_FragColor=vec4(mix(water,lit,smoothstep(.1,.42,land)),1.)*edge;
 }`;
 

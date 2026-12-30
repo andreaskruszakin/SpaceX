@@ -16,7 +16,7 @@ const KEYS = ['bezel', 'bezel-edge', 'key', 'legend', 'guard'];
 const STATES = ['rate', 'fill', 'nominal', 'caution', 'degraded', 'warning', 'warning-text'];
 
 const INTRO = {
-  color: 'Contrast is measured on the ground of a screen, <code>canvas</code>. Press a name to copy it.',
+  color: 'Each color as the displays have it, and in the white mode, which is our own. Contrast is measured on the ground of a screen, <code>canvas</code>.',
   size: 'In display px. On a page set for a desk they are drawn at three quarters.',
   space: 'Six distances, named for what they separate.',
   line: 'Four weights of line.',
@@ -43,11 +43,11 @@ const from = (token) => `<p class="from"><b class="basis ${token.basis}">${title
 export const tokensPage = (tokens, category) => {
   const swatch = (key) => {
     const token = tokens.color[key];
-    const ratio = contrast(token.value, tokens.color.canvas.value);
     const isGround = GROUND.includes(key) || KEYS.includes(key) || key === 'text-invert';
     // Words and lines are shown where they stand, on the ground of a screen. A ground is shown as itself.
     const chip = isGround ? '' : key.startsWith('line') ? '<i class="stroke"></i>' : '<i class="dot"></i><b>Aa</b>';
-    return `<li class="swatch"><span class="chip" style="${isGround ? `background:${token.value}` : `background:${tokens.color.canvas.value};color:${token.value}`}">${chip}</span><div><button class="name" type="button" data-copy="var(--spx-color-${key})">--spx-color-${key}</button><p>${escape(token.use)}</p>${from(token)}</div><p class="facts"><span>${token.value}</span>${isGround ? '' : `<span>${ratio.toFixed(1)} to 1</span>`}</p></li>`;
+    const mode = (words, value, ground) => `<div><span class="chip${contrast(isGround ? value : ground, '#ffffff') < 1.3 ? ' pale' : ''}" style="${isGround ? `background:${value}` : `background:${ground};color:${value}`}">${chip}</span><span>${words} ${value}</span>${isGround ? '' : `<span>${contrast(value, ground).toFixed(1)} to 1</span>`}</div>`;
+    return `<li class="swatch"><div class="both">${mode(token.white ? 'Dark' : 'Both', token.value, tokens.color.canvas.value)}${token.white ? mode('White', token.white, tokens.color.canvas.white) : ''}</div><div><button class="name" type="button" data-copy="var(--spx-color-${key})">--spx-color-${key}</button><p>${escape(token.use)}</p>${from(token)}</div></li>`;
   };
   const colors = [
     ['Ground', GROUND],

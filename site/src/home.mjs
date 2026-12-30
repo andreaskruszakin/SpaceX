@@ -1,5 +1,7 @@
-// The home page, in the order of Porsche Design System's: the name beside something large, what it is, where to start,
-// what is inside, why use it, and the questions people ask. The live console is ours.
+// The home page. What it holds follows Porsche Design System's: the name, where to start, what is inside, why use it, and the questions
+// people ask. How it tells it follows spacex.com: one thing to a screen with the words low on the left, large numbers with a small label
+// under each, and a drawing that turns into the real thing while the page moves.
+import { readFileSync } from 'node:fs';
 import { code } from './code.mjs';
 import { ICONS, NAME, REPO } from './shell.mjs';
 
@@ -12,63 +14,83 @@ const MARKS = {
 };
 const go = (words) => `<span class="go">${ICONS.right}</span>${words ? `<span class="hush">${words}</span>` : ''}`;
 
+const DRAFT = readFileSync(new URL('draft.svg', import.meta.url), 'utf8').trim();
+
 /** The package is a file on a release until it is on npm. */
 export const installLine = (version) => `npm install ${REPO}/releases/download/v${version}/spacex-unofficial-design-system-${version}.tgz`;
 
-export const home = ({ base, meta, results, screens, questions, small }) => {
+export const home = ({ base, meta, results, screens, questions }) => {
   const install = installLine(meta.version);
-  const screen = (name) => screens.find((item) => item.name === name).html;
-  const plain = (name) => screen(name).replace(/<style>[\s\S]*?<\/style>/g, '').trim();
+  const plain = (name) => screens.find((item) => item.name === name).html.replace(/<style>[\s\S]*?<\/style>/g, '').trim();
   const styles = [...new Set(screens.flatMap(({ html }) => [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1])))].join('');
-  const tile = ({ href, title, words, picture, kind = '' }) => `<li class="tile ${kind}"><div class="picture" aria-hidden="true">${picture}</div><a href="${href}"><b>${title}</b><span>${words}</span>${go()}</a></li>`;
-  const start = (href, title, icon) => `<a class="start" href="${base}/${href}/"><span class="glyph spx"><spx-icon name="${icon}"></spx-icon></span><b>${title}</b>${go()}</a>`;
-  const benefit = (label, words, picture, link) => `<li class="benefit"><div class="picture">${picture}</div><div><h3>${label}</h3><p>${words}</p>${link ? `<p><a href="${base}/${link[0]}/">${link[1]}</a></p>` : ''}</div></li>`;
+  const tile = ({ href, title, words, picture }) => `<li class="tile"><div class="picture" aria-hidden="true">${picture}</div><a href="${base}/${href}/"><b>${title}</b><span>${words}</span>${go()}</a></li>`;
+  const benefit = (label, words, picture, [href, more]) => `<li class="benefit"><div class="picture">${picture}</div><div><h3>${label}</h3><p>${words}</p><p><a href="${base}/${href}/">${more}</a></p></div></li>`;
   const swatches = ['rate', 'nominal', 'caution', 'warning', 'text', 'line-strong', 'raised', 'surface', 'canvas'].map((key) => `<i style="background:${meta.tokens.color[key].value}"></i>`).join('');
-  const readings = [['size', 'readout'], ['shape', 'chamfer'], ['color', 'rate'], ['line', 'frame']]
-    .map(([category, key]) => {
-      const token = meta.tokens[category][key];
-      return `<li><b>${category} ${key.replaceAll('-', ' ')}</b><span>${token.value}${category === 'color' ? '' : ' px'}</span><i class="basis ${token.basis}">${token.basis[0].toUpperCase()}${token.basis.slice(1)}</i></li>`;
-    })
-    .join('');
+  const number = (value, words, unit = '') => `<li><b><span data-count>${value}</span>${unit ? `<small>${unit}</small>` : ''}</b><p>${words}</p></li>`;
+  const { size, shape } = meta.tokens;
+  const spec = [['screen', 'Screen', '1920 × 1080'], ['strip', 'Strip on top', `${shape.top.value} px`], ['readout', 'Readouts', `${size.readout.value} px`], ['rail', 'Phase rail', `${shape.rail.value} px`], ['earth', 'Radius of the Earth', '379 px'], ['corner', 'Cut corner', `${shape.chamfer.value} px`], ['bar', 'Bar', `${shape.bar.value} px`]];
 
   return `<style>${styles}</style>
-<section class="intro">
-  <h1>${NAME.replace(' Unofficial ', ' <span>Unofficial</span> ')}</h1>
+<section class="intro wide">
   <div class="earth" data-earth><spx-globe turnable latitude="24" longitude="-38" tilt="-13.9" inclination="51.64" node="-96" along="40" near="120" ahead="360" sun-latitude="8" sun-longitude="-70" tag="A2" events='[{"at":48}]'></spx-globe></div>
-  <div class="note"><div><b>Release notes</b><p>What changed in ${meta.version}</p></div><a href="${base}/news/changelog/">${go(`Release notes for ${meta.version}`)}</a></div>
+  <div>
+    <h1>${NAME}</h1>
+    <p>Crew Dragon's flight displays, rebuilt from photographs as web components. A fan project, not made by SpaceX.</p>
+    <div class="acts"><a class="button first" href="${base}/developing/introduction/">Get started</a><a class="button" href="${base}/components/introduction/">Components</a></div>
+  </div>
 </section>
 
-<section class="about">
-  <p>The flight displays of Crew Dragon, rebuilt from photographs as ${meta.elements.length} web components. Every color, size and line names its source, and the docs are written so a person or an agent can build from them.</p>
-  <p class="soft">A fan project under Apache 2.0. SpaceX didn't make it and isn't connected to it. Report a fault or ask for a component in the <a href="${REPO}/issues">issues</a>.</p>
+<section aria-label="In numbers"><ul class="numbers">
+  ${number(meta.elements.length, 'Web components')}
+  ${results ? number(results.all.parts, 'Parts compared with photographs') : ''}
+  ${results ? number(results.all.mean, 'Off the photographs, on average', 'px') : ''}
+</ul></section>
+
+<section class="draft wide" data-draft aria-labelledby="draft">
+  <div>
+    <div>
+      <h2 id="draft">Measured before it was drawn</h2>
+      <p>The strip, the rail, the cut corners and the Earth stand where they stand in the photographs of the cabin.</p>
+      <dl class="spec">${spec.map(([key, words, value]) => `<div data-row="${key}"><dt>${words}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    </div>
+    <div class="sheet">${DRAFT}<div class="real spx-dark" role="img" aria-label="The orbit screen of Crew Dragon"></div></div>
+  </div>
 </section>
 
-<section class="starts" aria-label="Where to start">${start('designing/introduction', 'Start designing', 'orbit')}${start('developing/introduction', 'Start coding', 'procedures')}</section>
+<section class="flown wide" aria-labelledby="flown">
+  <picture><source media="(max-width: 700px)" srcset="${base}/photos/iss064e004635-phone.webp" width="900" height="1227"><img src="${base}/photos/iss064e004635.webp" width="1920" height="1078" loading="lazy" alt="Crew Dragon Resilience over white clouds with its nose open, a few minutes from the space station"></picture>
+  <div>
+    <h2 id="flown">Every value names its photograph</h2>
+    <p>Each color, size and line says which picture it was read from. A guess says that it is one.</p>
+    <a class="button first" href="${base}/evidence/closeness/">See the evidence</a>
+  </div>
+  <p class="credit"><a href="https://images.nasa.gov/details/iss064e004635">Crew Dragon Resilience, 17 November 2020. Photo: NASA</a></p>
+</section>
 
-<section class="flight" data-cabin aria-labelledby="console">
-  <div class="flight-top"><h2 id="console">The whole console</h2><div class="pick" role="group" aria-label="Where to look"><button type="button" data-look="console" aria-pressed="true">Console</button><button type="button" data-look="left" aria-pressed="false">Left</button><button type="button" data-look="center" aria-pressed="false">Center</button><button type="button" data-look="right" aria-pressed="false">Right</button></div></div>
-  <div class="window">${plain('console')}</div>
+<section class="flight wide" data-cabin aria-labelledby="console">
+  <div class="flight-top">
+    <div><h2 id="console">The whole console</h2><p>Three displays over one row of keys. A command on a screen waits for a key under it.</p></div>
+    <div class="picks"><div class="pick" role="group" aria-label="Where to look"><button type="button" data-look="console" aria-pressed="true">Console</button><button type="button" data-look="left" aria-pressed="false">Left</button><button type="button" data-look="center" aria-pressed="false">Center</button><button type="button" data-look="right" aria-pressed="false">Right</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
+  </div>
+  <div class="window spx-dark">${plain('console')}</div>
   ${['orbit', 'forward-view', 'vehicle', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
 </section>
 
-<section aria-label="What is inside"><ul class="tiles">
-  ${tile({ href: `${base}/components/introduction/`, title: 'Components', words: `${meta.elements.length} elements, from a gauge to a globe`, picture: `<div class="some spx" inert><spx-attitude-ball pitch="12" yaw="-48" roll="14" pitch-error="-1" yaw-error="8"></spx-attitude-ball><spx-gauge label="PPO2" unit="psia" value="2.69" max="5" caution-low="2.8" warning-low="2.4"></spx-gauge><spx-docking-ring state="latched" hooks="7"></spx-docking-ring><spx-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></spx-stepper></div>` })}
-  ${tile({ href: `${base}/tokens/introduction/`, title: 'Tokens', words: `${Object.values(meta.tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values and where each was read`, picture: `<div class="swatchboard">${swatches}</div>` })}
-  ${tile({ href: `${base}/patterns/introduction/`, title: 'Patterns', words: 'Commands, alerts, procedures and time', picture: `<div class="some two spx" inert><spx-button kind="command">Far field pointing</spx-button><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel"></spx-key><spx-key label="Execute" icon="execute"></spx-key></spx-keys></div>` })}
-  ${tile({ href: `${base}/templates/introduction/`, title: 'Templates', words: `${screens.length} finished screens to start from`, picture: `<div class="face whole" inert>${plain('vehicle')}</div>` })}
-  ${tile({ href: `${base}/news/changelog/`, title: 'Release notes', words: 'What changed, and why', picture: `<p class="huge">v${meta.version.split('.').slice(0, 2).join('.')}</p>` })}
-  ${tile({ href: `${base}/evidence/closeness/`, title: 'Evidence', words: 'Every reading, over the live screens', picture: results ? `<p class="huge">${results.all.mean}<small>px off</small></p>` : '' })}
-  ${tile({ kind: 'long', href: `${base}/must-know/accessibility/`, title: 'Accessibility', words: 'A state has a shape and a word as well as a color', picture: `<div class="some states spx" inert><spx-status state="running" seconds="1377"></spx-status><spx-alert status="caution" acknowledged>Cabin temperature high</spx-alert><spx-alert status="warning" acknowledged>Cabin pressure low</spx-alert></div>` })}
+<section class="inside" aria-labelledby="inside"><h2 id="inside">What is inside</h2><ul class="tiles">
+  ${tile({ href: 'components/introduction', title: 'Components', words: `${meta.elements.length} elements, from a gauge to a globe`, picture: `<div class="some spx spx-dark" inert><spx-attitude-ball pitch="12" yaw="-48" roll="14" pitch-error="-1" yaw-error="8"></spx-attitude-ball><spx-gauge label="PPO2" unit="psia" value="2.69" max="5" caution-low="2.8" warning-low="2.4"></spx-gauge><spx-docking-ring state="latched" hooks="7"></spx-docking-ring><spx-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></spx-stepper></div>` })}
+  ${tile({ href: 'templates/introduction', title: 'Templates', words: `${screens.length} finished screens to start from`, picture: `<div class="face whole spx-dark" inert>${plain('vehicle')}</div>` })}
+  ${tile({ href: 'patterns/introduction', title: 'Patterns', words: 'Commands, alerts, procedures and time', picture: `<div class="some two spx spx-dark" inert><spx-button kind="command">Far field pointing</spx-button><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel"></spx-key><spx-key label="Execute" icon="execute"></spx-key></spx-keys></div>` })}
+  ${tile({ href: 'tokens/introduction', title: 'Tokens', words: `${Object.values(meta.tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values and where each was read`, picture: `<div class="swatchboard">${swatches}</div>` })}
+  ${tile({ href: 'must-know/accessibility', title: 'Accessibility', words: 'A state has a shape and a word as well', picture: `<div class="some states spx spx-dark" inert><spx-status state="running" seconds="1377"></spx-status><spx-alert status="caution" acknowledged>Cabin temperature high</spx-alert><spx-alert status="warning" acknowledged>Cabin pressure low</spx-alert></div>` })}
+  ${tile({ href: 'news/changelog', title: 'Release notes', words: 'What changed, and why', picture: `<p class="huge">${meta.version.split('.').slice(0, 2).join('.')}</p>` })}
 </ul></section>
 
 <section class="benefits" aria-labelledby="benefits">
-  <h2 id="benefits">Benefits</h2>
-  <p class="soft">What you get that a dark theme wouldn't give you.</p>
+  <h2 id="benefits">What a dark theme doesn't give you</h2>
   <ul>
-    ${benefit('Color means something', 'The number stays white. Take the cabin under 13.9 psia and the arc around it turns yellow, and under 12 it turns red. Both times an alert says what is wrong in words, so the color is never alone.', '<div class="stage spx" data-trial><spx-gauge label="Cabin pressure" unit="psia" value="14.7" min="0" max="20" caution-low="13.9" warning-low="12"></spx-gauge><spx-stepper label="Trim" value="14.7" min="8" max="20" step="0.7" unit="psia"></spx-stepper><div class="alerts"></div></div>', ['designing/color', 'How color works'])}
-    ${benefit('A command takes two presses', 'A finger on the screen arms it. A finger on a key sends it. SpaceX puts Execute and Cancel on the panel under the displays, because one touch can be an accident.', '<div class="stage spx" data-pair><spx-button kind="command">Far field pointing</spx-button><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys><p class="log" role="status">Nothing is waiting.</p></div>', ['patterns/command', 'How a command works'])}
-    ${benefit('Every value has a source', `${results ? `We compared ${results.all.parts} words, glyphs and edges on seven screens with the photographs. They are ${results.all.mean} px off on average, on a display 1920 px wide.` : 'Positions, sizes and colors were read from photographs.'} A guess says that it is one.`, `<ul class="proof">${readings}</ul>`, ['evidence/closeness', 'See the readings'])}
-    ${benefit('Your agent can read all of it', 'One command tells the agents in a project how the system works. They look an element up before they write it, and a checker catches an attribute that doesn\'t exist.', `<div class="talk">${code('npx spacex-unofficial-design-system check src', 'sh')}<p>src/cabin.html:4:7 kind="danger" doesn't exist on &lt;spx-button&gt;. It takes outline, command, halt, pill.</p></div>`, ['agents/introduction', 'Set it up'])}
+    ${benefit('Color means something', 'The number stays white. Take the cabin under 13.9 psia and the arc around it turns yellow, and under 12 it turns red. Both times an alert says what is wrong in words, so the color is never alone.', '<div class="stage spx spx-dark" data-trial><spx-gauge label="Cabin pressure" unit="psia" value="14.7" min="0" max="20" caution-low="13.9" warning-low="12"></spx-gauge><spx-stepper label="Trim" value="14.7" min="8" max="20" step="0.7" unit="psia"></spx-stepper><div class="alerts"></div></div>', ['designing/color', 'How color works'])}
+    ${benefit('A command takes two presses', 'A finger on the screen arms it. A finger on a key sends it. SpaceX puts Execute and Cancel on the panel under the displays, because one touch can be an accident.', '<div class="stage spx spx-dark" data-pair><spx-button kind="command">Far field pointing</spx-button><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys><p class="log" role="status">Nothing is waiting.</p></div>', ['patterns/command', 'How a command works'])}
+    ${benefit('Your agent can read all of it', 'One command tells the agents in a project how the system works. They look an element up before they write it, and a checker catches an attribute that doesn\'t exist.', `<div class="talk">${code('npx spacex-unofficial-design-system check src', 'sh')}<p>src/cabin.html:4:8 kind="danger" doesn't exist on &lt;spx-button&gt;. It takes outline, command, halt, pill.</p></div>`, ['agents/introduction', 'Set it up'])}
     ${benefit('Works where you already work', 'Web components run in plain HTML, React 19, Vue and every other framework. TypeScript knows each attribute, and Tailwind gets the tokens as a theme.', `<ul class="frameworks">${[['developing/html', 'HTML'], ['developing/react', 'React'], ['developing/vue', 'Vue'], ['developing/tailwind', 'Tailwind CSS']].map(([href, words]) => `<li><a href="${base}/${href}/"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[words]}"/></svg>${words}</a></li>`).join('')}</ul>`, ['developing/speed', 'How fast it loads'])}
   </ul>
 </section>
@@ -79,6 +101,6 @@ export const home = ({ base, meta, results, screens, questions, small }) => {
 </section>
 
 <section class="last" aria-labelledby="last">
-  <spx-display label="Get started"><div class="ready"><p>Ready</p><h2 id="last">Build a screen</h2><spx-button data-copy="${install}">Copy the install line</spx-button></div></spx-display>
+  <spx-display class="spx-dark" label="Get started"><div class="ready"><p>Ready</p><h2 id="last">Build a screen</h2><spx-button data-copy="${install}">Copy the install line</spx-button></div></spx-display>
 </section>`;
 };

@@ -18,3 +18,6 @@ export interface Token {
 }
 
 export type TokenGroup = Record<string, Token>;
+
+/** `white` is the value in the white mode. A color without one is the same in both. */
+export type ColorGroup = Record<string, Token & { white?: string }>;

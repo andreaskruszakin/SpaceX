@@ -10,7 +10,7 @@ const settings = document.getElementById('settings');
 const page = [document.querySelector('.c-main'), document.querySelector('header')];
 /** On a phone the settings cover the lower half, so what they change goes to the top of the other. */
 const showStage = () => document.querySelector('.config .play')?.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
-const moving = ['.c-main', '.c-bar', '.c-logo', '.c-tools'].map((name) => document.querySelector(name));
+const main = page[0];
 const shade = el('div', { class: 'shade', hidden: true });
 document.body.append(shade);
 let opener;
@@ -22,18 +22,13 @@ const tell = () => {
   shade.hidden = !sheet;
   for (const part of page) part.inert = sheet;
 };
-/** Changes the layout at once, then slides everything from where it was, so only transforms move. */
+/** Changes the layout at once, then slides the page from where it was, so only a transform moves. */
 const slide = (change) => {
-  const from = moving.map((node) => node.getBoundingClientRect().left);
+  const from = main.getBoundingClientRect().left;
   change();
   tell();
-  if (calm.matches || narrow.matches) return;
-  const main = from[0] - moving[0].getBoundingClientRect().left;
-  moving.forEach((node, i) => {
-    // The logo and the buttons ride on the bar, so each one takes back what the bar already moves it.
-    const by = from[i] - node.getBoundingClientRect().left - (i > 1 ? main : 0);
-    if (by) node.animate({ transform: [`translateX(${by}px)`, 'none'] }, { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-  });
+  const by = from - main.getBoundingClientRect().left;
+  if (by && !calm.matches && !narrow.matches) main.animate({ transform: [`translateX(${by}px)`, 'none'] }, { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
 };
 
 export const toggle = (side, open = !isOpen(side), { save = true } = {}) => {
@@ -52,7 +47,8 @@ export const toggle = (side, open = !isOpen(side), { save = true } = {}) => {
       if (open) delete root.dataset.start;
       else root.dataset.start = 'closed';
       if (open && tight.matches) delete root.dataset.end;
-      if (save) keep('menu', open ? '' : 'closed');
+      // The home page starts with it closed, and what is done there says nothing about the pages people read.
+      if (save && !document.querySelector('.home')) keep('menu', open ? '' : 'closed');
     }
   });
 };

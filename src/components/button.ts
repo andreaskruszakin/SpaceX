@@ -94,7 +94,7 @@ export class SpxButton extends SpxElement implements Armable {
       }
       :host([armed][kind='halt']) button {
         border-color: ${c('warning')};
-        color: ${c('guard')};
+        color: var(--spx-halt-on, ${c('guard')});
       }
       :host([armed][kind='halt']) spx-icon {
         color: inherit;

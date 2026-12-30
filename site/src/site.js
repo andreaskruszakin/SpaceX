@@ -1,4 +1,5 @@
 import { cabin } from './cabin.js';
+import { clock, count, draft } from './moves.js';
 import { configurator } from './config.js';
 import { el, keep } from './dom.js';
 import { fly } from './flight.js';
@@ -9,6 +10,7 @@ import { search } from './search.js';
 import { select } from './select.js';
 
 frame();
+clock(document.querySelector('[data-clock]'));
 search(document.querySelector('[data-search]'));
 
 document.addEventListener('click', async ({ target }) => {
@@ -54,7 +56,20 @@ const size = select({
     document.querySelectorAll('.stage').forEach(fit);
   },
 });
-settings.querySelector('[data-global]').append(...[['Code in', inCode], ['Size of one display px', size]].map(([words, control]) => el('div', { class: 'set-row' }, el('span', { class: 'label' }, words), control)));
+const MODES = [['', 'Dark, as in the cabin'], ['white', 'White']];
+const turns = document.querySelectorAll('[data-mode-to]');
+/** Every display on the page, dark or white. The class of none of them changes: the page says it once, and site/build.mjs has the rule. */
+const setMode = (next) => {
+  keep('mode', next);
+  if (next) document.documentElement.dataset.mode = next;
+  else delete document.documentElement.dataset.mode;
+  mode.set(next);
+  for (const button of turns) button.setAttribute('aria-pressed', String(button.dataset.modeTo === next));
+};
+const mode = select({ label: 'Displays', options: MODES, value: '', onpick: setMode });
+for (const button of turns) button.addEventListener('click', () => setMode(button.dataset.modeTo));
+setMode(document.documentElement.dataset.mode ?? '');
+settings.querySelector('[data-global]').append(...[['Code in', inCode], ['Displays', mode], ['Size of one display px', size]].map(([words, control]) => el('div', { class: 'set-row' }, el('span', { class: 'label' }, words), control)));
 document.querySelectorAll('[data-config]').forEach((root) => configurator(root, settings));
 
 /** The smallest a bar is drawn on its own. Under that nobody can read its words, so the rest of it scrolls into view. */
@@ -111,6 +126,8 @@ customElements.whenDefined('spx-timeline').then(async () => {
 });
 document.querySelectorAll('[data-readings]').forEach(readings);
 document.querySelectorAll('[data-cabin]').forEach(cabin);
+document.querySelectorAll('[data-count]').forEach(count);
+document.querySelectorAll('[data-draft]').forEach(draft);
 document.querySelectorAll('.show > spx-display, .show .screens > spx-display').forEach(fly);
 
 // The trial on the home page: a trim, the gauge that follows it, and the alert it raises.

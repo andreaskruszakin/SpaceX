@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { api } from '../dist/cli/docs.js';
 import { tools as toolList } from '../dist/cli/mcp.js';
+import { HARDWARE } from '../scripts/css.mjs';
 import { examples, page as screenPage } from '../scripts/examples.mjs';
 import { llms } from '../scripts/meta.mjs';
 import { GROUPS, readPatterns } from '../scripts/pages.mjs';
@@ -33,7 +34,7 @@ const write = (file, text) => {
   mkdirSync(dirname(`${out}${file}`), { recursive: true });
   writeFileSync(`${out}${file}`, text);
 };
-const draw = shell({ base, version: meta.version, versions, map });
+const draw = shell({ base, version: meta.version, versions, map, ground: meta.tokens.color.bar.white });
 const found = [];
 const text = (html) => html.replace(/<(style|script|template)[\s\S]*?<\/\1>/g, ' ').replace(/<button[\s\S]*?<\/button>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 /** How tall each live example will be, for the page to hold until it has drawn. */
@@ -182,7 +183,7 @@ const face = (page) => {
   const { html } = page.examples.find((example) => example.kind === 'example');
   return html.replace(/ id="[^"]*"/g, '').split(/\n(?=<)(?!<\/)/).slice(0, FACES[page.slug] ?? 1).join('');
 };
-const small = (html) => `<div class="face small spx" inert aria-hidden="true"><div>${html}</div></div>`;
+const small = (html) => `<div class="face small spx spx-dark" inert aria-hidden="true"><div>${html}</div></div>`;
 put('components/introduction', {
   at: ['components', 'introduction'], title: 'Components', description: `${meta.elements.length} web components in ${GROUPS.length} groups, from gauges and clocks to a globe and a panel of physical keys.`,
   heads: GROUPS.map((group) => ({ id: slug(group), words: group })),
@@ -215,13 +216,13 @@ const SAID = {
 const ANSWER = '<div class="answer"><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys></div>';
 put('templates/introduction', {
   at: ['templates', 'introduction'], title: 'Templates', description: 'Eight finished flight displays to start from.',
-  body: `<h1>Templates</h1><p class="lead">Eight finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole" inert aria-hidden="true">${screen.html}</div>` })), 'faces screens')}`,
+  body: `<h1>Templates</h1><p class="lead">Eight finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.html}</div>` })), 'faces screens')}`,
 });
 for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js' });
   put(`templates/${screen.name}`, {
     at: ['templates', screen.name], title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name],
-    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
+    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
   });
   write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js` }));
 }
@@ -247,7 +248,7 @@ const overlay = () => {
   const short = (name) => `${name[0].toUpperCase()}${name.slice(1).replace('-', ' ')}`;
   return `<div class="readings" data-readings='${escape(JSON.stringify(spots)).replaceAll("'", '&#39;')}'>
 <div class="pick" role="group" aria-label="Screen">${names.map((name, i) => `<button type="button" data-screen="${name}" aria-pressed="${i === 0}">${short(name)}</button>`).join('')}</div>
-<div class="plot">${names.map((name, i) => `<div data-for="${name}"${i ? ' hidden' : ''}>${screens.find((screen) => screen.name === name).html}</div>`).join('')}<div class="spots"></div></div>
+<div class="plot framed spx-dark">${names.map((name, i) => `<div data-for="${name}"${i ? ' hidden' : ''}>${screens.find((screen) => screen.name === name).html}</div>`).join('')}<div class="spots"></div></div>
 <p class="said" role="status"></p></div>`;
 };
 const EVIDENCE = 'docs/EVIDENCE.md';
@@ -273,12 +274,12 @@ for (const { key, pages } of map.flatMap((group) => group.sections)) {
 }
 
 const questions = read('docs/QUESTIONS.md').split(/^## /m).slice(1).map((part) => ({ title: part.split('\n')[0], html: render(part.split('\n').slice(1).join('\n'), { link: linkFrom('docs/QUESTIONS.md') }).html }));
-put('', { home: true, title: NAME, description: `An unofficial, open-source design system that follows the flight displays of SpaceX's Crew Dragon. ${meta.elements.length} web components, tokens and docs for people and agents.`, body: home({ base, meta, results, screens, questions, small, face, text }) });
+put('', { home: true, title: NAME, description: `An unofficial, open-source design system that follows the flight displays of SpaceX's Crew Dragon. ${meta.elements.length} web components, tokens and docs for people and agents.`, body: home({ base, meta, results, screens, questions }) });
 write('404.html', draw({ title: 'No page here', path: '', description: 'No page here.', body: `<h1>No page here</h1><p class="lead">The address leads nowhere. The components are the most likely place.</p><p class="acts"><a class="button first" href="${base}/components/introduction/">See the components</a></p>` }));
 
 write('search.json', JSON.stringify(found));
 write('llms.txt', llms({ version: meta.version, pageList: meta.pages, elements: meta.elements }, `${base}/docs/`));
-write('icon.svg', read('assets/mark.svg'));
+write('icon.svg', read('assets/spacex-x.svg'));
 write('.nojekyll', '');
 if (process.env.SITE_URL) {
   const pages = readdirSync(out, { recursive: true }).filter((file) => file.endsWith('index.html') && !read(`site/out/${file}`).includes('http-equiv="refresh"')).map((file) => file.replace(/index\.html$/, '')).sort();
@@ -286,7 +287,14 @@ if (process.env.SITE_URL) {
   write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${process.env.SITE_URL}${base}/sitemap.xml\n`);
 }
 if (existsSync(`${root}assets/social.png`)) cpSync(`${root}assets/social.png`, `${out}social.png`);
-cpSync(`${root}site/src/site.css`, `${out}site.css`);
+/** The displays on a page are dark until somebody asks for white in the settings. One attribute on the page does it, with the values of the
+ *  tokens the other way round, so nothing flashes and no element changes its class. */
+const [darkColors, whiteColors] = [/\n:root,\n[^{]+\{([^}]+)\}/, /\n\.spx-white \{([^}]+)\}/].map((block) => read('dist/tokens.css').match(block)[1]);
+write('site.css', `${read('site/src/site.css')}
+html[data-mode='white'] .spx-dark {${whiteColors}}
+html[data-mode='white'] .spx-dark :is(${HARDWARE.join(', ')}) {${darkColors}}
+`);
+cpSync(`${root}site/photos`, `${out}photos`, { recursive: true });
 for (const file of ['spacex.css', 'spacex.js', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });
 await build({ entryPoints: [`${root}site/src/site.js`], outfile: `${out}site.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'warning', define: { NAMES: JSON.stringify(names(meta.elements)) } });
 

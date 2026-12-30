@@ -49,6 +49,10 @@ const rgb = (hex: string): Vec3 => {
   return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
 };
 
+/** The land in each mode. It fades into the sea on the night side, so by day it is the lighter or the darker of the two. */
+const SCREEN = { shore: [0.39, 0.45, 0.57], ice: [0.79, 0.79, 0.87], night: [0.07, 0.11, 0.23], rise: [0.13, 0.13, 0.13] };
+const DAYLIGHT = { shore: [0.45, 0.52, 0.66], ice: [0.74, 0.79, 0.88], night: [0.86, 0.89, 0.945], rise: [-0.05, -0.05, -0.04] };
+
 /**
  * The Earth under the craft, as a ball or as a flat map: where the craft is, the path ahead of it, and who can see it.
  * Land is gray and water is nearly the color of space, so the path is the brightest thing on it.
@@ -91,6 +95,9 @@ export class SpxGlobe extends SpxElement {
         inset: 0;
         width: 100%;
         height: 100%;
+        /* Nothing is written in this color. It changes with the mode, and its end is when the ground is painted again. */
+        color: ${c('canvas')};
+        transition: color 1ms !important;
       }
       .pad {
         --spx-button-size: ${u(66)};
@@ -147,7 +154,7 @@ export class SpxGlobe extends SpxElement {
         stroke-linejoin: round;
       }
       .ahead {
-        stroke: color-mix(in srgb, ${c('rate')} 72%, white);
+        stroke: color-mix(in srgb, ${c('rate')} 72%, ${c('text')});
         stroke-width: 5;
       }
       .round {
@@ -324,7 +331,7 @@ export class SpxGlobe extends SpxElement {
     const { latitude, longitude } = this.middle;
     const go = facing(latitude, longitude, this.tilt);
     const [x, y, z] = [go([1, 0, 0]), go([0, 1, 0]), go([0, 0, 1])];
-    const water = getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#0a1029';
+    const water = rgb(getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#0a1029');
     const picture = drawGround(across, down, {
       turn: [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]],
       sun: onSphere(this.sunLatitude, this.sunLongitude),
@@ -332,9 +339,8 @@ export class SpxGlobe extends SpxElement {
       mid: [longitude, latitude],
       level: [this.flat ? 1 : 0],
       px: [HIGH / this.scale / down],
-      water: rgb(water),
-      shore: [0.39, 0.45, 0.57],
-      ice: [0.79, 0.79, 0.87],
+      water,
+      ...(water[1]! > 0.5 ? DAYLIGHT : SCREEN),
     });
     this.toggleAttribute('ready', picture !== undefined);
     const paper = canvas.getContext('2d');
@@ -515,7 +521,7 @@ export class SpxGlobe extends SpxElement {
       @pointercancel=${() => (this.from = undefined)}
       @keydown=${this.key}
     >
-      <canvas></canvas>
+      <canvas @transitionend=${this.paint}></canvas>
       <svg viewBox="0 0 ${this.wide} ${HIGH}" role="img" aria-label=${this.said}>
         ${svg`
           ${ground === 'none' ? this.grid() : nothing}

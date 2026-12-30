@@ -22,14 +22,44 @@ export const FONTS = [
   { from: '@fontsource/barlow/files/barlow-latin-600-normal.woff2', file: 'barlow-600', css: face('Barlow', 600, 'barlow-600', LATIN) },
 ];
 
+/** The dash, the keys and the handle are hardware, so a white page leaves them dark. */
+export const HARDWARE = ['spx-keys', 'spx-key', 'spx-handle'];
+
 export const tokensCss = ({ tokens, scaled }) => {
-  const lines = Object.entries(tokens).flatMap(([category, group]) => [
+  const color = Object.entries(tokens.color);
+  const dark = color.map(([key, token]) => `  ${name('color', key)}: ${token.value};`);
+  const white = color.filter(([, token]) => token.white).map(([key, token]) => `  ${name('color', key)}: ${token.white};`);
+  const rest = Object.entries(tokens).filter(([category]) => category !== 'color').flatMap(([category, group]) => [
     `  /* ${category}${scaled.includes(category) ? ': display px, multiply by var(--spx-u)' : ''} */`,
     ...Object.entries(group).map(([key, token]) => `  ${name(category, key)}: ${token.value};`),
   ]);
   return `/* Written by scripts/build.mjs from src/tokens. */
 :root {
-${lines.join('\n')}
+${rest.join('\n')}
+}
+
+/* The colors of the displays. \`spx-dark\` brings them back inside something white. */
+:root,
+.spx-dark,
+.spx-white :is(${HARDWARE.join(', ')}) {
+${dark.join('\n')}
+  --spx-scheme: dark;
+}
+
+/* The white mode: the same roles on a white ground. */
+.spx-white {
+${white.join('\n')}
+  --spx-scheme: light;
+  /* Red words on a control that is picked, which is dark here. */
+  --spx-halt-on: ${tokens.color['warning-text'].value};
+}
+.spx-dark {
+  --spx-halt-on: initial;
+}
+.spx-dark,
+.spx-white {
+  color: var(--spx-color-text);
+  color-scheme: var(--spx-scheme);
 }
 `;
 };
@@ -48,7 +78,7 @@ ${tokensCss(parts)}
   background: var(--spx-color-canvas);
   color: var(--spx-color-text);
   font: 400 calc(var(--spx-size-body) * var(--spx-u)) / 1.4 var(--spx-font-family);
-  color-scheme: dark;
+  color-scheme: var(--spx-scheme);
 }
 
 /* Three quarters of flight size, for a mouse and a screen half a meter away. */
@@ -121,7 +151,7 @@ export const tokensJson = ({ tokens }) => {
               : $type === 'fontFamily'
                 ? raw.split(',').map((family) => family.trim().replaceAll("'", ''))
                 : raw;
-      out[category][key] = { $type, $value, $description: token.use, $extensions: { 'spacex-unofficial-design-system': { variable: name(category, key), basis: token.basis, evidence: token.evidence } } };
+      out[category][key] = { $type, $value, $description: token.use, $extensions: { 'spacex-unofficial-design-system': { variable: name(category, key), basis: token.basis, evidence: token.evidence, ...(token.white && { white: token.white }) } } };
     }
   }
   return `${JSON.stringify(out, null, 2)}\n`;
