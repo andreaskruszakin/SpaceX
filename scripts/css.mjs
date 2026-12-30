@@ -120,6 +120,16 @@ spx-cockpit:not(:defined) {
   width: calc(256 * var(--spx-u));
   aspect-ratio: 1;
 }
+spx-state-tile:not(:defined) {
+  display: block;
+  min-height: calc(44 * var(--spx-u));
+}
+spx-docking-hooks:not(:defined) {
+  display: block;
+  width: calc(636 * var(--spx-u));
+  max-width: 100%;
+  aspect-ratio: 636 / 432;
+}
 spx-gauge:not(:defined) {
   display: inline-block;
   width: calc(196 * var(--spx-u));
