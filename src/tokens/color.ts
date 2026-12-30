@@ -1,4 +1,4 @@
-import type { ColorGroup } from './types.ts';
+import type { TokenGroup } from './types.ts';
 
 /**
  * Colors, as sRGB. The photographs disagree on hue because the panels are LCDs seen from an angle, so
@@ -42,4 +42,4 @@ export const color = {
   key: { value: '#0d0e11', use: 'A physical key and the tray it sits in.', basis: 'measured', evidence: 'jsc2022e068617, the EXECUTE key' },
   legend: { value: '#e9eedb', use: 'Backlit words on a physical key. Warmer than the screens on purpose.', basis: 'inferred', evidence: 'Dragon Downlink at 3:26, keys lit in a dark cabin' },
   guard: { value: '#c41f36', use: 'The red lip and outline of a guarded group.', basis: 'measured', evidence: 'jsc2022e068617, the lip under the emergency keys' },
-} satisfies ColorGroup;
+} satisfies TokenGroup;

@@ -91,9 +91,9 @@ These are settled. A pull request that goes against one will be turned down, so 
 
 | Decision | Why |
 | --- | --- |
-| The SpaceX logo only beside "Unofficial", on the website and in the README. No NASA logo, and no photograph of theirs | It is a fan project, and it says so. Those belong to somebody else |
+| The SpaceX logo only beside "Unofficial", on the website and in the README. No NASA logo, and no photograph that belongs to SpaceX | It is a fan project, and it says so. Those belong to somebody else |
 | A command that reaches the craft takes two presses | That is how the real one works, and the rule is the most useful thing in here |
-| One theme, and it is dark | Every color was read against that ground |
+| The flight colors are dark, and the white mode never changes one of them | They were read off photographs. The white values are ours |
 | Every value says where it came from | Without that this is one more set of dark blue cards |
 | No sound and no motion for decoration | A quiet screen is the idea |
 | Lit is the only dependency | The package has to be easy to say yes to |

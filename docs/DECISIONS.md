@@ -6,8 +6,9 @@ What this system does a certain way, and why. Several of these had a wrong versi
 
 - **It is called SpaceX Unofficial Design System.** Until 0.3.0 it was Quiet Dark, a name nobody would search for. This one says whose displays it follows and that they didn't make it, in the same breath. "Unofficial" is never left out, and a sentence saying so stands at the foot of every page.
 - **The package, the command and the prefix follow the name.** They were `quietdark` and `qd-` until 0.3.0. Two names for one thing meant every page had to explain the second. The prefix is `spx-`, which is what the crew displays write for SpaceX. The risk is that a registry may take a name away when it holds somebody else's trademark, and then the install lines break. A release on GitHub holds the same file.
-- **The SpaceX logo is on the website and in the README, beside "Unofficial", and nowhere else.** It isn't the icon of the site and it isn't in the package. The logo is a trademark, so SpaceX may ask for it to go, and [a page says how](TRADEMARKS.md).
-- **No photograph is in the repository.** The ones we measured belong to Shane Mielke, Discovery, SpaceX and NASA. `docs/EVIDENCE.md` links to each. What we keep are positions, which are facts.
+- **The SpaceX logo is on the website and in the README, beside "Unofficial", and nowhere else.** The shapes are those of spacex.com, and its X is the icon of the browser tab, where the title beside it says "Unofficial". For a day we had a mark of our own there, and it told nobody whose displays these are. Neither is in the package. The logo is a trademark, so SpaceX may ask for it to go, and [a page says how](TRADEMARKS.md).
+- **None of the photographs we measured is in the repository.** They belong to Shane Mielke, Discovery, SpaceX and NASA. `docs/EVIDENCE.md` links to each. What we keep are positions, which are facts.
+- **The one photograph on the website is NASA's.** It shows Crew Dragon coming up to the station, taken by the crew on board. SpaceX's own pictures say © SpaceX at the foot of its site, so we link to those and copy none. NASA's may be used with credit, and it has its credit.
 - **Every value says where it came from.** A token has a `basis` and an `evidence` as well as a value (`src/tokens/`). Two of them are ours, 23 are judgments, and saying so is what makes the other 35 worth anything.
 - **Closeness is measured by a script.** `fidelity/run.mjs` prints how many px each word, glyph and edge of our screens sits from the same one in the photograph. An eye can't tell 3 px from 12 on a picture taken at an angle.
 - **A script reads the photographs too.** In 0.1.0 we read 171 positions by hand, and we read them from pictures whose lens we had not corrected. The average said 1.9 px while the bar was 12 px too high. `fidelity/read.py` now takes the bend out, finds each part by its shape, and leaves out what it can't tell for sure.
@@ -33,12 +34,14 @@ What this system does a certain way, and why. Several of these had a wrong versi
 
 ## The look
 
-- **One theme, dark.** A cabin is dark on purpose, and every color was read against that ground.
+- **Dark is the design, and white is a mode of it.** Until 0.3.0 there was no white, because every color was read against a dark ground. Then we needed a website, and drawing it in another style made it look like somebody else's. So each color has a value for white too. All of them are ours, the tokens say so, and the flight colors didn't change by a digit.
+- **White doesn't follow the device.** A flight screen that turns white because someone's laptop did is a mistake nobody asked for. The class is one line for whoever wants it.
 - **Capitals and thin outlines stay.** Both are on the real screens. They are set by CSS, so a screen reader hears words.
 - **An alert's glyph flashes at 0.8 Hz until someone has seen it.** That rate is from NASA-STD-3001. Its text never flashes, so it can always be read. Under reduced motion nothing flashes and the color carries it.
 - **Reduced motion turns transitions off.** They used to last 0.01 ms. A color that children inherit then arrived one level of the page at a time, and white text took a tenth of a second to stop being black.
-- **The site is light.** It is a document about dark screens, and on a light page the screens are what you look at.
-- **The site has the layout of Porsche Design System's.** A menu on the left, one round corner, five pages for each component and its settings on the right. Somebody who has read one finds everything in the other. The type, the glyphs, the grays and every picture are ours.
+- **The site is a white display with dark screens in it.** That is how the cabin looks: white walls, dark glass. The page has the strip of a screen on top, the bar with the places below and the frame with two cut corners round it, in the white mode. A setting turns the screens white too.
+- **The site has the layout of Porsche Design System's.** A menu on the left, five pages for each component and its settings on the right. Somebody who has read one finds everything in the other. Everything you see in that layout is this system's own.
+- **The home page draws a screen before it shows one.** The lines and the measurements come first and turn into the live orbit screen as you scroll. It is the shortest way to say that the screen was measured. `site/draft.mjs` writes the drawing from the real screen, so the two can't differ. With reduced motion or on a narrow window the finished screen is there from the start, and without a script the drawing is.
 
 ## Speed
 

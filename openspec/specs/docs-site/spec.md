@@ -71,6 +71,43 @@ The menu and the settings SHALL each open and close from the header. On a window
 - **WHEN** a reader opens the settings of an element at 390 px wide
 - **THEN** they come up from the bottom and the element stays in view above them
 
+### Requirement: The site is drawn with the system it documents
+
+The site SHALL use the white mode of this system for its own pages: its colors, its typeface, the strip on top, the bar below and the frame around them. It MUST take every color from the tokens. The SpaceX logo stands in the header with the word "Unofficial" beside it.
+
+#### Scenario: A color is corrected
+
+- **WHEN** a token's white value changes and the site is built
+- **THEN** the pages show the new color with nothing edited in the site
+
+#### Scenario: Someone wonders whose site it is
+
+- **WHEN** they read the header, the title of the tab or the foot of any page
+- **THEN** each says that it is unofficial
+
+### Requirement: A reader decides whether the screens are white
+
+The live elements SHALL be dark at first, as they are on the craft. A setting MUST turn all of them white, on every page, until the reader turns it back.
+
+#### Scenario: Someone prefers white
+
+- **WHEN** they pick "White" under Displays and open another page
+- **THEN** its elements are white from the first frame, with no flash of the dark ones
+
+### Requirement: The home page shows the measuring before the screen
+
+The home page SHALL draw the orbit screen as lines with its measurements, and turn that drawing into the live screen while the reader scrolls. The drawing MUST be written from the real screen, so that the two match.
+
+#### Scenario: Someone scrolls through it
+
+- **WHEN** the section reaches the top of the window and the reader scrolls on
+- **THEN** the measurements light up one after the other, and the live screen fades in over the drawing at the same size and place
+
+#### Scenario: Nothing may move
+
+- **WHEN** the reader asked for less motion or has a narrow window
+- **THEN** the finished screen stands beside its measurements from the start, and without a script the drawing does
+
 ### Requirement: What is too small to press is a picture
 
 The console on the home page SHALL fly with its own buttons and keys where a finger or a pointer can hit them. Under 720 px wide it MUST be a picture with a name, and the buttons above it still move the camera from display to display.

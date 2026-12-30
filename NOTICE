@@ -26,8 +26,11 @@ too.
 
 These are in the repository and not in the package:
 
-assets/spacex-black.svg and assets/spacex-white.svg, the SpaceX logo, from Wikimedia Commons, where it is held to be too simple for
-copyright. It is a trademark of Space Exploration Technologies Corp.
+assets/spacex-black.svg, assets/spacex-white.svg and assets/spacex-x.svg, the SpaceX logo and its X, with the shapes spacex.com uses. They
+are trademarks of Space Exploration Technologies Corp.
+
+site/photos, Crew Dragon seen from the International Space Station on 17 November 2020, NASA photo iss064e004635
+(https://images.nasa.gov/details/iss064e004635), resized and cropped here. NASA's media guidelines apply, and NASA endorses nothing here.
 
 The marks of HTML, React, Vue and Tailwind CSS on the website, from Simple Icons (https://simpleicons.org), CC0 1.0. Each mark is a
 trademark of its owner.

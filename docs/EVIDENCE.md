@@ -138,6 +138,7 @@ From two sessions on Reddit, [June 2020](https://web.archive.org/web/20200607052
 
 No frame shows these. They follow the rest, and they may be wrong.
 
+- Every color of the white mode. No photograph shows a white display.
 - How a button looks while its command waits for Execute.
 - The shape of an alert. The heading "Alert activity" is in discovery9 with nothing under it.
 - The `warning` and `note` kinds of a note. Only a caution is visible.

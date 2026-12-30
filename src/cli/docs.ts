@@ -45,6 +45,6 @@ export const tokensText = (meta: Meta, category?: string): string =>
     .filter(([name]) => !category || name === category)
     .map(([name, group]) => {
       const px = ['size', 'space', 'line', 'shape'].includes(name) ? ' (display px, multiply by var(--spx-u))' : '';
-      return `## ${name}${px}\n${Object.entries(group).map(([key, token]) => `- --spx-${name}-${key}: ${token.value}. ${token.use}`).join('\n')}`;
+      return `## ${name}${px}\n${Object.entries(group).map(([key, token]) => `- --spx-${name}-${key}: ${token.value}${token.white ? `, on white ${token.white}` : ''}. ${token.use}`).join('\n')}`;
     })
     .join('\n\n');

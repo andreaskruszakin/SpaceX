@@ -3,7 +3,8 @@
 An open-source design system rebuilt from photographs of Crew Dragon's flight displays: web components, tokens that name the frame each
 value was read from, and docs an agent can follow. The package and its command are called `spacex-unofficial-design-system`, the elements `spx-*` and the CSS
 variables `--spx-*`. It must never pass for official: "unofficial" stands wherever Crew Dragon is named, the SpaceX logo stands on the
-website and in the README only, always beside that word and never in the package, and there is no NASA logo and no photograph of theirs.
+website and in the README only, always beside that word and never in the package. There is no NASA logo and no photograph that belongs to
+SpaceX. The one on the home page is NASA's, with its credit.
 
 Facts about this project, for the people and the agents that work on it. When a fact stops being true, change the line. Don't add a
 second one under it.
@@ -34,7 +35,8 @@ second one under it.
 
 ## How it fits together
 
-- `src/tokens/*.ts` is the one place a value lives. `scripts/css.mjs` writes the CSS, the JSON and the Tailwind theme from it
+- `src/tokens/*.ts` is the one place a value lives. `scripts/css.mjs` writes the CSS, the JSON and the Tailwind theme from it. A color's
+  `white` is its value in the white mode. A color without one is hardware and stays dark
 - `src/components/*.ts` holds the elements. The comment above an attribute is its documentation everywhere: `scripts/meta.mjs` reads the
   source and `docs/components/*.md` and writes `dist/meta.json`, `custom-elements.json`, `react.d.ts` and `llms.txt`. The build fails when a
   page and the source disagree
@@ -47,6 +49,9 @@ second one under it.
   around every page, `home.mjs` the front page, and `site.js` starts the scripts. A component's page is five pages there, and `config.js`
   draws the settings from `meta.json`. `docs/patterns/*.md` are its patterns. A class of the site's own must not be one a screen uses, and a
   test compares the two
+- The site is this system in its white mode, `spx-white`, and the screens on it are `spx-dark` until a reader changes the Displays setting.
+  `site/src/site.css` takes every color and size from the tokens. `moves.js` holds the clock, the numbers that count and the drawing on the
+  home page. `node site/draft.mjs` writes that drawing again from the live orbit screen, so run it when that screen changes
 - `site/src/flight.js` moves the screens on the site. The package itself has no simulation in it
 - `src/cli/` reads `dist/meta.json` only, so a new element needs no change there
 

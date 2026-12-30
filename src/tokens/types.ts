@@ -10,6 +10,8 @@ export type Basis = 'measured' | 'inferred' | 'standard' | 'ours';
 
 export interface Token {
   value: string;
+  /** A color's value in the white mode, always `ours`. A color without one is the same in both. */
+  white?: string;
   /** What the token is for, written so someone can pick it without seeing it. */
   use: string;
   basis: Basis;
@@ -18,6 +20,3 @@ export interface Token {
 }
 
 export type TokenGroup = Record<string, Token>;
-
-/** `white` is the value in the white mode. A color without one is the same in both. */
-export type ColorGroup = Record<string, Token & { white?: string }>;

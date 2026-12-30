@@ -128,6 +128,7 @@ Rules that hold on every screen:
 - A command that reaches the craft is \`<spx-button kind="command">\`. It arms on the screen and is sent by \`<spx-key action="execute">\`.
 - Every number has its unit, set by the \`unit\` attribute.
 - Sizes are display px times \`var(--spx-u)\`: \`calc(var(--spx-space-row) * var(--spx-u))\`. Colors are \`var(--spx-color-*)\`, never a hex.
+- Everything is dark, as on the craft. \`class="spx spx-white"\` turns a page white for reading in daylight, and \`class="spx-dark"\` keeps a screen inside it dark.
 
 Read next: [the design rules](${base}DESIGN.md), [tokens](${base}TOKENS.md), [where the values come from](${base}EVIDENCE.md).
 
@@ -142,13 +143,22 @@ ${GROUPS.map((group) => `## ${group}\n\n${pageList.filter((page) => page.group =
 /** docs/TOKENS.md, so a person on GitHub reads the same table the site shows. */
 const tokensDoc = ({ tokens }) => {
   const cell = (text) => text.replaceAll('|', '\\|');
-  const table = ([category, group]) =>
-    [`## ${category[0].toUpperCase()}${category.slice(1)}`, '', '| Variable | Value | Use | Basis | Read from |', '| --- | --- | --- | --- | --- |', ...Object.entries(group).map(([key, token]) => `| \`--spx-${category}-${key}\` | \`${cell(token.value)}\` | ${cell(token.use)} | ${token.basis} | ${cell(token.evidence)} |`), ''].join('\n');
+  const row = (cells) => `| ${cells.join(' | ')} |`;
+  const table = ([category, group]) => {
+    const color = category === 'color';
+    const heads = ['Variable', color ? 'Dark' : 'Value', ...(color ? ['White'] : []), 'Use', 'Basis', 'Read from'];
+    const rows = Object.entries(group).map(([key, token]) =>
+      row([`\`--spx-${category}-${key}\``, `\`${cell(token.value)}\``, ...(color ? [token.white ? `\`${token.white}\`` : 'the same'] : []), cell(token.use), token.basis, cell(token.evidence)]),
+    );
+    return [`## ${category[0].toUpperCase()}${category.slice(1)}`, '', row(heads), row(heads.map(() => '---')), ...rows, ''].join('\n');
+  };
   return `# Tokens
 
 Written by \`scripts/meta.mjs\` from \`src/tokens\`. Edit the source, then run \`pnpm build\`.
 
 \`basis\` says how far to trust a value. \`measured\` was read off a photograph. \`inferred\` is in the photograph, but glare or blur made the number a judgment. \`standard\` comes from NASA-STD-3001 Volume 2. \`ours\` was chosen by us, because nothing shows it. Frames named discovery1 to discovery15 and ui1 are listed in [EVIDENCE.md](EVIDENCE.md).
+
+A color has two values. \`Dark\` is the one from the displays, and the basis speaks of it. \`White\` is for the class \`spx-white\`, and every one of those is ours.
 
 Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multiply them by \`var(--spx-u)\`.
 

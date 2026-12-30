@@ -4,6 +4,8 @@ This system follows the flight displays of Crew Dragon as photographs show them.
 
 So a screen where all is well is dark blue, white and nearly still. Color arrives with a reason, and it leaves when the reason is gone.
 
+There is a white mode for a page read in daylight. Where these rules say white and dark, it swaps the two: a healthy value is near-black there, and the control that is on is filled dark. Everything else holds.
+
 ## Read the file for your task
 
 | You are | Read |
@@ -26,7 +28,7 @@ So a screen where all is well is dark blue, white and nearly still. Color arrive
 6. **Every number has a unit, in `unit`.** `value="393.3" unit="km"`, never `value="393.3 km"`.
 7. **Nothing you press is smaller than 60 display px, and the default is 64.** The crew wears gloves.
 8. **The bar stays at the bottom, with the same places in the same order on every screen.** People find it without looking.
-9. **There is one theme, and it is dark.** Don't add a light one. A cabin is dark on purpose, and every color was picked against that ground.
+9. **A screen is dark, and a page may be white.** `class="spx spx-white"` turns a page white, and `class="spx-dark"` keeps a screen inside it dark. Use white for a document, a report or an office in daylight, and never for a screen that copies the craft: no photograph shows a white one.
 10. **Nothing moves to decorate.** Motion shows a value changing or a thing arriving. It ends within 260 ms, and under reduced motion it doesn't start.
 
 ## Which element

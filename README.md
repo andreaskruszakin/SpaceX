@@ -150,6 +150,14 @@ The figures round the ring aren't placed by hand. They are directions in space, 
 
 ![The flat map of the world with the craft's path going round it more than once](docs/images/map.webp)
 
+### A white mode for daylight
+
+`class="spx spx-white"` turns a page white and keeps every color's job. `spx-dark` keeps a screen inside it dark. The website is drawn in it.
+
+```html
+<body class="spx spx-white">
+```
+
 ### The rest
 
 Clocks, levels, steppers, timelines, step lists with checks, alerts, dialogs, seats, a docking ring, signal passes, thruster maps and a panel of physical keys. `npx spacex-unofficial-design-system components` lists them all, and [each has a page](docs/components) with when to use it, what to use instead, and one right and one wrong example.
@@ -178,7 +186,7 @@ A button, four tabs and a warning, on a cheap phone with one bar: 400 ms there a
 
 - **It isn't SpaceX's design system.** Nobody there made it, checked it or gave us anything. Don't use it to look like them.
 - **It isn't for flying anything.** Nothing here is certified, and no part of it was tested for safety.
-- **It has one theme, and that is dark.** Every color was read against that ground, so there is no light one.
+- **Its white mode is a guess.** Every dark color was read off a photograph. No photograph shows a white display, so those values are ours, and they meet WCAG's 4.5 to 1 where the dark ones meet NASA's 6.
 - **It has no text field, date picker or data table.** Nothing we could find shows one on these displays. For a whole admin app in this mood, [Astro UXDS](https://github.com/RocketCommunicationsInc/astro) has them. It is made for space apps too, though its readme says nobody maintains it at the moment.
 - **It has no simulation.** The elements draw the numbers you give them. The orbit and the attitude on the site move because the site has a small one of its own.
 - **SpaceX has never named its typeface.** Lato fits the letters in the photographs better than the nine others we tried, SpaceX's public [docking simulator](https://iss-sim.spacex.com) loads it, and someone who says they used to work there [names it](https://news.ycombinator.com/item?id=28157696). That is as sure as we can be.

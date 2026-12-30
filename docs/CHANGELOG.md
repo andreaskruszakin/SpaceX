@@ -6,13 +6,14 @@ What changed for people who use `spacex-unofficial-design-system`, newest first.
 
 30 December 2026
 
-The project has a new name, SpaceX Unofficial Design System, and a website where you can set an element up and copy the code.
+The project has a new name, SpaceX Unofficial Design System, a white mode, and a website where you can set an element up and copy the code.
 
 ### New
 
-- [A website](https://andreaskruszakin.github.io/spacex-unofficial-design-system/) laid out like Porsche's. Every element has a page to set it up on, and pages for its examples, how to use it, its API and its accessibility. The code beside it changes with the settings, in HTML, React or Vue.
+- [A website](https://andreaskruszakin.github.io/spacex-unofficial-design-system/) laid out like Porsche's. Every element has a page to set it up on, and pages for its examples, how to use it, its API and its accessibility. The code beside it changes with the settings, in HTML, React or Vue. The site is drawn in the white mode of this system, with the screens on it dark.
+- A white mode. `class="spx spx-white"` turns a page or a box white and every color keeps its job. `class="spx-dark"` keeps a screen inside it dark. No photograph shows a white display, so these values are ours. The flight colors are what they were. [Color](design/color.md#the-white-mode) says when to use which.
 - Patterns. Six pages on what several elements make together: a command that takes two presses, how an alert shows, how the parts of a screen share it. `npx spacex-unofficial-design-system pattern` prints them, and the agent's tools have `pattern` too.
-- The SpaceX logo, on the website and at the top of the README. It is a trademark of SpaceX and not part of the package. [Trademarks](TRADEMARKS.md) says what is whose.
+- The SpaceX logo, on the website, in its browser tab and at the top of the README. It is a trademark of SpaceX and not part of the package. [Trademarks](TRADEMARKS.md) says what is whose.
 - `npx spacex-unofficial-design-system check` finds `onexecute="…"` and the like. A browser never runs a handler written that way on an event of ours, so use `addEventListener`.
 
 ### Changed

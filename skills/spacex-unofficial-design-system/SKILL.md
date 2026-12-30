@@ -30,6 +30,8 @@ closed set of values, and a wrong one fails without a message.
 - **A unit in the value.** `value="393.3" unit="km"`.
 - **The wrong size on a page.** A whole screen goes in `spx-display` and scales by itself. Loose elements on a page for a mouse need
   `class="spx spx-desk"` on the body.
+- **White in the wrong place.** `class="spx spx-white"` turns a page white, for documents, reports and offices in daylight. A screen that copies the
+  craft stays dark, with `class="spx-dark"` when it stands on a white page. Without either, everything is dark.
 - **React.** Events are lower case: `onupdate`, `onexecute`. `onUpdate` listens to nothing.
 - **Holding the state in the app.** Elements change by themselves. To decide yourself, call `event.preventDefault()` in `update` and set the
   property.

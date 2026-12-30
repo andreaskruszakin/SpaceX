@@ -198,6 +198,25 @@ Every token SHALL carry a value, a use, a basis (`measured`, `inferred`, `standa
 - **WHEN** no photograph shows a value
 - **THEN** its basis is `ours`, and `docs/EVIDENCE.md` lists it under what is a guess
 
+### Requirement: A page can be white, and a screen in it dark
+
+The class `spx-white` SHALL give every color of the displays a value for a white ground, on a whole page or on one box, and `spx-dark` inside it MUST bring the flight colors back. Every word MUST measure 4.5 to 1 or more on its ground in both. The keys, the handle and the dash keep their colors, because they are hardware.
+
+#### Scenario: A report read in daylight
+
+- **WHEN** a page has `class="spx spx-white"` and holds a gauge and an alert
+- **THEN** both are drawn on white, and a caution is still yellow in kind and says so in words
+
+#### Scenario: A screen on a white page
+
+- **WHEN** a `spx-display` on that page has `class="spx-dark"`
+- **THEN** it looks as it does on a page of its own
+
+#### Scenario: The class is added later
+
+- **WHEN** a script puts `spx-white` on a box with a globe in it
+- **THEN** the globe is painted again in the new colors, and no element has to be told
+
 ### Requirement: Closeness is a number anyone can repeat
 
 `node fidelity/run.mjs` SHALL compare every word, glyph and edge listed in `fidelity/landmarks.json` with the same part of our screens and print the distance in display px. The bend of the lens and the angle of each photograph MUST be in `fidelity/cameras.json`, taken out before a position is read. It MUST exit with 1 when one has moved more than 2 px further from its photograph than `fidelity/results.json` says.

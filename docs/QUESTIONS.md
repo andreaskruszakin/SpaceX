@@ -20,9 +20,9 @@ Yes, the code is under the Apache License 2.0, commercial work included. The lic
 
 Yes. The elements are web components, so they work in plain HTML and in every framework. React 19 and TypeScript get types, Vue needs one line of settings, and there is a Tailwind theme. [Get started](START.md) has each.
 
-## Why is there no light theme?
+## Is there a light theme?
 
-A cabin is dark on purpose, and every color was read against that ground. A light theme would be a new design with nothing to measure it against.
+Yes, since 0.3.0. `class="spx spx-white"` on the page gives every color a value for a white ground, and this website is drawn in it. The dark one is what the photographs show. The white one is ours. [Color](design/color.md#the-white-mode) says when to use which.
 
 ## Can an AI agent build with it?
 
