@@ -128,6 +128,8 @@ svg:not(.solid) > path:only-child { fill: none; stroke: currentColor; stroke-wid
 .tool.find { padding-inline: 10px 12px; }
 /* Its words come with the script, and their room is there before that. */
 .tool.find kbd { min-width: 38px; font: inherit; font-size: 13px; text-align: right; color: var(--soft); }
+/* An empty letter in the size of the word beside it, so the two stand on one line. */
+.tool.find kbd::before { content: "\200b"; font-size: 16px; }
 @media (pointer: coarse) { .tool.find kbd { display: none; } }
 
 /* The bar along the bottom */
