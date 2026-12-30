@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { compileScript, parse } from 'vue/compiler-sfc';
@@ -63,6 +63,8 @@ test('the React and the Vue of every example compile and draw what its HTML draw
   });
   await page.route('**/app.html', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>App</title><link rel="stylesheet" href="/dist/spacex.css"><body class="spx"><script type="module" src="/app.js"></script>' }));
   await page.route('**/app.js', (route) => route.fulfill({ contentType: 'text/javascript', body: app.outputFiles[0]!.text }));
+  // A bundler puts the Earth beside the script it wrote.
+  await page.route('**/earth.webp', (route) => route.fulfill({ contentType: 'image/webp', body: readFileSync(`${root}dist/earth.webp`) }));
   await page.goto('/app.html');
   await page.waitForFunction(() => 'draw' in window);
 
