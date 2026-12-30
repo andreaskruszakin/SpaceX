@@ -9,7 +9,7 @@ const SECTION = `${START}
 
 Screens in this project are built from \`spx-\` elements (the \`spacex-unofficial-design-system\` package), whether they show a spacecraft or a water plant.
 
-- These commands need the package in \`node_modules\`, so install the project first. Without it npx looks the name up on npm, and this package isn't there.
+- These commands need the package in \`node_modules\`, so install the project first. Without it npx downloads the newest version, which may not be the one this project uses.
 - Before a new screen run \`npx spacex-unofficial-design-system rules\`, and start from \`npx spacex-unofficial-design-system screen <name>\` when one is close.
 - Pick an element with \`npx spacex-unofficial-design-system components\`, then read \`npx spacex-unofficial-design-system component <tag>\` before writing it. Attributes take only the values listed there.
 - For a command, an alarm or a procedure, read \`npx spacex-unofficial-design-system pattern <name>\` first. It says which elements go together.

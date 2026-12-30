@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.0-18191b?style=flat-square&labelColor=26282d" alt="Version 0.4.0">
+  <img src="https://img.shields.io/badge/version-0.4.1-18191b?style=flat-square&labelColor=26282d" alt="Version 0.4.1">
   <img src="https://img.shields.io/badge/works%20in-HTML%2C%20React%20and%20Vue-18191b?style=flat-square&labelColor=26282d" alt="Works in HTML, React and Vue">
   <img src="https://img.shields.io/badge/node-20%2B-18191b?style=flat-square&labelColor=26282d" alt="Node 20 or newer">
   <img src="https://img.shields.io/badge/MCP-7%20tools-18191b?style=flat-square&labelColor=26282d" alt="7 MCP tools">
@@ -37,7 +37,7 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/SpaceX/releases/download/v0.4.0/spacex-unofficial-design-system-0.4.0.tgz
+npm install spacex-unofficial-design-system
 ```
 
 Then put this in a page:

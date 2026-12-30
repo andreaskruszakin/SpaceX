@@ -4,8 +4,15 @@ What changed for people who use `spacex-unofficial-design-system`, newest first.
 
 ## Unreleased
 
+## 0.4.1
+
+30 December 2026
+
+The package is on npm, so it installs by its name. The components and the tokens are the ones of 0.4.0.
+
 ### Changed
 
+- `npm install spacex-unofficial-design-system` is all it takes. Before, you installed a file from a GitHub release. A project with that long address in its `package.json` keeps working and stays on 0.4.0. `npm install spacex-unofficial-design-system@latest` moves it to npm.
 - The website is white for everyone. It followed the reader's system before, and `spx-system` still does that for a page of yours.
 - Every table on the website is drawn for what it holds. Sizes stand in groups by how sure they are, numbers to compare have a bar, keys look like keys, and a phone shows each row as a block.
 
