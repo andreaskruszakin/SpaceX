@@ -40,8 +40,9 @@ try {
     const [packed] = JSON.parse(stdout);
     file = join(work, packed.filename);
     const files = packed.files.map((item) => item.path);
-    const stray = files.filter((item) => !/^(dist\/|docs\/(START|DESIGN|EVIDENCE|TOKENS|CHANGELOG)\.md$|docs\/(design|components)\/[\w-]+\.md$|skills\/quietdark\/|README\.md$|LICENSE$|NOTICE$|package\.json$)/.test(item));
+    const stray = files.filter((item) => !/^(dist\/|docs\/(START|DESIGN|EVIDENCE|TOKENS|CHANGELOG|ACCESSIBILITY|QUESTIONS|TRADEMARKS)\.md$|docs\/(design|components|patterns)\/[\w-]+\.md$|skills\/quietdark\/|README\.md$|LICENSE$|NOTICE$|package\.json$)/.test(item));
     check(!stray.length, `it holds only what it should${stray.length ? `, not ${stray.slice(0, 5).join(', ')}` : ''}`);
+    check(!files.some((item) => /spacex/i.test(item)), 'the SpaceX logo is not in it');
     const targets = [pkg.bin.quietdark, pkg.customElements, ...JSON.stringify(pkg.exports).match(/\.\/dist\/[^"*]+(?=")/g)].map((item) => item.replace('./', ''));
     const missing = [...new Set(targets)].filter((item) => !files.includes(item));
     check(!missing.length, `every export is in it${missing.length ? `, but not ${missing.join(', ')}` : ''}`);

@@ -1,7 +1,7 @@
-import { expect, meta, mount, problems, test } from './helpers.ts';
+import { expect, mount, problems, sheets, test } from './helpers.ts';
 
-// One set of checks, run over every example on every component page. A new example is tested by being written.
-const stories = meta.pages.flatMap((page) => page.examples.filter((example) => example.kind !== 'wrong').map((example, i) => ({ name: `${page.slug} ${i + 1}, ${example.title.toLowerCase()}`, html: example.html })));
+// One set of checks, run over every example on every page of an element or a pattern. A new example is tested by being written.
+const stories = sheets.flatMap((page) => page.examples.filter((example) => example.kind !== 'wrong').map((example, i) => ({ name: `${page.slug} ${i + 1}, ${example.title.toLowerCase()}`, html: example.html })));
 
 for (const { name, html } of stories) {
   test(`${name}: axe, targets, width`, async ({ page }) => {

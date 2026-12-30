@@ -3,9 +3,8 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { compileScript, parse } from 'vue/compiler-sfc';
-import { readPatterns } from '../../scripts/pages.mjs';
 import { names } from '../../site/src/names.mjs';
-import { expect, meta, test } from './helpers.ts';
+import { expect, meta, sheets, test } from './helpers.ts';
 
 /** The site writes the React and the Vue of every example. What it writes has to compile, and draw what the HTML draws. */
 
@@ -14,7 +13,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const folder = `${root}tests/frameworks/out/`;
 const defines = { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' };
 
-const examples = [...meta.pages, ...readPatterns()].flatMap(({ slug, examples }) => examples.filter(({ kind }) => kind !== 'wrong').map(({ html }, i) => ({ name: `${slug}-${i}`, html })));
+const examples = sheets.flatMap(({ slug, examples }) => examples.filter(({ kind }) => kind !== 'wrong').map(({ html }, i) => ({ name: `${slug}-${i}`, html })));
 
 test('the React and the Vue of every example compile and draw what its HTML draws', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'one browser is enough to compile it in');

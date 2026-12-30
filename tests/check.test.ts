@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { readPatterns } from '../scripts/pages.mjs';
 import { check } from '../src/cli/check.ts';
 import type { Meta } from '../src/cli/meta.ts';
 
@@ -99,6 +100,6 @@ describe('our own examples', () => {
   });
   it.each([...files('examples/'), ...files('dist/examples/')])('%s has no problems', (file) => expect(said(readFileSync(new URL(file, root), 'utf8'), file)).toBe(''));
 
-  const right = meta.pages.flatMap((page) => page.examples.filter((example) => example.kind !== 'wrong').map((example, i) => ({ name: `${page.slug} ${i + 1}`, html: example.html })));
+  const right = [...meta.pages, ...readPatterns()].flatMap((page) => page.examples.filter((example) => example.kind !== 'wrong').map((example, i) => ({ name: `${page.slug} ${i + 1}`, html: example.html })));
   it.each(right)('$name on its page has no problems', ({ html }) => expect(said(html, 'a.html')).toBe(''));
 });

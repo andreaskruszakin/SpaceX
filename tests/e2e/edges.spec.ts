@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, meta, mount, test } from './helpers.ts';
+import { expect, meta, mount, sheets, test } from './helpers.ts';
 
 const LONG = 'Żaneta Brzęczyszczykiewicz-Wąż and the second crew interrupt conditions';
 const WORD = 'Donaudampfschifffahrtsgesellschaftskapitän';
@@ -35,7 +35,7 @@ const spills = (page: Page) =>
     return [...new Set(found)];
   });
 
-const stories = meta.pages.flatMap((page) => page.examples.filter((example) => example.kind === 'example').map((example, i) => ({ name: `${page.slug} ${i + 1}`, html: example.html })));
+const stories = sheets.flatMap((page) => page.examples.filter((example) => example.kind === 'example').map((example, i) => ({ name: `${page.slug} ${i + 1}`, html: example.html })));
 const named = stories.filter(({ html }) => /(heading|label|caption|eyebrow|state)="[^"]+"/.test(html) && !/<qd-(forward-view|globe)\b/.test(html));
 
 for (const [kind, text] of [['a long name with accents and a hyphen', LONG], ['one word with nowhere to break', WORD]] as const) {

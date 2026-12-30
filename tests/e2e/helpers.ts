@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test as base } from '@playwright/test';
+import { readPatterns } from '../../scripts/pages.mjs';
 
 const root = new URL('../../', import.meta.url);
 
@@ -13,6 +14,9 @@ export const meta = JSON.parse(readFileSync(new URL('dist/meta.json', root), 'ut
   elements: { tag: string; attributes: { name: string; property?: string; type: string; shape?: string; values?: string[]; managed?: boolean }[] }[];
   screens: Record<string, string>;
 };
+
+/** Every page with examples on it: one for each element, and the patterns. */
+export const sheets: (typeof meta)['pages'] = [...meta.pages, ...readPatterns()];
 
 /** Fails a test when the page it opened logs an error or throws. */
 export const test = base.extend<{ quiet: void }>({
