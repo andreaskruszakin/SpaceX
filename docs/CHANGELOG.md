@@ -2,6 +2,13 @@
 
 What changed for people who use `spacex-unofficial-design-system`, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
 
+## Unreleased
+
+### Changed
+
+- The website is white for everyone. It followed the reader's system before, and `spx-system` still does that for a page of yours.
+- Every table on the website is drawn for what it holds. Sizes stand in groups by how sure they are, numbers to compare have a bar, keys look like keys, and a phone shows each row as a block.
+
 ## 0.4.0
 
 30 December 2026

@@ -1,6 +1,6 @@
 // Draws the stills in assets/models/: every vehicle at its usual pose, 960 px tall, with nothing behind it, once for a dark page
 // and once for a white one. A page puts one inside `<spx-model>` for the time before the model draws. The site has some of its own
-// in site/photos/vehicles/, for the pose each vehicle's page opens with. Run it after a change to `src/model/`.
+// in site/photos/vehicles/, for the pose each vehicle's page opens with, and those are white only, as the site is. Run it after a change to `src/model/`.
 //
 //   pnpm build && node scripts/stills.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -49,7 +49,7 @@ const draw = async ([attributes, mode, tall, most, least]) => {
 };
 
 for (const [path, attributes] of ALL.filter(([file]) => file.includes(only)))
-  for (const mode of ['dark', 'white']) {
+  for (const mode of path.startsWith(site) ? ['white'] : ['dark', 'white']) {
     const { url, wide, quality } = await page.evaluate(draw, [attributes, mode, TALL, MOST, LEAST]);
     const file = Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
     writeFileSync(`${path}-${mode}.webp`, file);
