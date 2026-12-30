@@ -70,24 +70,12 @@ await site.waitForFunction(() => document.fonts.status === 'loaded' && document.
 await site.waitForTimeout(400);
 await save('site', await site.screenshot());
 
-// What a link to the site or the repo looks like when somebody shares it: the top of the home page without its menu. A PNG, since not every app that shows it reads WebP.
+// What a link to the site or the repo looks like when somebody shares it: the top of the home page without what is there to press. A PNG,
+// since not every app that shows it reads WebP.
 const card = await browser.newPage({ viewport: { width: 1280, height: 640 } });
 await card.goto(`http://127.0.0.1:${server.port}/`);
 await card.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('.earth spx-globe').hasAttribute('ready'));
-await card.evaluate(() => {
-  const [logo, title, earth] = ['.c-logo', '.intro h1', '.earth'].map((part) => document.querySelector(part));
-  const sheet = document.createElement('main');
-  sheet.className = 'card-picture';
-  sheet.append(logo, title, earth);
-  document.body.replaceChildren(sheet);
-  const style = document.createElement('style');
-  style.textContent = `
-    .card-picture { position: fixed; inset: 0; overflow: hidden; background: #fff; }
-    .card-picture .c-logo { position: absolute; left: 72px; top: 64px; scale: 1.5; transform-origin: 0 0; }
-    .card-picture h1 { position: absolute; left: 72px; bottom: 64px; width: 560px; margin: 0; font-size: 84px; line-height: 1; }
-    .card-picture .earth { position: absolute; left: 610px; top: 40px; width: 760px; height: 760px; margin: 0; }`;
-  document.head.append(style);
-});
+await card.evaluate(() => document.querySelectorAll('.c-tools, .acts, [data-toggle="start"]').forEach((node) => node.remove()));
 await card.waitForTimeout(800);
 writeFileSync(new URL('../../assets/social.png', out), await card.screenshot());
 console.log('assets/social.png');

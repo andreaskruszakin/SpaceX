@@ -123,9 +123,9 @@ test('the word beside the logo is never covered, on the narrowest phone too', as
   await page.goto('/components/button/');
   for (const width of [320, 360, 390, 600, 1000]) {
     await page.setViewportSize({ width, height: 700 });
-    await expect(page.locator('.c-logo')).toContainText('Unofficial');
+    await expect(page.locator('.c-name')).toContainText('Unofficial');
     const room = await page.evaluate(() => {
-      const [lead, logo, tools] = ['.c-lead', '.c-logo', '.c-tools'].map((part) => document.querySelector(part)!.getBoundingClientRect());
+      const [lead, logo, tools] = ['header [data-toggle="start"]', '.c-name', '.c-tools'].map((part) => document.querySelector(part)!.getBoundingClientRect());
       return [logo!.left - lead!.right, tools!.left - logo!.right].map(Math.round);
     });
     expect(Math.min(...room), `${width} px wide: ${room}`).toBeGreaterThanOrEqual(8);

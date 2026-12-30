@@ -81,6 +81,6 @@ The one thing on is filled white with dark words: a light level, an open microph
 
 NASA-STD-3001 Volume 2, F.5.10 asks for 6:1 or more, and prefers 10:1. On the flight colors, `text`, `text-soft`, `rate`, `fill`, `nominal`, `caution`, `degraded` and `warning-text` all meet 6:1 on `canvas`, `well`, `bar` and `surface`. `warning` is for lines and glyphs, where 3:1 is enough, and it measures 4.4:1 or more. On `raised` only white and `caution` are allowed, at 8.5:1 and 5.6:1.
 
-The white mode meets WCAG's 4.5:1 and not NASA's 6:1. `text`, `text-soft` and `warning-text` reach 6:1 on `canvas`, `well`, `bar` and `surface`. The other colors for words measure 4.5:1 or more there, because a yellow or a green at 6:1 on white turns brown. On `raised` only `text` and `text-soft` are allowed.
+The white mode meets WCAG's 4.5:1 and not NASA's 6:1. `text`, `text-soft` and `warning-text` reach 6:1 on `canvas`, `well`, `bar` and `surface`. The other colors for words measure 4.5:1 or more there, because a yellow or a green much darker than that stops looking like one. On `raised` the same two are allowed, at 13.2:1 and 4.6:1.
 
 `tests/tokens.test.ts` measures every pair in both modes and fails when one drops.

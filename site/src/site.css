@@ -113,7 +113,7 @@ svg:not(.solid) > path:only-child { fill: none; stroke: currentColor; stroke-wid
 /* The strip on top */
 .c-bar { container: bar / inline-size; position: fixed; z-index: 30; inset: var(--rim) var(--rim) auto; display: flex; align-items: center; gap: 20px; height: calc(var(--top) - var(--rim)); padding-inline: 14px; background: var(--paper); border-bottom: 1px solid var(--line); }
 /* The logo and the words after it stand on one line. The small word over them is the label of the pair, as every reading on the strip has. */
-.c-name { display: flex; align-items: flex-end; gap: 16px; color: var(--ink); white-space: nowrap; }
+.c-name { display: flex; align-items: flex-end; gap: 16px; padding-block: 8px; color: var(--ink); white-space: nowrap; }
 .c-name svg { width: 150px; height: auto; margin-bottom: 4.5px; overflow: visible; }
 .c-name span { display: grid; padding-left: 16px; border-left: 1px solid var(--line); font-size: 16px; line-height: 20px; }
 .c-name i { font-style: normal; font-weight: 400; font-size: 12px; line-height: 15px; color: var(--soft); }
@@ -384,6 +384,9 @@ button.draw { width: 100%; cursor: pointer; }
 .numbers { display: grid; grid-template-columns: repeat(3, 1fr); }
 .numbers li { display: grid; align-content: start; justify-items: center; gap: 12px; text-align: center; }
 .numbers b { font-size: clamp(56px, 10cqi, 128px); font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
+.counts { display: inline-grid; }
+.counts > * { grid-area: 1 / 1; }
+.counts > :last-child { opacity: 0; }
 .numbers small { margin-left: 0.12em; font-size: 0.36em; letter-spacing: 0; }
 .numbers p { max-width: 18em; font-size: clamp(13px, 1.3cqi, 15px); line-height: 1.4; color: var(--soft); }
 

@@ -27,7 +27,7 @@ test.describe('on a desk', () => {
     await expect(page.locator(menu)).toBeHidden();
     await page.locator('header').getByRole('button', { name: 'Menu' }).click();
     await expect(page.locator(menu)).toBeVisible();
-    await expect.poll(() => left(page, '.c-main')).toBe(315);
+    await expect.poll(() => left(page, '.c-main')).toBe(296);
   });
 
   test('the menu keeps what was opened and how far it was scrolled', async ({ page }) => {
@@ -96,9 +96,8 @@ test.describe('on a desk', () => {
     await ready(page, '/components/gauge/');
     const room = () =>
       page.evaluate(() => {
-        const [logo, tools, bar] = ['.c-logo', '.c-tools', '.c-bar'].map((part) => document.querySelector(part)!.getBoundingClientRect());
-        const lead = document.querySelector('.c-lead')!.getBoundingClientRect();
-        return [logo!.left - Math.max(bar!.left, document.querySelector('#menu')!.checkVisibility({ visibilityProperty: true }) ? 0 : lead.right), tools!.left - logo!.right].map(Math.round);
+        const [button, logo, tools] = ['header [data-toggle="start"]', '.c-name', '.c-tools'].map((part) => document.querySelector(part)!.getBoundingClientRect());
+        return [logo!.left - button!.right, tools!.left - logo!.right].map(Math.round);
       });
     for (const width of [1000, 1100, 1280, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });

@@ -53,6 +53,8 @@ for (const file of screens) {
     await settled(page);
     expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([1280, 720]);
     expect(await problems(page, 'html')).toEqual([]);
+    await page.evaluate(() => document.body.classList.add('spx-white'));
+    expect(await problems(page, 'html'), 'in the white mode').toEqual([]);
   });
 }
 

@@ -30,7 +30,7 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 | `--spx-color-rate` | `#8cd4ff` | `#0a5fb8` | Rates, progress, live links and advice: what is moving and is fine. | inferred | discovery7 through the modeled camera: a live link reads (140, 212, 255) and the path (164, 214, 255) |
 | `--spx-color-fill` | `#80b4ff` | `#2f6bd8` | The arc of a gauge and the bar of a level while all is fine. | inferred | Mielke's photo of the vehicle screen, three bars and two arcs beside white numbers: (120 to 147, 164 to 191, 255) before the color that bleeds round them is taken out |
 | `--spx-color-nominal` | `#a9f257` | `#2a7410` | Error inside its limit. Attitude errors and the target mark. | inferred | discovery9, −0.6° under ROLL |
-| `--spx-color-caution` | `#ffcb3d` | `#8a6500` | Off nominal, look soon. Also the worm on the ring when a rate climbs. | inferred | discovery9, the arc beside YAW; NASA-STD-3001 V2 F.5.10 uses yellow for caution |
+| `--spx-color-caution` | `#ffcb3d` | `#7a5800` | Off nominal, look soon. Also the worm on the ring when a rate climbs. | inferred | discovery9, the arc beside YAW; NASA-STD-3001 V2 F.5.10 uses yellow for caution |
 | `--spx-color-degraded` | `#ff9d2e` | `#b34600` | A subsystem that lost redundancy. Icons only, with a word beside them. | inferred | jsc2022e068617, the Power and GNC icons |
 | `--spx-color-warning` | `#ff4a55` | `#c81e2c` | Act now, and the outline of a command that stops something. | inferred | discovery1, the outline of HALT SUIT LEAK CHECK; F.5.10 uses red for warning |
 | `--spx-color-warning-text` | `#ff8a8f` | `#b01220` | Red words. The plain warning red is too dark to read at 16 px. | standard | NASA-STD-3001 V2 F.5.10 f, contrast of 6:1 or more |

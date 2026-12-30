@@ -71,7 +71,7 @@ ${process.env.SITE_URL ? `<link rel="canonical" href="${process.env.SITE_URL}${h
 <header>
   <div class="c-bar">
     <button class="tool" type="button" data-toggle="start" aria-controls="menu" aria-expanded="true" aria-label="Menu">${ICONS.menu}</button>
-    <a class="c-name" href="${href('')}" aria-label="SpaceX Unofficial Design System. Home">${logo}<span><i>Unofficial</i>Design System</span></a>
+    <a class="c-name" href="${href('')}">${logo} <span><i>Unofficial</i> Design System</span></a>
     <div class="c-tools"><button class="tool find" type="button" data-search aria-haspopup="dialog">${ICONS.search}<span>Search</span> <kbd hidden></kbd></button><a class="tool" href="${REPO}" aria-label="GitHub">${ICONS.github}</a><button class="tool" type="button" data-toggle="end" aria-controls="settings" aria-expanded="false" aria-label="Settings">${ICONS.settings}</button></div>
   </div>
   <div class="c-base">

@@ -16,14 +16,14 @@ export const clock = (time) => {
   document.addEventListener('visibilitychange', say);
 };
 
-/** A number that counts up the first time it comes into view. Its place is as wide as the finished one from the start. */
+/** A number that counts up the first time it comes into view. The finished one lies unseen under it, holds the room, and is what a screen reader says. */
 export const count = (node) => {
   const words = node.textContent;
   const places = words.split('.')[1]?.length ?? 0;
   if (calm.matches || node.getBoundingClientRect().top < innerHeight) return;
   const shown = Object.assign(document.createElement('span'), { textContent: (0).toFixed(places), ariaHidden: 'true' });
-  const said = Object.assign(document.createElement('span'), { textContent: words, className: 'hush' });
-  node.style.cssText = `display: inline-block; min-width: ${node.offsetWidth}px`;
+  const said = Object.assign(document.createElement('span'), { textContent: words });
+  node.classList.add('counts');
   node.replaceChildren(shown, said);
   new IntersectionObserver(([entry], watch) => {
     if (!entry.isIntersecting) return;

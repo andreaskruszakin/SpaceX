@@ -7,6 +7,8 @@ for (const { name, html } of stories) {
   test(`${name}: axe, targets, width`, async ({ page }) => {
     await mount(page, html);
     expect(await problems(page, '#stage', ['region', 'landmark-unique'])).toEqual([]);
+    await page.evaluate(() => document.body.classList.add('spx-white'));
+    expect(await problems(page, '#stage', ['region', 'landmark-unique']), 'in the white mode').toEqual([]);
 
     const small = await page.evaluate(() => {
       const found: string[] = [];
