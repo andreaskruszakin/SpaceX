@@ -54,6 +54,17 @@ describe('init', () => {
     run('init');
     expect(Object.keys(JSON.parse(readFileSync(join(folder, '.mcp.json'), 'utf8')).mcpServers)).toEqual(['other', 'quietdark']);
   });
+  it('never lets npx download a package by this name', () => {
+    const read = () => JSON.parse(readFileSync(join(folder, '.mcp.json'), 'utf8')).mcpServers.quietdark;
+    run('init');
+    expect(read()).toEqual({ command: 'npx', args: ['--no', 'quietdark', 'mcp'] });
+    // What versions up to 0.2.1 wrote is put right, and what somebody changed by hand is left alone.
+    for (const [before, after] of [[['quietdark', 'mcp'], ['--no', 'quietdark', 'mcp']], [['mine', 'mcp'], ['mine', 'mcp']]]) {
+      writeFileSync(join(folder, '.mcp.json'), JSON.stringify({ mcpServers: { quietdark: { command: 'npx', args: before } } }));
+      run('init');
+      expect(read().args).toEqual(after);
+    }
+  });
   it.each(['{ // mine\n}', 'null', '[]'])('touches nothing when .mcp.json holds %s', (text) => {
     writeFileSync(join(folder, '.mcp.json'), text);
     const { status, err } = run('init');

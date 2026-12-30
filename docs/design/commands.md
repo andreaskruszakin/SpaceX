@@ -24,7 +24,7 @@ What does pressing it change?
 
 ```html
 <!-- Correct -->
-<qd-button kind="command">Initiate suit leak check</qd-button>
+<qd-button id="leak-check" kind="command">Initiate suit leak check</qd-button>
 
 <!-- Incorrect: one press acts, and a dialog asks a question nobody reads the third time -->
 <qd-button onclick="confirm('Are you sure?') && start()">Start</qd-button>

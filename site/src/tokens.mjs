@@ -1,5 +1,5 @@
 // The tokens page: every value drawn, with what it was read from.
-import { escape } from './render.mjs';
+import { escape, photographs } from './render.mjs';
 
 const title = (word) => word[0].toUpperCase() + word.slice(1);
 const luminance = (hex) => {
@@ -10,11 +10,6 @@ const contrast = (a, b) => {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (light + 0.05) / (dark + 0.05);
 };
-
-/** The names of photographs lead to the photographs, on the site of the person who made them. */
-const frames = (text) => escape(text)
-  .replace(/\b(discovery\d+|ui1)\b/g, '<a href="https://shanemielke.com/img/projects/spacex/crew-dragon-displays/$1.jpg">$1</a>')
-  .replace(/\b(jsc\d+e\d+)\b/g, '<a href="https://images.nasa.gov/details/$1">$1</a>');
 
 const GROUND = ['void', 'canvas', 'well', 'bar', 'surface', 'field', 'raised', 'sky'];
 const KEYS = ['bezel', 'bezel-edge', 'key', 'legend', 'guard'];
@@ -42,7 +37,7 @@ const drawing = (category, key, token) => {
   return '';
 };
 
-const from = (token) => `<p class="from"><b class="basis ${token.basis}">${title(token.basis)}</b> ${frames(token.evidence)}</p>`;
+const from = (token) => `<p class="from"><b class="basis ${token.basis}">${title(token.basis)}</b> ${photographs(escape(token.evidence))}</p>`;
 
 /** One category: every value drawn, what it is for, and where it was read. */
 export const tokensPage = (tokens, category) => {
@@ -72,9 +67,15 @@ export const tokensPage = (tokens, category) => {
   };
 };
 
+/** Says how many have another source than a photograph, so the page never claims more than the tokens do. */
+const sure = (tokens) => {
+  const all = Object.values(tokens).flatMap((group) => Object.values(group));
+  const count = (basis) => all.filter((token) => token.basis === basis).length;
+  return `Most come from a photograph, ${count('standard')} from a NASA standard, and ${count('ours')} are our own.`;
+};
 export const tokensIntroduction = (tokens, { cards, code }) => ({
   heads: [{ id: 'the-seven-kinds', words: 'The seven kinds' }, { id: 'how-sure-we-are', words: 'How sure we are' }, { id: 'use-them', words: 'Use them' }],
-  body: `<h1>Tokens</h1><p class="lead">${Object.values(tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values, what each is for, and which photograph it was read from.</p><!-- toc -->
+  body: `<h1>Tokens</h1><p class="lead">${Object.values(tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values, what each is for, and where it was read. ${sure(tokens)}</p><!-- toc -->
 <h2 id="the-seven-kinds">The seven kinds</h2>${cards(Object.entries(tokens).map(([key, group]) => ({ href: `tokens/${key}`, title: title(key), words: `${Object.keys(group).length} values` })))}
 <h2 id="how-sure-we-are">How sure we are</h2><p>Each value carries the word for how it was found, here and in <code>tokens.json</code>.</p>${KEY}
 <h2 id="use-them">Use them</h2><p>Colors are variables. Lengths are a number times <code>var(--qd-u)</code>, the size of one display px, so a screen scales like a picture. They also come as JSON, TypeScript and a Tailwind theme.</p>${code('.note {\n  color: var(--qd-color-text);\n  background: var(--qd-color-surface);\n  padding: calc(var(--qd-space-inset) * var(--qd-u));\n}', 'css')}${code("import { tokens } from 'quietdark/tokens';\n\ntokens.color.rate.value;", 'ts')}`,

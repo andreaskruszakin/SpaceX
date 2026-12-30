@@ -17,7 +17,7 @@ Each token carries the same information in a form a program can read: `quietdark
 
 ## How close it is
 
-`node fidelity/run.mjs` opens seven of our screens at 1920 by 1080 and measures how far each word, glyph and edge sits from the same one in the photograph, after the photograph was laid flat at the same size.
+Each photograph was laid flat at the size of our screens, 1920 by 1080. Then we measured how far every word, glyph and edge it shows clearly sits from the same one on ours. `node fidelity/run.mjs` in the repo does that measurement again.
 
 <!-- fidelity -->
 

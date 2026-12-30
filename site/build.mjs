@@ -8,7 +8,7 @@ import { tools as toolList } from '../dist/cli/mcp.js';
 import { examples, page as screenPage } from '../scripts/examples.mjs';
 import { llms } from '../scripts/meta.mjs';
 import { GROUPS, readPatterns } from '../scripts/pages.mjs';
-import { home } from './src/home.mjs';
+import { home, installLine } from './src/home.mjs';
 import { siteMap, TABS } from './src/map.mjs';
 import { names } from './src/names.mjs';
 import { code, escape, playground, render, section, slug } from './src/render.mjs';
@@ -45,12 +45,16 @@ const held = (path, body) => {
     return phone ? ` data-stage style="--tall:${phone}px;--tall-desk:${desk}px">` : found;
   });
 };
+/** What each page is called. A link that shows the name of its Markdown file on GitHub shows this here. */
+const titles = new Map(map.flatMap(({ sections }) => sections).flatMap(({ key, name, pages }) => pages.map(([page, title]) => [`${base}/${key}/${page}/`, page === 'introduction' ? name : title])));
+const named = (html) => html.replace(/<a href="([^"#]+)([^"]*)">[\w/]+\.md<\/a>/g, (link, page, hash) => (titles.has(page) ? `<a href="${page}${hash}">${titles.get(page)}</a>` : link));
 /** One page, and its line in the list that the search reads. */
 const put = (path, { words, ...page }) => {
+  page.body = named(page.body);
   write(`${path ? `${path}/` : ''}index.html`, draw({ path, ...page, body: held(path, page.body) }));
   const [key, , tab] = page.at ?? [];
   const category = map.flatMap((group) => group.sections).find((item) => item.key === key)?.name;
-  if (category) found.push({ u: `${path}/`, t: page.title.split(':')[0], c: category, s: tab === undefined ? '' : TABS.find(([slug]) => slug === tab)[1], h: (page.heads ?? []).map((head) => [head.id, text(head.words)]), x: (words ?? text(page.body.replace(/<div class="play[\s\S]*?<!-- \/play -->/g, ' '))).slice(0, 1600) });
+  if (category) found.push({ u: `${path}/`, t: page.title.split(':')[0], c: category, s: tab === undefined ? '' : TABS.find(([slug]) => slug === tab)[1], h: (page.heads ?? []).map((head) => [head.id, text(head.words)]), x: (words ?? text(page.body.replace(/<h1[\s\S]*?<\/h1>/, '').replace(/<div class="play[\s\S]*?<!-- \/play -->/g, ' '))).slice(0, 1600) });
 };
 
 /** Where the headings of our long files ended up, since a file on GitHub is several pages here. */
@@ -61,13 +65,14 @@ const PARTS = {
 };
 const FILES = {
   'README.md': '', 'docs/DESIGN.md': 'designing/introduction', 'docs/CHANGELOG.md': 'news/changelog', 'docs/QUESTIONS.md': 'help/questions', 'docs/ACCESSIBILITY.md': 'must-know/accessibility', 'docs/TRADEMARKS.md': 'must-know/trademarks',
-  'SECURITY.md': 'must-know/security', 'SUPPORT.md': 'help/support', 'CONTRIBUTING.md': 'help/contributing', 'docs/components': 'components/introduction', examples: 'templates/introduction', 'bench/README.md': 'developing/speed',
+  'SECURITY.md': 'must-know/security', 'SUPPORT.md': 'help/support', 'CONTRIBUTING.md': 'help/contributing', 'docs/components': 'components/introduction', examples: 'templates/introduction',
 };
 /** Links between Markdown files on GitHub become links between pages here. What has no page here leads to GitHub. */
 const linkFrom = (file) => (href) => {
-  if (/^(https?:|#|mailto:)/.test(href)) return href;
+  // A heading of the same file may be on another page here.
+  if (/^(https?:|mailto:)/.test(href) || (href[0] === '#' && !PARTS[file]?.[href.slice(1)])) return href;
   const [path, hash = ''] = href.split('#');
-  const target = normalize(join(dirname(file), path)).replace(/\/$/, '');
+  const target = path ? normalize(join(dirname(file), path)).replace(/\/$/, '') : file;
   const at = (page, id) => `${base}/${page ? `${page}/` : ''}${id ? `#${id}` : ''}`;
   if (PARTS[target]) {
     const page = PARTS[target][hash] ?? PARTS[target][''];
@@ -88,9 +93,12 @@ const fromFile = (path, at, title, file, { sections, live = false, change = (htm
   const source = (sections ? sections.map((name) => section(whole, name, sections.length > 1)).join('\n\n') : whole).trim();
   // The first paragraph is the lead, when the page opens with one.
   const [first, ...rest] = source.split('\n\n');
-  const opens = lead && /^(?!```)[A-Z`*"]/.test(first);
+  const prose = (part) => /^(?!```)[A-Z`*"]/.test(part ?? '');
+  const opens = lead && prose(first);
+  // A second one belongs to it, when the list of what is on the page would come between the two.
+  const leads = opens ? [first, ...(prose(rest[0]) && /^## /.test(rest[1] ?? '') ? rest.splice(0, 1) : [])].join('\n\n') : '';
   const { html, heads } = render((opens ? rest : [first, ...rest]).join('\n\n'), { live, link: linkFrom(file) });
-  put(path, { at, title, description: describe(source), heads, source: file, markdown, body: `<h1>${title}</h1>${opens ? `<div class="lead">${render(first, { link: linkFrom(file) }).html}</div>` : ''}<!-- toc -->${before}${change(html)}${after}` });
+  put(path, { at, title, description: describe(source), heads, source: file, markdown, body: `<h1>${title}</h1>${opens ? `<div class="lead">${render(leads, { link: linkFrom(file) }).html}</div>` : ''}<!-- toc -->${before}${change(html)}${after}` });
   if (markdown) write(markdown, read(markdown));
 };
 const cards = (items, kind = '') => `<ul class="cards ${kind}">${items.map(({ href, title, words = '', face = '' }) => `<li>${face}<a href="${base}/${href}/"><b>${title}</b><span>${words}</span></a></li>`).join('')}</ul>`;
@@ -120,19 +128,25 @@ fromFile('developing/introduction', ['developing', 'introduction'], 'Get started
   ])}`,
 });
 for (const [slug, title, name] of [['html', 'HTML', 'In a page'], ['bundler', 'Bundler', 'With a bundler'], ['react', 'React', 'React'], ['vue', 'Vue', 'Vue'], ['tailwind', 'Tailwind CSS', 'Tailwind']]) fromFile(`developing/${slug}`, ['developing', slug], title, START, { sections: [name] });
-fromFile('developing/speed', ['developing', 'speed'], 'What a page pays', 'README.md', { sections: ['What a page pays'], lead: false, change: (html) => html.replace(/<p><img[^>]*><\/p>/, '') });
+fromFile('developing/speed', ['developing', 'speed'], 'Loading speed', 'README.md', { sections: ['How fast it loads'], lead: false, change: (html) => html.replace(/<p><img[^>]*><\/p>/, '') });
 
 // Agents
-fromFile('agents/introduction', ['agents', 'introduction'], 'For agents', START, { sections: ['With an agent'], lead: false, before: '<p class="lead">One command tells the agents in a project how the system works. They look an element up before they write it, start from a finished screen, and check what they wrote.</p>' });
+fromFile('agents/introduction', ['agents', 'introduction'], 'For agents', START, { sections: ['With an agent'], lead: false, before: '<p class="lead">One command tells the agents in a project how the system works. They look an element up before they write it, start from a finished screen, and check what they wrote.</p>', change: (html) => html.replace('</p>', `</p>${code(installLine(meta.version), 'sh')}<p>Then:</p>`) });
 const tools = toolList(meta).map(({ name, description }) => `| \`${name}\` | ${description} |`).join('\n');
 const toolPage = render(`## The tools\n\n| Tool | What it answers |\n| --- | --- |\n${tools}\n\n## Without MCP\n\nThe same answers come from the command, so an agent that can only run a shell loses nothing.\n\n\`\`\`sh\nnpx quietdark rules color\nnpx quietdark component qd-button\nnpx quietdark pattern alerts\nnpx quietdark screen orbit\nnpx quietdark check src\n\`\`\``);
 put('agents/tools', { at: ['agents', 'tools'], title: 'Tools', description: `The tools an agent gets over the Model Context Protocol: ${toolList(meta).map(({ name }) => name).join(', ')}.`, heads: toolPage.heads, source: 'src/cli/mcp.ts', body: `<h1>Tools</h1><p class="lead">\`npx quietdark init\` adds them to a project over <a href="https://modelcontextprotocol.io">MCP</a>. The checker matters most, because a made-up attribute on a web component fails without a message.</p><!-- toc -->${toolPage.html}`.replace(/`([^`]+)`/, '<code class="short">$1</code>') });
 put('agents/markdown', {
-  at: ['agents', 'markdown'], title: 'Markdown', description: 'Every page of these docs as plain Markdown, and one file that lists them.', heads: [{ id: 'start-here', words: 'Start here' }, { id: 'every-component', words: 'Every component' }, { id: 'every-pattern', words: 'Every pattern' }],
-  body: `<h1>Markdown</h1><p class="lead">Every page here is a Markdown file as well. Point an agent at one of these when it can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">DESIGN.md</a> says which element to pick</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul><h2 id="every-pattern">Every pattern</h2><ul class="files">${patterns.map(({ slug }) => `<li><a href="${base}/docs/patterns/${slug}.md">${slug}.md</a></li>`).join('')}</ul>`,
+  at: ['agents', 'markdown'], title: 'Markdown', description: 'Every component and pattern as a plain Markdown file, and one file that lists them.', heads: [{ id: 'start-here', words: 'Start here' }, { id: 'every-component', words: 'Every component' }, { id: 'every-pattern', words: 'Every pattern' }],
+  body: `<h1>Markdown</h1><p class="lead">Every component and every pattern is a Markdown file as well. Point an agent at one of these when it can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">DESIGN.md</a> says which element to pick</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul><h2 id="every-pattern">Every pattern</h2><ul class="files">${patterns.map(({ slug }) => `<li><a href="${base}/docs/patterns/${slug}.md">${slug}.md</a></li>`).join('')}</ul>`,
 });
 
 // Components: the Markdown file of each is five pages here, and the API comes from the source.
+/** One element to set up. An example that shows several of a kind keeps the first, and the examples page has them all. */
+const alone = (html) => {
+  const parts = html.split(/\n(?=<)(?!<\/)/);
+  const kind = (part) => part.match(/^<[\w-]+/)?.[0];
+  return parts.every((part) => kind(part) === kind(parts[0])) ? parts[0] : html;
+};
 const WIDE = /<qd-(display|bar|strip|seats|forward-view|globe|dialog|column)\b/;
 for (const page of meta.pages) {
   const file = `docs/components/${page.slug}.md`;
@@ -148,7 +162,7 @@ for (const page of meta.pages) {
   tab('', '', text(render(page.summary).html), {
     heads: [],
     html: `<div class="lead">${render(page.summary, { link }).html}</div>
-<div class="config" data-config='${escape(JSON.stringify(parts)).replaceAll("'", '&#39;')}'>${playground(first.html, WIDE.test(first.html), true)}</div>${from.html}`,
+<div class="config" data-config='${escape(JSON.stringify(parts)).replaceAll("'", '&#39;')}'>${playground(alone(first.html), WIDE.test(first.html), true)}</div>${from.html}`,
   }, { settings: true });
   tab('examples', 'Examples', `Live examples of ${page.elements.join(', ')} with code for HTML, React and Vue.`, render(part('Examples').replace(/^###/gm, '##'), { live: true, link }));
   const usage = render([`## Use it for\n\n${part('Use it for')}`, `## Use something else when\n\n${part('Use something else when')}`, `## Right and wrong\n\n${part('Right and wrong')}`].join('\n\n'), { live: true, link });
@@ -207,7 +221,7 @@ for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/quietdark/dist/quietdark.css', js: 'node_modules/quietdark/dist/quietdark.js' });
   put(`templates/${screen.name}`, {
     at: ['templates', screen.name], title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name],
-    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>This writes the screen into a file of your own.</p>${code(`npx quietdark screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
+    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx quietdark screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
   });
   write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/quietdark.css`, js: `${base}/dist/quietdark.js` }));
 }
@@ -237,7 +251,8 @@ const overlay = () => {
 <p class="said" role="status"></p></div>`;
 };
 const EVIDENCE = 'docs/EVIDENCE.md';
-fromFile('evidence/closeness', ['evidence', 'closeness'], 'How close it is', EVIDENCE, { sections: ['How close it is'], change: (html) => `${overlay()}${html}` });
+const RESULT = results ? `<p class="lead">${results.all.parts} words, glyphs and edges on seven screens sit ${results.all.mean} px from the photographs on average, on a display 1920 px wide. The worst is ${results.all.worst} px off. Each ring below is one of them.</p>` : '';
+fromFile('evidence/closeness', ['evidence', 'closeness'], 'How close it is', EVIDENCE, { sections: ['How close it is'], lead: false, before: `${RESULT}${overlay()}` });
 fromFile('evidence/photographs', ['evidence', 'photographs'], 'The photographs', EVIDENCE, { sections: ['The frames', 'How a number was read'], lead: false });
 fromFile('evidence/geometry', ['evidence', 'geometry'], 'Cameras and orbits', EVIDENCE, { sections: ['The Forward View is a camera', 'The globe, the map and the orbit', 'The vehicle screen'], lead: false });
 fromFile('evidence/engineers', ['evidence', 'engineers'], "What SpaceX's engineers said", EVIDENCE, { sections: ['What SpaceX has said', 'Where we used a standard'], lead: false });

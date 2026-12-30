@@ -57,6 +57,8 @@ const size = select({
 settings.querySelector('[data-global]').append(...[['Code in', inCode], ['Size of one display px', size]].map(([words, control]) => el('div', { class: 'set-row' }, el('span', { class: 'label' }, words), control)));
 document.querySelectorAll('[data-config]').forEach((root) => configurator(root, settings));
 
+/** The smallest a bar is drawn on its own. Under that nobody can read its words, so the rest of it scrolls into view. */
+const LEAST = 0.5;
 // A bar is made for a screen 1920 wide. In a preview it is drawn smaller, the way a display would draw it, until it fits.
 function fit(stage) {
   stage.style.removeProperty('--qd-u');
@@ -72,7 +74,8 @@ function fit(stage) {
   };
   const widest = Math.max(0, ...[...stage.children].map(wide));
   if (widest <= room + 1) return;
-  stage.style.setProperty('--qd-u', `${(unit * room) / widest}px`);
+  const bar = [...stage.children].some(({ localName }) => localName === 'qd-bar');
+  stage.style.setProperty('--qd-u', `${Math.max(bar ? Math.min(LEAST, unit) : 0, (unit * room) / widest)}px`);
   stage.style.setProperty('--qd-type-floor', '0px');
 }
 const shrink = (face) => {

@@ -16,7 +16,7 @@ export const siteMap = ({ meta, patterns, screens, tokens }) => [
     sections: [
       { key: 'news', name: 'News', pages: [['changelog', 'Changelog'], ['limits', "What it doesn't do"]] },
       { key: 'designing', name: 'Designing', pages: [['introduction', 'Introduction'], ['color', 'Color'], ['type', 'Type'], ['layout', 'Layout'], ['commands', 'Commands'], ['words', 'Words']] },
-      { key: 'developing', name: 'Developing', pages: [['introduction', 'Introduction'], ['html', 'HTML'], ['bundler', 'Bundler'], ['react', 'React'], ['vue', 'Vue'], ['tailwind', 'Tailwind CSS'], ['speed', 'What a page pays']] },
+      { key: 'developing', name: 'Developing', pages: [['introduction', 'Introduction'], ['html', 'HTML'], ['bundler', 'Bundler'], ['react', 'React'], ['vue', 'Vue'], ['tailwind', 'Tailwind CSS'], ['speed', 'Loading speed']] },
     ],
   },
   { label: 'AI', sections: [{ key: 'agents', name: 'Agents', pages: [['introduction', 'Introduction'], ['tools', 'Tools'], ['markdown', 'Markdown']] }] },

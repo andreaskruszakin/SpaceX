@@ -12,7 +12,7 @@ export const cabin = (root) => {
   const displays = () => [...dash.querySelectorAll('.screens > qd-display')];
   let look = 'console';
   let from;
-  /** Too narrow for anyone to press a key while the whole console is in view. */
+  /** Too narrow for a finger to hit one key of it. There it is a picture, and the buttons above it still move the camera. */
   const small = () => root.clientWidth < 720;
 
   /** Puts another screen in the same place. The new one starts from its template. */
@@ -32,7 +32,7 @@ export const cabin = (root) => {
   /** Where the camera has to stand for `look`, measured with the console at its own size. */
   const frame = () => {
     const box = { width: glass.clientWidth, height: glass.clientHeight };
-    const display = look === 'keys' ? dash.querySelector('.ledge qd-keys') : displays()[WHERE.indexOf(look)];
+    const display = displays()[WHERE.indexOf(look)];
     const place = display ? { x: display.offsetLeft, y: display.offsetTop, width: display.offsetWidth, height: display.offsetHeight } : { x: 0, y: 0, width: dash.offsetWidth, height: dash.offsetHeight };
     const scale = display ? Math.min((box.width - 24) / place.width, (box.height - 24) / place.height) : 1;
     return { scale, x: box.width / 2 - (place.x + place.width / 2) * scale, y: box.height / 2 - (place.y + place.height / 2) * scale };
@@ -67,6 +67,9 @@ export const cabin = (root) => {
     const index = WHERE.indexOf(look);
     displays().forEach((item, i) => (item.inert = index >= 0 && i !== index));
     dash.querySelector('.ledge').inert = index >= 0;
+    dash.inert = small();
+    glass.role = small() ? 'img' : null;
+    glass.ariaLabel = small() ? 'Three flight displays side by side over a panel of keys' : null;
   };
   const go = (where) => {
     look = where;
@@ -107,11 +110,11 @@ export const cabin = (root) => {
   document.addEventListener('qd-armed', ({ detail }) => {
     if (detail.armed && WHERE.includes(look) && [...dash.querySelectorAll('qd-button')].some((button) => button.armed)) {
       from = look;
-      go(small() ? 'keys' : 'console');
+      go('console');
     } else if (!detail.armed && from) {
       const back = from;
       from = undefined;
-      setTimeout(() => ['keys', 'console'].includes(look) && go(back), 500);
+      setTimeout(() => look === 'console' && go(back), 500);
     }
   });
 

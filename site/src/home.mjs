@@ -12,8 +12,11 @@ const MARKS = {
 };
 const go = (words) => `<span class="go">${ICONS.right}</span>${words ? `<span class="hush">${words}</span>` : ''}`;
 
+/** The package is a file on a release until it is on npm. */
+export const installLine = (version) => `npm install ${REPO}/releases/download/v${version}/quietdark-${version}.tgz`;
+
 export const home = ({ base, meta, results, screens, questions, small }) => {
-  const install = `npm install ${REPO}/releases/download/v${meta.version}/quietdark-${meta.version}.tgz`;
+  const install = installLine(meta.version);
   const screen = (name) => screens.find((item) => item.name === name).html;
   const plain = (name) => screen(name).replace(/<style>[\s\S]*?<\/style>/g, '').trim();
   const styles = [...new Set(screens.flatMap(({ html }) => [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1])))].join('');
@@ -36,14 +39,14 @@ export const home = ({ base, meta, results, screens, questions, small }) => {
 </section>
 
 <section class="about">
-  <p>The flight displays of Crew Dragon, rebuilt from photographs as ${meta.elements.length} web components. Every color, size and line names the picture it was read from, and the docs are written so a person or an agent can build from them.</p>
+  <p>The flight displays of Crew Dragon, rebuilt from photographs as ${meta.elements.length} web components. Every color, size and line names its source, and the docs are written so a person or an agent can build from them.</p>
   <p class="soft">A fan project under Apache 2.0. SpaceX didn't make it and isn't connected to it. Report a fault or ask for a component in the <a href="${REPO}/issues">issues</a>.</p>
 </section>
 
 <section class="starts" aria-label="Where to start">${start('designing/introduction', 'Start designing', 'orbit')}${start('developing/introduction', 'Start coding', 'procedures')}</section>
 
 <section class="flight" data-cabin aria-labelledby="console">
-  <div class="flight-top"><h2 id="console">Fly the console</h2><div class="pick" role="group" aria-label="Where to look"><button type="button" data-look="console" aria-pressed="true">Console</button><button type="button" data-look="left" aria-pressed="false">Left</button><button type="button" data-look="center" aria-pressed="false">Center</button><button type="button" data-look="right" aria-pressed="false">Right</button></div></div>
+  <div class="flight-top"><h2 id="console">The whole console</h2><div class="pick" role="group" aria-label="Where to look"><button type="button" data-look="console" aria-pressed="true">Console</button><button type="button" data-look="left" aria-pressed="false">Left</button><button type="button" data-look="center" aria-pressed="false">Center</button><button type="button" data-look="right" aria-pressed="false">Right</button></div></div>
   <div class="window">${plain('console')}</div>
   ${['orbit', 'forward-view', 'vehicle', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
 </section>
@@ -62,11 +65,11 @@ export const home = ({ base, meta, results, screens, questions, small }) => {
   <h2 id="benefits">Benefits</h2>
   <p class="soft">What you get that a dark theme wouldn't give you.</p>
   <ul>
-    ${benefit('Color means something', 'A value that is fine is white. Take the cabin under 13.9 psia and it turns yellow. Under 12 it turns red, and an alert says why.', '<div class="stage qd" data-trial><qd-gauge label="Cabin pressure" unit="psia" value="14.7" min="0" max="20" caution-low="13.9" warning-low="12"></qd-gauge><qd-stepper label="Trim" value="14.7" min="8" max="20" step="0.7" unit="psia"></qd-stepper><div class="alerts"></div></div>', ['designing/color', 'How color works'])}
+    ${benefit('Color means something', 'The number stays white. Take the cabin under 13.9 psia and the arc around it turns yellow, and under 12 it turns red. Both times an alert says what is wrong in words, so the color is never alone.', '<div class="stage qd" data-trial><qd-gauge label="Cabin pressure" unit="psia" value="14.7" min="0" max="20" caution-low="13.9" warning-low="12"></qd-gauge><qd-stepper label="Trim" value="14.7" min="8" max="20" step="0.7" unit="psia"></qd-stepper><div class="alerts"></div></div>', ['designing/color', 'How color works'])}
     ${benefit('A command takes two presses', 'A finger on the screen arms it. A finger on a key sends it. SpaceX puts Execute and Cancel on the panel under the displays, because one touch can be an accident.', '<div class="stage qd" data-pair><qd-button kind="command">Far field pointing</qd-button><qd-keys label="Answer" columns="2" lip="red"><qd-key label="Cancel" icon="cancel" action="cancel"></qd-key><qd-key label="Execute" icon="execute" action="execute"></qd-key></qd-keys><p class="log" role="status">Nothing is waiting.</p></div>', ['patterns/command', 'How a command works'])}
     ${benefit('Every value has a source', `${results ? `We compared ${results.all.parts} words, glyphs and edges on seven screens with the photographs. They are ${results.all.mean} px off on average, on a display 1920 px wide.` : 'Positions, sizes and colors were read from photographs.'} A guess says that it is one.`, `<ul class="proof">${readings}</ul>`, ['evidence/closeness', 'See the readings'])}
     ${benefit('Your agent can read all of it', 'One command tells the agents in a project how the system works. They look an element up before they write it, and a checker catches an attribute that doesn\'t exist.', `<div class="talk">${code('npx quietdark check src', 'sh')}<p>src/cabin.html:4:7 kind="danger" doesn't exist on &lt;qd-button&gt;. It takes outline, command, halt, pill.</p></div>`, ['agents/introduction', 'Set it up'])}
-    ${benefit('Works where you already work', 'Web components run in plain HTML, React 19, Vue and every other framework. TypeScript knows each attribute, and Tailwind gets the tokens as a theme.', `<ul class="frameworks">${[['developing/html', 'HTML'], ['developing/react', 'React'], ['developing/vue', 'Vue'], ['developing/tailwind', 'Tailwind CSS']].map(([href, words]) => `<li><a href="${base}/${href}/"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[words]}"/></svg>${words}</a></li>`).join('')}</ul>`, ['developing/speed', 'What a page pays'])}
+    ${benefit('Works where you already work', 'Web components run in plain HTML, React 19, Vue and every other framework. TypeScript knows each attribute, and Tailwind gets the tokens as a theme.', `<ul class="frameworks">${[['developing/html', 'HTML'], ['developing/react', 'React'], ['developing/vue', 'Vue'], ['developing/tailwind', 'Tailwind CSS']].map(([href, words]) => `<li><a href="${base}/${href}/"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[words]}"/></svg>${words}</a></li>`).join('')}</ul>`, ['developing/speed', 'How fast it loads'])}
   </ul>
 </section>
 

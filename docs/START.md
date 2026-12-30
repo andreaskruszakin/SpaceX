@@ -85,6 +85,8 @@ Then `bg-qd-surface`, `text-qd-text-soft` and the rest exist, and they follow th
 
 ## With an agent
 
+[Install](#install) the package in the project first. `npx` runs the copy it finds there. The package isn't on npm, so without that copy these commands have nothing to run.
+
 ```sh
 npx quietdark init
 ```
@@ -99,4 +101,4 @@ npx quietdark check src
 src/cabin.html:4:7  kind="danger" doesn't exist on <qd-button>. It takes outline, command, halt, pill.
 ```
 
-Four commands answer the rest: `rules`, `components`, `component <tag>` and `screen <name>`.
+Six commands answer the rest: `rules`, `components`, `component <tag>`, `pattern <name>`, `screen <name>` and `tokens`.

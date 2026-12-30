@@ -35,7 +35,8 @@ for (const file of pages) {
           return [...document.querySelectorAll<HTMLElement>('[data-stage]')].map((stage) => [stage.getBoundingClientRect().height, parseFloat(getComputedStyle(stage).getPropertyValue(side))] as const).filter(([now, held]) => !(Math.abs(now - held) <= 8));
         }, width === 390 ? '--tall' : '--tall-desk');
       await expect.poll(moved, 'the room held for an example is not its height. Run node site/heights.mjs').toEqual([]);
-      const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
+      // A bar on its own is 1920 px of screen. It stops shrinking while it can still be read, and the rest is a scroll away.
+      const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => !stage.querySelector(':scope > qd-bar') && stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
       expect(wide, `an example is wider than its box at ${width} px`).toEqual([]);
     }
     expect(await page.evaluate(() => document.body.innerText), 'a value that was never filled in').not.toMatch(/\b(undefined|NaN|\[object Object\])/);
@@ -54,6 +55,30 @@ for (const file of screens) {
     expect(await problems(page, 'html')).toEqual([]);
   });
 }
+
+test('what a sample of code looks up is on the page it is on', () => {
+  const lost = pages.flatMap((file) => {
+    const html = readFileSync(new URL(file, out), 'utf8').replace(/<[^>]*>/g, (tag) => (/ id=/.test(tag) ? tag : ''));
+    const asked = [...html.matchAll(/querySelector\((?:'|&#39;)#([\w-]+)/g)].map((match) => match[1]!);
+    return asked.filter((id) => !new RegExp(`id=(?:"|&quot;)${id}(?:"|&quot;)`).test(html)).map((id) => `${file}: #${id}`);
+  });
+  expect(lost).toEqual([]);
+});
+
+test('the alert on the home page comes in beside the gauge and never over it', async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await settled(page);
+    const trial = page.locator('[data-trial]');
+    const minus = trial.locator('qd-stepper');
+    const quiet = (await trial.boundingBox())!.height;
+    for (let i = 0; i < 30 && !(await trial.locator('qd-alert').count()); i++) await minus.getByRole('button').first().click();
+    const [alert, gauge] = [(await trial.locator('qd-alert').first().boundingBox())!, (await trial.locator('qd-gauge').boundingBox())!];
+    expect(alert.y + alert.height <= gauge.y || alert.x >= gauge.x + gauge.width || alert.x + alert.width <= gauge.x, `at ${width} px`).toBe(true);
+    expect((await trial.boundingBox())!.height, 'and nothing under it moves').toBe(quiet);
+  }
+});
 
 test('the page thumbnails are the real components', async ({ page }) => {
   for (const path of ['/components/introduction/', '/templates/introduction/']) {

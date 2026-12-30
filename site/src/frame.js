@@ -8,6 +8,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const menu = document.getElementById('menu');
 const settings = document.getElementById('settings');
 const page = [document.querySelector('.c-main'), document.querySelector('header')];
+/** On a phone the settings cover the lower half, so what they change goes to the top of the other. */
+const showStage = () => document.querySelector('.config .play')?.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
 const moving = ['.c-main', '.c-bar', '.c-logo', '.c-tools'].map((name) => document.querySelector(name));
 const shade = el('div', { class: 'shade', hidden: true });
 document.body.append(shade);
@@ -41,6 +43,7 @@ export const toggle = (side, open = !isOpen(side), { save = true } = {}) => {
       if (open) root.dataset.end = 'open';
       else delete root.dataset.end;
       if (open && tight.matches && !narrow.matches) root.dataset.start = 'closed';
+      if (open && narrow.matches) showStage();
       if (save && !tight.matches && document.querySelector('.config')) keep('settings', open ? '' : 'closed');
     } else if (narrow.matches) {
       if (open) root.dataset.menu = 'open';

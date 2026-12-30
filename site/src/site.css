@@ -21,7 +21,8 @@
   --side-gap: clamp(20px, 9cqi, 104px);
   --float: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 16px 40px -12px rgb(0 0 0 / 0.14);
 }
-:root[data-start='closed'] { --start: 0px; }
+/* How much of the bar the menu button and the name take when the menu isn't beside them. */
+:root[data-start='closed'] { --start: 0px; --lead: 282px; }
 :root[data-end='open'] { --end: var(--menu); }
 * { box-sizing: border-box; }
 html { background: var(--side); scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
@@ -62,6 +63,7 @@ svg:not(.solid) > path:only-child { fill: none; stroke: currentColor; stroke-wid
 }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pick { display: flex; gap: 4px; width: fit-content; padding: 4px; border-radius: 12px; background: var(--fill); }
+.pick[hidden] { display: none; }
 .pick button { height: 28px; padding-inline: 12px; border-radius: 8px; color: var(--soft); transition: background-color 140ms, color 140ms; }
 .pick button[aria-pressed='true'] { background: #fff; color: var(--ink); }
 @media (hover: hover) { .pick button:hover { color: var(--ink); } }
@@ -70,15 +72,16 @@ svg:not(.solid) > path:only-child { fill: none; stroke: currentColor; stroke-wid
 @keyframes arrive { from { opacity: 0; transform: translateY(-4px) scale(0.96); } }
 
 /* The bar on top */
-.c-bar { position: fixed; z-index: 10; inset: 0 var(--end) auto var(--start); height: var(--top); background: var(--side); }
+/* Three parts, with the logo in the middle for as long as both sides leave it there. Nothing can lie over the word beside it. */
+.c-bar { container: bar / inline-size; position: fixed; z-index: 10; inset: 0 var(--end) auto var(--start); display: grid; grid-template-columns: minmax(var(--lead, 0px), 1fr) auto minmax(max-content, 1fr); height: var(--top); padding: 10px 24px; background: var(--side); }
 .c-bar::before { content: ''; position: absolute; inset: 0; background: #fff; border-top-left-radius: var(--corner); }
 html[data-start='closed'] :is(.c-bar::before, .c-main) { border-top-left-radius: 0; }
 .c-lead { position: fixed; z-index: 30; left: 24px; top: 10px; display: flex; align-items: center; gap: 12px; }
 .c-name { color: var(--ink); font-size: 15px; font-weight: 700; line-height: 36px; white-space: nowrap; }
 /* Set as one line of text, so the word, the letters of the logo and the name on the left all stand on the same line. */
-.c-logo { position: absolute; left: 50%; top: 10px; translate: -50% 0; height: 36px; color: var(--ink); font-size: 15px; font-weight: 400; line-height: 36px; white-space: nowrap; }
+.c-logo { position: relative; grid-column: 2; height: 36px; color: var(--ink); font-size: 15px; font-weight: 400; line-height: 36px; white-space: nowrap; }
 .c-logo svg { width: 136px; height: auto; margin-right: 12px; vertical-align: baseline; }
-.c-tools { position: absolute; right: 24px; top: 10px; display: flex; gap: 8px; }
+.c-tools { position: relative; grid-column: 3; justify-self: end; display: flex; gap: 8px; margin-left: 8px; }
 .tool.find { padding-inline: 8px 12px; }
 .tool.find kbd { font: inherit; font-size: 14px; color: var(--soft); }
 
@@ -148,6 +151,7 @@ a code, b code, strong code { font-weight: inherit; }
 .tabs a:focus-visible { outline-offset: -2px; }
 @media (hover: hover) { .tabs a:not([aria-current]):hover { background: var(--fill); } }
 .toc { margin-top: 48px; }
+.toc + :not(h2) { margin-top: 48px; }
 .toc h2 { margin: 0 0 12px; font-size: 20px; line-height: 1.3; letter-spacing: -0.005em; }
 .toc li { display: flex; align-items: center; gap: 8px; }
 .toc svg { width: 18px; height: 18px; flex: none; color: var(--soft); }
@@ -158,10 +162,12 @@ a code, b code, strong code { font-weight: inherit; }
 /* Words from the settings can be wider than this box. `safe` keeps their start in view, the box scrolls to the rest,
    and its position keeps in what only a screen reader gets. */
 .stage { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; justify-content: safe center; gap: 32px; min-height: 200px; padding: 40px 32px; overflow: auto hidden; scrollbar-width: thin; scrollbar-color: #ffffff59 transparent; }
+/* Which of several the open settings change. */
+.stage [data-set] { outline: 2px solid var(--qd-color-rate); outline-offset: 3px; }
 .stage.wide { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 32px; }
 .stage.wide > [style*='width:'] { justify-self: center; }
 .stage > qd-display, .stage > div:not([style*='width']) { width: 100%; }
-.stage > qd-bar { width: 100%; }
+.stage > qd-bar { width: calc(1920 * var(--qd-u)); max-width: none; }
 .stage > qd-panel { width: min(100%, 668 * var(--qd-u)); }
 html[data-size='desk'] .play .stage { --qd-u: 0.75px; }
 html[data-size='half'] .play .stage { --qd-u: 0.5px; }
@@ -368,8 +374,9 @@ button.draw { width: 100%; cursor: pointer; }
 .benefit h3 { margin-bottom: 12px; font-size: clamp(22px, 2.4cqi, 26px); line-height: 1.2; }
 .benefit p + p { margin-top: 16px; }
 .benefit .stage { height: 100%; gap: 48px; padding: 32px 24px; --qd-u: 0.85px; }
-[data-trial] { position: relative; }
-[data-trial] .alerts { position: absolute; left: 50%; top: 20px; translate: -50% 0; }
+/* The alert has a row of its own, held open, so nothing moves when it arrives and it never lies over the gauge. */
+.benefit [data-trial] { gap: 20px 48px; }
+[data-trial] .alerts { order: -1; flex-basis: 100%; display: flex; justify-content: center; min-height: calc(64 * var(--qd-u)); }
 [data-pair] { flex-direction: column; gap: 24px !important; }
 [data-pair] .log { color: var(--qd-color-text-soft); }
 .proof, .talk { padding-inline: clamp(8px, 3cqi, 32px); }
@@ -400,7 +407,10 @@ button.draw { width: 100%; cursor: pointer; }
 /* Settings */
 .c-end { position: fixed; z-index: 40; inset: 0 0 0 auto; width: var(--menu); padding: calc(var(--top) + 24px) 24px 40px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; background: #fff; border-left: 1px solid var(--line); translate: 100% 0; visibility: hidden; transition: translate 320ms var(--ease), visibility 0s 320ms; }
 html[data-end='open'] .c-end { translate: 0 0; visibility: visible; transition: translate 320ms var(--ease); }
-.c-end .shut { position: absolute; right: 24px; top: 10px; }
+/* It stays where it is while the panel scrolls under it, on a small plate of the panel's own color. A sticky offset counts from inside
+   the panel's padding, so it is the same number as the margin that lifts the button into that padding. */
+.shut { display: flex; position: sticky; z-index: 1; top: -70px; width: fit-content; box-shadow: 0 0 0 8px var(--side); }
+.c-end .shut { margin: -70px 0 34px auto; box-shadow: 0 0 0 8px #fff; }
 .c-end h2 { margin-bottom: 12px; font-size: 16px; font-weight: 700; letter-spacing: 0; }
 .set-row { display: grid; gap: 4px; }
 .set-row + .set-row { margin-top: 16px; }
@@ -453,24 +463,27 @@ html[data-end='open'] .c-end { translate: 0 0; visibility: visible; transition: 
 .found .empty { display: grid; justify-items: start; gap: 12px; padding: 24px 8px 12px; color: var(--soft); }
 .shade { position: fixed; z-index: 45; inset: 0; background: rgb(0 0 0 / 0.24); }
 
-@media (max-width: 1279.98px) {
+@container bar (max-width: 754.98px) {
   .tool.find { padding: 0; }
   .tool.find kbd { display: none; }
   .tool.find span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+@container bar (max-width: 639.98px) {
+  .c-logo svg { width: 112px; margin-right: 10px; }
+}
 /* Too narrow for a menu beside the page: it becomes a sheet over it, and the settings one under it. */
 @media (max-width: 999.98px) {
-  :root, :root[data-start], :root[data-end] { --start: 0px; --end: 0px; }
+  :root, :root[data-start], :root[data-end] { --start: 0px; --end: 0px; --lead: 52px; }
+  .c-bar { padding-inline: 16px; }
   .c-bar::before, .c-main { border-top-left-radius: 0; }
   .c-lid, .c-lead .c-name { display: none; }
   .c-lead { left: 16px; }
-  .c-tools { right: 16px; }
   .c-start, html[data-start='closed'] .c-start { z-index: 50; width: min(340px, 86vw); translate: -100% 0; visibility: hidden; padding-inline: 20px; transition: translate 320ms var(--ease), visibility 0s 320ms; }
   html[data-menu='open'] .c-start { translate: 0 0; visibility: visible; transition: translate 320ms var(--ease); }
-  .c-start .shut { position: absolute; display: flex; right: 16px; top: 10px; }
+  .c-start .shut { display: grid; margin: -70px -4px 34px auto; }
   #versions { left: 20px; width: min(300px, 86vw - 40px); }
   .c-end { inset: auto 0 0; width: auto; height: 55dvh; padding-top: 24px; border: 0; border-radius: var(--corner) var(--corner) 0 0; box-shadow: var(--float); translate: 0 100%; }
-  .c-end .shut { top: 16px; right: 16px; }
+  .c-end .shut { top: -8px; margin: -8px -8px -28px auto; }
   html[data-end='open'] body { padding-bottom: 55dvh; }
 }
 html[data-end='open'] .open-settings { display: none; }
@@ -509,23 +522,32 @@ html[data-end='open'] .open-settings { display: none; }
   .play .code { margin: 12px; }
   .spots button::after { inset: 6px; border-width: 1px; }
   th, td { min-width: 110px; }
+  /* Four columns don't fit a phone. Each row becomes its name, what it takes beside that, and its sentence at full width. */
+  .props { overflow: visible; }
+  .props thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .props :is(table, tbody) { display: block; }
+  .props tr { display: grid; grid-template-columns: fit-content(60%) minmax(0, 1fr); gap: 6px 12px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+  .props td, .props td:nth-child(2):nth-last-child(3), .props td:last-child { width: auto; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .props td:nth-child(n + 3), .props td:nth-child(2):last-child { grid-column: 1 / -1; }
+  .props td:nth-child(3):nth-last-child(2)::before { content: 'Default '; color: var(--soft); }
+  .props td:empty { display: none; }
 }
 @media (max-width: 559.98px) {
   .c-tools a.tool { display: none; }
-  /* The middle of what is left between one button and two. */
-  .c-logo { left: calc(50% - 24px); font-size: 13px; }
+  .c-logo { font-size: 13px; }
   .c-logo svg { width: 96px; margin-right: 8px; }
 }
-/* The narrowest phones have no middle left between the buttons, and the word beside the logo is never the part that goes. */
 @media (max-width: 374.98px) {
-  .c-logo { left: 68px; translate: none; }
   .c-logo svg { width: 72px; margin-right: 6px; }
 }
 /* A finger gets 44 px of everything it presses. */
 @media (pointer: coarse) {
   .tool, .field, .button, .entry { height: 44px; min-width: 44px; }
-  .c-lead, .c-tools, .c-logo, .c-start .shut { top: 6px; }
+  .c-lead { top: 6px; }
+  .c-bar { padding-block: 6px; }
   .c-logo { height: 44px; line-height: 44px; }
+  .c-start .shut { top: -74px; margin: -74px -4px 30px auto; }
+  .c-end .shut { margin-bottom: -36px; }
   .pick button { height: 44px; }
   .c-start summary { height: 44px; }
   .c-start li a, #versions a { padding-block: 10px; }

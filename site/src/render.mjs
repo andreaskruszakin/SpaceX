@@ -20,6 +20,17 @@ const tree = (source) => {
 // A short piece of code never breaks in the middle. A long one has to, on a phone.
 marked.use({ renderer: { codespan: ({ text }) => `<code${text.length <= 30 ? ' class="short"' : ''}>${escape(text)}</code>` } });
 
+/** The name of a photograph leads to that photograph, on the site of whoever made it. What is a link already stays as it is. */
+const FRAME = /\b(?:(discovery\d+|ui1)|(jsc\d+e\d+))\b/g;
+export const photographs = (html) => {
+  let inside = 0;
+  return html.replace(/<(\/?)a\b[^>]*>|<[^>]+>|[^<]+/g, (part, closes) => {
+    if (closes !== undefined) inside += closes ? -1 : 1;
+    if (inside || part[0] === '<') return part;
+    return part.replace(FRAME, (name, his) => `<a href="${his ? `https://shanemielke.com/img/projects/spacex/crew-dragon-displays/${name}.jpg` : `https://images.nasa.gov/details/${name}`}">${name}</a>`);
+  });
+};
+
 /** The text under one `## heading` of a file. `keep` leaves the heading in. */
 export const section = (source, name, keep = false) => {
   const start = source.search(new RegExp(`^## ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm'));
@@ -54,6 +65,9 @@ const pair = (tokens, at) => {
   return { html: `<div class="pair">${cells.join('')}</div>`, next };
 };
 
+/** On a phone the rows of an API table are laid out as a grid, and Safari then stops calling them rows. Said outright, they stay rows. */
+const roles = (html, wide) => (wide ? Object.entries({ table: 'table', thead: 'rowgroup', tbody: 'rowgroup', tr: 'row', th: 'columnheader', td: 'cell' }).reduce((text, [tag, role]) => text.replace(new RegExp(`<${tag}(?=[ >])`, 'g'), `<${tag} role="${role}"`), html) : html);
+
 /** Returns the HTML of a page and its second level headings. `live` renders html fences as previews, and `wide` names a kind of table. */
 export const render = (source, { live = false, link = (href) => href, wide = '' } = {}) => {
   const tokens = marked.lexer(source);
@@ -80,8 +94,8 @@ export const render = (source, { live = false, link = (href) => href, wide = '' 
       html += `${code(token.text, 'js')}<script type="module">${token.text}</script>`;
     } else if (token.type === 'code' && /[├└]/.test(token.text)) html += tree(token.text);
     else if (token.type === 'code') html += code(token.text, token.lang?.split(' ')[0]);
-    else if (token.type === 'table') html += `<div class="table ${wide}">${marked.parser([token])}</div>`;
-    else html += marked.parser([token]);
+    else if (token.type === 'table') html += `<div class="table ${wide}">${roles(photographs(marked.parser([token])), wide)}</div>`;
+    else html += photographs(marked.parser([token]));
   }
   return { html: html.replace(/<!--[\s\S]*?-->/g, ''), heads };
 };

@@ -8,11 +8,11 @@ The website of the SpaceX Unofficial Design System. A person finds an element, t
 
 ### Requirement: Every element has the same five pages
 
-Each element SHALL have an introduction, a page where it can be changed, a page of examples, a page of right and wrong uses, and its API, under one address and in that order. They MUST come from the element's Markdown file and its source, so the site has no text of its own about an element.
+Each element SHALL have a page where it can be changed, a page of examples, a page of right and wrong uses, a page on accessibility, and its API, under one address and in that order. They MUST come from the element's Markdown file and its source, so the site has no text of its own about an element.
 
 #### Scenario: Someone moves from one tab to the next
 
-- **WHEN** a reader on `components/gauge/configurator` presses "Usage"
+- **WHEN** a reader on `components/gauge` presses "Usage"
 - **THEN** `components/gauge/usage` opens and the row of tabs stays where it was
 
 #### Scenario: An attribute is renamed in the source
@@ -22,12 +22,17 @@ Each element SHALL have an introduction, a page where it can be changed, a page 
 
 ### Requirement: A setting changes the element and its code together
 
-On an element's configurator page, each attribute SHALL have a control. Changing one MUST change the live element and the code under it at once, and the code MUST be what a person would write by hand: no default values and no empty attributes.
+The first page of an element SHALL show one of it, with a control for each attribute. Changing one MUST change the live element and the code under it at once, and the code MUST be what a person would write by hand: no default values and no empty attributes.
 
 #### Scenario: Someone tries a kind
 
 - **WHEN** they set `kind` to `command` on the button
 - **THEN** the button on the page turns into a command and the code reads `<qd-button kind="command">`
+
+#### Scenario: Someone types half a number
+
+- **WHEN** a number field holds only a minus sign
+- **THEN** the element keeps the last number there was, and the next step counts from it
 
 #### Scenario: Someone puts it back
 
@@ -45,7 +50,7 @@ Every example SHALL offer its code as HTML, React and Vue. The choice MUST hold 
 
 ### Requirement: The search finds a page from the word a person has
 
-Search SHALL open from its button and from Ctrl or ⌘ with K, and find a page by its title, its tag or a word in its summary. It MUST work with the keyboard alone, and Escape closes it and puts focus back.
+Search SHALL open from its button and from Ctrl or ⌘ with K, and find a page by its title, a heading or a word in its text. It MUST work with the keyboard alone, and Escape closes it and puts focus back.
 
 #### Scenario: Nothing matches
 
@@ -65,6 +70,15 @@ The menu and the settings SHALL each open and close from the header. On a window
 
 - **WHEN** a reader opens the settings of an element at 390 px wide
 - **THEN** they come up from the bottom and the element stays in view above them
+
+### Requirement: What is too small to press is a picture
+
+The console on the home page SHALL fly with its own buttons and keys where a finger or a pointer can hit them. Under 720 px wide it MUST be a picture with a name, and the buttons above it still move the camera from display to display.
+
+#### Scenario: Someone taps the console on a phone
+
+- **WHEN** a finger lands on its keys, which are 5 px wide there
+- **THEN** nothing is sent, and a screen reader hears what the picture shows
 
 ### Requirement: The site works before its script does
 

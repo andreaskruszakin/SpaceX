@@ -11,7 +11,7 @@ One press arms, a press somewhere else sends. Use it for anything that changes t
 The button sits on the glass and the two keys on the panel under it. Keep them apart, so one slip can't do both.
 
 ```html
-<qd-button kind="command">Far field pointing</qd-button>
+<qd-button id="pointing" kind="command">Far field pointing</qd-button>
 <qd-keys label="Answer" columns="2" lip="red">
   <qd-key label="Cancel" icon="cancel" action="cancel"></qd-key>
   <qd-key label="Execute" icon="execute" action="execute"></qd-key>

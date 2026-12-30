@@ -24,7 +24,7 @@ export const readings = (root) => {
         };
         dot.addEventListener('pointerenter', tell);
         dot.addEventListener('focus', tell);
-        dot.addEventListener('click', tell);
+        dot.addEventListener('told', tell);
         return dot;
       }),
     );
@@ -32,6 +32,15 @@ export const readings = (root) => {
     said.textContent = `${all.length} readings, off by ${mean(all).toFixed(1)} px on average.`;
   };
 
+  // On a phone the rings lie closer together than a fingertip is wide, so a tap takes the nearest one.
+  layer.addEventListener('click', ({ clientX, clientY, detail, target }) => {
+    const far = (dot) => {
+      const box = dot.getBoundingClientRect();
+      return Math.hypot(box.left + box.width / 2 - clientX, box.top + box.height / 2 - clientY);
+    };
+    const nearest = detail ? [...layer.children].reduce((best, dot) => (far(dot) < far(best) ? dot : best)) : target;
+    nearest.dispatchEvent(new Event('told'));
+  });
   layer.addEventListener('keydown', (event) => {
     const dots = [...layer.children];
     const at = dots.indexOf(event.target);

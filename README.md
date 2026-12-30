@@ -156,7 +156,7 @@ Clocks, levels, steppers, timelines, step lists with checks, alerts, dialogs, se
 
 The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/TOKENS.md).
 
-## What a page pays
+## How fast it loads
 
 <!-- bench/report.mjs writes everything between these two lines -->
 <!-- bench -->
@@ -212,7 +212,7 @@ An element is described once, in its source. Its page, the types, the checker an
 | [`docs/`](docs) | The design rules, a page per element and per pattern, the evidence |
 | [`examples/`](examples) | Eight whole screens |
 | [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
-| [`bench/`](bench) | What a page pays, with the raw rows |
+| [`bench/`](bench) | How fast a page with it loads, with the raw rows |
 | [`site/`](site) | [The website](https://andreaskruszakin.github.io/spacex-unofficial-design-system/): plain HTML written from the docs and the source |
 | [`tests/`](tests) | Unit tests, and every example in three browsers |
 

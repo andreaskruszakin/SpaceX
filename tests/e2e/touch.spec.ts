@@ -71,8 +71,25 @@ test('the home page on a phone: pick a display, read it, go back', async ({ page
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   await page.getByRole('button', { name: /^Right/ }).tap();
   await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).toBe('right');
-  await page.getByRole('button', { name: 'Console' }).tap();
+  await page.getByRole('button', { name: /console/i }).tap();
   await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).not.toBe('right');
+  // A key there is 5 px wide, so the console is a picture and says so.
+  await expect(page.getByRole('img', { name: /^Three flight displays/ })).toBeVisible();
+  expect(await page.locator('div.dash').evaluate((node) => (node as HTMLElement).inert)).toBe(true);
+});
+
+test('a tap among the readings takes the ring nearest to the finger', async ({ page }) => {
+  await page.goto('/evidence/closeness/');
+  await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+  const ring = page.locator('.spots button').nth(40);
+  await ring.scrollIntoViewIfNeeded();
+  const [name, x, y] = await ring.evaluate((node) => {
+    const { left, top, width, height } = node.getBoundingClientRect();
+    return [node.ariaLabel!.split(', off by')[0]!, left + width / 2, top + height / 2] as const;
+  });
+  await page.touchscreen.tap(x, y);
+  await expect(page.locator('.said')).toContainText(`${name}: `);
+  await expect(page.locator('.spots [data-on]')).toHaveCount(1);
 });
 
 for (const path of ['/', '/developing/introduction/', '/components/introduction/', '/components/gauge/', '/components/button/examples/', '/components/button/api/', '/tokens/color/', '/templates/orbit/', '/patterns/command/', '/evidence/closeness/', '/agents/markdown/']) {

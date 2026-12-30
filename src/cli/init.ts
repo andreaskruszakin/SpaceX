@@ -9,6 +9,7 @@ const SECTION = `${START}
 
 Screens in this project are built from \`qd-\` elements (the \`quietdark\` package), whether they show a spacecraft or a water plant.
 
+- These commands need the package in \`node_modules\`, so install the project first. Without it npx looks the name up on npm, and this package isn't there.
 - Before a new screen run \`npx quietdark rules\`, and start from \`npx quietdark screen <name>\` when one is close.
 - Pick an element with \`npx quietdark components\`, then read \`npx quietdark component <tag>\` before writing it. Attributes take only the values listed there.
 - For a command, an alarm or a procedure, read \`npx quietdark pattern <name>\` first. It says which elements go together.
@@ -17,6 +18,11 @@ Screens in this project are built from \`qd-\` elements (the \`quietdark\` packa
 - Color means something is happening. A value that is fine is white.
 - Anything that changes the real world is a \`<qd-button kind="command">\`, answered by a \`<qd-key action="execute">\`. The button then emits \`execute\`, and your listener does the sending.
 ${END}`;
+
+/** `--no` runs the copy in the project or none at all. Without it npx fetches whatever npm has under this name, and nobody asked for that. */
+const SERVER = { command: 'npx', args: ['--no', 'quietdark', 'mcp'] };
+/** What `init` wrote up to 0.2.1. */
+const OLD = JSON.stringify({ command: 'npx', args: ['quietdark', 'mcp'] });
 
 /** The servers file, or a sentence about why it can't be read. Nothing is written over a file that has a mistake in it. */
 const readServers = (file: string): { mcpServers?: Record<string, unknown> } => {
@@ -47,10 +53,11 @@ export const init = (folder: string): string[] => {
     done.push(`${before ? 'Updated' : 'Made'} AGENTS.md`);
   }
 
-  if (!config.mcpServers?.quietdark) {
-    config.mcpServers = { ...config.mcpServers, quietdark: { command: 'npx', args: ['quietdark', 'mcp'] } };
+  const now = config.mcpServers?.quietdark;
+  if (!now || JSON.stringify(now) === OLD) {
+    config.mcpServers = { ...config.mcpServers, quietdark: SERVER };
     writeFileSync(servers, `${JSON.stringify(config, null, 2)}\n`);
-    done.push('Added the quietdark server to .mcp.json');
+    done.push(`${now ? 'Updated' : 'Added'} the quietdark server in .mcp.json`);
   }
   return done;
 };

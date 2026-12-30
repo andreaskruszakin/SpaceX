@@ -18,6 +18,7 @@ The project has a new name, SpaceX Unofficial Design System, and a website where
 ### Changed
 
 - The repo is `spacex-unofficial-design-system` now, and links to the old address lead there. The package, the command and the prefix are still `quietdark` and `qd-`, so no code of yours changes.
+- `npx quietdark init` sets the agent's server up to run the copy in your project and nothing else. The package isn't on npm, so the old setting would have run whatever somebody else put there under that name. Run `init` again to replace it.
 
 ### Corrected
 

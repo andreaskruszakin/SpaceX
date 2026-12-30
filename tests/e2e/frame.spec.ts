@@ -72,9 +72,53 @@ test.describe('on a desk', () => {
     await expect(gauge).toHaveAttribute('value', '20');
     await value.fill('-');
     await expect(gauge, 'half a number is not a number').toHaveAttribute('value', '20');
+    await page.getByRole('button', { name: 'Less value' }).click();
+    await expect(value, 'a step counts from the last number there was').toHaveValue('19');
     await page.getByRole('button', { name: 'Reset' }).click();
     expect(await code.textContent()).toBe(before);
     await expect(gauge).not.toHaveAttribute('label', 'Loop <B>');
+  });
+
+  test('one element is set up at a time, and the first of several says so', async ({ page }) => {
+    for (const slug of ['button', 'readout', 'gauge', 'level', 'chip', 'icon']) {
+      await ready(page, `/components/${slug}/`);
+      await expect(page.locator('.config [data-stage] > *'), slug).toHaveCount(1);
+    }
+    await ready(page, '/components/bar/');
+    await page.locator('#settings summary', { hasText: 'qd-tab' }).hover();
+    await expect(page.locator('.config qd-tab[data-set]')).toHaveCount(1);
+    await expect(page.locator('.config qd-tab').first()).toHaveAttribute('data-set');
+    await page.locator('h1').hover();
+    await expect(page.locator('.config qd-tab[data-set]')).toHaveCount(0);
+  });
+
+  test('the logo stands clear of what is beside it, whichever panels are open', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    const room = () =>
+      page.evaluate(() => {
+        const [logo, tools, bar] = ['.c-logo', '.c-tools', '.c-bar'].map((part) => document.querySelector(part)!.getBoundingClientRect());
+        const lead = document.querySelector('.c-lead')!.getBoundingClientRect();
+        return [logo!.left - Math.max(bar!.left, document.querySelector('#menu')!.checkVisibility({ visibilityProperty: true }) ? 0 : lead.right), tools!.left - logo!.right].map(Math.round);
+      });
+    for (const width of [1000, 1100, 1280, 1366, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const name of ['Menu', 'Menu', 'Settings', 'Settings']) {
+        await page.locator('header').getByRole('button', { name }).click();
+        await expect.poll(async () => Math.min(...(await room())), `${width} px, after ${name}`).toBeGreaterThanOrEqual(12);
+      }
+    }
+  });
+
+  test('the button that closes a panel stays in reach when the panel is scrolled', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 420 });
+    await ready(page, '/components/gauge/');
+    const close = page.getByRole('button', { name: 'Close the settings' });
+    const at = (await close.boundingBox())!;
+    await page.locator(settings).evaluate((node) => (node.scrollTop = 200));
+    expect(await page.locator(settings).evaluate((node) => node.scrollTop), 'there is something to scroll').toBeGreaterThan(100);
+    expect(Math.abs((await close.boundingBox())!.y - at.y)).toBeLessThan(2);
+    await close.click();
+    await expect(page.locator(settings)).toBeHidden();
   });
 
   test('every field has room for what is typed, and every table for its sentences', async ({ page }) => {
@@ -181,6 +225,7 @@ test.describe('on a desk', () => {
     await page.keyboard.press('Control+k');
     await page.getByRole('searchbox').fill('zzz <b>');
     await expect(page.locator('.found')).toContainText('Nothing here matches "zzz <b>".');
+    await expect(page.getByRole('group', { name: 'Show only' }), 'nothing to choose between').toBeHidden();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('searchbox')).toBeHidden();
   });
@@ -247,10 +292,21 @@ test.describe('on a phone', () => {
     await page.locator('.play').getByRole('button', { name: 'Settings' }).click();
     await expect(page.locator(settings)).toBeVisible();
     await expect.poll(() => page.locator(settings).evaluate((node) => Math.round(node.getBoundingClientRect().top))).toBeGreaterThan(300);
-    const stage = (await page.locator('.config .stage').boundingBox())!;
-    const sheet = (await page.locator(settings).boundingBox())!;
-    expect(stage.y, 'above the sheet').toBeLessThan(sheet.y - 100);
-    expect(stage.y + stage.height).toBeGreaterThan(56);
+    // The page is still on its way up when the sheet has arrived.
+    const between = () =>
+      page.evaluate(() => {
+        const [stage, sheet] = ['.config .stage', '#settings'].map((part) => document.querySelector(part)!.getBoundingClientRect());
+        return stage!.top >= 56 && stage!.top < 120 && sheet!.top - stage!.top > 200;
+      });
+    await expect.poll(between, 'under the header and above the sheet').toBe(true);
+  });
+
+  test('a table of attributes reads down, with nothing cut off at the side', async ({ page }) => {
+    await ready(page, '/components/button/api/');
+    const table = page.locator('.table.props').first();
+    expect(await table.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await table.locator('td:last-child').evaluateAll((all) => all.filter((cell) => cell.getBoundingClientRect().width < 260).length)).toBe(0);
+    await expect(table.getByRole('row').nth(1).getByRole('cell').first()).toBeVisible();
   });
 
   test('the page you are on is in view among the tabs', async ({ page }) => {

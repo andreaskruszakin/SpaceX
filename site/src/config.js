@@ -54,7 +54,9 @@ export const configurator = (root, panel) => {
         const usual = fallback(attribute);
         const input = el('input', { class: 'entry', type: 'text', inputmode: 'decimal', value: now(attribute) ?? '', placeholder: usual ? `${usual} (default)` : 'none', 'aria-label': attribute.name });
         const step = (by) => {
-          const from = Number(input.value || usual || 0);
+          // Something that isn't a number goes back to the last one that was.
+          const typed = [input.value, now(attribute), usual].find((value) => value?.trim() && Number.isFinite(Number(value)));
+          const from = Number(typed ?? 0);
           const size = Number.isInteger(from) ? 1 : 10 ** -(String(from).split('.')[1]?.length ?? 1);
           input.value = String(Number((from + by * size).toFixed(6)));
           set(attribute.name, input.value);
@@ -88,7 +90,14 @@ export const configurator = (root, panel) => {
     // Yes and no come last, as on Porsche's page, so the fields above them line up.
     const rows = [...part.attributes.filter(({ type }) => type !== 'boolean'), ...part.attributes.filter(({ type }) => type === 'boolean')].map(row);
     if (words) rows.unshift(words);
-    return el('details', { class: 'card', open }, el('summary', {}, part.tag, icon(DOWN)), ...(rows.length ? rows : [el('p', { class: 'none' }, 'Nothing to set. It takes what it shows from the elements inside it.')]));
+    const whole = el('details', { class: 'card', open }, el('summary', {}, part.tag, icon(DOWN)), ...(rows.length ? rows : [el('p', { class: 'none' }, 'Nothing to set. It takes what it shows from the elements inside it.')]));
+    // A bar holds several tabs and the settings are for the first, so the stage says which one while somebody is at them.
+    const mark = (on) => {
+      const all = stage.querySelectorAll(part.tag);
+      if (all.length > 1) all[0].toggleAttribute('data-set', on);
+    };
+    for (const [event, on] of [['pointerenter', true], ['focusin', true], ['pointerleave', false], ['focusout', false]]) whole.addEventListener(event, () => mark(on || whole.contains(document.activeElement)));
+    return whole;
   };
 
   const fill = () => {
