@@ -41,7 +41,11 @@ const partsOf = () => {
       }
       // The tiles of a mechanism are drawn in one picture, and each is looked for by itself. So is each part of a schematic.
       if (child.matches('.tile, button.part, span.part')) {
-        add(child.matches('.tile') ? `${own || 'Hook'} tile` : own, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
+        // On the docking ring they go hooks, latches, umbilicals, and the words for them are nowhere on the screen.
+        const { host } = child.getRootNode();
+        const hook = host?.localName === 'spx-docking-hooks' && [...host.shadowRoot.querySelectorAll('.tile')].indexOf(child) + 1;
+        const tile = !hook ? `${own} tile` : hook <= 12 ? `Hook ${hook}` : hook <= 15 ? `Latch ${hook - 12}` : `Umbilical ${hook - 15}`;
+        add(child.matches('.tile') ? tile : own, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
         continue;
       }
       if (width > 20 && height > 20) {

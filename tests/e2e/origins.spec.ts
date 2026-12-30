@@ -60,7 +60,7 @@ test('a ring lies on the tile it is about', async ({ page }) => {
     const holders = [...plot.querySelectorAll('spx-state-tile, spx-docking-hooks')];
     const tiles = holders.flatMap((holder) => [...holder.shadowRoot!.querySelectorAll('.tile rect')].map(middle));
     return [...plot.querySelectorAll<HTMLElement>('.spots button')]
-      .filter((ring) => / tile(, \d+)?, off by/.test(ring.ariaLabel!))
+      .filter((ring) => /^(Hook|Latch|Umbilical) \d+,| tile,/.test(ring.ariaLabel!))
       .map((ring) => {
         const [x, y] = middle(ring);
         const off = Number(/off by ([\d.]+)/.exec(ring.ariaLabel!)![1]);
@@ -68,6 +68,7 @@ test('a ring lies on the tile it is about', async ({ page }) => {
       });
   });
   expect(far.length).toBeGreaterThan(20);
+  expect(far.some(([name]) => name!.startsWith('Hook 12,'))).toBe(true);
   expect(far.filter(([, by]) => by > 1)).toEqual([]);
 });
 
