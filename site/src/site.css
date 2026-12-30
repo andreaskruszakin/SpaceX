@@ -313,7 +313,7 @@ html[data-mode='white'] :is(.tile, .cards > li:has(> .face), .play:has(.stage), 
 .case .stage { --spx-u: 0.75px; padding: 24px 20px; }
 .case .code { margin: 0; border-radius: 0; padding-right: 16px; }
 .case .copy { display: none; }
-.verdict { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 700; }
+.verdict { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font-weight: 700; }
 .verdict svg { width: 18px; height: 18px; }
 .verdict path { fill: none; stroke: var(--paper); stroke-width: 1.8; }
 .right .verdict { color: var(--spx-color-nominal); } .right .verdict circle { fill: currentColor; }
@@ -607,7 +607,7 @@ button.draw { width: 100%; cursor: pointer; }
 .faq details { border-bottom: 1px solid var(--line); }
 .faq details:first-of-type { border-top: 1.5px solid var(--frame); }
 .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; font-size: 1.125rem; cursor: pointer; list-style: none; border-radius: var(--round); }
-.faq summary svg { width: 20px; height: 20px; }
+.faq summary svg { flex: none; width: 20px; height: 20px; }
 .faq details > div { max-width: 70ch; padding-bottom: 24px; color: var(--soft); }
 .faq details[open] > div { animation: sharpen 180ms ease-out; }
 @keyframes sharpen { from { opacity: 0; filter: blur(2px); } }
