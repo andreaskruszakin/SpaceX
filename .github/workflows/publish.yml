@@ -25,6 +25,8 @@ jobs:
       - name: The version's entry in the changelog
         run: node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" | tee "$RUNNER_TEMP/notes.md"
         shell: bash
+        env:
+          NPM_PUBLISH: ${{ vars.NPM_PUBLISH }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm prepublishOnly

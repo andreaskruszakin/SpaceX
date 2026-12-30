@@ -8,6 +8,8 @@ npm install spacex-unofficial-design-system
 
 It needs no build step and no framework. The one dependency is Lit, 6 KB of it.
 
+npm can be a version behind these pages. When an element you copied stays empty, install the newest file from [the releases page](https://github.com/andreaskruszakin/SpaceX/releases), with its link in place of the name.
+
 ## In a page
 
 ```html
