@@ -86,6 +86,16 @@ test('the settings and the code of an example stand on a ground of their own', a
   expect(block).not.toBe(paper);
 });
 
+test('the picture that leads the templates comes first, in the size a phone shows', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '/templates/introduction/');
+  const lead = page.locator('.screens img').first();
+  await expect(lead).toHaveJSProperty('complete', true);
+  expect(await lead.evaluate((image: HTMLImageElement) => [image.currentSrc.split('/').at(-1), image.fetchPriority, image.loading === 'lazy'])).toEqual(['crew-dragon-cockpit-display-phone.webp', 'high', false]);
+  // All of the first screen shares 50 KB a second on a bad line.
+  expect((await (await page.request.get('/photos/crew-dragon-cockpit-display-phone.webp')).body()).length).toBeLessThan(30 * 1024);
+});
+
 test('the page of a screen shows the screen', async ({ page }) => {
   for (const file of pages.filter((one) => one.startsWith('templates/') && !one.includes('introduction'))) {
     await open(page, `/${file.replace(/index\.html$/, '')}`);

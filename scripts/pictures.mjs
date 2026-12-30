@@ -15,18 +15,20 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 // The bar shows the time of day. Held still, a picture changes only when the screen does.
 await page.clock.setFixedTime(new Date('2026-12-29T14:31:09Z'));
 
-/** A PNG drawn as WebP by the browser itself: a third of the bytes, and no tool to install. */
-const save = async (name, png) => {
-  const webp = await page.evaluate(async (data) => {
+/** A PNG drawn as WebP by the browser itself: a third of the bytes, and no tool to install. With `wide` it is that many pixels across. */
+const save = async (name, png, { wide, quality = 0.92 } = {}) => {
+  const webp = await page.evaluate(async ([data, across, much]) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
-    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
-    canvas.getContext('2d').drawImage(image, 0, 0);
-    return canvas.toDataURL('image/webp', 0.92).split(',')[1];
-  }, png.toString('base64'));
-  writeFileSync(new URL(`${name}.webp`, out), Buffer.from(webp, 'base64'));
-  console.log(`docs/images/${name}.webp ${Math.round((webp.length * 3) / 4 / 1024)} KB`);
+    const canvas = Object.assign(document.createElement('canvas'), { width: across ?? image.width, height: Math.round(((across ?? image.width) * image.height) / image.width) });
+    const pen = Object.assign(canvas.getContext('2d'), { imageSmoothingQuality: 'high' });
+    pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/webp', much).split(',')[1];
+  }, [png.toString('base64'), wide, quality]);
+  const file = new URL(`${name}.webp`, out);
+  writeFileSync(file, Buffer.from(webp, 'base64'));
+  console.log(`${file.pathname.split('/').slice(-3).join('/')} ${Math.round((webp.length * 3) / 4 / 1024)} KB`);
 };
 const open = async (screen, width = 1920, height = 1080) => {
   await page.setViewportSize({ width, height });
@@ -42,7 +44,10 @@ for (const screen of ['orbit', 'forward-view', 'ascent', 'docking', 'mechanisms'
 
 // The cabin. Its three displays have a globe and two scales to draw before it is whole.
 await open('cockpit');
-await save('cockpit', await page.screenshot());
+const cabin = await page.screenshot();
+await save('cockpit', cabin);
+// The website shows it on a card, and a phone has no use for all 1920 pixels.
+await save('../../site/photos/crew-dragon-cockpit-display-phone', cabin, { wide: 900, quality: 0.8 });
 
 // The three screens over their keys, laid flat and as wide as they come.
 await open('console', 2560, 1440);

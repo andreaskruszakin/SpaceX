@@ -154,8 +154,10 @@ put('agents/markdown', {
 
 /** Pictures of the screens, for a link to one of them and for a search for images. */
 const SHOTS = Object.fromEntries(screens.filter(({ name }) => existsSync(`${root}docs/images/${name}.webp`)).map(({ name }) => [name, `photos/crew-dragon-${name}-display.webp`]));
-/** The cabin on a card is its picture. A page of cards has no use for three displays and a camera. */
-const COCKPIT = `<img src="${base}/${SHOTS.cockpit}" width="1920" height="1080" loading="lazy" alt="">`;
+/** The cabin on a card is its picture. A page of cards has no use for three displays and a camera. Where it leads the page it comes before the scripts, and a phone gets the small one. */
+const SMALL = `${base}/photos/crew-dragon-cockpit-display-phone.webp`;
+const COCKPIT = `<img src="${SMALL}" width="900" height="506" loading="lazy" alt="">`;
+const LEADS = `<img src="${base}/${SHOTS.cockpit}" srcset="${SMALL} 900w, ${base}/${SHOTS.cockpit} 1920w" sizes="(max-width: 700px) 300px, 1100px" width="1920" height="1080" fetchpriority="high" alt="">`;
 
 // Components: one page each, with the element to try on top. The API comes from the source.
 /** One element to set up. An example that shows several of a kind keeps the first, and the examples under it have them all. */
@@ -278,7 +280,7 @@ const origin = (name) => {
 const measured = (name) => (results?.rows.some(([screen]) => screen === name) ? `<span class="pick" role="group" aria-label="Show the screen" data-measured='${data(spots(name))}'><button type="button" aria-pressed="true">Live</button><button type="button" aria-pressed="false">Measured</button></span>` : '');
 put('templates/introduction', {
   title: 'Templates', description: 'Thirteen finished flight displays to start from.', scripts: ['docs'],
-  body: `<h1>Templates</h1><p class="lead">Thirteen finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? COCKPIT : screen.html}</div>` })), 'faces screens')}`,
+  body: `<h1>Templates</h1><p class="lead">Thirteen finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? LEADS : screen.html}</div>` })), 'faces screens')}`,
 });
 for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js', start: true });
