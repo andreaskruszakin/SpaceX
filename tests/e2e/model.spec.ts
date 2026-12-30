@@ -56,7 +56,7 @@ const settled = async (page: Page, target: Locator) => {
       const same = sum === last;
       last = sum;
       return same;
-    }, { intervals: [80] })
+    }, { ...SLOW, intervals: [80] })
     .toBe(true);
   return picture(target);
 };
