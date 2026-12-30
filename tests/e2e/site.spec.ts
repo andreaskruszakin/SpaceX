@@ -35,8 +35,8 @@ for (const file of pages) {
           return [...document.querySelectorAll<HTMLElement>('[data-stage]')].map((stage) => [stage.getBoundingClientRect().height, parseFloat(getComputedStyle(stage).getPropertyValue(side))] as const).filter(([now, held]) => !(Math.abs(now - held) <= 8));
         }, width === 390 ? '--tall' : '--tall-desk');
       await expect.poll(moved, 'the room held for an example is not its height. Run node site/heights.mjs').toEqual([]);
-      // A bar on its own is 1920 px of screen. It stops shrinking while it can still be read, and the rest is a scroll away.
-      const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => !stage.querySelector(':scope > spx-bar') && stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
+      // A bar on its own is 1920 px of screen, and a row of seats is half of one. They stop shrinking while they can still be read, and the rest is a scroll away.
+      const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => !stage.querySelector(':scope > :is(spx-bar, spx-seats)') && stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
       expect(wide, `an example is wider than its box at ${width} px`).toEqual([]);
     }
     expect(await page.evaluate(() => document.body.innerText), 'a value that was never filled in').not.toMatch(/\b(undefined|NaN|\[object Object\])/);
@@ -118,6 +118,8 @@ test('the console on the home page flies a slew from the glass and the keys', as
 });
 
 test('nothing in the console is too small to press, and Tab can go round it', async ({ page }) => {
+  // Six rounds of axe over three displays.
+  test.slow();
   await openConsole(page);
   for (const width of [1920, 1440, 1024]) {
     await page.setViewportSize({ width, height: 900 });

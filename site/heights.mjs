@@ -17,7 +17,9 @@ for (const path of paths) {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`http://127.0.0.1:${server.port}/${path ? `${path}/` : ''}`);
-    await page.waitForFunction(() => 'drawn' in document.documentElement.dataset && document.fonts.status === 'loaded');
+    await page.waitForFunction(() => 'drawn' in document.documentElement.dataset);
+    // A page asks for the light figures only once an element has drawn them, so "all fonts are in" can come too early.
+    await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
     found.push(await page.evaluate(() => [...document.querySelectorAll('[data-stage]')].map((stage) => Math.round(stage.getBoundingClientRect().height))));
   }
   heights[path] = found[0].map((phone, i) => [phone, found[1][i]]);

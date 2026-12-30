@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 44 web components. 60 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
+  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 44 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
 </p>
 
 <p align="center">
@@ -114,7 +114,7 @@ A yellow ring is where a part sits in the photograph. The white dot in it is whe
 
 The photographs were taken with a wide lens, some of them from the side. We worked out the bend of the lens and the angle of each screen first, and [both are in the repo](fidelity/cameras.json). The leak check in discovery2 scores worst because that photograph shows another revision of it, with its rows 6 to 7 px lower.
 
-SpaceX has never published this design, so there is no original to copy from. Every value here was read from sixteen pictures and a NASA video, or taken from what SpaceX's engineers wrote in public. Of the 60 tokens, 31 were measured, 23 are judgments because glare or blur hid the number, 4 come from a NASA standard and 2 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
+SpaceX has never published this design, so there is no original to copy from. Every value here was read from sixteen pictures and a NASA video, or taken from what SpaceX's engineers wrote in public. Of the 63 tokens, 31 were measured, 23 are judgments because glare or blur hid the number, 4 come from a NASA standard and 5 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
 
 ## The website
 

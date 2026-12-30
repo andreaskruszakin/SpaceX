@@ -135,13 +135,19 @@ const leakCheck = (display, dt) => {
 };
 
 const live = new Set();
+/** Screens nobody has seen yet. */
+const off = new WeakSet();
 const seen = new IntersectionObserver((entries) => {
-  for (const { target, isIntersecting } of entries) isIntersecting ? live.add(target) : live.delete(target);
+  for (const { target, isIntersecting } of entries) {
+    isIntersecting ? live.add(target) : live.delete(target);
+    if (isIntersecting && off.delete(target)) target.toggleAttribute('enter', true);
+  }
   wake();
 });
 
-/** Connects a screen to the flight. It stops when the screen leaves the window. */
-export const fly = (display) => {
+/** Connects a screen to the flight. It stops when the screen leaves the window. One that comes `on` lets its instruments come up from empty. */
+export const fly = (display, on = true) => {
+  if (on) off.add(display);
   seen.observe(display);
   display.addEventListener('execute', ({ target }) => {
     const words = target.textContent.trim().toLowerCase();

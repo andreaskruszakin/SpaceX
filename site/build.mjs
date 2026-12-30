@@ -116,7 +116,7 @@ fromFile('news/changelog', 'Changelog', 'docs/CHANGELOG.md');
 fromFile('news/limits', "What it doesn't do", 'README.md', { sections: ["What it doesn't do"], lead: false });
 
 // Designing
-const TOPICS = { color: 'Color', type: 'Type', layout: 'Layout', commands: 'Commands', words: 'Words' };
+const TOPICS = { color: 'Color', type: 'Type', layout: 'Layout', commands: 'Commands', motion: 'Motion', words: 'Words' };
 fromFile('designing/introduction', 'Design rules', 'docs/DESIGN.md');
 for (const [topic, title] of Object.entries(TOPICS)) fromFile(`designing/${topic}`, title, `docs/design/${topic}.md`);
 

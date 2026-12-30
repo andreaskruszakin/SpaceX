@@ -23,7 +23,7 @@ export const cabin = (root) => {
     if (!next) return;
     land(display);
     display.replaceWith(next);
-    fly(next);
+    fly(next, false);
     // The bar is the same thing on every screen, so focus stays on the tab that was pressed.
     next.querySelector(`spx-bar spx-tab[value="${next.querySelector('spx-bar').getAttribute('value')}"]`)?.focus?.();
   };
@@ -139,7 +139,7 @@ export const cabin = (root) => {
   });
   lamps.observe(dash.querySelector('.screens'), { attributes: true, attributeFilter: ['asleep'], subtree: true, childList: true });
 
-  displays().forEach(fly);
+  displays().forEach((display) => fly(display));
   new ResizeObserver(() => aim(false)).observe(glass);
   // A phone starts close to one of them, because three side by side are a stripe there.
   if (root.clientWidth < 720) look = 'left';

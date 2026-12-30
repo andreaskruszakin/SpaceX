@@ -10,11 +10,10 @@ for (const square of document.querySelectorAll('.tokens.motion .draw')) square.a
 document.querySelectorAll('[data-play]').forEach(play);
 document.querySelectorAll('[data-readings]').forEach(readings);
 document.querySelectorAll('[data-config]').forEach(configurator);
-document.querySelectorAll('.show > spx-display, .show .screens > spx-display').forEach(fly);
+document.querySelectorAll('.show > spx-display, .show .screens > spx-display').forEach((display) => fly(display));
 
 /** The smallest a bar and a row of seats are drawn on their own. Under that nobody can read their words, so the rest scrolls into view. */
-const LEAST = 0.5;
-const WIDE = ['spx-bar', 'spx-seats'];
+const LEAST = { 'spx-bar': 0.5, 'spx-seats': 0.46 };
 // A bar is made for a screen 1920 wide. In a preview it is drawn smaller, the way a display would draw it, until it fits.
 const fit = (stage) => {
   stage.style.removeProperty('--spx-u');
@@ -30,8 +29,8 @@ const fit = (stage) => {
   };
   const widest = Math.max(0, ...[...stage.children].map(wide));
   if (widest <= room + 1) return;
-  const least = [...stage.children].some(({ localName }) => WIDE.includes(localName)) ? Math.min(LEAST, unit) : 0;
-  stage.style.setProperty('--spx-u', `${Math.max(least, (unit * room) / widest)}px`);
+  const least = Math.max(0, ...[...stage.children].map(({ localName }) => LEAST[localName] ?? 0));
+  stage.style.setProperty('--spx-u', `${Math.max(Math.min(least, unit), (unit * room) / widest)}px`);
   stage.style.setProperty('--spx-type-floor', '0px');
 };
 /** The components on the cards of an index, each drawn small enough for its card. All are measured, then all are set, so the page is laid

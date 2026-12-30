@@ -22,6 +22,7 @@ export const rehearse = (root) => {
     clearTimeout(timer);
     before?.forEach(([on, name, value]) => put(on, name, value));
     before = undefined;
+    stage.style.removeProperty('min-height');
   };
   const go = (i, again) => {
     if (i === steps.length) {
@@ -40,6 +41,8 @@ export const rehearse = (root) => {
   const start = (again) => {
     stop();
     before = [];
+    // What leaves and comes back leaves its room, so nothing under it moves.
+    stage.style.minHeight = getComputedStyle(stage).height;
     go(0, again);
   };
   if (page) {

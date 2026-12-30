@@ -1,7 +1,7 @@
 // The states each component goes through by itself on its page and on its card. A step sets attributes on the first element of the example, or
 // on the one `on` names, and `for` says how long it stands, in milliseconds. After the last one everything goes back to where it was.
 export const DEMOS = {
-  alert: [{ acknowledged: true, for: 1300 }, { status: 'caution', acknowledged: null }, { acknowledged: true }],
+  alert: [{ acknowledged: true }, { hidden: true, for: 500 }, { hidden: null, status: 'caution', acknowledged: null, for: 1500 }, { acknowledged: true }],
   'attitude-ball': [{ pitch: 18, yaw: -30, roll: 24, 'pitch-error': -4 }, { pitch: -14, yaw: 34, roll: -18, 'yaw-error': 9 }, { pitch: 6, yaw: 70, roll: 8, 'yaw-error': 0 }],
   bar: [{ value: 'attitude' }, { value: 'vehicle' }, { value: 'procedures' }, { value: 'settings' }],
   button: [{ selected: true }, { selected: null, disabled: true }],
@@ -32,5 +32,5 @@ export const DEMOS = {
   strip: [{ on: 'spx-readout', value: 'Deorbit Burn' }, { on: 'spx-readout', value: 'Entry' }],
   thrusters: [{ firing: 'f1 a1 c1' }, { firing: 'f3 a3 c3' }, { firing: 'a2 b3 c2 d3' }, { firing: 'f2 b1 b2' }],
   timeline: [{ on: 'spx-phase:nth-child(2)', progress: 0.8 }, { on: 'spx-phase:nth-child(2)', progress: 1 }, { on: 'spx-phase:nth-child(2)', state: 'done', for: 300 }, { on: 'spx-phase:nth-child(3)', state: 'running', progress: 0.3, for: 1600 }],
-  tray: [{ on: 'spx-stepper', value: 4 }, { on: 'spx-stepper:last-child', value: 65 }],
+  tray: [{ on: 'spx-stepper', value: 4 }, { on: 'spx-stepper:last-child', value: 65 }, { hidden: true, for: 500 }, { hidden: null, for: 900 }],
 };
