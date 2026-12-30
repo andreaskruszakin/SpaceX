@@ -41,9 +41,11 @@ export const reach = (from: Vec3, to: Vec3): Place => {
  * card can skip the half that faces away.
  */
 export class Mesh {
-  /** Nine numbers a point: where it is, which way it faces, its material, the part it moves with, and how much light reaches it. */
+  /** Ten numbers a point: where it is, which way it faces, its material, the part it moves with, and where it is on the skin, in meters. */
   readonly points: number[] = [];
   readonly faces: number[] = [];
+  /** The same shape with half the rows and half the columns, for what only asks whether something is in the way. */
+  readonly coarse: number[] = [];
   at: Place = HERE;
   material = 0;
   part = 0;
@@ -63,51 +65,74 @@ export class Mesh {
     return this;
   }
 
-  private add([x, y, z]: Vec3, [a, b, c]: Vec3, light = 1): number {
-    const m = this.at;
-    const go = (row: number, w: number, p: number, q: number, r: number) => m[row]! * p + m[row + 4]! * q + m[row + 8]! * r + w * m[row + 12]!;
-    return this.points.push(go(0, 1, x, y, z), go(1, 1, x, y, z), go(2, 1, x, y, z), go(0, 0, a, b, c), go(1, 0, a, b, c), go(2, 0, a, b, c), this.material, this.part, light) / 9 - 1;
+  /** Round and up on the skin are the two sides of a plate, unless a shape knows better. */
+  private add([x, y, z]: Vec3, [a, b, c]: Vec3, [round, up]: readonly [number, number] = [x + z, y]) {
+    const m = this.at as number[];
+    this.points.push(
+      m[0]! * x + m[4]! * y + m[8]! * z + m[12]!,
+      m[1]! * x + m[5]! * y + m[9]! * z + m[13]!,
+      m[2]! * x + m[6]! * y + m[10]! * z + m[14]!,
+      m[0]! * a + m[4]! * b + m[8]! * c,
+      m[1]! * a + m[5]! * b + m[9]! * c,
+      m[2]! * a + m[6]! * b + m[10]! * c,
+      this.material,
+      this.part,
+      round,
+      up,
+    );
   }
 
-  private grid(across: number, up: number, point: (i: number, j: number) => number) {
-    const at = Array.from({ length: up + 1 }, (_, j) => Array.from({ length: across + 1 }, (_, i) => point(i, j)));
-    for (let j = 0; j < up; j++)
-      for (let i = 0; i < across; i++) {
-        const [a, b, c, d] = [at[j]![i]!, at[j]![i + 1]!, at[j + 1]![i + 1]!, at[j + 1]![i]!];
-        this.faces.push(a, b, c, a, c, d);
-      }
+  private get next() {
+    return this.points.length / 10;
+  }
+
+  private grid(across: number, up: number, point: (i: number, j: number) => void) {
+    const [first, row] = [this.next, across + 1];
+    for (let j = 0; j <= up; j++) for (let i = 0; i <= across; i++) point(i, j);
+    for (const [faces, step] of [[this.faces, 1], [this.coarse, 2]] as const) {
+      const [p, q] = [across % step ? 1 : step, up % step ? 1 : step];
+      for (let j = 0; j < up; j += q)
+        for (let i = 0; i < across; i += p) {
+          const a = first + j * row + i;
+          const b = a + q * row;
+          faces.push(a, a + p, b + p, a, b + p, b);
+        }
+    }
   }
 
   /**
    * A skin over any function of two numbers from 0 to 1. It faces the way a right hand turning from the first to the second
    * points. Every point is worked out once: a row past each edge is there only to say which way the edge faces.
    */
-  skin(across: number, up: number, f: (a: number, b: number) => Vec3, light?: (a: number, b: number) => number): this {
+  skin(across: number, up: number, f: (a: number, b: number) => Vec3, on?: (a: number, b: number) => readonly [number, number]): this {
     const at = Array.from({ length: up + 3 }, (_, j) => Array.from({ length: across + 3 }, (_, i) => f((i - 1) / across, (j - 1) / up)));
     this.grid(across, up, (i, j) => {
       const facing = cross(minus(at[j + 1]![i + 2]!, at[j + 1]![i]!), minus(at[j + 2]![i + 1]!, at[j]![i + 1]!));
-      return this.add(at[j + 1]![i + 1]!, unit(facing), light?.(i / across, j / up));
+      this.add(at[j + 1]![i + 1]!, unit(facing), on?.(i / across, j / up));
     });
     return this;
   }
 
   /**
    * A profile of [radius, height] turned round y. Walk it with the outside on your right: up the outer wall, in over the
-   * top. Corners under 35° are smooth and sharper ones stay sharp. A third number is how much light gets there.
+   * top. Corners under 35° are smooth and sharper ones stay sharp. A long wall gets corners on its way up, for the shade on it.
    */
-  lathe(profile: readonly (readonly [r: number, y: number, light?: number])[], steps = 48, from = 0, to = TAU): this {
+  lathe(profile: Flat, steps = 48, from = 0, to = TAU): this {
+    const widest = Math.max(...profile.map(([r]) => r));
     const facing = profile.slice(1).map(([r, y], i) => {
       const [dr, dy] = [r - profile[i]![0], y - profile[i]![1]];
       const long = Math.hypot(dr, dy) || 1;
       return [dy / long, -dr / long] as const;
     });
     facing.forEach((own, s) => {
-      this.grid(steps, 1, (i, j) => {
-        const [r, y, light] = profile[s + j]!;
-        const next = facing[s + (j ? 1 : -1)];
+      const [[r0, y0], [r1, y1]] = [profile[s]!, profile[s + 1]!];
+      const rows = Math.ceil(Math.hypot(r1 - r0, y1 - y0) / (1 + widest * 0.7));
+      this.grid(steps, rows, (i, j) => {
+        const [r, y] = [r0 + ((r1 - r0) * j) / rows, y0 + ((y1 - y0) * j) / rows];
+        const next = j === 0 ? facing[s - 1] : j === rows ? facing[s + 1] : undefined;
         const [out, up] = next && next[0] * own[0] + next[1] * own[1] > 0.82 ? [next[0] + own[0], next[1] + own[1]] : own;
         const angle = from + ((to - from) * i) / steps;
-        return this.add([r * Math.sin(angle), y, r * Math.cos(angle)], unit([out * Math.sin(angle), up, out * Math.cos(angle)]), light);
+        this.add([r * Math.sin(angle), y, r * Math.cos(angle)], unit([out * Math.sin(angle), up, out * Math.cos(angle)]), [angle * widest, y]);
       });
     });
     return this;
@@ -133,8 +158,9 @@ export class Mesh {
     for (const [ring, z] of [rings[0], rings[3]]) {
       const way = Math.sign(z);
       this.material = z < 0 ? back : front;
-      const at = ring.map(([x, y]) => this.add([x, y, z], [0, 0, way]));
-      for (let i = 2; i < count; i++) this.faces.push(at[0]!, ...(way > 0 ? [at[i - 1]!, at[i]!] : [at[i]!, at[i - 1]!]));
+      const first = this.next;
+      for (const [x, y] of ring) this.add([x, y, z], [0, 0, way]);
+      for (const faces of [this.faces, this.coarse]) for (let i = first + 2; i < first + count; i++) faces.push(first, z > 0 ? i - 1 : i, z > 0 ? i : i - 1);
     }
     this.material = front;
     outline.forEach(([x, y], i) => {
@@ -143,7 +169,7 @@ export class Mesh {
       for (const [k, lean] of [[0, -1], [1, 0], [2, 1]] as const)
         this.grid(1, 1, (a, b) => {
           const [ring, z] = rings[k + b]!;
-          return this.add([...ring[(i + a) % count]!, z], unit([out[0], out[1], lean]));
+          this.add([...ring[(i + a) % count]!, z], unit([out[0], out[1], lean]));
         });
     });
     return this;

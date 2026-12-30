@@ -5,12 +5,12 @@ import type { Vec3 } from '../flight/geometry.ts';
 import { stands, time } from '../glide.ts';
 import { CRAFT, type Craft } from '../model/craft.ts';
 import { all, move, type Place, TAU, times, turn } from '../model/mesh.ts';
-import { drawModel, watchModels } from '../model/render.ts';
+import { drawModel, models, watchModels } from '../model/render.ts';
 
 export const MODEL_NAMES = ['dragon', 'falcon-9', 'super-heavy', 'starship', 'starship-stack', 'seat'] as const;
 export type ModelName = (typeof MODEL_NAMES)[number];
 
-export const PAYLOADS = ['fairing', 'dragon'] as const;
+export const PAYLOADS = ['fairing', 'dragon', 'none'] as const;
 export type Payload = (typeof PAYLOADS)[number];
 
 /**
@@ -157,7 +157,7 @@ export class SpxModel extends SpxElement {
   /** Dragon without its trunk, the way it comes home. */
   @property({ type: Boolean, reflect: true }) capsule = false;
 
-  /** What Falcon 9 carries: a fairing, or Dragon. */
+  /** What stands on Falcon 9's first stage: the second one with a fairing, or with Dragon. `none` is the first stage alone, the way it lands. */
   @property({ reflect: true }) payload: Payload = 'fairing';
 
   /** How far Dragon's nose cap is open, 0 to 1. */
@@ -195,7 +195,10 @@ export class SpxModel extends SpxElement {
       this.wake();
     });
     this.sight.observe(this);
-    this.leave = watchModels(() => this.wake());
+    this.leave = watchModels(() => {
+      // One that came late has the whole picture before it is told.
+      if (models !== 'ready' || !this.hasAttribute('ready')) this.wake();
+    });
   }
 
   override disconnectedCallback() {
@@ -218,7 +221,8 @@ export class SpxModel extends SpxElement {
 
   /** How tall it is with nothing folded out. */
   private get height() {
-    return this.name === 'dragon' && this.capsule ? 4.66 : this.name === 'falcon-9' && this.payload === 'dragon' ? 64.9 : this.craft.tall;
+    if (this.name === 'falcon-9') return { dragon: 64.9, none: 47 }[this.payload as string] ?? this.craft.tall;
+    return this.name === 'dragon' && this.capsule ? 4.66 : this.craft.tall;
   }
 
   /** Half the width and the lowest and highest point of what has to fit. With a scale of its own a craft keeps its place when a part folds out. */
@@ -341,15 +345,15 @@ export class SpxModel extends SpxElement {
     const [across, down] = [canvas.clientWidth, canvas.clientHeight].map((side) => Math.max(1, Math.round(side * dots))) as [number, number];
     // Read off the canvas itself. A color it was never asked for has nothing to change from, and then its change goes unheard.
     const day = Number(getComputedStyle(canvas).color.match(/\d+/)?.[0]) > 127;
-    const look = this.look(glides.yaw.at);
-    const picture = drawModel(across, down, {
+    // The first pictures are plainer than the still, so with a still inside they wait.
+    const picture = models === 'quick' && this.firstElementChild ? undefined : drawModel(across, down, {
       pieces: this.craft.pieces(this),
       moves: { nose: glides.nose.at, legs: glides.legs.at, fins: glides.fins.at, flaps: glides.flaps.at },
-      look: (at) => times(look, at),
+      look: this.look(glides.yaw.at),
       lens: [(2 * down) / (across * glides.meters.at), 2 / glides.meters.at, 0.5 / this.height, this.depth(glides.pitch.at)],
       day,
     });
-    this.toggleAttribute('ready', picture !== undefined);
+    this.toggleAttribute('ready', picture !== undefined && models === 'ready');
     const paper = canvas.getContext('2d');
     if (!paper) return;
     if (canvas.width !== across) canvas.width = across;

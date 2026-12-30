@@ -43,9 +43,12 @@ const picture = (target: Locator) =>
     return { share: painted / (canvas.width * canvas.height), light: light / (painted || 1), sum };
   });
 
+/** The machines that run these have no graphics card, so a whole picture can take them seconds when they are busy. */
+const SLOW = { timeout: 15_000 };
+
 /** Waits until nothing moves: two pictures in a row, a few frames apart, are the same. */
 const settled = async (page: Page, target: Locator) => {
-  await expect(target).toHaveAttribute('ready', '');
+  await expect(target).toHaveAttribute('ready', '', SLOW);
   let last = -1;
   await expect
     .poll(async () => {
@@ -226,6 +229,30 @@ test('the still goes once the model has drawn, and the box keeps its size', asyn
   expect(await target.boundingBox()).toMatchObject({ width: 400, height: 400 });
 });
 
+test('while the card reads the long shader a model draws with the short one, and a still stays', async ({ page }) => {
+  await page.addInitScript(() => {
+    const own = WebGL2RenderingContext.prototype.getProgramParameter;
+    WebGL2RenderingContext.prototype.getProgramParameter = function (this: WebGL2RenderingContext, run: WebGLProgram, what: number) {
+      const done = 0x91b1;
+      return what === done && !('read' in window) ? false : own.call(this, run, what);
+    };
+  });
+  await mount(page, '');
+  await needsCard(page);
+  test.skip(!(await page.evaluate(() => document.createElement('canvas').getContext('webgl2')!.getExtension('KHR_parallel_shader_compile'))), 'this browser can\'t say when it is done');
+  await mount(page, model('name="dragon"') + model('name="dragon"', 400, STILL));
+  const [bare, still] = [page.locator('spx-model').first(), page.locator('spx-model').last()];
+  await expect.poll(async () => (await picture(bare)).share).toBeGreaterThan(0.1);
+  const { sum } = await picture(bare);
+  await expect(bare).not.toHaveAttribute('ready', '');
+  await expect(still.locator('img')).toBeVisible();
+  expect((await picture(still)).share).toBe(0);
+  await page.evaluate(() => Object.assign(window, { read: true }));
+  expect((await settled(page, bare)).sum).not.toBe(sum);
+  await settled(page, still);
+  await expect(still.locator('img')).toBeHidden();
+});
+
 test('a still from the package stands exactly where the model will, in a wide box and in a narrow one', async ({ page }) => {
   await mount(page, '');
   await needsCard(page);
@@ -259,7 +286,7 @@ test('twenty models share one graphics context, and at rest none of them draws',
   await needsCard(page);
   const { cards } = await counted(page);
   await mount(page, `<div style="display:flex;flex-wrap:wrap">${Array.from({ length: 20 }, (_, i) => model(`name="${NAMES[i % 6]}"`, 180)).join('')}</div>`);
-  await expect(page.locator('spx-model[ready]')).toHaveCount(20);
+  await expect(page.locator('spx-model[ready]')).toHaveCount(20, SLOW);
   expect((await counted(page)).cards - cards).toBe(1);
   await settled(page, page.locator('spx-model').last());
   const { draws } = await counted(page);
@@ -306,12 +333,14 @@ test('when the browser takes the graphics away the still shows, and the model co
   await expect.poll(async () => (await picture(target)).sum).toBe(before.sum);
 });
 
-test('two with the same scale are to scale', async ({ page }) => {
+test('two with the same scale are to scale, and the first stage of Falcon 9 ends at its interstage', async ({ page }) => {
   await mount(page, '');
   await needsCard(page);
-  await mount(page, `<div style="display:flex">${model('name="super-heavy" pitch="0" scale="140" afloat', 560)}${model('name="starship-stack" pitch="0" scale="140" afloat', 560)}</div>`);
-  const tall = async (name: string) => {
-    const target = page.locator(`spx-model[name="${name}"]`);
+  const all = ['name="super-heavy"', 'name="starship-stack"', 'payload="fairing"', 'payload="none"'];
+  await mount(page, `<div style="display:flex">${all.map((one) => model(`${one.startsWith('payload') ? 'name="falcon-9" ' : ''}${one} pitch="0" scale="140" afloat`, 560)).join('')}</div>`);
+  const tall = async (one: string) => {
+    const target = page.locator(`spx-model[${one}]`).last();
+    await target.scrollIntoViewIfNeeded();
     await settled(page, target);
     return target.evaluate((element) => {
       const canvas = element.shadowRoot!.querySelector('canvas')!;
@@ -321,8 +350,7 @@ test('two with the same scale are to scale', async ({ page }) => {
     });
   };
   // 4 px to a meter, so a quarter of a meter is one dot.
-  expect(Math.abs((await tall('super-heavy')) - 72.3)).toBeLessThan(0.6);
-  expect(Math.abs((await tall('starship-stack')) - 124.4)).toBeLessThan(0.6);
+  for (const [i, meters] of [72.3, 124.4, 70, 47].entries()) expect(Math.abs((await tall(all[i]!)) - meters), all[i]).toBeLessThan(0.6);
 });
 
 test('measures: the numbers are text beside the craft, inside the box', async ({ page }) => {
@@ -337,6 +365,9 @@ test('measures: the numbers are text beside the craft, inside the box', async ({
       });
     });
   await expect.poll(inside).toEqual([['70 m', true], ['3.66 m', true]]);
+  await page.locator('spx-model').evaluate((element) => element.setAttribute('payload', 'none'));
+  await expect(page.getByRole('img', { name: 'Falcon 9. 47 meters tall, 3.66 meters across' })).toBeVisible();
+  await expect.poll(inside).toEqual([['47 m', true], ['3.66 m', true]]);
 });
 
 test('a name nobody knows draws a Dragon, and an empty box draws nothing', async ({ page }) => {

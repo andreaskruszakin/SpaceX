@@ -115,6 +115,11 @@ A `spx-globe` SHALL show the Earth's edge, a grid, the craft and its path when t
 - **WHEN** a model has `turnable` and someone drags it sideways, or presses an arrow key while it has focus
 - **THEN** it turns, sends `update` with its new yaw and pitch, and Home puts it back
 
+#### Scenario: A first stage by itself
+
+- **WHEN** a Falcon 9 has `payload="none"`
+- **THEN** it is the first stage with the black interstage on top and nothing above it, 47 m tall in the drawing and in `measures`
+
 #### Scenario: A part moves
 
 - **WHEN** a page sets `legs` from 0 to 1 and back to 0 before they are out
@@ -122,12 +127,17 @@ A `spx-globe` SHALL show the Earth's edge, a grid, the craft and its path when t
 
 ### Requirement: A model leaves its still in place until it has drawn
 
-What stands inside a `spx-model` SHALL show until the model has drawn, and MUST stay where there is no WebGL2, no script, or after the browser has taken the graphics away.
+What stands inside a `spx-model` SHALL show until the model has drawn with everything on its skin, and MUST stay where there is no WebGL2, no script, or after the browser has taken the graphics away.
 
 #### Scenario: WebGL is switched off
 
 - **WHEN** a model with a picture inside it opens in a browser without WebGL
 - **THEN** the picture stays, in the size of the box, and a screen reader hears the name of the craft
+
+#### Scenario: The first visit
+
+- **WHEN** a graphics card hasn't read the shader with the wear and the joints yet
+- **THEN** a model without a still shows a plainer picture of itself at once, one with a still keeps it, and `ready` comes with the whole picture
 
 #### Scenario: The graphics come back
 

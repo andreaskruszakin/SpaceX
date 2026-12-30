@@ -22,7 +22,7 @@ export const VEHICLES = [
     views: [
       ['From below', { yaw: 30, pitch: -38, roll: 24 }],
       ['Standing', {}],
-      ['Legs out', { yaw: 30, pitch: -55, roll: 16, legs: 1, fins: 1 }],
+      ['Legs out', { yaw: 30, pitch: -55, roll: 16, payload: 'none', legs: 1, fins: 1 }],
       ['With Dragon', { yaw: 20, pitch: 40, roll: -20, payload: 'dragon' }],
     ],
   },
