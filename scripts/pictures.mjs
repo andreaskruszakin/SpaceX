@@ -35,7 +35,7 @@ const open = async (screen, width = 1920, height = 1080) => {
   await page.waitForTimeout(400);
 };
 
-for (const screen of ['orbit', 'forward-view', 'docking', 'vehicle', 'procedure', 'cabin', 'map']) {
+for (const screen of ['orbit', 'forward-view', 'ascent', 'docking', 'vehicle', 'procedure', 'cabin', 'map']) {
   await open(screen);
   await save(screen, await page.screenshot());
 }

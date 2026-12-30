@@ -113,9 +113,9 @@ A yellow ring is where a part sits in the photograph. The white dot in it is whe
 
 <!-- /fidelity -->
 
-The photographs were taken with a wide lens, some of them from the side. We worked out the bend of the lens and the angle of each screen first, and [both are in the repo](fidelity/cameras.json). The leak check in discovery2 scores worst because that photograph shows another revision of it, with its rows 6 to 7 px lower.
+The photographs were taken with a wide lens, some of them from the side. We worked out the bend of the lens and the angle of each screen first, and [both are in the repo](fidelity/cameras.json). The ascent scores worst because its photograph shows that screen at a quarter of its size, so 3.1 px here is less than one pixel there. The leak check in discovery2 comes next: that photograph shows another revision of it, with its rows 6 to 7 px lower.
 
-SpaceX has never published this design, so there is no original to copy from. Every value here was read from sixteen pictures, a NASA video and a film on the designer's own site, or taken from what SpaceX's engineers wrote in public. Of the 63 tokens, 31 were measured, 23 are judgments because glare or blur hid the number, 4 come from a NASA standard and 5 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
+SpaceX has never published this design, so there is no original to copy from. Every value here was read from eighteen pictures, a NASA video and a film on the designer's own site, or taken from what SpaceX's engineers wrote in public. Of the 63 tokens, 30 were measured, 24 are judgments because glare or blur hid the number, 4 come from a NASA standard and 5 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
 
 ## The website
 
@@ -149,13 +149,19 @@ The figures round the ring aren't placed by hand. They are directions in space, 
 
 ![The Forward View, with the ring, the attitude ball, the thrusters and the acceleration dial](docs/images/forward-view.webp)
 
+### A launch you can leave
+
+The way up, second by second as Crew-2 flew it on 23 April 2021. The photograph of this screen shows it 2 minutes and 14 seconds after liftoff, and ours says the same then: 1256 m/s, 48.37 km, 3.25 g. `spx-tape` runs the speed and the altitude past the ring, and `spx-engines` has the nine engines. Pull the handle and Dragon leaves the rocket with 3.3 g and comes down under its parachutes. [Launch it](https://spacex-unofficial-design-system.vercel.app/templates/ascent/).
+
+![The ascent screen: the ring of the Forward View between a scale for the velocity and one for the altitude, with the acceleration and its target at the upper left and nine lit engines at the lower right](docs/images/ascent.webp)
+
 ### A docking you can fly
 
 The last twenty meters to the station. It flies itself in and docks after a minute and a half. Put a hand on one of the two controls and it is yours: every press is one pulse, and nothing takes it back. The limits for a contact are the ones of the [docking standard](https://ntrs.nasa.gov/citations/20220011643), so a craft that comes in too fast is refused. [Fly it](https://spacex-unofficial-design-system.vercel.app/templates/docking/).
 
 ![The docking screen: the station's port in the ring of the Forward View, its guides marked in green, the limits for a contact on the left, and a hand control on each side](docs/images/docking.webp)
 
-`spx-docking-camera` draws the port from where the craft is, and `spx-hand-control` sends the pulses. The simulation behind them is on the website and not in the package, because your craft has its own.
+`spx-docking-camera` draws the port from where the craft is, and `spx-hand-control` sends the pulses. The simulations behind the launch and the docking are on the website and not in the package, because your craft has its own.
 
 ### A globe and a flat map
 
