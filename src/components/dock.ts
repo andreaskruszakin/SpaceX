@@ -93,17 +93,16 @@ export class SpxDockItem extends SpxElement {
       :host([selected]) button::before {
         opacity: 1;
       }
-      button::after {
-        content: '';
+      .marker {
         position: absolute;
         inset: auto ${u(4)} ${u(-line.frame)};
         height: ${u(line.active)};
         background: ${c('text')};
         transform: scaleX(0);
-        transition: transform ${m('change')} ${m('ease')};
       }
       spx-icon {
         color: ${c('text')};
+        transition: transform var(--travel) ${m('ease')};
       }
       :host([status]:not([status='neutral'])) spx-icon {
         color: var(--tone-line);
@@ -111,7 +110,7 @@ export class SpxDockItem extends SpxElement {
       :host([selected]) button {
         color: ${c('text')};
       }
-      :host([selected]) button::after {
+      :host([selected]) .marker {
         transform: none;
       }
       button:active spx-icon {
@@ -149,7 +148,7 @@ export class SpxDockItem extends SpxElement {
 
   protected override render() {
     const said = this.status === 'neutral' || this.status === 'nominal' ? nothing : `${this.label}, ${this.status}`;
-    return html`<button aria-label=${said} aria-current=${this.selected ? 'page' : 'false'}><spx-icon name=${this.icon}></spx-icon><span>${this.label}</span></button>`;
+    return html`<button aria-label=${said} aria-current=${this.selected ? 'page' : 'false'}><spx-icon name=${this.icon}></spx-icon><span>${this.label}</span><span class="marker"></span></button>`;
   }
 }
 

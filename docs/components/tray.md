@@ -30,6 +30,14 @@ A tray over the lower part of a screen, with its name in a raised tab. Every con
 </spx-tray>
 ```
 
+### Opening and closing it
+
+Set `hidden`. The tray rises into place in 260 ms and leaves in 140 ms.
+
+```js
+tray.hidden = !tray.hidden;
+```
+
 ## Right and wrong
 
 ```html right

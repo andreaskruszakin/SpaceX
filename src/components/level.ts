@@ -1,7 +1,8 @@
 import { css, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { fixed } from '../flight/format.ts';
-import { c, define, m, SpxElement, type Status, statusTones, type, u } from '../base.ts';
+import { Glide } from '../glide.ts';
+import { c, define, SpxElement, type Status, statusTones, type, u } from '../base.ts';
 
 /**
  * How full something is, as a bar with its value at the end. For charge, propellant and other stores.
@@ -52,8 +53,6 @@ export class SpxLevel extends SpxElement {
         height: 100%;
         border-radius: inherit;
         background: var(--fill);
-        transform-origin: 0 50%;
-        transition: transform ${m('change')} ${m('ease')};
       }
     `,
   ];
@@ -76,6 +75,8 @@ export class SpxLevel extends SpxElement {
   /** Set from the limits. Read it, don't write it. */
   @property({ reflect: true }) status: Status = 'rate';
 
+  private readonly glide = new Glide(this, { value: 0 });
+
   protected override willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
     this.status = this.value <= this.warningLow ? 'warning' : this.value <= this.cautionLow ? 'caution' : 'rate';
@@ -86,7 +87,7 @@ export class SpxLevel extends SpxElement {
     const number = fixed(value, this.digits);
     return html`<span class="label" id="label">${this.label}</span><span class="value" style="--digits:${this.digits ? this.digits + 3.5 : 3}">${number}%</span>
       <div class="track" role="meter" aria-labelledby="label" aria-valuenow=${value} aria-valuemin="0" aria-valuemax="100" aria-valuetext="${number}%${this.status === 'rate' ? '' : `, ${this.status}`}">
-        <div class="fill" style="transform:translateX(${value - 100}%)"></div>
+        <div class="fill" style="transform:translateX(${this.glide.to({ value }).value - 100}%)"></div>
       </div>`;
   }
 }

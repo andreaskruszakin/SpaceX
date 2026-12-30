@@ -6,7 +6,7 @@ elements: spx-gauge
 related: readout, level, forward-view
 ---
 
-A number on an arc that runs from the lower left to the lower right, with a needle where it has got to. Give it limits and it colors itself: blue inside them, yellow at a caution, red at a warning. The number never changes color.
+A number on an arc that runs from the lower left to the lower right, with a needle where it has got to. Give it limits and it colors itself: blue inside them, yellow at a caution, red at a warning. The number never changes color, and it never counts: on a new value it is right at once, while the needle glides there.
 
 ## Use it for
 

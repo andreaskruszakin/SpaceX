@@ -2,9 +2,10 @@ import { css, html, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, define, m, SpxElement, u } from '../base.ts';
 import { fixed } from '../flight/format.ts';
+import { Glide } from '../glide.ts';
 import { BALL, onBall } from '../flight/ball.ts';
 import { polar } from '../flight/geometry.ts';
-import { FOCAL, project } from '../flight/projection.ts';
+import { type Attitude, FOCAL, project } from '../flight/projection.ts';
 
 const RAD = Math.PI / 180;
 const n = (value: number) => Number(value.toFixed(2));
@@ -132,12 +133,16 @@ export class SpxAttitudeBall extends SpxElement {
   /** How far yaw is from where it should be. */
   @property({ type: Number, attribute: 'yaw-error' }) yawError = 0;
 
+  private readonly glide = new Glide(this, { pitch: 0, yaw: 0, roll: 0, pitchError: 0, yawError: 0 }, ['pitch', 'yaw', 'roll']);
+  /** Where the ball is drawn. */
+  private face: Attitude = { pitch: 0, yaw: 0, roll: 0 };
+
   /** A line through directions on the ball, broken where it goes behind. */
   private trace(points: ReadonlyArray<readonly [pitch: number, yaw: number]>) {
     let d = '';
     let drawing = false;
     for (const [pitch, yaw] of points) {
-      const at = onBall(pitch, yaw, this);
+      const at = onBall(pitch, yaw, this.face);
       if (at) d += `${drawing ? 'L' : 'M'}${n(at[0])} ${n(at[1])}`;
       drawing = Boolean(at);
     }
@@ -148,9 +153,9 @@ export class SpxAttitudeBall extends SpxElement {
   private sky() {
     // The horizon is one great circle. It runs out from pole to pole at pitch 0° and back at 180°.
     const horizon = [...steps(-90, 90, 3).map((yaw) => [0, yaw] as const), ...steps(-87, 87, 3).map((yaw) => [180, -yaw] as const)];
-    const at = horizon.map(([pitch, yaw]) => onBall(pitch, yaw, this));
+    const at = horizon.map(([pitch, yaw]) => onBall(pitch, yaw, this.face));
     const start = at.findIndex((point, i) => point && !at.at(i - 1));
-    const up = Math.cos(this.yaw * RAD) * Math.sin(this.pitch * RAD) > 0;
+    const up = Math.cos(this.face.yaw * RAD) * Math.sin(this.face.pitch * RAD) > 0;
     const whole = `M${-BALL.radius} 0A${BALL.radius} ${BALL.radius} 0 1 1 ${BALL.radius} 0A${BALL.radius} ${BALL.radius} 0 1 1 ${-BALL.radius} 0Z`;
     if (start < 0) return up ? whole : '';
     const seen: Array<[number, number]> = [];
@@ -162,7 +167,7 @@ export class SpxAttitudeBall extends SpxElement {
 
   private figures() {
     const write = (name: string, pitch: number, yaw: number, value: number) => {
-      const at = onBall(pitch, yaw, this);
+      const at = onBall(pitch, yaw, this.face);
       if (!at) return nothing;
       return svg`<text class=${name} x=${n(at[0])} y=${n(at[1])}>${fixed(value / 10)}</text>`;
     };
@@ -173,7 +178,10 @@ export class SpxAttitudeBall extends SpxElement {
   }
 
   protected override render() {
-    const mark = project(this.yawError, this.pitchError) ?? [0, 0];
+    const { pitch, yaw, roll, pitchError, yawError } = this;
+    const drawn = this.glide.to({ pitch, yaw, roll, pitchError, yawError });
+    this.face = drawn;
+    const mark = project(drawn.yawError, drawn.pitchError) ?? [0, 0];
     // The ball shows 90° where the ring shows 21°, so the mark moves far less here.
     const k = BALL.radius / FOCAL;
     const round = (yaw: number) => this.trace(steps(-180, 180, 4).map((pitch) => [pitch, yaw] as const));
@@ -261,10 +269,18 @@ export class SpxThrusters extends SpxElement {
       .halo {
         fill: ${c('rate')};
         opacity: 0;
-        transition: opacity ${m('press')} linear;
+        /* It bursts out of the nozzle and dies down slower than it came. */
+        transform: scale(0.5);
+        transform-box: fill-box;
+        transform-origin: center;
+        transition:
+          opacity ${m('change')} linear,
+          transform ${m('change')} ${m('ease')};
       }
       .halo.on {
         opacity: 0.45;
+        transform: none;
+        transition-duration: ${m('press')};
       }
       .hull {
         fill: none;
@@ -321,13 +337,12 @@ export class SpxDockingRing extends SpxElement {
         stroke: color-mix(in srgb, ${c('line')} 70%, ${c('well')});
         stroke-width: 1.8;
         stroke-linejoin: round;
-        transition: stroke ${m('change')} linear;
       }
       .hook {
         fill: ${c('surface')};
         stroke: ${c('line-soft')};
         stroke-width: 1.4;
-        transition: fill ${m('change')} linear;
+        transition: fill ${m('press')} linear;
       }
       .hook.on {
         fill: ${c('rate')};
@@ -350,13 +365,17 @@ export class SpxDockingRing extends SpxElement {
   /** How many of the twelve hooks are closed. */
   @property({ type: Number }) hooks = 0;
 
+  private readonly glide = new Glide(this, { closed: 0 });
+
   protected override render() {
     const closed = Math.min(12, Math.max(0, this.hooks));
+    // They close one after another, and open the same way back.
+    const drawn = Math.round(this.glide.to({ closed }).closed);
     return html`<svg viewBox="-128 -128 256 256" role="img" aria-label="Docking ring ${this.state}, ${closed} of 12 hooks closed">
       ${svg`<circle class="disc" r="126"/><circle class="drawn plate" r="88.1"/><circle class="drawn held" r="74.4"/>
       <path class="petal" d=${PETALS}/>
       ${[0, 120, 240].map((a) => svg`<path class="guide" transform="rotate(${a})" d="M-7 -56.5H7L4.5 -46.5H-4.5Z"/>`)}
-      ${HOOKS.map(([x, y], i) => svg`<circle class="hook ${i < closed ? 'on' : ''}" cx=${n(x)} cy=${n(y)} r="3.2"/>`)}`}
+      ${HOOKS.map(([x, y], i) => svg`<circle class="hook ${i < drawn ? 'on' : ''}" cx=${n(x)} cy=${n(y)} r="3.2"/>`)}`}
     </svg>`;
   }
 }

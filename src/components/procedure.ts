@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, m, SpxElement, type, u } from '../base.ts';
+import { c, caps, define, SpxElement, type, u } from '../base.ts';
 import { line } from '../tokens/index.ts';
 import './icon.ts';
 
@@ -137,7 +137,6 @@ export class SpxCheck extends SpxElement {
       spx-icon {
         margin: calc((${u(24)} - var(--spx-icon-size)) / 2);
         color: ${c('text-soft')};
-        transition: color ${m('change')} linear;
       }
       :host([met]) spx-icon {
         color: ${c('text')};

@@ -62,6 +62,8 @@ export const describe = async (root) => {
     return module.declarations.filter((item) => item.tagName).map((item) => {
       // The base class sends events by a name it is given, which the analyzer reads as an event called "name".
       item.events = item.events?.filter((event) => event.name !== 'name');
+      // `hidden` is watched and not declared: every element in HTML has it.
+      item.attributes = item.attributes?.filter((attribute) => attribute.type);
       return {
         tag: item.tagName,
         class: item.name,
@@ -168,7 +170,7 @@ ${Object.entries(tokens).map(table).join('\n')}`;
 /** The design rules, for `spacex-unofficial-design-system rules` and the MCP server. Links to other files read as commands there. */
 const rules = (root) => {
   const read = (file) => readFileSync(`${root}docs/${file}`, 'utf8').trim();
-  return Object.fromEntries([['overview', read('DESIGN.md')], ...['color', 'type', 'layout', 'commands', 'words'].map((topic) => [topic, read(`design/${topic}.md`)])].map(([topic, text]) => [topic, text.replace(/\[design\/(\w+)\.md\]\([^)]*\)/g, '`npx spacex-unofficial-design-system rules $1`')]));
+  return Object.fromEntries([['overview', read('DESIGN.md')], ...['color', 'type', 'layout', 'commands', 'motion', 'words'].map((topic) => [topic, read(`design/${topic}.md`)])].map(([topic, text]) => [topic, text.replace(/\[design\/(\w+)\.md\]\([^)]*\)/g, '`npx spacex-unofficial-design-system rules $1`')]));
 };
 
 /** Every example as a whole page in dist/examples, with its bar filled in. Returns the name and title of each. */

@@ -1,6 +1,7 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, define, m, SpxElement, SpxPicker, tellSet, type, u, wrapsControl } from '../base.ts';
+import { Glide } from '../glide.ts';
 import { clock } from '../flight/format.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line, shape } from '../tokens/index.ts';
@@ -50,10 +51,8 @@ export class SpxTimeline extends SpxPicker {
   @property() label = 'Timeline';
 
   protected override sync = () => {
-    for (const item of this.querySelectorAll<SpxPhase>('spx-phase')) {
-      item.selected = item.value === this.value;
-      item.expanded = this.expanded;
-    }
+    for (const item of this.querySelectorAll<SpxPhase>('spx-phase')) item.expanded = this.expanded;
+    this.mark();
     for (const group of this.querySelectorAll<SpxPhaseGroup>('spx-phase-group')) group.expanded = this.expanded;
     void this.reveal();
   };
@@ -144,6 +143,7 @@ export class SpxPhase extends SpxElement {
     ...SpxElement.styles,
     css`
       :host {
+        position: relative;
         display: block;
         --spx-icon-size: ${u(24)};
       }
@@ -159,9 +159,16 @@ export class SpxPhase extends SpxElement {
         border: ${u(line.control)} solid transparent;
         border-radius: ${u(shape.control)};
         text-align: center;
-        transition:
-          border-color ${m('change')} linear,
-          background-color ${m('press')} linear;
+        transition: background-color ${m('press')} linear;
+      }
+      /* The frame of the phase you are on. The button's own border keeps the room for it. */
+      .marker {
+        position: absolute;
+        inset: 0;
+        border: ${u(line.control)} solid color-mix(in srgb, ${c('line')} 66%, ${c('bar')});
+        border-radius: ${u(shape.control)};
+        visibility: hidden;
+        pointer-events: none;
       }
       .name {
         ${type('label', 'bold', 1.14)}
@@ -187,13 +194,12 @@ export class SpxPhase extends SpxElement {
         height: 100%;
         background: ${c('rate')};
         transform-origin: 0 50%;
-        transition: transform 1s linear;
       }
       .left {
         display: none;
       }
-      :host([selected]) button {
-        border-color: color-mix(in srgb, ${c('line')} 66%, ${c('bar')});
+      :host([selected]) .marker {
+        visibility: visible;
       }
       :host([selected]:not([expanded])) button {
         padding-block-end: ${u(15.3)};
@@ -297,18 +303,20 @@ export class SpxPhase extends SpxElement {
   /** Written by the timeline. */
   @property({ type: Boolean, reflect: true }) expanded = false;
 
+  private readonly glide = new Glide(this, { share: 0 });
+
   protected override updated(changed: PropertyValues<this>) {
     if (changed.has('value')) tellSet(this, 'spx-timeline');
   }
 
   protected override render() {
-    const share = Math.min(1, Math.max(0, this.progress ?? 0));
+    const { share } = this.glide.to({ share: Math.min(1, Math.max(0, this.progress ?? 0)) });
     return html`<button aria-current=${this.selected ? 'step' : 'false'} title=${this.expanded ? nothing : this.label}>
       <spx-icon name=${PHASE_STATES[this.state]}></spx-icon>
       <span class="name">${this.label}</span><span class="sr">, ${this.state === 'manual' ? 'crew action' : this.state}</span>
       ${this.progress === undefined ? nothing : html`<span class="track" aria-hidden="true"><span class="fill" style="display:block;transform:scaleX(${share})"></span></span>`}
       ${this.seconds === undefined ? nothing : html`<span class="left">${clock(this.seconds, true)}</span>`}
-    </button>`;
+    </button><span class="marker"></span>`;
   }
 }
 
