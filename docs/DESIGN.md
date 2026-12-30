@@ -56,6 +56,7 @@ What are you showing?
 │   └── A phase of the flight                     → spx-phase in spx-timeline
 ├── Where the craft is
 │   ├── Over the Earth                            → spx-globe
+│   ├── The craft itself, and what is open on it  → spx-model, which has its own import
 │   └── Which way it points                       → spx-forward-view, or spx-attitude-ball when space is short
 └── Conditions, and what follows from each        → spx-row in spx-panel
 ```

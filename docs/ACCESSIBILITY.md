@@ -8,7 +8,8 @@ A flight display is read in a hurry, with gloves on and through a visor. What he
 - **It has a name and says its state in words.** A warning is read out as "warning", so nobody depends on seeing red.
 - **Its text measures 6 to 1 or more** on the ground of a screen, where WCAG asks for 4.5. A choice that is off measures 4.5.
 - **It can be pressed with a glove.** A target is 60 display px or more, and 44 px or more on a phone.
-- **It stands still when someone asks for less motion.** Nothing flashes, glides or fades then, and every state still shows.
+- **It stands still when someone asks for less motion.** Nothing flashes, glides or fades then, and every state still shows. A vehicle you turn stops where your finger leaves it.
+- **A picture says what it shows.** A globe reads out where the craft is, and a model its name and, with `measures`, its size. What can be turned by hand can be turned with the arrow keys.
 
 ## How it is tested
 

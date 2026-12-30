@@ -40,7 +40,7 @@ try {
     const [packed] = JSON.parse(stdout);
     file = join(work, packed.filename);
     const files = packed.files.map((item) => item.path);
-    const stray = files.filter((item) => !/^(dist\/|docs\/(START|DESIGN|EVIDENCE|TOKENS|CHANGELOG|ACCESSIBILITY|QUESTIONS|TRADEMARKS)\.md$|docs\/(design|components|patterns)\/[\w-]+\.md$|skills\/spacex-unofficial-design-system\/|README\.md$|LICENSE$|NOTICE$|package\.json$)/.test(item));
+    const stray = files.filter((item) => !/^(dist\/|docs\/(START|DESIGN|EVIDENCE|TOKENS|CHANGELOG|ACCESSIBILITY|QUESTIONS|TRADEMARKS|VEHICLES)\.md$|docs\/(design|components|patterns)\/[\w-]+\.md$|skills\/spacex-unofficial-design-system\/|README\.md$|LICENSE$|NOTICE$|package\.json$)/.test(item));
     check(!stray.length, `it holds only what it should${stray.length ? `, not ${stray.slice(0, 5).join(', ')}` : ''}`);
     check(!files.some((item) => /\.(svg|png|jpe?g)$/.test(item) || readFileSync(join(root, item), 'utf8').includes('M146.805')), 'neither the SpaceX logo nor a photograph is in it');
     const targets = [pkg.bin['spacex-unofficial-design-system'], pkg.customElements, ...JSON.stringify(pkg.exports).match(/\.\/dist\/[^"*]+(?=")/g)].map((item) => item.replace('./', ''));

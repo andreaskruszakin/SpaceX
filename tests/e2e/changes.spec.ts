@@ -22,7 +22,8 @@ test.describe('a value that is taken away', () => {
     const own = attributes.filter((item) => !item.managed && item.type !== 'boolean').map(({ name, property, type, shape, values }) => ({ name, property: property ?? name, sample: { number: '7', json: shape?.endsWith('[]') ? '[]' : '[1, 2]' }[type] ?? values?.at(-1) ?? 'x' }));
     if (!own.length) continue;
     test(`${tag} goes back to its default`, async ({ page }) => {
-      await mount(page, '');
+      // `mount` loads the vehicles when it sees one.
+      await mount(page, tag === 'spx-model' ? '<spx-model></spx-model>' : '');
       const wrong = await page.evaluate(
         async ([name, list]) => {
           type Any = HTMLElement & Record<string, unknown> & { updateComplete: Promise<unknown> };
