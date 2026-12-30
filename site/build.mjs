@@ -64,7 +64,7 @@ const put = (path, { words, ...page }) => {
 /** Where the headings of our long files ended up, since a file on GitHub is several pages here. */
 const PARTS = {
   'docs/START.md': { '': 'developing/introduction', install: 'developing/introduction', 'in-a-page': 'developing/html', 'with-a-bundler': 'developing/bundler', react: 'developing/react', vue: 'developing/vue', tailwind: 'developing/tailwind', 'with-an-agent': 'agents/introduction' },
-  'docs/EVIDENCE.md': { '': 'evidence/closeness', 'how-close-it-is': 'evidence/closeness', 'the-frames': 'evidence/photographs', 'how-a-number-was-read': 'evidence/photographs', 'the-forward-view-is-a-camera': 'evidence/geometry', 'the-globe-the-map-and-the-orbit': 'evidence/geometry', 'the-vehicle-screen': 'evidence/geometry', 'what-spacex-has-said': 'evidence/engineers', 'where-we-used-a-standard': 'evidence/engineers', 'what-is-a-guess': 'evidence/guesses' },
+  'docs/EVIDENCE.md': { '': 'evidence/closeness', 'how-close-it-is': 'evidence/closeness', 'the-frames': 'evidence/photographs', 'how-a-number-was-read': 'evidence/photographs', 'the-forward-view-is-a-camera': 'evidence/geometry', 'the-globe-the-map-and-the-orbit': 'evidence/geometry', 'the-vehicle-screen': 'evidence/geometry', 'what-spacex-has-said': 'evidence/engineers', 'where-we-used-a-standard': 'evidence/engineers', 'what-is-a-guess': 'evidence/guesses', 'the-blue-may-come-from-the-cameras': 'evidence/guesses' },
   'docs/VEHICLES.md': { '': 'vehicles/introduction', ...Object.fromEntries(VEHICLES.map(({ name }) => [name, `vehicles/${name}`])), 'the-seat': 'vehicles/introduction', 'the-light': 'vehicles/introduction' },
   'docs/TOKENS.md': { '': 'tokens/introduction', ...Object.fromEntries(Object.keys(meta.tokens).map((key) => [key, `tokens/${key}`])) },
 };
@@ -298,7 +298,7 @@ fromFile('evidence/closeness', 'How close it is', EVIDENCE, { sections: ['How cl
 fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'How a number was read'], lead: false });
 fromFile('evidence/geometry', 'Cameras and orbits', EVIDENCE, { sections: ['The Forward View is a camera', 'The globe, the map and the orbit', 'The vehicle screen'], lead: false });
 fromFile('evidence/engineers', "What SpaceX's engineers said", EVIDENCE, { sections: ['What SpaceX has said', 'Where we used a standard'], lead: false });
-fromFile('evidence/guesses', 'What is a guess', EVIDENCE, { sections: ['What is a guess', 'Where we differ on purpose, and where we know we are off', 'What nobody has published'], lead: false });
+fromFile('evidence/guesses', 'What is a guess', EVIDENCE, { sections: ['What is a guess', 'The blue may come from the cameras', 'Where we differ on purpose, and where we know we are off', 'What nobody has published'], lead: false });
 
 // Resources
 fromFile('must-know/accessibility', 'Accessibility', 'docs/ACCESSIBILITY.md');

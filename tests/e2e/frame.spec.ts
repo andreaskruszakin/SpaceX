@@ -47,7 +47,8 @@ test.describe('on a desk', () => {
     await expect(here, 'far down the list').toBeInViewport({ ratio: 1 });
     await open(page, '/components/gauge/');
     await page.locator(menu).evaluate((node) => (node.scrollTop = 160));
-    await page.locator(menu).getByRole('link', { name: 'Level' }).click();
+    // A click with the pointer may scroll the menu first to reach the link, and then the place to keep is another one.
+    await page.locator(menu).getByRole('link', { name: 'Level' }).evaluate((link: HTMLElement) => link.click());
     await expect(here).toHaveText('Level');
     // About once in 25 pages WebKit puts it at 161.
     expect(Math.abs((await page.locator(menu).evaluate((node) => node.scrollTop)) - 160)).toBeLessThanOrEqual(1);
