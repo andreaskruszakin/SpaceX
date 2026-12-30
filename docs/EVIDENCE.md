@@ -48,7 +48,7 @@ Version 0.1.0 said its parts were 1.9 px off on average over 171 of them. Those 
 
 ## The frames
 
-Shane Mielke led the interface design from 2018 to 2020 and [shows the displays on his own site](https://shanemielke.com/work/spacex/crew-dragon-displays/). His images belong to him, so none is in this repository. The names below are the file names there.
+Shane Mielke led the interface design from 2018 to 2020 and [shows the displays on his own site](https://shanemielke.com/work/spacex/crew-dragon-displays/). The images are Mielke's, so none is in this repository. The names below are the file names there. The same site has pages for [the Starship displays](https://www.shanemielke.com/work/spacex/starship-displays/), Mielke's work since 2023, for [the graphics of the webcasts](https://www.shanemielke.com/work/spacex/webcast/) and for [the docking simulator](https://www.shanemielke.com/work/spacex/iss-docking-simulator/) as well. Nothing here is drawn from those yet.
 
 | Frame | What it shows | What we took from it |
 | --- | --- | --- |
@@ -133,6 +133,16 @@ From two sessions on Reddit, [June 2020](https://web.archive.org/web/20200607052
 | Jarrett Farnitano | "the primary navigation elements are at the bottom of the UI because the crew must lift their arms up to interact with the displays" | The bar |
 | Jarrett Farnitano | "The Forward View features a unique circular contrast filter... All units are readable even if the video feed behind the UI is pure white or black." | The dark disc in the ring |
 
+The people who designed, tested and flew the displays have said more since then.
+
+| Who | Words | What it tells us |
+| --- | --- | --- |
+| The principal designer of the last three years, to [Adobe](https://blog.adobe.com/en/publish/2022/01/20/ux-in-space-the-role-of-human-centered-design-in-space-exploration), 2022 | "More important UI elements like the command buttons are in the top of the interface, outside of high activity areas, so that interacting with them was always intentional." | Where a [command](patterns/command.md) goes |
+| The same | "We designed the interface with a lot of padding and white space to let the information breathe" | A screen with room left over is finished |
+| Adobe, on the tests | People in crew helmets sat in crew seats on a vibration table, and read words and numbers of random sizes, colors and places that shook as well. "This helped confirm that the readability decisions the team had made held up under extreme environmental conditions." | The reading test on [Design for space](patterns/space.md) is a small copy of it |
+| Doug Hurley, after flying Dragon by hand, [in RocketSTEM](https://www.rocketstem.org/2020/11/12/from-cell-phones-to-spacecraft-touchscreens-are-taking-over-ui/) | "you've got to be very deliberate when you're putting in input, relative to what you would do with a stick" | A touch screen gives nothing back to the hand, so the state on it has to |
+| Shane Mielke, [June 2020](https://x.com/shanemielke/status/1273700757393387521) | "Colors are way off. The blue comes from the cameras." | Our ground is [bluer than the real one](#the-blue-may-come-from-the-cameras) |
+
 ## Where we used a standard
 
 [NASA-STD-3001 Volume 2, Revision F](https://standards.nasa.gov/system/files/tmp/NASA-STD-3001%20Vol%202%20Rev%20F.pdf) fills gaps the photographs leave: a contrast of 6:1, the flash of an unseen alert at 0.8 Hz, 0.1 s to answer a press, a unit on every value. Revision F is newer than the displays, so it can't tell us how Dragon was designed.
@@ -153,6 +163,21 @@ No frame shows these. They follow the rest, and they may be wrong.
 - The face on the physical keys. Barlow is close, and it isn't the same.
 - What a vehicle looks like where nobody has published a size and no photograph looks straight at it. [VEHICLES.md](VEHICLES.md) marks each of those as `judged`.
 - Every duration and easing that isn't from the standard.
+
+## The blue may come from the cameras
+
+Our grounds are navy because the photographs show navy. The designer of the displays says that is the camera. Shane Mielke wrote in June 2020: ["Colors are way off. The blue comes from the cameras."](https://x.com/shanemielke/status/1273700757393387521) And then: ["It's definitely not Black/White. But like how in the movies when the camera adds 10lbs, the colors aren't blue. You can get a small sense of the color palette from the simulator"](https://x.com/shanemielke/status/1273702650077343745).
+
+The simulator is SpaceX's [docking game for the web](https://iss-sim.spacex.com), which Mielke designed as well. These are colors from its stylesheet, read on 30 December 2026, beside ours.
+
+| For | In the simulator | Here |
+| --- | --- | --- |
+| The ground of a button | `#151c23` | `surface`, `#1b284d` |
+| A label | `#818991` | `text-soft`, `#ccd6f7` |
+| A rate | `#24d2fd` | `rate`, `#8cd4ff` |
+| An error inside its limit | `#2aff00` | `nominal`, `#a9f257` |
+
+So the real grounds are probably closer to a blue-gray, the labels less blue, and the blue and green on them stronger. We still show what the photographs show. The simulator is a web page and no flight display, so its values aren't proof either, and everything else here was read from the same photographs. A photograph next to something whose color is known, such as a color card or a sheet of paper, would settle it.
 
 ## Where we differ on purpose, and where we know we are off
 

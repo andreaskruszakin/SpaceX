@@ -38,5 +38,6 @@ A halt works the same way and has a red outline. Its words repeat the words of t
 ## Get it right
 
 - Put the pair of keys on every screen that has a command, or on the console under it. Without an Execute key nothing can be sent.
+- Put the button near the top of the screen, away from the bar and from whatever gets pressed often. SpaceX did that [so that a press was always intentional](../EVIDENCE.md#what-spacex-has-said).
 - Leave out the "Are you sure?" dialog. People answer it without reading.
 - When what the command is about changes while it waits, set `armed` to false, so nobody executes the new one with the old press.

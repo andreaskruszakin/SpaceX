@@ -4,7 +4,7 @@ order: 0
 elements: spx-level, spx-readout, spx-signal, spx-button, spx-keys, spx-handle, spx-forward-view
 ---
 
-A crew works a touch screen in gloves, strapped to a seat, while the cabin shakes. Eleven things that are true at a desk stop being true up there. Nine rules hold in both places.
+A crew works a touch screen in gloves, strapped to a seat, while the cabin shakes. Twelve things that are true at a desk stop being true up there. Nine rules hold in both places.
 
 ## What changes for the body
 
@@ -12,6 +12,7 @@ A crew works a touch screen in gloves, strapped to a seat, while the cabin shake
 | --- | --- | --- |
 | An arm reaches anywhere | Above 2 g it is only sure inside a cone of 30° in front of the shoulder. Above 3 g only the hand and the wrist are. | Ask for no touch while the engines burn hard. Let the crew watch. |
 | A finger is bare | A glove is wide and feels little. | Make every target 60 px or more, and keep 8 px between two of them. |
+| A pen is as good as a finger | On the space station the finger was faster, in 420 tasks by two astronauts. | Design for the finger, and ask for no stylus. |
 | You stay where you are | Without weight, a push on the glass pushes you back. | Take a tap. Nothing should need a drag or a long press. |
 | The arm rests on the table | It is held up in front of the chest. NASA's handbook keeps touch screens away from long input. | Put navigation at the bottom, and never ask for typing. |
 
@@ -77,4 +78,6 @@ NASA writes these down for spacecraft. The web has the same ones, and the first 
 - [NASA-STD-3001 Volume 2, Revision F](https://standards.nasa.gov/system/files/tmp/NASA-STD-3001%20Vol%202%20Rev%20F.pdf) has every rule numbered V2 or F, and the reach above 2 g and 3 g in V2 10158 and 10159.
 - [NASA's Human Integration Design Handbook](https://www.nasa.gov/wp-content/uploads/2015/03/human_integration_design_handbook_revision_1.pdf) has the shaking text in 6.7.3.4.3, the eyes in 5.4, touch screens in 10.4.2.21, the push in 10.4.8 and the test of the reach in 10.4.9.
 - [Nielsen's ten heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), his [response times](https://www.nngroup.com/articles/response-times-3-important-limits/) and [WCAG 2.2](https://www.w3.org/TR/WCAG22/) are the web's side.
+- [A study on the space station](https://arxiv.org/abs/2604.17322) from 2026 has the finger and the stylus. It found no real difference between how well people pointed up there and on the ground.
+- [Adobe's article](https://blog.adobe.com/en/publish/2022/01/20/ux-in-space-the-role-of-human-centered-design-in-space-exploration) describes how SpaceX tested its screens on a table that shakes.
 - The targets, the bar at the bottom, the quiet colors and the keys come from [what SpaceX's engineers said](../EVIDENCE.md#what-spacex-has-said). SpaceX hasn't said which of NASA's rules it used, so the last column is our reading.

@@ -14,6 +14,8 @@ Use `var(--spx-color-*)`. A hex in your code is a bug: the values were taken out
 .note { background: #1b284d; border-left: 4px solid var(--spx-color-rate); }
 ```
 
+The ground itself is navy in every photograph, and the designer of the displays says that part of that blue is the camera's. [The evidence](../EVIDENCE.md#the-blue-may-come-from-the-cameras) has the exact words and the colors of SpaceX's own simulator.
+
 ## Which color for a state
 
 Walk this from the top. The question about danger comes first, so a problem never ends up blue because it also happens to be moving.
