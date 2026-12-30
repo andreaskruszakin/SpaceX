@@ -13,6 +13,7 @@ export const readExample = (name) => {
   const fill = { title, ...Object.fromEntries((settings ?? '').split(';').map((pair) => pair.split('=').map((part) => part.trim()))) };
   const bar = readFileSync(`${folder}bar.html`, 'utf8')
     .replace('{{next}}', fill.next ? ` next="${fill.next}"` : '')
+    .replace('{{since}}', fill.since ? `\n  <span slot="clock">${fill.since}</span>` : '')
     .replace(/\{\{(\w+)\}\}/g, (_, key) => fill[key] ?? '')
     .trim();
   const html = text

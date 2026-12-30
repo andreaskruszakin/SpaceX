@@ -77,7 +77,7 @@ export const home = ({ base, meta, results, screens, questions }) => {
   </div>
   <script>${PICK}</script>
   <div class="window spx-dark"><template data-screen="cockpit">${plain('cockpit')}</template></div>
-  ${['orbit', 'ascent', 'forward-view', 'docking', 'vehicle', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
+  ${['orbit', 'ascent', 'forward-view', 'docking', 'vehicle', 'mechanisms', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
 </section>
 
 <section class="fleet" data-fleet aria-labelledby="fleet">

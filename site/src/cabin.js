@@ -2,13 +2,14 @@
 import { agree, fly, follow, jump, land, leave, pointFar } from './flight.js';
 
 /** What stands on the three displays, from left to right. */
-const PHASES = { launch: ['ascent', 'audio', 'procedure'], coast: ['forward-view', 'audio', 'orbit'], docking: ['vehicle', 'docking', 'orbit'] };
+const PHASES = { launch: ['ascent', 'audio', 'procedure'], coast: ['forward-view', 'audio', 'orbit'], docking: ['mechanisms', 'docking', 'vehicle'] };
 /** The view out of the front in each of them. */
 const AHEAD = { launch: 'ascent', coast: 'forward-view', docking: 'docking' };
 /** A launch begins ten seconds before it. */
 const START = -10;
 const TABS = { orbit: 'orbit', vehicle: 'vehicle', procedures: 'procedure', settings: 'audio' };
-const DOCK = { audio: 'audio', cabin: 'cabin' };
+/** The places in the tray over the bar, by what the tray is called. */
+const DOCKS = { Settings: { audio: 'audio', cabin: 'cabin' }, Systems: { overview: 'vehicle', mech: 'mechanisms' } };
 const WHERE = ['left', 'center', 'right'];
 
 export const cabin = (root) => {
@@ -71,7 +72,7 @@ export const cabin = (root) => {
       return;
     }
     const tab = detail.value === 'attitude' ? AHEAD[phase] : TABS[detail.value];
-    const name = target.localName === 'spx-bar' ? tab : target.localName === 'spx-dock' && target.label === 'Settings' ? DOCK[detail.value] : undefined;
+    const name = target.localName === 'spx-bar' ? tab : target.localName === 'spx-dock' ? DOCKS[target.label]?.[detail.value] : undefined;
     if (name) {
       event.preventDefault();
       change(target.closest('spx-display'), name);

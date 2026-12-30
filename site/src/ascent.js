@@ -214,7 +214,7 @@ export const ascent = (display) => {
     },
     /** Goes to a moment, in seconds after liftoff. */
     go: (moment) => {
-      t = moment;
+      t = Number(moment);
       escape = undefined;
       alarm('rate', '');
     },

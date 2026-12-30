@@ -38,6 +38,11 @@ const partsOf = () => {
         if (width > 1) add(`${child.name} glyph`, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
         continue;
       }
+      // The tiles of a mechanism are drawn in one picture, and each is looked for by itself.
+      if (child.matches('.tile')) {
+        add(`${own || 'Hook'} tile`, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
+        continue;
+      }
       if (width > 20 && height > 20) {
         const [across, down] = [width * 0.15, height * 0.15];
         for (const [side, axis, at, cut] of [

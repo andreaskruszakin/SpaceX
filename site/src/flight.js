@@ -2,6 +2,7 @@
 import { fixed } from '../../dist/flight/index.js';
 import { ascent } from './ascent.js';
 import { approach, FIRING } from './docking.js';
+import { mechanisms } from './mechanisms.js';
 
 const EARTH = 6371;
 const GRAVITY = 398600.4;
@@ -52,7 +53,7 @@ const steer = (dt) => {
   }
 };
 
-/** The screens that show a docking or a launch, each with one of its own. */
+/** The screens that show a docking, a launch or the mechanisms, each with one of its own. */
 const trips = new WeakMap();
 /** In a cockpit all the displays belong to one craft, so they say the time and the state of the one that flies it. */
 const leads = new WeakMap();
@@ -82,7 +83,9 @@ const show = (display) => {
   const trip = trips.get(display);
   const seconds = trip?.seconds?.() ?? Math.floor(begin.clock + passed);
   const clock = find('[slot=clock]');
-  if (clock) clock.textContent = `${begin.day}/${two(Math.floor(seconds / 3600) % 24)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}Z`;
+  // A flight goes on past midnight, and a countdown can start before it.
+  const [day, second] = [Math.floor(seconds / 86400), ((seconds % 86400) + 86400) % 86400];
+  if (clock) clock.textContent = `${String(Number(begin.day) + day).padStart(begin.day.length, '0')}/${two(Math.floor(second / 3600))}:${two(Math.floor(second / 60) % 60)}:${two(second % 60)}Z`;
 
   trip?.show();
   const view = !trip && find('spx-forward-view');
@@ -168,6 +171,7 @@ export const fly = (display, on = true) => {
   if (on) off.add(display);
   if (display.querySelector('spx-docking-camera')) trips.set(display, approach(display));
   if (display.querySelector('spx-engines')) trips.set(display, ascent(display));
+  if (display.querySelector('spx-docking-hooks')) trips.set(display, mechanisms(display, () => leads.get(display)));
   seen.observe(display);
   display.addEventListener('execute', ({ target }) => {
     const words = target.textContent.trim().toLowerCase();
@@ -202,7 +206,7 @@ export const pointFar = point;
 export const follow = (lead, displays) => {
   for (const display of displays) display === lead ? leads.delete(display) : leads.set(display, lead);
 };
-/** Sends a launch to a moment, in seconds after liftoff. */
+/** Sends a screen to a moment: a launch in seconds after liftoff, the mechanisms by a name. */
 export const jump = (display, moment) => {
   trips.get(display)?.go?.(moment);
   show(display);

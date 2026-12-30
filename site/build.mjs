@@ -24,7 +24,7 @@ const base = (process.env.SITE_BASE ?? '').replace(/\/$/, '');
 const site = (process.env.SITE_URL ?? JSON.parse(read('package.json')).homepage).replace(/\/$/, '');
 const meta = JSON.parse(read('dist/meta.json'));
 const results = existsSync(`${root}fidelity/results.json`) ? JSON.parse(read('fidelity/results.json')) : undefined;
-const ORDER = ['cockpit', 'orbit', 'ascent', 'forward-view', 'docking', 'procedure', 'vehicle', 'map', 'audio', 'cabin', 'console'];
+const ORDER = ['cockpit', 'orbit', 'ascent', 'forward-view', 'docking', 'procedure', 'vehicle', 'mechanisms', 'map', 'audio', 'cabin', 'console'];
 const screens = ORDER.map((name) => examples().find((screen) => screen.name === name));
 const patterns = readPatterns();
 const map = siteMap({ meta, groups: GROUPS, patterns, screens, tokens: meta.tokens, vehicles: VEHICLES });
@@ -239,6 +239,7 @@ const SAID = {
   audio: 'Sound for one seat at a time.',
   cabin: 'Light, and which displays are asleep.',
   vehicle: 'Every system at once. Color marks what to look at.',
+  mechanisms: 'The hooks and latches that hold the craft to the station, and what fires on the way home. It goes from the photograph to a docking by itself, in seconds where the craft takes minutes.',
   console: 'Three displays over their keys, laid flat.',
   cockpit: 'The cabin in three dimensions. Every display and every key in it works.',
 };
@@ -246,17 +247,21 @@ const SAID = {
 const ANSWER = '<div class="answer"><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys></div>';
 /** What stands under a screen on its page, on the same dark ground. */
 const UNDER = { 'forward-view': ANSWER, docking: ANSWER, procedure: ANSWER, ascent: '<div class="answer"><spx-handle></spx-handle></div>' };
-/** Where a launch can go to, in seconds after liftoff. */
-const MOMENTS = `<span class="pick" role="group" aria-label="Go to a moment of the launch" data-moments>${[['Liftoff', -10], ['Max Q', 52], ['Separation', 149], ['Orbit', 514]].map(([name, moment]) => `<button type="button" data-moment="${moment}">${name}</button>`).join('')}</span>`;
+/** Where a screen can go to: a launch in seconds after liftoff, the mechanisms by the names in `site/src/mechanisms.js`. */
+const moments = (of, list) => `<span class="pick" role="group" aria-label="Go to a moment of the ${of}" data-moments>${list.map(([name, moment]) => `<button type="button" data-moment="${moment}">${name}</button>`).join('')}</span>`;
+const MOMENTS = {
+  ascent: moments('launch', [['Liftoff', -10], ['Max Q', 52], ['Separation', 149], ['Orbit', 514]]),
+  mechanisms: moments('flight', [['Seats', 'seats'], ['Nosecone', 'nosecone'], ['Soft capture', 'soft'], ['Hard capture', 'hard'], ['Failed switch', 'switch'], ['Splashdown', 'splashdown']]),
+};
 put('templates/introduction', {
-  title: 'Templates', description: 'Eleven finished flight displays to start from.', scripts: ['docs'],
-  body: `<h1>Templates</h1><p class="lead">Eleven finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? COCKPIT : screen.html}</div>` })), 'faces screens')}`,
+  title: 'Templates', description: 'Twelve finished flight displays to start from.', scripts: ['docs'],
+  body: `<h1>Templates</h1><p class="lead">Twelve finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? COCKPIT : screen.html}</div>` })), 'faces screens')}`,
 });
 for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js' });
   put(`templates/${screen.name}`, {
     title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name], name: `Crew Dragon ${screen.title.toLowerCase()} display`, picture: SHOTS[screen.name] && { file: SHOTS[screen.name], says: `The ${screen.title.toLowerCase()} display of SpaceX's Crew Dragon, rebuilt as web components` }, scripts: ['docs'],
-    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark">${screen.html}${UNDER[screen.name] ?? ''}</div><p class="acts">${screen.name === 'ascent' ? MOMENTS : ''}<a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
+    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark">${screen.html}${UNDER[screen.name] ?? ''}</div><p class="acts">${MOMENTS[screen.name] ?? ''}<a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
   });
   write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js`, models: `${base}/dist/models.js` }));
 }
