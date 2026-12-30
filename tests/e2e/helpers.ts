@@ -18,14 +18,20 @@ export const meta = JSON.parse(readFileSync(new URL('dist/meta.json', root), 'ut
 /** Every page with examples on it: one for each element, and the patterns. */
 export const sheets: (typeof meta)['pages'] = [...meta.pages, ...readPatterns()];
 
+/**
+ * Two things a browser logs as errors although nothing is wrong. WebKit refuses to fetch the next page ahead of time over plain HTTP,
+ * which only a test server uses. Firefox reports a font whose page was left while it loaded, with the code for a request that was
+ * stopped, 0x804B0002. A font that is missing or broken has another code and still fails.
+ */
+const HARMLESS = /^Prefetch request denied|downloadable font: download failed .*status=2152398850 /;
+
 /** Fails a test when the page it opened logs an error or throws. */
 export const test = base.extend<{ quiet: void }>({
   quiet: [
     async ({ page }, use) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(String(error)));
-      // WebKit refuses to fetch the next page ahead of time over plain HTTP, which only a test server uses, and says so as an error.
-      page.on('console', (message) => message.type() === 'error' && !message.text().startsWith('Prefetch request denied') && errors.push(`${message.text()} ${message.location().url}`));
+      page.on('console', (message) => message.type() === 'error' && !HARMLESS.test(message.text()) && errors.push(`${message.text()} ${message.location().url}`));
       await use();
       expect(errors).toEqual([]);
     },
