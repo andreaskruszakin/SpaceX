@@ -2,7 +2,7 @@
 title: Guard
 group: Cabin and keys
 order: 3
-elements: qd-guard
+elements: spx-guard
 related: keys, handle
 ---
 
@@ -14,32 +14,32 @@ A clear cover over keys nobody should brush by accident. The keys under it don't
 
 ## Use something else when
 
-- The mistake can be taken back. A plain `qd-key` is enough.
-- It is the last resort. Use `qd-handle`.
+- The mistake can be taken back. A plain `spx-key` is enough.
+- It is the last resort. Use `spx-handle`.
 
 ## Examples
 
 ### Two rows under one cover
 
 ```html
-<qd-guard label="Vehicle emergencies" label-below="Cabin emergencies">
-  <qd-key label="Far field pointing"></qd-key>
-  <qd-key label="Emergency deorbit"></qd-key>
-  <qd-key label="Breakout"></qd-key>
-  <qd-key label="Depress response"></qd-key>
-  <qd-key label="Suppress fire"></qd-key>
-  <qd-key label="Fire response"></qd-key>
-</qd-guard>
+<spx-guard label="Vehicle emergencies" label-below="Cabin emergencies">
+  <spx-key label="Far field pointing"></spx-key>
+  <spx-key label="Emergency deorbit"></spx-key>
+  <spx-key label="Breakout"></spx-key>
+  <spx-key label="Depress response"></spx-key>
+  <spx-key label="Suppress fire"></spx-key>
+  <spx-key label="Fire response"></spx-key>
+</spx-guard>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-guard label="Cabin emergencies"><qd-key label="Suppress fire"></qd-key></qd-guard>
+<spx-guard label="Cabin emergencies"><spx-key label="Suppress fire"></spx-key></spx-guard>
 ```
 
 ```html wrong
-<qd-guard label="Lights"><qd-key label="Cabin light"></qd-key></qd-guard>
+<spx-guard label="Lights"><spx-key label="Cabin light"></spx-key></spx-guard>
 ```
 
 A cover over a light switch teaches people to lift covers without thinking.

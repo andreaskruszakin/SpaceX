@@ -2,7 +2,7 @@
 title: Check
 group: Procedures
 order: 2
-elements: qd-check
+elements: spx-check
 related: step, panel
 ---
 
@@ -14,32 +14,32 @@ One value to verify: what it is, what it should be, what it is now, and a dot th
 
 ## Use something else when
 
-- A person has to judge it. Write it as a `qd-step`.
-- Nothing is expected of the value. Use `qd-readout`.
+- A person has to judge it. Write it as a `spx-step`.
+- Nothing is expected of the value. Use `spx-readout`.
 
 ## Examples
 
 ### Waiting, then met
 
 ```html
-<qd-check label="Entry enabled" expected="True" value="False"></qd-check>
-<qd-check label="Entry enabled" expected="True" value="True" met></qd-check>
-<qd-check label="Seat 1 delta pressure" value="0.02" unit="psid"></qd-check>
+<spx-check label="Entry enabled" expected="True" value="False"></spx-check>
+<spx-check label="Entry enabled" expected="True" value="True" met></spx-check>
+<spx-check label="Seat 1 delta pressure" value="0.02" unit="psid"></spx-check>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-check label="Entry enabled" expected="True" value="False"></qd-check>
+<spx-check label="Entry enabled" expected="True" value="False"></spx-check>
 ```
 
 A value that isn't there yet stays white. It is early, and early isn't wrong.
 
 ```html wrong
-<qd-check label="Entry enabled" expected="True" value="False" status="warning"></qd-check>
+<spx-check label="Entry enabled" expected="True" value="False" status="warning"></spx-check>
 ```
 
-A check has no `status`. When a value stays wrong past its time, raise a `qd-alert`.
+A check has no `status`. When a value stays wrong past its time, raise a `spx-alert`.
 
 ## Accessibility
 

@@ -32,7 +32,7 @@ src/
   components/  the elements, one file for each family
   flight/      the math behind them: the camera, the orbit, the clock, and the two steps of a command
   icons/       the glyphs, drawn for this package on a 32 px grid
-  cli/         the quietdark command, the checker and the agent's tools
+  cli/         the spacex-unofficial-design-system command, the checker and the agent's tools
 docs/
   components/  a page per component. Its examples are the stories the tests run
   design/      the rules: color, type, layout, commands, words
@@ -83,7 +83,7 @@ The browser tests run on [Bonker](https://usebonker.dev), which takes Playwright
 - A change you can see comes with a picture before and after.
 - A change to a value names the photograph.
 - A change someone using it would notice gets a line under Unreleased in [the changelog](docs/CHANGELOG.md).
-- A change to how something behaves updates [the spec](openspec/specs/quietdark/spec.md).
+- A change to how something behaves updates [the spec](openspec/specs/components/spec.md).
 
 ## What won't change
 

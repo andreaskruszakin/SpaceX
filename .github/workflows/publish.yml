@@ -3,7 +3,7 @@ name: Release
 # Push a tag like v0.1.0 to make the GitHub release with the package on it, and to publish that same file to npm once the repository's
 # variable NPM_PUBLISH is `yes`. Until then a tag makes the release alone. The tag has to match the version in package.json, and the
 # notes come from the version's entry in docs/CHANGELOG.md, so a version with no entry stops first. prepublishOnly runs the typecheck,
-# the build, the unit tests and check:pack. npm needs an NPM_TOKEN secret that can publish quietdark.
+# the build, the unit tests and check:pack. npm needs an NPM_TOKEN secret that can publish spacex-unofficial-design-system.
 on:
   push:
     tags: ["v*"]
@@ -30,11 +30,11 @@ jobs:
       - run: pnpm prepublishOnly
       - name: The package, once, for both places
         run: npm pack --ignore-scripts
-      - run: npm publish "./quietdark-${GITHUB_REF_NAME#v}.tgz" --access public
+      - run: npm publish "./spacex-unofficial-design-system-${GITHUB_REF_NAME#v}.tgz" --access public
         if: vars.NPM_PUBLISH == 'yes'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: ${{ !github.event.repository.private }}
-      - run: gh release create "$GITHUB_REF_NAME" "quietdark-${GITHUB_REF_NAME#v}.tgz" --title "SpaceX Unofficial Design System ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+      - run: gh release create "$GITHUB_REF_NAME" "spacex-unofficial-design-system-${GITHUB_REF_NAME#v}.tgz" --title "SpaceX Unofficial Design System ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}

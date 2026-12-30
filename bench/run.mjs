@@ -21,7 +21,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const root = join(here, '..');
 const rounds = Number(process.argv[2] ?? 9);
 const only = process.argv[3];
-const work = mkdtempSync(join(os.tmpdir(), 'quietdark-bench-'));
+const work = mkdtempSync(join(os.tmpdir(), 'spacex-unofficial-design-system-bench-'));
 const sh = (command, args, cwd) => {
   const { status, stdout, stderr } = spawnSync(command, args, { cwd, encoding: 'utf8' });
   if (status) throw new Error(`${command} ${args.join(' ')}\n${stderr}${stdout}`);
@@ -101,7 +101,7 @@ for (let round = 1; round <= rounds; round++) {
 const version = (name) => JSON.parse(readFileSync(join(work, 'node_modules', name, 'package.json'), 'utf8')).version;
 writeFileSync(
   join(here, 'setup.json'),
-  `${JSON.stringify({ rounds, browser: `Chromium ${await browser.version()}`, node: process.version, machine: `${os.cpus()[0].model.trim()}, ${os.cpus().length} threads, ${os.type()}`, versions: Object.fromEntries(systems.map(({ id, package: name }) => [id, version(name?.replace(/@[\d.]+$/, '') ?? 'quietdark')])) }, null, 2)}\n`,
+  `${JSON.stringify({ rounds, browser: `Chromium ${await browser.version()}`, node: process.version, machine: `${os.cpus()[0].model.trim()}, ${os.cpus().length} threads, ${os.type()}`, versions: Object.fromEntries(systems.map(({ id, package: name }) => [id, version(name?.replace(/@[\d.]+$/, '') ?? 'spacex-unofficial-design-system')])) }, null, 2)}\n`,
 );
 await browser.close();
 server.close();

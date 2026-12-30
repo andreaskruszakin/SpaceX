@@ -1,29 +1,29 @@
 <!-- title: Vehicle, bar: at=vehicle; state=Far Field Pointing Deorbit; mode=Sun + GEO; clock=79/14:31:09Z -->
-<qd-display label="Vehicle">
+<spx-display label="Vehicle">
   <div class="vehicle">
     <h1>Vehicle overview</h1>
     <ul class="systems">
-      <li><qd-icon name="met" label="fine"></qd-icon>Cooling loop A<small>Shares a pump with loop B</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Water supply to suits<small>On</small></li>
-      <li><qd-icon name="met" status="caution" label="caution"></qd-icon>Oxygen supply<small>Low</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Humidity control<small>On</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Carbon dioxide filter<small>In use</small></li>
-      <li><qd-icon name="met" status="degraded" label="degraded"></qd-icon>Docking hatch seal<small>Worn</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Fire extinguishers<small>Ready</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Water supply</li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Cooling loop A<small>Shares a pump with loop B</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Water supply to suits<small>On</small></li>
+      <li><spx-icon name="met" status="caution" label="caution"></spx-icon>Oxygen supply<small>Low</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Humidity control<small>On</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Carbon dioxide filter<small>In use</small></li>
+      <li><spx-icon name="met" status="degraded" label="degraded"></spx-icon>Docking hatch seal<small>Worn</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Fire extinguishers<small>Ready</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Water supply</li>
     </ul>
 
     <div class="air">
-      <qd-gauge label="PPO2" value="2.69" unit="psia" min="2.4" max="4.2" caution-low="2.8" warning-low="2.45"></qd-gauge>
-      <qd-gauge label="Cabin temp" value="2.41" unit="°C" max="33" warning-low="6" caution-low="18" caution-high="27" warning-high="30"></qd-gauge>
-      <qd-gauge label="Cabin pressure" value="14" unit="psia" min="13" max="19" caution-low="14.1" warning-low="13.55"></qd-gauge>
-      <qd-gauge label="CO2" value="0.07" unit="mmHg" min="-1" max="4.4" caution-high="3" warning-high="4"></qd-gauge>
+      <spx-gauge label="PPO2" value="2.69" unit="psia" min="2.4" max="4.2" caution-low="2.8" warning-low="2.45"></spx-gauge>
+      <spx-gauge label="Cabin temp" value="2.41" unit="°C" max="33" warning-low="6" caution-low="18" caution-high="27" warning-high="30"></spx-gauge>
+      <spx-gauge label="Cabin pressure" value="14" unit="psia" min="13" max="19" caution-low="14.1" warning-low="13.55"></spx-gauge>
+      <spx-gauge label="CO2" value="0.07" unit="mmHg" min="-1" max="4.4" caution-high="3" warning-high="4"></spx-gauge>
     </div>
     <div class="loops">
-      <qd-gauge look="small" label="Loop A" value="26.48" unit="°C" min="-5" max="45" caution-high="36"></qd-gauge>
-      <qd-gauge look="small" label="Loop B" value="20.02" unit="°C" min="-5" max="45" caution-high="36"></qd-gauge>
-      <qd-gauge look="small" label="Net pwr 1" value="0" unit="W" max="2000"></qd-gauge>
-      <qd-gauge look="small" label="Net pwr 2" value="0" unit="W" max="2000"></qd-gauge>
+      <spx-gauge look="small" label="Loop A" value="26.48" unit="°C" min="-5" max="45" caution-high="36"></spx-gauge>
+      <spx-gauge look="small" label="Loop B" value="20.02" unit="°C" min="-5" max="45" caution-high="36"></spx-gauge>
+      <spx-gauge look="small" label="Net pwr 1" value="0" unit="W" max="2000"></spx-gauge>
+      <spx-gauge look="small" label="Net pwr 2" value="0" unit="W" max="2000"></spx-gauge>
     </div>
     <div class="links">
       <h2>Connections</h2>
@@ -75,60 +75,60 @@
     <p class="mics">Cabin mics: <b>Recording</b></p>
 
     <div class="stores">
-      <qd-level label="Oxidizer, all tanks" value="100" digits="1"></qd-level>
-      <qd-level label="Fuel, all tanks" value="100" digits="1"></qd-level>
-      <qd-level label="Helium that pushes it" value="100" digits="1"></qd-level>
-      <qd-level label="Batteries 1 and 2" value="89.4" digits="1"></qd-level>
-      <qd-level label="Batteries 3 and 4" value="95.6" digits="1"></qd-level>
+      <spx-level label="Oxidizer, all tanks" value="100" digits="1"></spx-level>
+      <spx-level label="Fuel, all tanks" value="100" digits="1"></spx-level>
+      <spx-level label="Helium that pushes it" value="100" digits="1"></spx-level>
+      <spx-level label="Batteries 1 and 2" value="89.4" digits="1"></spx-level>
+      <spx-level label="Batteries 3 and 4" value="95.6" digits="1"></spx-level>
     </div>
 
-    <qd-options class="view" layout="row" value="systems" aria-label="What to list">
-      <qd-option value="systems">Systems</qd-option><qd-option value="seats">Seats</qd-option>
-    </qd-options>
-    <div class="alerts">1 warning, 2 cautions <qd-button>Read</qd-button></div>
-    <qd-dock value="overview" label="Systems">
-      <qd-dock-item value="overview" icon="overview" label="Overview" status="warning"></qd-dock-item>
-      <qd-dock-item value="air" icon="air" label="Air" status="warning"></qd-dock-item>
-      <qd-dock-item value="comm" icon="comm" label="Comm"></qd-dock-item>
-      <qd-dock-item value="prop" icon="prop" label="Prop"></qd-dock-item>
-      <qd-dock-item value="mech" icon="mech" label="Mech"></qd-dock-item>
-      <qd-dock-item value="power" icon="power" label="Power"></qd-dock-item>
-      <qd-dock-item value="avionics" icon="avionics" label="Avionics"></qd-dock-item>
-      <qd-dock-item value="gnc" icon="gnc" label="GNC"></qd-dock-item>
-      <qd-dock-item value="thermal" icon="thermal" label="Thermal"></qd-dock-item>
-    </qd-dock>
+    <spx-options class="view" layout="row" value="systems" aria-label="What to list">
+      <spx-option value="systems">Systems</spx-option><spx-option value="seats">Seats</spx-option>
+    </spx-options>
+    <div class="alerts">1 warning, 2 cautions <spx-button>Read</spx-button></div>
+    <spx-dock value="overview" label="Systems">
+      <spx-dock-item value="overview" icon="overview" label="Overview" status="warning"></spx-dock-item>
+      <spx-dock-item value="air" icon="air" label="Air" status="warning"></spx-dock-item>
+      <spx-dock-item value="comm" icon="comm" label="Comm"></spx-dock-item>
+      <spx-dock-item value="prop" icon="prop" label="Prop"></spx-dock-item>
+      <spx-dock-item value="mech" icon="mech" label="Mech"></spx-dock-item>
+      <spx-dock-item value="power" icon="power" label="Power"></spx-dock-item>
+      <spx-dock-item value="avionics" icon="avionics" label="Avionics"></spx-dock-item>
+      <spx-dock-item value="gnc" icon="gnc" label="GNC"></spx-dock-item>
+      <spx-dock-item value="thermal" icon="thermal" label="Thermal"></spx-dock-item>
+    </spx-dock>
   </div>
   {{bar}}
-</qd-display>
+</spx-display>
 
 <style>
-  .vehicle { position: relative; height: 100%; font-size: calc(16 * var(--qd-u)); }
+  .vehicle { position: relative; height: 100%; font-size: calc(16 * var(--spx-u)); }
   /* The craft stands in a pool of light. */
   .vehicle::before { content: ''; position: absolute; inset: 0; background:
-    radial-gradient(calc(860 * var(--qd-u)) calc(270 * var(--qd-u)) at calc(960 * var(--qd-u)) calc(895 * var(--qd-u)), color-mix(in srgb, var(--qd-color-sky) 36%, transparent), color-mix(in srgb, var(--qd-color-sky) 30%, transparent) 28%, color-mix(in srgb, var(--qd-color-sky) 11%, transparent) 64%, transparent),
-    radial-gradient(calc(1150 * var(--qd-u)) calc(460 * var(--qd-u)) at calc(960 * var(--qd-u)) calc(895 * var(--qd-u)), color-mix(in srgb, var(--qd-color-raised) 46%, transparent), transparent); }
+    radial-gradient(calc(860 * var(--spx-u)) calc(270 * var(--spx-u)) at calc(960 * var(--spx-u)) calc(895 * var(--spx-u)), color-mix(in srgb, var(--spx-color-sky) 36%, transparent), color-mix(in srgb, var(--spx-color-sky) 30%, transparent) 28%, color-mix(in srgb, var(--spx-color-sky) 11%, transparent) 64%, transparent),
+    radial-gradient(calc(1150 * var(--spx-u)) calc(460 * var(--spx-u)) at calc(960 * var(--spx-u)) calc(895 * var(--spx-u)), color-mix(in srgb, var(--spx-color-raised) 46%, transparent), transparent); }
   .vehicle > * { position: absolute; margin: 0; }
   .vehicle h1 { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
-  .vehicle .systems { left: calc(62 * var(--qd-u)); top: calc(72 * var(--qd-u)); padding: 0; list-style: none; font-size: calc(20 * var(--qd-u)); line-height: calc(24 * var(--qd-u)); }
-  .vehicle .systems li { position: relative; height: calc(95.6 * var(--qd-u)); padding-left: calc(41 * var(--qd-u)); }
-  .vehicle .systems qd-icon { position: absolute; left: calc(-6 * var(--qd-u)); top: calc(-4.6 * var(--qd-u)); --qd-icon-size: calc(36 * var(--qd-u)); }
-  .vehicle .systems small { display: block; font-size: calc(16 * var(--qd-u)); color: var(--qd-color-text-soft); }
-  .vehicle .air { left: calc(490.5 * var(--qd-u)); top: calc(86.5 * var(--qd-u)); display: flex; gap: calc(43.7 * var(--qd-u)); }
-  .vehicle .loops { left: calc(490.5 * var(--qd-u)); top: calc(327.4 * var(--qd-u)); display: flex; gap: calc(40 * var(--qd-u)); }
-  .vehicle .loops :nth-child(3) { margin-left: calc(257 * var(--qd-u)); }
-  .vehicle .links { left: calc(475 * var(--qd-u)); top: calc(484 * var(--qd-u)); width: calc(253 * var(--qd-u)); }
-  .vehicle .links h2 { margin: 0 0 calc(9 * var(--qd-u)); font: 700 calc(20 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; color: var(--qd-color-text-soft); }
-  .vehicle .links dl { margin: 0; line-height: calc(32.3 * var(--qd-u)); }
+  .vehicle .systems { left: calc(62 * var(--spx-u)); top: calc(72 * var(--spx-u)); padding: 0; list-style: none; font-size: calc(20 * var(--spx-u)); line-height: calc(24 * var(--spx-u)); }
+  .vehicle .systems li { position: relative; height: calc(95.6 * var(--spx-u)); padding-left: calc(41 * var(--spx-u)); }
+  .vehicle .systems spx-icon { position: absolute; left: calc(-6 * var(--spx-u)); top: calc(-4.6 * var(--spx-u)); --spx-icon-size: calc(36 * var(--spx-u)); }
+  .vehicle .systems small { display: block; font-size: calc(16 * var(--spx-u)); color: var(--spx-color-text-soft); }
+  .vehicle .air { left: calc(490.5 * var(--spx-u)); top: calc(86.5 * var(--spx-u)); display: flex; gap: calc(43.7 * var(--spx-u)); }
+  .vehicle .loops { left: calc(490.5 * var(--spx-u)); top: calc(327.4 * var(--spx-u)); display: flex; gap: calc(40 * var(--spx-u)); }
+  .vehicle .loops :nth-child(3) { margin-left: calc(257 * var(--spx-u)); }
+  .vehicle .links { left: calc(475 * var(--spx-u)); top: calc(484 * var(--spx-u)); width: calc(253 * var(--spx-u)); }
+  .vehicle .links h2 { margin: 0 0 calc(9 * var(--spx-u)); font: 700 calc(20 * var(--spx-u)) / 1.2 var(--spx-font-family); text-transform: uppercase; color: var(--spx-color-text-soft); }
+  .vehicle .links dl { margin: 0; line-height: calc(32.3 * var(--spx-u)); }
   .vehicle .links dl > div { display: flex; justify-content: space-between; }
-  .vehicle .links dt { color: var(--qd-color-text-soft); }
+  .vehicle .links dt { color: var(--spx-color-text-soft); }
   .vehicle .links dd { margin: 0; }
-  .vehicle .craft { left: calc(630 * var(--qd-u)); top: calc(246 * var(--qd-u)); width: calc(640 * var(--qd-u)); }
-  .vehicle .mics { left: calc(948.5 * var(--qd-u)); top: calc(870 * var(--qd-u)); translate: -50%; line-height: calc(20 * var(--qd-u)); white-space: nowrap; text-transform: uppercase; }
-  .vehicle .mics b { color: var(--qd-color-warning-text); }
-  .vehicle .stores { left: calc(1453 * var(--qd-u)); top: calc(182.5 * var(--qd-u)); width: calc(311 * var(--qd-u)); display: grid; gap: calc(35 * var(--qd-u)); }
-  .vehicle .stores > :nth-child(4) { margin-top: calc(33 * var(--qd-u)); }
-  .vehicle .view { left: calc(37 * var(--qd-u)); top: calc(880.5 * var(--qd-u)); width: calc(357 * var(--qd-u)); }
-  .vehicle .alerts { right: calc(33 * var(--qd-u)); top: calc(880 * var(--qd-u)); display: flex; align-items: center; gap: calc(14 * var(--qd-u)); color: var(--qd-color-text-soft); }
-  .vehicle .alerts qd-button { --qd-button-size: calc(78 * var(--qd-u)); min-width: calc(170 * var(--qd-u)); }
-  .vehicle qd-dock { inset: auto 0 0; }
+  .vehicle .craft { left: calc(630 * var(--spx-u)); top: calc(246 * var(--spx-u)); width: calc(640 * var(--spx-u)); }
+  .vehicle .mics { left: calc(948.5 * var(--spx-u)); top: calc(870 * var(--spx-u)); translate: -50%; line-height: calc(20 * var(--spx-u)); white-space: nowrap; text-transform: uppercase; }
+  .vehicle .mics b { color: var(--spx-color-warning-text); }
+  .vehicle .stores { left: calc(1453 * var(--spx-u)); top: calc(182.5 * var(--spx-u)); width: calc(311 * var(--spx-u)); display: grid; gap: calc(35 * var(--spx-u)); }
+  .vehicle .stores > :nth-child(4) { margin-top: calc(33 * var(--spx-u)); }
+  .vehicle .view { left: calc(37 * var(--spx-u)); top: calc(880.5 * var(--spx-u)); width: calc(357 * var(--spx-u)); }
+  .vehicle .alerts { right: calc(33 * var(--spx-u)); top: calc(880 * var(--spx-u)); display: flex; align-items: center; gap: calc(14 * var(--spx-u)); color: var(--spx-color-text-soft); }
+  .vehicle .alerts spx-button { --spx-button-size: calc(78 * var(--spx-u)); min-width: calc(170 * var(--spx-u)); }
+  .vehicle spx-dock { inset: auto 0 0; }
 </style>

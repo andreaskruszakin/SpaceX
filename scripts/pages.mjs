@@ -6,7 +6,7 @@ const folder = fileURLToPath(new URL('../docs/components/', import.meta.url));
 const patternFolder = fileURLToPath(new URL('../docs/patterns/', import.meta.url));
 const list = (text = '') => text.split(',').map((part) => part.trim()).filter(Boolean);
 
-/** `qd-bar > qd-tab 1-5`: a tab only works in a bar, and a bar holds one to five. */
+/** `spx-bar > spx-tab 1-5`: a tab only works in a bar, and a bar holds one to five. */
 const childRule = (text) => {
   const [, parent, child, min, max] = text.match(/^(\S+) > (\S+)(?: (\d+)-(\d+))?$/) ?? [];
   if (!parent) throw new Error(`Can't read the children rule "${text}"`);

@@ -20,7 +20,7 @@ ${table('Attributes', ['Name', 'Takes', 'Default', 'What it does'], own.map((ite
 /** Finds a page by its tag, its slug or its title. */
 export const findPage = (meta: Meta, name: string): Page | undefined => {
   const wanted = name.toLowerCase().replace(/^<|>$/g, '');
-  return meta.pages.find((page) => page.slug === wanted || page.elements.includes(wanted) || page.elements.includes(`qd-${wanted}`) || page.title.toLowerCase() === wanted);
+  return meta.pages.find((page) => page.slug === wanted || page.elements.includes(wanted) || page.elements.includes(`spx-${wanted}`) || page.title.toLowerCase() === wanted);
 };
 
 export const pageText = (meta: Meta, page: Page): string =>
@@ -44,7 +44,7 @@ export const tokensText = (meta: Meta, category?: string): string =>
   Object.entries(meta.tokens)
     .filter(([name]) => !category || name === category)
     .map(([name, group]) => {
-      const px = ['size', 'space', 'line', 'shape'].includes(name) ? ' (display px, multiply by var(--qd-u))' : '';
-      return `## ${name}${px}\n${Object.entries(group).map(([key, token]) => `- --qd-${name}-${key}: ${token.value}. ${token.use}`).join('\n')}`;
+      const px = ['size', 'space', 'line', 'shape'].includes(name) ? ' (display px, multiply by var(--spx-u))' : '';
+      return `## ${name}${px}\n${Object.entries(group).map(([key, token]) => `- --spx-${name}-${key}: ${token.value}. ${token.use}`).join('\n')}`;
     })
     .join('\n\n');

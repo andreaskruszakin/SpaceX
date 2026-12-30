@@ -1,91 +1,91 @@
 <!-- title: Procedure, bar: at=procedures; state=Launch Pad Hold; mode=None; clock=79/13:23:39Z -->
-<qd-display label="Procedure">
+<spx-display label="Procedure">
   <div class="procedure">
     <section class="list">
       <h2>4.011 - Suit Leak Check</h2>
       <p>ECLSS</p>
       <ol>
-        <li><qd-icon name="done" label="done"></qd-icon>1. Prepare suits for leak check</li>
-        <li><qd-icon name="active" label="in progress"></qd-icon>2. Execute suit leak check</li>
+        <li><spx-icon name="done" label="done"></spx-icon>1. Prepare suits for leak check</li>
+        <li><spx-icon name="active" label="in progress"></spx-icon>2. Execute suit leak check</li>
       </ol>
       <div class="foot">
-        <qd-button icon="menu" label="All procedures"></qd-button>
-        <qd-button icon="read-only" label="Enter read-only" caption="Enter read-only"></qd-button>
+        <spx-button icon="menu" label="All procedures"></spx-button>
+        <spx-button icon="read-only" label="Enter read-only" caption="Enter read-only"></spx-button>
       </div>
     </section>
     <section class="main">
       <header>
-        <qd-status look="line" state="running" label="Section 2: in progress"></qd-status>
+        <spx-status look="line" state="running" label="Section 2: in progress"></spx-status>
         <h1>Execute Suit Leak Check</h1>
       </header>
-      <qd-scroll label="Steps" opens-on="step-2-3">
+      <spx-scroll label="Steps" opens-on="step-2-3">
         <div class="steps">
-          <qd-step number="2.1" done>Sit back in the seat, tighten all straps, and confirm all four visors are closed and locked.</qd-step>
-          <qd-step number="2.2" done>Confirm every umbilical is connected, then tell the ground that all four seats are ready to pressurize.</qd-step>
-          <qd-step number="2.3" id="step-2-3">On ground GO to pressurize - command:
-            <div slot="body" class="send"><qd-button kind="command">Initiate suit leak check</qd-button></div>
-          </qd-step>
-          <qd-step number="2.4">Monitor suit delta pressure until all four suit statuses are nominal after time remaining is 0.
-            <qd-check slot="body" label="Time remaining in leak check" value="0" unit="s" met></qd-check>
-            <qd-check slot="body" label="Suit 1 delta pressure" value="0.02" unit="psid"></qd-check>
-            <qd-check slot="body" label="Suit 2 delta pressure" value="0.01" unit="psid"></qd-check>
-            <qd-check slot="body" label="Suit 3 delta pressure" value="0.01" unit="psid"></qd-check>
-            <qd-check slot="body" label="Suit 4 delta pressure" value="0.03" unit="psid"></qd-check>
-            <qd-check slot="body" label="Suit 1 status" value="Nominal" met></qd-check>
-            <qd-check slot="body" label="Suit 2 status" value="Nominal" met></qd-check>
-            <qd-check slot="body" label="Suit 3 status" value="Nominal" met></qd-check>
-            <qd-check slot="body" label="Suit 4 status" value="Nominal" met></qd-check>
-          </qd-step>
-          <qd-step number="2.5">If a seat is not nominal, check that visor and both gloves, then repeat step 2.3.</qd-step>
-          <qd-step number="2.6">Tell the ground the leak check is complete, and which seats passed.</qd-step>
+          <spx-step number="2.1" done>Sit back in the seat, tighten all straps, and confirm all four visors are closed and locked.</spx-step>
+          <spx-step number="2.2" done>Confirm every umbilical is connected, then tell the ground that all four seats are ready to pressurize.</spx-step>
+          <spx-step number="2.3" id="step-2-3">On ground GO to pressurize - command:
+            <div slot="body" class="send"><spx-button kind="command">Initiate suit leak check</spx-button></div>
+          </spx-step>
+          <spx-step number="2.4">Monitor suit delta pressure until all four suit statuses are nominal after time remaining is 0.
+            <spx-check slot="body" label="Time remaining in leak check" value="0" unit="s" met></spx-check>
+            <spx-check slot="body" label="Suit 1 delta pressure" value="0.02" unit="psid"></spx-check>
+            <spx-check slot="body" label="Suit 2 delta pressure" value="0.01" unit="psid"></spx-check>
+            <spx-check slot="body" label="Suit 3 delta pressure" value="0.01" unit="psid"></spx-check>
+            <spx-check slot="body" label="Suit 4 delta pressure" value="0.03" unit="psid"></spx-check>
+            <spx-check slot="body" label="Suit 1 status" value="Nominal" met></spx-check>
+            <spx-check slot="body" label="Suit 2 status" value="Nominal" met></spx-check>
+            <spx-check slot="body" label="Suit 3 status" value="Nominal" met></spx-check>
+            <spx-check slot="body" label="Suit 4 status" value="Nominal" met></spx-check>
+          </spx-step>
+          <spx-step number="2.5">If a seat is not nominal, check that visor and both gloves, then repeat step 2.3.</spx-step>
+          <spx-step number="2.6">Tell the ground the leak check is complete, and which seats passed.</spx-step>
         </div>
-      </qd-scroll>
-      <qd-note>It is critical to remain still during final 15 seconds of leak check to ensure accurate automated evaluation of suit delta pressure values.</qd-note>
+      </spx-scroll>
+      <spx-note>It is critical to remain still during final 15 seconds of leak check to ensure accurate automated evaluation of suit delta pressure values.</spx-note>
       <div class="foot">
-        <qd-button class="finish" caption="Scroll to continue" disabled>Finish</qd-button>
+        <spx-button class="finish" caption="Scroll to continue" disabled>Finish</spx-button>
       </div>
-      <qd-button kind="halt">Halt suit leak check</qd-button>
+      <spx-button kind="halt">Halt suit leak check</spx-button>
     </section>
-    <qd-dialog heading="4.011 - Suit Leak Check" eyebrow="ECLSS" state="Procedure complete">
+    <spx-dialog heading="4.011 - Suit Leak Check" eyebrow="ECLSS" state="Procedure complete">
       Crew can open their visors if desired but must not open zippers or disconnect umbilical.
-      <qd-button slot="actions" icon="check" label="Close"></qd-button>
-    </qd-dialog>
+      <spx-button slot="actions" icon="check" label="Close"></spx-button>
+    </spx-dialog>
   </div>
   {{bar}}
-</qd-display>
+</spx-display>
 
 <style>
-  .procedure { --edge: calc(2 * var(--qd-u)) solid color-mix(in srgb, var(--qd-color-line) 57%, transparent); position: relative; display: grid; grid-template-columns: calc(454.4 * var(--qd-u)) minmax(0, 1fr); height: 100%; padding: calc(19.1 * var(--qd-u)) calc(17 * var(--qd-u)) calc(18 * var(--qd-u)) calc(19.3 * var(--qd-u)); gap: calc(24.2 * var(--qd-u)); box-sizing: border-box; }
-  .procedure > section { display: grid; grid-template-rows: calc(144.1 * var(--qd-u)) minmax(0, 1fr) calc(160.8 * var(--qd-u)); min-height: 0; border: var(--edge); }
+  .procedure { --edge: calc(2 * var(--spx-u)) solid color-mix(in srgb, var(--spx-color-line) 57%, transparent); position: relative; display: grid; grid-template-columns: calc(454.4 * var(--spx-u)) minmax(0, 1fr); height: 100%; padding: calc(19.1 * var(--spx-u)) calc(17 * var(--spx-u)) calc(18 * var(--spx-u)) calc(19.3 * var(--spx-u)); gap: calc(24.2 * var(--spx-u)); box-sizing: border-box; }
+  .procedure > section { display: grid; grid-template-rows: calc(144.1 * var(--spx-u)) minmax(0, 1fr) calc(160.8 * var(--spx-u)); min-height: 0; border: var(--edge); }
   .procedure h1, .procedure h2, .procedure p, .procedure ol { margin: 0; padding: 0; font-weight: 400; }
-  .procedure .list { padding: 0 calc(46 * var(--qd-u)) 0 calc(47.4 * var(--qd-u)); }
-  .procedure h2 { align-self: end; padding-bottom: calc(31.5 * var(--qd-u)); font-size: calc(32 * var(--qd-u)); line-height: 1.2; }
-  .procedure .list p { margin-top: calc(-14 * var(--qd-u)); height: calc(38 * var(--qd-u)); font-size: calc(16 * var(--qd-u)); line-height: calc(19 * var(--qd-u)); color: var(--qd-color-rate); }
-  .procedure .list { grid-template-rows: calc(144.1 * var(--qd-u)) auto minmax(0, 1fr) calc(160.8 * var(--qd-u)); }
-  .procedure li { display: flex; align-items: center; gap: calc(5.3 * var(--qd-u)); min-height: calc(58 * var(--qd-u)); box-sizing: border-box; border-top: var(--edge); font: 700 calc(16.5 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; --qd-icon-size: calc(48 * var(--qd-u)); }
-  .procedure li qd-icon { margin-inline-start: calc(2.8 * var(--qd-u)); }
-  .procedure li qd-icon[name='active'] { --qd-icon-size: calc(40 * var(--qd-u)); margin-inline: calc(6.8 * var(--qd-u)) calc(4 * var(--qd-u)); }
-  .procedure .foot { display: flex; align-items: start; padding-top: calc(20.2 * var(--qd-u)); border-top: var(--edge); --qd-button-size: calc(72 * var(--qd-u)); }
-  .procedure .list .foot { gap: calc(29 * var(--qd-u)); }
-  .procedure .list .foot qd-button { --qd-icon-size: calc(40 * var(--qd-u)); }
-  .procedure .main { grid-template-columns: calc(817 * var(--qd-u)) minmax(0, 1fr); column-gap: calc(32.4 * var(--qd-u)); padding: 0 calc(35.7 * var(--qd-u)) 0 calc(46.8 * var(--qd-u)); }
-  .procedure header { display: grid; align-content: start; justify-items: start; gap: calc(8 * var(--qd-u)); padding-top: calc(37 * var(--qd-u)); border-bottom: var(--edge); }
-  .procedure h1 { margin-top: calc(-1 * var(--qd-u)); font-size: calc(40 * var(--qd-u)); line-height: 1.2; }
-  .procedure qd-scroll { grid-area: 2 / 1; --qd-scroll-offset: calc(20.3 * var(--qd-u)); }
-  .procedure .steps { display: grid; padding: calc(16 * var(--qd-u)) calc(51.3 * var(--qd-u)) calc(40 * var(--qd-u)) calc(48.7 * var(--qd-u)); gap: calc(18 * var(--qd-u)); }
-  .procedure qd-step { --qd-step-number-size: calc(20.4 * var(--qd-u)); margin-inline-start: calc(-27.2 * var(--qd-u)); }
-  .procedure #step-2-3 { scroll-margin-top: calc(37.4 * var(--qd-u)); }
-  .procedure qd-check { margin-inline: calc(-2 * var(--qd-u)) calc(97 * var(--qd-u)); }
-  .procedure .send { display: flex; justify-content: end; padding-block: calc(1.8 * var(--qd-u)); }
-  .procedure qd-note { grid-area: 2 / 2; align-self: start; margin-top: calc(-1.5 * var(--qd-u)); }
-  .procedure .main .foot { grid-area: 3 / 1; padding-top: calc(19 * var(--qd-u)); }
-  .procedure .finish { margin-inline-start: calc(5 * var(--qd-u)); width: calc(185 * var(--qd-u)); }
-  .procedure qd-button[kind='halt'] { grid-area: 3 / 2; justify-self: center; align-self: start; margin-top: calc(21 * var(--qd-u)); }
+  .procedure .list { padding: 0 calc(46 * var(--spx-u)) 0 calc(47.4 * var(--spx-u)); }
+  .procedure h2 { align-self: end; padding-bottom: calc(31.5 * var(--spx-u)); font-size: calc(32 * var(--spx-u)); line-height: 1.2; }
+  .procedure .list p { margin-top: calc(-14 * var(--spx-u)); height: calc(38 * var(--spx-u)); font-size: calc(16 * var(--spx-u)); line-height: calc(19 * var(--spx-u)); color: var(--spx-color-rate); }
+  .procedure .list { grid-template-rows: calc(144.1 * var(--spx-u)) auto minmax(0, 1fr) calc(160.8 * var(--spx-u)); }
+  .procedure li { display: flex; align-items: center; gap: calc(5.3 * var(--spx-u)); min-height: calc(58 * var(--spx-u)); box-sizing: border-box; border-top: var(--edge); font: 700 calc(16.5 * var(--spx-u)) / 1.2 var(--spx-font-family); text-transform: uppercase; --spx-icon-size: calc(48 * var(--spx-u)); }
+  .procedure li spx-icon { margin-inline-start: calc(2.8 * var(--spx-u)); }
+  .procedure li spx-icon[name='active'] { --spx-icon-size: calc(40 * var(--spx-u)); margin-inline: calc(6.8 * var(--spx-u)) calc(4 * var(--spx-u)); }
+  .procedure .foot { display: flex; align-items: start; padding-top: calc(20.2 * var(--spx-u)); border-top: var(--edge); --spx-button-size: calc(72 * var(--spx-u)); }
+  .procedure .list .foot { gap: calc(29 * var(--spx-u)); }
+  .procedure .list .foot spx-button { --spx-icon-size: calc(40 * var(--spx-u)); }
+  .procedure .main { grid-template-columns: calc(817 * var(--spx-u)) minmax(0, 1fr); column-gap: calc(32.4 * var(--spx-u)); padding: 0 calc(35.7 * var(--spx-u)) 0 calc(46.8 * var(--spx-u)); }
+  .procedure header { display: grid; align-content: start; justify-items: start; gap: calc(8 * var(--spx-u)); padding-top: calc(37 * var(--spx-u)); border-bottom: var(--edge); }
+  .procedure h1 { margin-top: calc(-1 * var(--spx-u)); font-size: calc(40 * var(--spx-u)); line-height: 1.2; }
+  .procedure spx-scroll { grid-area: 2 / 1; --spx-scroll-offset: calc(20.3 * var(--spx-u)); }
+  .procedure .steps { display: grid; padding: calc(16 * var(--spx-u)) calc(51.3 * var(--spx-u)) calc(40 * var(--spx-u)) calc(48.7 * var(--spx-u)); gap: calc(18 * var(--spx-u)); }
+  .procedure spx-step { --spx-step-number-size: calc(20.4 * var(--spx-u)); margin-inline-start: calc(-27.2 * var(--spx-u)); }
+  .procedure #step-2-3 { scroll-margin-top: calc(37.4 * var(--spx-u)); }
+  .procedure spx-check { margin-inline: calc(-2 * var(--spx-u)) calc(97 * var(--spx-u)); }
+  .procedure .send { display: flex; justify-content: end; padding-block: calc(1.8 * var(--spx-u)); }
+  .procedure spx-note { grid-area: 2 / 2; align-self: start; margin-top: calc(-1.5 * var(--spx-u)); }
+  .procedure .main .foot { grid-area: 3 / 1; padding-top: calc(19 * var(--spx-u)); }
+  .procedure .finish { margin-inline-start: calc(5 * var(--spx-u)); width: calc(185 * var(--spx-u)); }
+  .procedure spx-button[kind='halt'] { grid-area: 3 / 2; justify-self: center; align-self: start; margin-top: calc(21 * var(--spx-u)); }
 </style>
 
 <script type="module">
   // Finish waits until every step has been on the screen.
-  document.querySelector('.procedure qd-scroll').addEventListener('end', () => {
+  document.querySelector('.procedure spx-scroll').addEventListener('end', () => {
     const finish = document.querySelector('.procedure .finish');
     finish.disabled = false;
     finish.caption = '';

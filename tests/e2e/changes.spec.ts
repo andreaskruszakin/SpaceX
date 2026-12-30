@@ -56,16 +56,16 @@ test.describe('a value that is taken away', () => {
   }
 
   test('a gauge whose limits are taken off is calm again', async ({ page }) => {
-    await mount(page, '<qd-gauge label="Cabin" value="14.7" max="20" caution-high="14" warning-high="19"></qd-gauge>');
-    const gauge = page.locator('qd-gauge');
+    await mount(page, '<spx-gauge label="Cabin" value="14.7" max="20" caution-high="14" warning-high="19"></spx-gauge>');
+    const gauge = page.locator('spx-gauge');
     await expect(gauge).toHaveAttribute('status', 'caution');
     await gauge.evaluate((element) => ['caution-high', 'warning-high'].forEach((name) => element.removeAttribute(name)));
     await expect(gauge).toHaveAttribute('status', 'rate');
   });
 
   test('a limit on a gauge is a tick ahead of the arc and a cut in it once it is passed', async ({ page }) => {
-    await mount(page, '<qd-gauge label="Cabin" value="10" max="20" caution-low="4" caution-high="14" warning-high="18"></qd-gauge>');
-    const gauge = page.locator('qd-gauge');
+    await mount(page, '<spx-gauge label="Cabin" value="10" max="20" caution-low="4" caution-high="14" warning-high="18"></spx-gauge>');
+    const gauge = page.locator('spx-gauge');
     const drawn = () => gauge.evaluate((element) => ['.value-arc', '.limit'].map((part) => element.shadowRoot!.querySelectorAll(part).length));
     expect(await drawn()).toEqual([2, 2]);
     await gauge.evaluate((element) => element.setAttribute('value', '16'));
@@ -73,15 +73,15 @@ test.describe('a value that is taken away', () => {
   });
 
   test('levels under each other are equally long, whatever they say', async ({ page }) => {
-    await mount(page, '<div style="width:400px"><qd-level label="Fuel" value="100" digits="1"></qd-level><qd-level label="Oxidizer" value="8.4" digits="1"></qd-level></div>');
-    const [full = 0, low = 1] = await page.locator('qd-level').evaluateAll((all) => all.map((level) => level.shadowRoot!.querySelector('.track')!.getBoundingClientRect().width));
+    await mount(page, '<div style="width:400px"><spx-level label="Fuel" value="100" digits="1"></spx-level><spx-level label="Oxidizer" value="8.4" digits="1"></spx-level></div>');
+    const [full = 0, low = 1] = await page.locator('spx-level').evaluateAll((all) => all.map((level) => level.shadowRoot!.querySelector('.track')!.getBoundingClientRect().width));
     expect(full).toBeGreaterThan(100);
     expect(Math.abs(full - low)).toBeLessThan(1);
   });
 });
 
 test.describe('a command that changes while it waits', () => {
-  const pair = '<qd-button kind="command" id="burn">Burn</qd-button><qd-keys label="Answer" columns="2"><qd-key label="Cancel" action="cancel"></qd-key><qd-key label="Execute" action="execute"></qd-key></qd-keys>';
+  const pair = '<spx-button kind="command" id="burn">Burn</spx-button><spx-keys label="Answer" columns="2"><spx-key label="Cancel" action="cancel"></spx-key><spx-key label="Execute" action="execute"></spx-key></spx-keys>';
   const execute = (page: Page) => page.getByRole('button', { name: 'Execute' }).click();
 
   for (const [what, name, value] of [['is switched off', 'disabled', true], ['is let go by the page', 'armed', false], ['turns into another kind', 'kind', 'outline'], ['turns from a command into a halt', 'kind', 'halt']] as const) {
@@ -104,7 +104,7 @@ test.describe('a command that changes while it waits', () => {
       await page.locator('#burn').click();
       await page.evaluate((words) => {
         new Function('burn', `burn.${words}`)(document.querySelector('#burn'));
-        (document.querySelector('qd-key[action=execute]')!.shadowRoot!.querySelector('button') as HTMLButtonElement).click();
+        (document.querySelector('spx-key[action=execute]')!.shadowRoot!.querySelector('button') as HTMLButtonElement).click();
       }, change);
       await expect(page.locator('#burn')).not.toHaveAttribute('armed', '');
     }
@@ -113,11 +113,11 @@ test.describe('a command that changes while it waits', () => {
   test('armed by the page, it waits like any other: the keys light up and answer it', async ({ page }) => {
     await mount(page, pair.replace('id="burn"', 'id="burn" armed'));
     await listen(page, 'execute', 'disarm');
-    await expect(page.locator('qd-key .ready')).toHaveCount(2);
+    await expect(page.locator('spx-key .ready')).toHaveCount(2);
     await page.locator('#burn').click();
     await expect(page.locator('#burn')).not.toHaveAttribute('armed', '');
     await page.locator('#burn').evaluate((element) => element.setAttribute('armed', ''));
-    await expect(page.locator('qd-key .ready')).toHaveCount(2);
+    await expect(page.locator('spx-key .ready')).toHaveCount(2);
     await execute(page);
     expect(await heard(page)).toEqual(['disarm null', 'execute null']);
   });
@@ -125,21 +125,21 @@ test.describe('a command that changes while it waits', () => {
 
 test.describe('Enter held down counts once', () => {
   test('on a command', async ({ page }) => {
-    await mount(page, '<qd-button kind="command">Burn</qd-button>');
+    await mount(page, '<spx-button kind="command">Burn</spx-button>');
     await listen(page, 'arm', 'disarm');
     await page.getByRole('button', { name: 'Burn' }).focus();
     await holdEnter(page);
     expect(await heard(page)).toEqual(['arm null']);
   });
   test('on a key', async ({ page }) => {
-    await mount(page, '<qd-key label="Main"></qd-key>');
+    await mount(page, '<spx-key label="Main"></spx-key>');
     await listen(page, 'press');
     await page.getByRole('button', { name: 'Main' }).focus();
     await holdEnter(page);
     expect(await heard(page)).toEqual(['press null']);
   });
   test('on a transmit button', async ({ page }) => {
-    await mount(page, '<qd-stepper label="Loop 1" value="50" can-transmit></qd-stepper>');
+    await mount(page, '<spx-stepper label="Loop 1" value="50" can-transmit></spx-stepper>');
     await listen(page, 'transmit');
     await page.getByRole('button', { name: 'Transmit' }).focus();
     await holdEnter(page);
@@ -148,7 +148,7 @@ test.describe('Enter held down counts once', () => {
 });
 
 test('guard: focus stays on the cover, and a second Enter closes it and never reaches a key', async ({ page }) => {
-  await mount(page, '<qd-guard label="Emergencies"><qd-key label="Breakout"></qd-key></qd-guard>');
+  await mount(page, '<spx-guard label="Emergencies"><spx-key label="Breakout"></spx-key></spx-guard>');
   await listen(page, 'update', 'press');
   await page.getByRole('button', { name: 'Lift the cover' }).focus();
   await holdEnter(page);
@@ -163,8 +163,8 @@ test('guard: focus stays on the cover, and a second Enter closes it and never re
 
 test.describe('dialogs', () => {
   const screens = `
-    <qd-display label="Left" id="left"><qd-button id="opener">Open</qd-button><qd-dialog id="first" heading="Leak check"><qd-button slot="actions" id="more">More</qd-button></qd-dialog><qd-dialog id="second" heading="Are you sure"><qd-button slot="actions" id="yes">Yes</qd-button></qd-dialog></qd-display>
-    <qd-display label="Right" id="right"><button id="other">Other</button></qd-display>`;
+    <spx-display label="Left" id="left"><spx-button id="opener">Open</spx-button><spx-dialog id="first" heading="Leak check"><spx-button slot="actions" id="more">More</spx-button></spx-dialog><spx-dialog id="second" heading="Are you sure"><spx-button slot="actions" id="yes">Yes</spx-button></spx-dialog></spx-display>
+    <spx-display label="Right" id="right"><button id="other">Other</button></spx-display>`;
   const set = (page: Page, id: string, open: boolean) => page.locator(id).evaluate((element, value) => element.toggleAttribute('open', value), open);
   const inert = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#left > *, #right > *')].filter((element) => element.inert).map((element) => element.id));
   const opened = async (page: Page) => {
@@ -174,7 +174,7 @@ test.describe('dialogs', () => {
     await expect.poll(() => focus(page)).toBe('first div');
   };
 
-  test('focus goes back into the qd-button that opened it', async ({ page }) => {
+  test('focus goes back into the spx-button that opened it', async ({ page }) => {
     await opened(page);
     await page.keyboard.press('Escape');
     await expect.poll(() => focus(page)).toBe('opener button');
@@ -249,9 +249,9 @@ test.describe('dialogs', () => {
     await mount(page, '<div id="app" style="position:relative;height:400px"></div>');
     await page.evaluate(() => {
       const root = document.querySelector('#app')!.attachShadow({ mode: 'open' });
-      root.innerHTML = '<button id="go">Go</button><qd-dialog id="ask" heading="Sure"><qd-button slot="actions">Yes</qd-button></qd-dialog>';
+      root.innerHTML = '<button id="go">Go</button><spx-dialog id="ask" heading="Sure"><spx-button slot="actions">Yes</spx-button></spx-dialog>';
       root.querySelector('button')!.focus();
-      root.querySelector('qd-dialog')!.setAttribute('open', '');
+      root.querySelector('spx-dialog')!.setAttribute('open', '');
     });
     await expect.poll(() => focus(page)).toBe('app ask div');
     await expect(page.locator('#go')).toHaveJSProperty('inert', true);
@@ -282,48 +282,48 @@ test.describe('dialogs', () => {
 
 test.describe('sets that change', () => {
   test('options: when the one that is on is switched off, the arrows go on from there and Tab still finds the set', async ({ page }) => {
-    await mount(page, '<button>Before</button><qd-options label="Cabin" value="b"><qd-option value="a">High</qd-option><qd-option value="b">Medium</qd-option><qd-option value="c">Low</qd-option></qd-options>');
+    await mount(page, '<button>Before</button><spx-options label="Cabin" value="b"><spx-option value="a">High</spx-option><spx-option value="b">Medium</spx-option><spx-option value="c">Low</spx-option></spx-options>');
     await page.getByRole('radio', { name: 'Medium' }).focus();
     await page.getByRole('radio', { name: 'Medium' }).evaluate((element) => element.setAttribute('disabled', ''));
     await settled(page);
     await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('radio', { name: 'Low' })).toBeFocused();
-    await page.locator('qd-options').evaluate((element) => Object.assign(element, { value: 'b' }));
+    await page.locator('spx-options').evaluate((element) => Object.assign(element, { value: 'b' }));
     await page.getByRole('button', { name: 'Before' }).focus();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('radio', { name: 'High' })).toBeFocused();
   });
   test('options: one whose value becomes the current one is picked', async ({ page }) => {
-    await mount(page, '<qd-options label="Cabin" value="b"><qd-option value="a">High</qd-option></qd-options>');
+    await mount(page, '<spx-options label="Cabin" value="b"><spx-option value="a">High</spx-option></spx-options>');
     await page.getByRole('radio').evaluate((element) => element.setAttribute('value', 'b'));
     await expect(page.getByRole('radio')).toBeChecked();
   });
   test('timeline: a phase added to a group that is already there is drawn like the others', async ({ page }) => {
-    await mount(page, '<qd-timeline value="b" expanded><qd-phase-group label="Launch"><qd-phase label="Liftoff" value="a"></qd-phase></qd-phase-group></qd-timeline>');
+    await mount(page, '<spx-timeline value="b" expanded><spx-phase-group label="Launch"><spx-phase label="Liftoff" value="a"></spx-phase></spx-phase-group></spx-timeline>');
     await page.evaluate(() => {
-      const phase = document.createElement('qd-phase');
+      const phase = document.createElement('spx-phase');
       phase.setAttribute('value', 'b');
       phase.setAttribute('label', 'Coast');
-      document.querySelector('qd-phase-group')!.append(phase);
+      document.querySelector('spx-phase-group')!.append(phase);
     });
-    const phase = page.locator('qd-phase[value=b]');
+    const phase = page.locator('spx-phase[value=b]');
     await expect(phase).toHaveAttribute('expanded', '');
     await expect(phase).toHaveAttribute('selected', '');
   });
 });
 
 test('a name written on the element stays when it has no label', async ({ page }) => {
-  const tags = ['qd-options', 'qd-dialog', 'qd-keys', 'qd-tray', 'qd-check', 'qd-phase-group'];
+  const tags = ['spx-options', 'spx-dialog', 'spx-keys', 'spx-tray', 'spx-check', 'spx-phase-group'];
   await mount(page, tags.map((tag) => `<${tag} aria-label="Mine"></${tag}>`).join(''));
   for (const tag of tags) await expect(page.locator(tag), tag).toHaveAttribute('aria-label', 'Mine');
-  await mount(page, '<qd-tray heading="Levels"></qd-tray>');
-  await expect(page.locator('qd-tray')).toHaveAttribute('aria-label', 'Levels');
-  await page.locator('qd-tray').evaluate((element) => element.removeAttribute('heading'));
-  await expect(page.locator('qd-tray')).not.toHaveAttribute('aria-label');
+  await mount(page, '<spx-tray heading="Levels"></spx-tray>');
+  await expect(page.locator('spx-tray')).toHaveAttribute('aria-label', 'Levels');
+  await page.locator('spx-tray').evaluate((element) => element.removeAttribute('heading'));
+  await expect(page.locator('spx-tray')).not.toHaveAttribute('aria-label');
 });
 
 test('focus() on an element goes to the control inside it', async ({ page }) => {
-  const tags = ['qd-button', 'qd-key', 'qd-seat', 'qd-alert', 'qd-dock-item', 'qd-tab', 'qd-phase', 'qd-stepper', 'qd-handle'];
+  const tags = ['spx-button', 'spx-key', 'spx-seat', 'spx-alert', 'spx-dock-item', 'spx-tab', 'spx-phase', 'spx-stepper', 'spx-handle'];
   await mount(page, tags.map((tag) => `<${tag} label="A"></${tag}>`).join(''));
   for (const tag of tags) {
     await page.locator(tag).evaluate((element) => (element as HTMLElement).focus());
@@ -333,9 +333,9 @@ test('focus() on an element goes to the control inside it', async ({ page }) => 
 
 test.describe('a stepper whose app keeps the value', () => {
   const hold = async (page: Page, answer: string) => {
-    await mount(page, '<qd-stepper label="Main" value="50" max="60"></qd-stepper>');
+    await mount(page, '<spx-stepper label="Main" value="50" max="60"></spx-stepper>');
     await listen(page, 'update');
-    await page.locator('qd-stepper').evaluate((element, body) => element.addEventListener('update', new Function('event', body) as EventListener), answer);
+    await page.locator('spx-stepper').evaluate((element, body) => element.addEventListener('update', new Function('event', body) as EventListener), answer);
     const box = (await page.getByRole('button', { name: 'Raise Main' }).boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -355,7 +355,7 @@ test.describe('a stepper whose app keeps the value', () => {
     expect(asked).toEqual([...new Set(asked)]);
   });
   test('a finger that lifts elsewhere leaves it running, and readonly stops it', async ({ page }) => {
-    await mount(page, '<qd-stepper id="a" label="Left" value="50"></qd-stepper><qd-stepper id="b" label="Right" value="50"></qd-stepper>');
+    await mount(page, '<spx-stepper id="a" label="Left" value="50"></spx-stepper><spx-stepper id="b" label="Right" value="50"></spx-stepper>');
     const finger = (name: string, pointerId: number, type: string) => page.getByRole('button', { name }).evaluate((element, [id, kind]) => element.dispatchEvent(new PointerEvent(kind as string, { pointerId: id as number, bubbles: true, composed: true })), [pointerId, type] as const);
     const value = (id: string) => page.locator(id).evaluate((element) => (element as HTMLElement & { value: number }).value);
     await finger('Raise Left', 11, 'pointerdown');
@@ -378,8 +378,8 @@ test.describe('a stepper whose app keeps the value', () => {
 });
 
 test('handle: put back by the page as soon as it is released, it is drawn at rest', async ({ page }) => {
-  await mount(page, '<qd-handle label="Eject"></qd-handle>');
-  await page.locator('qd-handle').evaluate((element) => element.addEventListener('release', () => Object.assign(element, { released: false })));
+  await mount(page, '<spx-handle label="Eject"></spx-handle>');
+  await page.locator('spx-handle').evaluate((element) => element.addEventListener('release', () => Object.assign(element, { released: false })));
   const grip = page.getByRole('slider');
   await grip.focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');

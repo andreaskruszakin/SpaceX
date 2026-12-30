@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, clamp, control, define, QdElement, type, u, wrapsControl } from '../base.ts';
+import { c, caps, clamp, control, define, SpxElement, type, u, wrapsControl } from '../base.ts';
 import { fixed, signed } from '../flight/format.ts';
 import './icon.ts';
 
@@ -11,14 +11,14 @@ const REPEAT = 90;
  * A level with a minus and a plus under it. Two big targets beat a slider in a glove: the number moves one step per press,
  * and keeps moving while the finger stays down.
  *
- * @element qd-stepper
+ * @element spx-stepper
  * @fires {CustomEvent<{ value: number }>} update - Emitted for every step. Cancel it to keep the current value.
  * @fires {CustomEvent<{ on: boolean }>} transmit - Emitted when the transmit button is pressed. Cancel it to keep the current state.
  */
-export class QdStepper extends QdElement {
+export class SpxStepper extends SpxElement {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: inline-grid;
@@ -68,10 +68,10 @@ export class QdStepper extends QdElement {
         width: ${u(71)};
         height: ${u(71)};
         border-radius: ${u(8)};
-        --qd-icon-size: ${u(30)};
+        --spx-icon-size: ${u(30)};
       }
       .transmit {
-        --qd-icon-size: ${u(42)};
+        --spx-icon-size: ${u(42)};
       }
       .ghost {
         visibility: hidden;
@@ -208,7 +208,7 @@ export class QdStepper extends QdElement {
       @contextmenu=${(event: Event) => event.preventDefault()}
       @click=${(event: MouseEvent) => this.press(event, direction)}
     >
-      <qd-icon name=${name}></qd-icon>
+      <spx-icon name=${name}></spx-icon>
     </button>`;
   }
 
@@ -234,17 +234,17 @@ export class QdStepper extends QdElement {
         ? nothing
         : html`<div class="keys">
             ${this.canTransmit
-              ? html`<button class="transmit" aria-label="Transmit on ${this.label}" aria-pressed=${this.transmitting} @click=${this.transmit}><qd-icon name="transmit"></qd-icon></button>`
+              ? html`<button class="transmit" aria-label="Transmit on ${this.label}" aria-pressed=${this.transmitting} @click=${this.transmit}><spx-icon name="transmit"></spx-icon></button>`
               : nothing}
             ${this.button('minus', -1)}${this.button('plus', 1)}
           </div>`}`;
   }
 }
 
-define('qd-stepper', QdStepper);
+define('spx-stepper', SpxStepper);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-stepper': QdStepper;
+    'spx-stepper': SpxStepper;
   }
 }

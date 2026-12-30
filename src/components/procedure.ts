@@ -1,20 +1,20 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, m, QdElement, type, u } from '../base.ts';
+import { c, caps, define, m, SpxElement, type, u } from '../base.ts';
 import { line } from '../tokens/index.ts';
 import './icon.ts';
 
 /**
  * One numbered instruction, with the checks or the command it needs underneath.
  *
- * @element qd-step
+ * @element spx-step
  * @slot - The instruction, one sentence.
- * @slot body - What goes with it: `qd-check` rows, a command button, a note.
- * @cssprop [--qd-step-number-size=18.5 display px] - Size of the number.
+ * @slot body - What goes with it: `spx-check` rows, a command button, a note.
+ * @cssprop [--spx-step-number-size=18.5 display px] - Size of the number.
  */
-export class QdStep extends QdElement {
+export class SpxStep extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: grid;
@@ -28,7 +28,7 @@ export class QdStep extends QdElement {
       }
       .number {
         ${type('label', 'regular', 1)}
-        font-size: max(var(--qd-step-number-size, ${u(18.5)}), var(--qd-type-floor, 11px));
+        font-size: max(var(--spx-step-number-size, ${u(18.5)}), var(--spx-type-floor, 11px));
         padding-inline-end: 0.5em;
         /* The number shares the sentence's baseline at any size. */
         align-self: baseline;
@@ -74,16 +74,16 @@ export class QdStep extends QdElement {
   }
 }
 
-define('qd-step', QdStep);
+define('spx-step', SpxStep);
 
 /**
  * One value to verify: what it is, what it should be, what it is now, and a dot that fills when the two agree.
  *
- * @element qd-check
+ * @element spx-check
  */
-export class QdCheck extends QdElement {
+export class SpxCheck extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: grid;
@@ -94,7 +94,7 @@ export class QdCheck extends QdElement {
         padding: ${u(4)} ${u(4)} ${u(4)} ${u(6.8)};
         border-block: ${u(line.hair)} solid ${c('line-soft')};
         margin-block-end: ${u(-1)};
-        --qd-icon-size: ${u(24)};
+        --spx-icon-size: ${u(24)};
       }
       .label,
       .expected {
@@ -107,7 +107,7 @@ export class QdCheck extends QdElement {
       }
       .now {
         ${type('body', 'bold', 1.1)}
-        font-size: max(${u(24)}, var(--qd-type-floor, 11px));
+        font-size: max(${u(24)}, var(--spx-type-floor, 11px));
         margin-block-start: ${u(-1.8)};
         overflow-wrap: anywhere;
       }
@@ -121,10 +121,10 @@ export class QdCheck extends QdElement {
         border-width: ${u(line.control)};
         border-color: color-mix(in srgb, ${c('line')} 57%, transparent);
         margin-block-end: ${u(-2)};
-        --qd-icon-size: ${u(26)};
+        --spx-icon-size: ${u(26)};
       }
       :host(:not([expected])[met]) {
-        --qd-icon-size: ${u(39)};
+        --spx-icon-size: ${u(39)};
       }
       :host(:not([expected])) .expected {
         display: none;
@@ -134,12 +134,12 @@ export class QdCheck extends QdElement {
         color: ${c('text')};
         font-weight: 700;
       }
-      qd-icon {
-        margin: calc((${u(24)} - var(--qd-icon-size)) / 2);
+      spx-icon {
+        margin: calc((${u(24)} - var(--spx-icon-size)) / 2);
         color: ${c('text-soft')};
         transition: color ${m('change')} linear;
       }
-      :host([met]) qd-icon {
+      :host([met]) spx-icon {
         color: ${c('text')};
       }
     `,
@@ -173,23 +173,23 @@ export class QdCheck extends QdElement {
     return html`<span class="label" aria-hidden="true">${this.label}</span>
       <span class="expected">${this.expected ? html`<span class="sr">expected </span>${this.expected}` : nothing}</span>
       <span class="now"><span class="sr">now </span>${this.value}${this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}</span>
-      <qd-icon name=${this.met ? 'met' : 'pending'} label=${this.met ? 'met' : 'not met'}></qd-icon>`;
+      <spx-icon name=${this.met ? 'met' : 'pending'} label=${this.met ? 'met' : 'not met'}></spx-icon>`;
   }
 }
 
-define('qd-check', QdCheck);
+define('spx-check', SpxCheck);
 
 const LEADS = { caution: 'Caution:', warning: 'Warning:', note: 'Note:' } as const;
 
 /**
  * Something to know before acting, beside the step it belongs to. The first word carries the kind and the bar repeats it.
  *
- * @element qd-note
+ * @element spx-note
  * @slot - The sentence. Say what to do and why.
  */
-export class QdNote extends QdElement {
+export class SpxNote extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         --mark: ${c('caution')};
@@ -197,7 +197,7 @@ export class QdNote extends QdElement {
         padding: ${u(15.6)} ${u(34.8)} ${u(15.6)} ${u(30)};
         background: ${c('raised')};
         ${type('body', 'regular', 1.765)}
-        font-size: max(${u(20.4)}, var(--qd-type-floor, 11px));
+        font-size: max(${u(20.4)}, var(--spx-type-floor, 11px));
       }
       :host([kind='warning']) {
         --mark: ${c('warning')};
@@ -238,12 +238,12 @@ export class QdNote extends QdElement {
   }
 }
 
-define('qd-note', QdNote);
+define('spx-note', SpxNote);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-step': QdStep;
-    'qd-check': QdCheck;
-    'qd-note': QdNote;
+    'spx-step': SpxStep;
+    'spx-check': SpxCheck;
+    'spx-note': SpxNote;
   }
 }

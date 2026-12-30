@@ -18,7 +18,7 @@ export const releaseNotes = (changelog, version) => {
   return `${about}
 
 \`\`\`sh
-npm install ${REPO}/releases/download/v${version}/quietdark-${version}.tgz
+npm install ${REPO}/releases/download/v${version}/spacex-unofficial-design-system-${version}.tgz
 \`\`\`
 
 ${lists.join('\n\n').replace(/^### (.+)$/gm, '**$1**').replace(/\]\((?!https:)/g, `](${REPO}/blob/v${version}/docs/`)}

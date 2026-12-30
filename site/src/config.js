@@ -39,7 +39,7 @@ export const configurator = (root, panel) => {
         const usual = fallback(attribute);
         const glyphs = attribute.values.length > 12;
         const options = [...(usual ? [] : [['', 'none (default)']]), ...attribute.values.map((value) => [value, value === usual ? `${value} (default)` : value])];
-        return select({ label: attribute.name, options, value: now(attribute) ?? usual, onpick: (value) => set(attribute.name, value === usual ? undefined : value), picture: glyphs ? (value) => value && el('qd-icon', { name: value }) : undefined });
+        return select({ label: attribute.name, options, value: now(attribute) ?? usual, onpick: (value) => set(attribute.name, value === usual ? undefined : value), picture: glyphs ? (value) => value && el('spx-icon', { name: value }) : undefined });
       },
       boolean(attribute) {
         const button = el('button', { type: 'button', role: 'switch', class: 'switch', 'aria-checked': String(node.hasAttribute(attribute.name)), 'aria-label': attribute.name });

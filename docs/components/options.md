@@ -2,8 +2,8 @@
 title: Options
 group: Controls
 order: 2
-elements: qd-options, qd-option
-children: qd-options > qd-option 2-6
+elements: spx-options, spx-option
+children: spx-options > spx-option 2-6
 related: stepper, tray
 ---
 
@@ -15,8 +15,8 @@ Pick one of a few, all of them in view. The one that is on turns white, so the s
 
 ## Use something else when
 
-- The choice is a number on a scale. Use `qd-stepper`.
-- It moves to another section. Use `qd-dock`.
+- The choice is a number on a scale. Use `spx-stepper`.
+- It moves to another section. Use `spx-dock`.
 - There are seven choices or more. Split them, because a list that scrolls hides its own answer.
 
 ## Examples
@@ -24,26 +24,26 @@ Pick one of a few, all of them in view. The one that is on turns white, so the s
 ### Stacked, and side by side
 
 ```html
-<qd-options label="Cabin" value="high">
-  <qd-option value="high">High</qd-option>
-  <qd-option value="medium">Medium</qd-option>
-  <qd-option value="low">Low</qd-option>
-  <qd-option value="off">Off</qd-option>
-</qd-options>
-<qd-options label="Units" value="metric" layout="row">
-  <qd-option value="metric">Metric</qd-option>
-  <qd-option value="imperial">Imperial</qd-option>
-</qd-options>
+<spx-options label="Cabin" value="high">
+  <spx-option value="high">High</spx-option>
+  <spx-option value="medium">Medium</spx-option>
+  <spx-option value="low">Low</spx-option>
+  <spx-option value="off">Off</spx-option>
+</spx-options>
+<spx-options label="Units" value="metric" layout="row">
+  <spx-option value="metric">Metric</spx-option>
+  <spx-option value="imperial">Imperial</spx-option>
+</spx-options>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-options label="Lower area" value="off"><qd-option value="low">Low</qd-option><qd-option value="off">Off</qd-option></qd-options>
+<spx-options label="Lower area" value="off"><spx-option value="low">Low</spx-option><spx-option value="off">Off</spx-option></spx-options>
 ```
 
 ```html wrong
-<qd-options label="Lower area"><qd-option value="low">Low</qd-option></qd-options>
+<spx-options label="Lower area"><spx-option value="low">Low</spx-option></spx-options>
 ```
 
 One option is no choice. For something that is on or off, write both.

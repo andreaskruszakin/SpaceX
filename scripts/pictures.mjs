@@ -31,7 +31,7 @@ const save = async (name, png) => {
 const open = async (screen, width = 1920, height = 1080) => {
   await page.setViewportSize({ width, height });
   await page.goto(`http://127.0.0.1:${server.port}/examples/${screen}`);
-  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('qd-globe')].every((globe) => globe.hasAttribute('ready')));
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('spx-globe')].every((globe) => globe.hasAttribute('ready')));
   await page.waitForTimeout(400);
 };
 
@@ -73,7 +73,7 @@ await save('site', await site.screenshot());
 // What a link to the site or the repo looks like when somebody shares it: the top of the home page without its menu. A PNG, since not every app that shows it reads WebP.
 const card = await browser.newPage({ viewport: { width: 1280, height: 640 } });
 await card.goto(`http://127.0.0.1:${server.port}/`);
-await card.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('.earth qd-globe').hasAttribute('ready'));
+await card.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('.earth spx-globe').hasAttribute('ready'));
 await card.evaluate(() => {
   const [logo, title, earth] = ['.c-logo', '.intro h1', '.earth'].map((part) => document.querySelector(part));
   const sheet = document.createElement('main');

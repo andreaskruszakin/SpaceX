@@ -5,7 +5,7 @@ What this system does a certain way, and why. Several of these had a wrong versi
 ## What it is
 
 - **It is called SpaceX Unofficial Design System.** Until 0.3.0 it was Quiet Dark, a name nobody would search for. This one says whose displays it follows and that they didn't make it, in the same breath. "Unofficial" is never left out, and a sentence saying so stands at the foot of every page.
-- **The package is still `quietdark`.** The word is from SpaceX's Asher Dunn, who called the idea "quiet-dark" in 2021. A registry can take a name away when it holds somebody else's trademark, and then every install line breaks.
+- **The package, the command and the prefix follow the name.** They were `quietdark` and `qd-` until 0.3.0. Two names for one thing meant every page had to explain the second. The prefix is `spx-`, which is what the crew displays write for SpaceX. The risk is that a registry may take a name away when it holds somebody else's trademark, and then the install lines break. A release on GitHub holds the same file.
 - **The SpaceX logo is on the website and in the README, beside "Unofficial", and nowhere else.** It isn't the icon of the site and it isn't in the package. The logo is a trademark, so SpaceX may ask for it to go, and [a page says how](TRADEMARKS.md).
 - **No photograph is in the repository.** The ones we measured belong to Shane Mielke, Discovery, SpaceX and NASA. `docs/EVIDENCE.md` links to each. What we keep are positions, which are facts.
 - **Every value says where it came from.** A token has a `basis` and an `evidence` as well as a value (`src/tokens/`). Two of them are ours, 23 are judgments, and saying so is what makes the other 35 worth anything.
@@ -18,9 +18,9 @@ What this system does a certain way, and why. Several of these had a wrong versi
 - **Web components, written with Lit.** SpaceX says the real displays use web components in Chromium. They also work in every framework without a second package. Lit is the only dependency.
 - **React gets types and no wrappers.** React 19 sets properties and listens to events on custom elements by itself. Event names are lower case and one word (`onupdate`, `onexecute`), because React listens for exactly what follows `on`.
 - **A component changes by itself, and asks first.** `update` is sent before the value changes, and `preventDefault()` keeps the old one. A plain page works with no script, and an app that holds the state can still say no.
-- **Lengths are counted in display px.** `u(57)` is `calc(57 * var(--qd-u))`. A page sets `--qd-u` once, and `qd-display` sets it to its own width divided by 1920, so a screen scales like a picture. The property is registered as a length. Without that, the division happened again inside every container.
+- **Lengths are counted in display px.** `u(57)` is `calc(57 * var(--spx-u))`. A page sets `--spx-u` once, and `spx-display` sets it to its own width divided by 1920, so a screen scales like a picture. The property is registered as a length. Without that, the division happened again inside every container.
 - **Text never gets smaller than 11 px, except inside a display.** There the whole screen is a picture, and one label that stopped shrinking would push the rest out of place.
-- **Attributes that a parent writes say so.** `qd-seats` writes `selected` on its seats. The description of such an attribute starts with "Written by", and the checker tells you not to set it.
+- **Attributes that a parent writes say so.** `spx-seats` writes `selected` on its seats. The description of such an attribute starts with "Written by", and the checker tells you not to set it.
 - **A heading has a level you can set.** Panels, columns and sections draw a `role="heading"` with `heading-level`. They used to draw an `h3`, which skipped a level as soon as a page had no `h2` above it.
 - **Words that don't fit break, then end in an ellipsis.** A gauge, a key and a seat hold two or three lines. "Donaudampfschifffahrtsgesellschaftskapitän" is in the tests.
 
@@ -28,7 +28,7 @@ What this system does a certain way, and why. Several of these had a wrong versi
 
 - **A command takes two presses.** `kind="command"` arms on the glass, and a key with `action="execute"` sends it. One waits at a time, for 30 seconds (`src/flight/command.ts`). A second press on the button lets go of it. Escape doesn't, because it closes other things and a hand that meant one of those shouldn't drop a command.
 - **There is no "Are you sure?".** People answer that dialog without reading it. Two actions in two places can't be done by one slip.
-- **A dialog covers its own display and no more.** In the photograph the other two screens stay usable. So `qd-dialog` makes what is beside it inside its display inert, and leaves the rest of the page alone.
+- **A dialog covers its own display and no more.** In the photograph the other two screens stay usable. So `spx-dialog` makes what is beside it inside its display inert, and leaves the rest of the page alone.
 - **A held key counts once.** The browser repeats a held Enter thirty times a second. Execute hears the first.
 
 ## The look
@@ -44,7 +44,7 @@ What this system does a certain way, and why. Several of these had a wrong versi
 
 - **The still parts of the Forward View have a layer of their own.** The ground, the ring and the corridors change only with the roll. Drawn together with the numbers, WebKit painted all of it again for each frame: 73 ms, and 55 after the split.
 - **Its ice is cut along real coastlines.** NASA's Blue Marble has sea ice on it, and the screens don't. `scripts/earth.py` keeps what lies inside the outlines of Natural Earth. The first version told ice from land by color and left a torn edge 17 px too far north.
-- **The Earth is one picture of 64 KB.** `qd-globe` draws the ball and the map from it on the graphics card, and draws again after the browser takes its context away. Where there is no graphics card it draws the edge of the Earth and its grid, so the path still means something.
+- **The Earth is one picture of 64 KB.** `spx-globe` draws the ball and the map from it on the graphics card, and draws again after the browser takes its context away. Where there is no graphics card it draws the edge of the Earth and its grid, so the path still means something.
 - **On the site only a moving view runs at 32 frames a second.** Screens that show numbers are written four times a second.
 
 ## For agents

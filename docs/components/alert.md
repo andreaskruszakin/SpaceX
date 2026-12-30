@@ -2,7 +2,7 @@
 title: Alert
 group: Messages
 order: 2
-elements: qd-alert
+elements: spx-alert
 related: section, status, dialog
 ---
 
@@ -17,27 +17,27 @@ One alert: what is wrong, since when, and whether the crew has seen it. Its glyp
 ## Use something else when
 
 - A value alone is off. Its gauge or readout already has the color. Add an alert when someone has to do something.
-- The crew must answer before going on. Use `qd-dialog`.
+- The crew must answer before going on. Use `spx-dialog`.
 
 ## Examples
 
 ### New, and seen
 
 ```html
-<qd-alert status="warning" time="14:31:09">Cabin temperature high</qd-alert>
-<qd-alert status="caution" time="14:22:40" acknowledged>Loop A flow low</qd-alert>
+<spx-alert status="warning" time="14:31:09">Cabin temperature high</spx-alert>
+<spx-alert status="caution" time="14:22:40" acknowledged>Loop A flow low</spx-alert>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-alert status="caution" time="14:22:40">Loop A flow low</qd-alert>
+<spx-alert status="caution" time="14:22:40">Loop A flow low</spx-alert>
 ```
 
 Name the system first, then what it is doing.
 
 ```html wrong
-<qd-alert status="error" time="14:22:40">Oops! Something went wrong</qd-alert>
+<spx-alert status="error" time="14:22:40">Oops! Something went wrong</spx-alert>
 ```
 
 `error` is no status, and the words don't say what to look at.

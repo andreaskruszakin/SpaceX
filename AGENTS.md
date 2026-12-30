@@ -1,8 +1,8 @@
 # SpaceX Unofficial Design System
 
 An open-source design system rebuilt from photographs of Crew Dragon's flight displays: web components, tokens that name the frame each
-value was read from, and docs an agent can follow. The package and its command are called `quietdark`, the elements `qd-*` and the CSS
-variables `--qd-*`. It must never pass for official: "unofficial" stands wherever Crew Dragon is named, the SpaceX logo stands on the
+value was read from, and docs an agent can follow. The package and its command are called `spacex-unofficial-design-system`, the elements `spx-*` and the CSS
+variables `--spx-*`. It must never pass for official: "unofficial" stands wherever Crew Dragon is named, the SpaceX logo stands on the
 website and in the README only, always beside that word and never in the package, and there is no NASA logo and no photograph of theirs.
 
 Facts about this project, for the people and the agents that work on it. When a fact stops being true, change the line. Don't add a
@@ -56,7 +56,7 @@ second one under it.
 - A property comment that starts with "Written by" or "Set from" marks an attribute the parent writes. The checker tells people not to set it
 - Lit writes a default `''` as an empty attribute. Give the property `useDefault: true` when CSS asks for `[attr]`
 - `armed` is written to the attribute after the event, so read the property in a handler
-- An event is sent before the value changes and can be cancelled: `update` on everything a person sets. `qd-globe`'s can't be
+- An event is sent before the value changes and can be cancelled: `update` on everything a person sets. `spx-globe`'s can't be
 - Anything pressed, held or dragged takes `grippable` from `src/base.ts`, or Safari selects a word and starts a text drag
 - Words from outside go through `clamp()` or break. `tests/e2e/edges.spec.ts` fills every story with long ones
 - Don't name a member after one `HTMLElement` has, such as `title`, `hidden` or `prefix`
@@ -66,5 +66,5 @@ second one under it.
 
 - [Decisions](docs/DECISIONS.md): what was tried and what settled it
 - [Evidence](docs/EVIDENCE.md): every frame, and what is a guess
-- [Spec](openspec/specs/quietdark/spec.md): what it promises
+- [Spec](openspec/specs/components/spec.md): what it promises
 - [Contributing](CONTRIBUTING.md): which tests a change needs

@@ -2,7 +2,7 @@
 title: Handle
 group: Cabin and keys
 order: 4
-elements: qd-handle
+elements: spx-handle
 related: guard, keys
 ---
 
@@ -22,19 +22,19 @@ The last resort: a handle that is pulled, then twisted. Two different movements 
 ### Pull down, then twist right
 
 ```html
-<qd-handle></qd-handle>
+<spx-handle></spx-handle>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-handle label="Eject"></qd-handle>
+<spx-handle label="Eject"></spx-handle>
 ```
 
 Listen for `release`. `pull` only says that it is out.
 
 ```html wrong
-<qd-handle label="Eject" confirm></qd-handle>
+<spx-handle label="Eject" confirm></spx-handle>
 ```
 
 Two movements already are the confirmation, and there is no `confirm`.

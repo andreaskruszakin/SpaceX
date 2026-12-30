@@ -2,7 +2,7 @@
 title: Panel and row
 group: Screen
 order: 4
-elements: qd-panel, qd-row
+elements: spx-panel, spx-row
 related: column, step, section
 ---
 
@@ -15,9 +15,9 @@ A lighter ground for rows that belong together. A row joins a condition to its a
 
 ## Use something else when
 
-- The rows are instructions in order. Use `qd-step`.
-- The rows compare an expected value with a live one. Use `qd-check`.
-- The group sits in the narrow column beside the Forward View. Use `qd-section`, which has no ground.
+- The rows are instructions in order. Use `spx-step`.
+- The rows compare an expected value with a live one. Use `spx-check`.
+- The group sits in the narrow column beside the Forward View. Use `spx-section`, which has no ground.
 
 ## Examples
 
@@ -26,15 +26,15 @@ A lighter ground for rows that belong together. A row joins a condition to its a
 `kind` picks the color of the glyph. The glyph is the same in all three, so the title has to say what the panel is about.
 
 ```html
-<qd-panel kind="interrupt" heading="Crew Interrupt Conditions">
-  <qd-row label="30° sustained attitude error" value="FAR FIELD POINTING"></qd-row>
-</qd-panel>
-<qd-panel kind="preparation" heading="Crew Deorbit Preparation">
-  <qd-row label="Deorbit, entry, and landing Go/No-Go" value="Acknowledge"></qd-row>
-</qd-panel>
-<qd-panel kind="emergency" heading="No Trunk Separation">
-  <qd-row label="Trunk still attached at T−10 min" value="Begin procedure 4.810"></qd-row>
-</qd-panel>
+<spx-panel kind="interrupt" heading="Crew Interrupt Conditions">
+  <spx-row label="30° sustained attitude error" value="FAR FIELD POINTING"></spx-row>
+</spx-panel>
+<spx-panel kind="preparation" heading="Crew Deorbit Preparation">
+  <spx-row label="Deorbit, entry, and landing Go/No-Go" value="Acknowledge"></spx-row>
+</spx-panel>
+<spx-panel kind="emergency" heading="No Trunk Separation">
+  <spx-row label="Trunk still attached at T−10 min" value="Begin procedure 4.810"></spx-row>
+</spx-panel>
 ```
 
 ### The same heading, more urgent
@@ -42,9 +42,9 @@ A lighter ground for rows that belong together. A row joins a condition to its a
 `status` overrides the color. The interrupt conditions are yellow while coasting and red right before the burn.
 
 ```html
-<qd-panel kind="interrupt" status="warning" heading="Crew Interrupt Conditions">
-  <qd-row label="600°/m attitude rate" value="FAR FIELD POINTING"></qd-row>
-</qd-panel>
+<spx-panel kind="interrupt" status="warning" heading="Crew Interrupt Conditions">
+  <spx-row label="600°/m attitude rate" value="FAR FIELD POINTING"></spx-row>
+</spx-panel>
 ```
 
 ### An answer longer than the row
@@ -52,10 +52,10 @@ A lighter ground for rows that belong together. A row joins a condition to its a
 It takes the line under the dots, still against the right edge.
 
 ```html
-<div style="width: calc(668 * var(--qd-u))">
-  <qd-panel kind="preparation" heading="Slew for Deorbit Burn">
-    <qd-row label="FC states" value="Deorbit Burn Slew, Deorbit Burn Prep, Deorbit Burn Settle"></qd-row>
-  </qd-panel>
+<div style="width: calc(668 * var(--spx-u))">
+  <spx-panel kind="preparation" heading="Slew for Deorbit Burn">
+    <spx-row label="FC states" value="Deorbit Burn Slew, Deorbit Burn Prep, Deorbit Burn Settle"></spx-row>
+  </spx-panel>
 </div>
 ```
 
@@ -64,24 +64,24 @@ It takes the line under the dots, still against the right edge.
 A row brings its own space. Anything else starts right under the line, so give it room of its own.
 
 ```html
-<qd-panel heading="Tank 3">
-  <div style="display: grid; gap: calc(var(--qd-space-inset) * var(--qd-u)); padding-top: calc(var(--qd-space-panel) * var(--qd-u))">
-    <qd-level label="Level" value="18" caution-low="30" warning-low="15"></qd-level>
-    <qd-level label="Reserve" value="64"></qd-level>
+<spx-panel heading="Tank 3">
+  <div style="display: grid; gap: calc(var(--spx-space-inset) * var(--spx-u)); padding-top: calc(var(--spx-space-panel) * var(--spx-u))">
+    <spx-level label="Level" value="18" caution-low="30" warning-low="15"></spx-level>
+    <spx-level label="Reserve" value="64"></spx-level>
   </div>
-</qd-panel>
+</spx-panel>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-panel heading="Slew for Deorbit Burn"><qd-row label="Maximum attitude rate" value="150°/m"></qd-row></qd-panel>
+<spx-panel heading="Slew for Deorbit Burn"><spx-row label="Maximum attitude rate" value="150°/m"></spx-row></spx-panel>
 ```
 
 Leave `kind` off when the heading announces nothing special.
 
 ```html wrong
-<qd-panel kind="info" heading="Slew for Deorbit Burn"><qd-row label="Maximum attitude rate" value="150°/m"></qd-row></qd-panel>
+<spx-panel kind="info" heading="Slew for Deorbit Burn"><spx-row label="Maximum attitude rate" value="150°/m"></spx-row></spx-panel>
 ```
 
 The kinds are `interrupt`, `preparation` and `emergency`. There are no others.

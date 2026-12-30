@@ -2,7 +2,7 @@
 
 SpaceX has never published the design of these displays. Everything here was read from photographs, a NASA video, and what SpaceX's engineers wrote in public. This page says what was measured, how, how far off the result is, and what is a guess.
 
-Each token carries the same information in a form a program can read: `quietdark/tokens.json` holds a `basis` and an `evidence` for every one.
+Each token carries the same information in a form a program can read: `spacex-unofficial-design-system/tokens.json` holds a `basis` and an `evidence` for every one.
 
 <!-- basis -->
 
@@ -83,7 +83,7 @@ There are two blues. The path, the live links and the rates are a cyan, `rate`. 
 
 ## The Forward View is a camera
 
-The figures around the ring aren't placed by hand. They are directions in the world seen through a pinhole camera with a focal length of 1650 display px. `qd-forward-view` takes an attitude and draws the rest.
+The figures around the ring aren't placed by hand. They are directions in the world seen through a pinhole camera with a focal length of 1650 display px. `spx-forward-view` takes an attitude and draws the rest.
 
 - A figure stands every 4°, and a chevron halfway between two figures points towards zero.
 - The green mark sits at the yaw error and the pitch error through the same camera. That held in two frames.

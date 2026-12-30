@@ -38,7 +38,7 @@ export { expect };
 export const mount = async (page: Page, html: string) => {
   if (!page.url().endsWith('/tests/e2e/blank.html')) await page.goto('/tests/e2e/blank.html');
   await page.evaluate(async (markup) => {
-    await customElements.whenDefined('qd-timeline');
+    await customElements.whenDefined('spx-timeline');
     document.querySelector('#stage')!.innerHTML = markup;
     const drawn = async (node: ParentNode): Promise<void> => {
       for (const element of node.querySelectorAll('*')) {

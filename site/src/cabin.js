@@ -9,7 +9,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const cabin = (root) => {
   const dash = root.querySelector('.dash');
   const buttons = [...root.querySelectorAll('[data-look]')];
-  const displays = () => [...dash.querySelectorAll('.screens > qd-display')];
+  const displays = () => [...dash.querySelectorAll('.screens > spx-display')];
   let look = 'console';
   let from;
   /** Too narrow for a finger to hit one key of it. There it is a picture, and the buttons above it still move the camera. */
@@ -23,7 +23,7 @@ export const cabin = (root) => {
     display.replaceWith(next);
     fly(next);
     // The bar is the same thing on every screen, so focus stays on the tab that was pressed.
-    next.querySelector(`qd-bar qd-tab[value="${next.querySelector('qd-bar').getAttribute('value')}"]`)?.focus?.();
+    next.querySelector(`spx-bar spx-tab[value="${next.querySelector('spx-bar').getAttribute('value')}"]`)?.focus?.();
   };
 
   const glass = root.querySelector('.window');
@@ -40,13 +40,13 @@ export const cabin = (root) => {
   /** While the camera moves, the console is a scaled picture. At rest it is laid out again at that size, so hairlines stay hairlines. */
   const picture = ({ scale, x, y }) => {
     dash.style.removeProperty('width');
-    dash.style.removeProperty('--qd-u');
+    dash.style.removeProperty('--spx-u');
     dash.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
   };
   const rest = ({ scale, x, y }) => {
     dash.style.transition = 'none';
     dash.style.width = `${glass.clientWidth * scale}px`;
-    dash.style.setProperty('--qd-u', `${(glass.clientWidth * scale) / 6320}px`);
+    dash.style.setProperty('--spx-u', `${(glass.clientWidth * scale) / 6320}px`);
     dash.style.transform = `translate(${x}px, ${y}px)`;
   };
   let move;
@@ -92,14 +92,14 @@ export const cabin = (root) => {
 
   dash.addEventListener('update', (event) => {
     const { target, detail } = event;
-    const display = target.closest('qd-display');
-    const name = target.localName === 'qd-bar' ? TABS[detail.value] : target.localName === 'qd-dock' && target.label === 'Settings' ? DOCK[detail.value] : undefined;
+    const display = target.closest('spx-display');
+    const name = target.localName === 'spx-bar' ? TABS[detail.value] : target.localName === 'spx-dock' && target.label === 'Settings' ? DOCK[detail.value] : undefined;
     if (name) {
       event.preventDefault();
       change(display, name);
       aim(false);
     }
-    if (target.localName === 'qd-options' && target.label === 'Disable displays') {
+    if (target.localName === 'spx-options' && target.label === 'Disable displays') {
       event.preventDefault();
       const other = displays()[Number(detail.value) - 1];
       if (other) other.asleep = true;
@@ -107,8 +107,8 @@ export const cabin = (root) => {
   });
 
   // An armed command waits for a key on the ledge. The camera goes to the keys, and back once the command is answered.
-  document.addEventListener('qd-armed', ({ detail }) => {
-    if (detail.armed && WHERE.includes(look) && [...dash.querySelectorAll('qd-button')].some((button) => button.armed)) {
+  document.addEventListener('spx-armed', ({ detail }) => {
+    if (detail.armed && WHERE.includes(look) && [...dash.querySelectorAll('spx-button')].some((button) => button.armed)) {
       from = look;
       go('console');
     } else if (!detail.armed && from) {
@@ -124,7 +124,7 @@ export const cabin = (root) => {
     if (target.label === 'Far field pointing') pointFar();
   });
   const lamps = new MutationObserver(() => {
-    for (const key of dash.querySelectorAll('qd-key[label^="Display "]')) key.lamp = displays()[Number(key.label.slice(-1)) - 1]?.asleep ? 'off' : 'blue';
+    for (const key of dash.querySelectorAll('spx-key[label^="Display "]')) key.lamp = displays()[Number(key.label.slice(-1)) - 1]?.asleep ? 'off' : 'blue';
   });
   lamps.observe(dash.querySelector('.screens'), { attributes: true, attributeFilter: ['asleep'], subtree: true, childList: true });
 

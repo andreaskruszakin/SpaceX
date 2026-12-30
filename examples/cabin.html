@@ -1,5 +1,5 @@
 <!-- title: Cabin settings, bar: at=settings; state=Far Field Pointing Deorbit; mode=Sun + GEO; clock=79/14:24:14Z -->
-<qd-display label="Cabin settings">
+<spx-display label="Cabin settings">
   <div class="cabin">
     <h1>Cabin settings</h1>
     <svg class="room" viewBox="35 30 1860 957" aria-hidden="true">
@@ -43,39 +43,39 @@
       </g>
       <use href="#half" transform="matrix(-1 0 0 1 1921 0)"/>
     </svg>
-    <qd-tray heading="Lighting">
-      <qd-options label="Cabin" value="high">
-        <qd-option value="high">High</qd-option><qd-option value="medium">Medium</qd-option><qd-option value="low">Low</qd-option><qd-option value="off">Off</qd-option>
-      </qd-options>
-      <qd-options label="Lower area" value="off">
-        <qd-option value="high">High</qd-option><qd-option value="medium">Medium</qd-option><qd-option value="low">Low</qd-option><qd-option value="off">Off</qd-option>
-      </qd-options>
-      <qd-options label="Button panel" value="low">
-        <qd-option value="high">High</qd-option><qd-option value="medium">Medium</qd-option><qd-option value="low">Low</qd-option><qd-option value="off">Off</qd-option>
-      </qd-options>
+    <spx-tray heading="Lighting">
+      <spx-options label="Cabin" value="high">
+        <spx-option value="high">High</spx-option><spx-option value="medium">Medium</spx-option><spx-option value="low">Low</spx-option><spx-option value="off">Off</spx-option>
+      </spx-options>
+      <spx-options label="Lower area" value="off">
+        <spx-option value="high">High</spx-option><spx-option value="medium">Medium</spx-option><spx-option value="low">Low</spx-option><spx-option value="off">Off</spx-option>
+      </spx-options>
+      <spx-options label="Button panel" value="low">
+        <spx-option value="high">High</spx-option><spx-option value="medium">Medium</spx-option><spx-option value="low">Low</spx-option><spx-option value="off">Off</spx-option>
+      </spx-options>
       <div class="sleep">
-        <qd-options label="Disable displays">
-          <qd-option value="1">Display 1</qd-option><qd-option value="2">Display 2</qd-option><qd-option value="3">Display 3</qd-option>
-        </qd-options>
+        <spx-options label="Disable displays">
+          <spx-option value="1">Display 1</spx-option><spx-option value="2">Display 2</spx-option><spx-option value="3">Display 3</spx-option>
+        </spx-options>
         <p>Tap a disabled display to bring it out of sleep</p>
       </div>
-    </qd-tray>
-    <qd-dock value="cabin" label="Settings">
-      <qd-dock-item value="audio" icon="audio" label="Audio"></qd-dock-item>
-      <qd-dock-item value="cabin" icon="cabin" label="Cabin"></qd-dock-item>
-      <qd-dock-item value="video" icon="video" label="Video"></qd-dock-item>
-    </qd-dock>
+    </spx-tray>
+    <spx-dock value="cabin" label="Settings">
+      <spx-dock-item value="audio" icon="audio" label="Audio"></spx-dock-item>
+      <spx-dock-item value="cabin" icon="cabin" label="Cabin"></spx-dock-item>
+      <spx-dock-item value="video" icon="video" label="Video"></spx-dock-item>
+    </spx-dock>
   </div>
   {{bar}}
-</qd-display>
+</spx-display>
 
 <style>
   .cabin { position: relative; display: grid; grid-template-rows: 1fr auto; justify-items: center; height: 100%; }
-  .cabin::after { content: ''; position: absolute; inset: calc(20 * var(--qd-u)) calc(20 * var(--qd-u)) calc(18 * var(--qd-u)); border: calc(2 * var(--qd-u)) solid color-mix(in srgb, var(--qd-color-line) 22%, transparent); border-bottom: 0; pointer-events: none; }
-  .cabin h1 { position: absolute; z-index: 1; top: calc(33.5 * var(--qd-u)); width: max-content; margin: 0; font: 700 calc(24 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; }
-  .cabin .room { --light: var(--qd-color-sky); --dark: var(--qd-color-canvas); --deep: var(--qd-color-bar); position: absolute; inset: calc(20 * var(--qd-u)) calc(20 * var(--qd-u)) auto; }
-  .cabin qd-tray { position: absolute; bottom: calc(98.5 * var(--qd-u)); }
-  .cabin qd-dock { grid-row: 2; }
-  .cabin .sleep { display: grid; justify-items: center; align-content: start; width: calc(200 * var(--qd-u)); }
-  .cabin p { margin: calc(16.4 * var(--qd-u)) 0 0; text-align: center; font-size: calc(16 * var(--qd-u)); line-height: calc(23.4 * var(--qd-u)); color: var(--qd-color-text-soft); }
+  .cabin::after { content: ''; position: absolute; inset: calc(20 * var(--spx-u)) calc(20 * var(--spx-u)) calc(18 * var(--spx-u)); border: calc(2 * var(--spx-u)) solid color-mix(in srgb, var(--spx-color-line) 22%, transparent); border-bottom: 0; pointer-events: none; }
+  .cabin h1 { position: absolute; z-index: 1; top: calc(33.5 * var(--spx-u)); width: max-content; margin: 0; font: 700 calc(24 * var(--spx-u)) / 1.2 var(--spx-font-family); text-transform: uppercase; }
+  .cabin .room { --light: var(--spx-color-sky); --dark: var(--spx-color-canvas); --deep: var(--spx-color-bar); position: absolute; inset: calc(20 * var(--spx-u)) calc(20 * var(--spx-u)) auto; }
+  .cabin spx-tray { position: absolute; bottom: calc(98.5 * var(--spx-u)); }
+  .cabin spx-dock { grid-row: 2; }
+  .cabin .sleep { display: grid; justify-items: center; align-content: start; width: calc(200 * var(--spx-u)); }
+  .cabin p { margin: calc(16.4 * var(--spx-u)) 0 0; text-align: center; font-size: calc(16 * var(--spx-u)); line-height: calc(23.4 * var(--spx-u)); color: var(--spx-color-text-soft); }
 </style>

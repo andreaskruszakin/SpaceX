@@ -24,6 +24,6 @@ A flight display is read in a hurry, with gloves on and through a visor. What he
 
 - **No person has used it with VoiceOver, NVDA or JAWS yet.** The browser says the right words to them in our tests, and that isn't the same as a person getting through a task.
 - **Nobody has tried it in Safari itself.** The tests use WebKit on Linux.
-- **A whole screen is small on a phone.** `qd-display` scales like a picture, so its words do too. Show single elements there.
+- **A whole screen is small on a phone.** `spx-display` scales like a picture, so its words do too. Show single elements there.
 
 Found something that doesn't work for you? [Open an issue](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues/new?template=bug.yml).

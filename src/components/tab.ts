@@ -1,6 +1,6 @@
 import { css, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, tellSet, u, wrapsControl } from '../base.ts';
+import { c, define, m, SpxElement, tellSet, u, wrapsControl } from '../base.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line } from '../tokens/index.ts';
 import './icon.ts';
@@ -8,18 +8,18 @@ import './icon.ts';
 /**
  * One place in the bar: a glyph, with a white line under the one you are on.
  *
- * @element qd-tab
+ * @element spx-tab
  */
-export class QdTab extends QdElement {
+export class SpxTab extends SpxElement {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: block;
         width: ${u(82)};
         height: 100%;
-        --qd-icon-size: ${u(55)};
+        --spx-icon-size: ${u(55)};
       }
       button {
         position: relative;
@@ -50,13 +50,13 @@ export class QdTab extends QdElement {
           color: ${c('text')};
         }
       }
-      button:active qd-icon {
+      button:active spx-icon {
         transform: scale(0.94);
       }
       button:focus-visible {
         outline-offset: ${u(-6)};
       }
-      qd-icon {
+      spx-icon {
                 transition: transform ${m('press')} ${m('ease')};
       }
     `,
@@ -75,18 +75,18 @@ export class QdTab extends QdElement {
   @property({ type: Boolean, reflect: true }) selected = false;
 
   protected override updated(changed: PropertyValues<this>) {
-    if (changed.has('value')) tellSet(this, 'qd-bar');
+    if (changed.has('value')) tellSet(this, 'spx-bar');
   }
 
   protected override render() {
-    return html`<button aria-label=${this.label} title=${this.label} aria-current=${this.selected ? 'page' : 'false'}><qd-icon name=${this.icon}></qd-icon></button>`;
+    return html`<button aria-label=${this.label} title=${this.label} aria-current=${this.selected ? 'page' : 'false'}><spx-icon name=${this.icon}></spx-icon></button>`;
   }
 }
 
-define('qd-tab', QdTab);
+define('spx-tab', SpxTab);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-tab': QdTab;
+    'spx-tab': SpxTab;
   }
 }

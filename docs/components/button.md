@@ -2,7 +2,7 @@
 title: Button
 group: Controls
 order: 1
-elements: qd-button
+elements: spx-button
 related: keys, options, dialog
 ---
 
@@ -17,8 +17,8 @@ Something to press. A command to the craft is a kind of its own: pressing it onl
 
 ## Use something else when
 
-- It must work when the screens don't. Use `qd-key`.
-- It picks one of a few settings. Use `qd-options`.
+- It must work when the screens don't. Use `spx-key`.
+- It picks one of a few settings. Use `spx-options`.
 
 ```text
 Does it change what the craft does?
@@ -35,10 +35,10 @@ Does it change what the craft does?
 ### The four kinds
 
 ```html
-<qd-button>Reset</qd-button>
-<qd-button kind="command">Initiate suit leak check</qd-button>
-<qd-button kind="halt">Halt suit leak check</qd-button>
-<qd-button kind="pill" icon="minus">Settings</qd-button>
+<spx-button>Reset</spx-button>
+<spx-button kind="command">Initiate suit leak check</spx-button>
+<spx-button kind="halt">Halt suit leak check</spx-button>
+<spx-button kind="pill" icon="minus">Settings</spx-button>
 ```
 
 ### A command and the keys that answer it
@@ -46,30 +46,30 @@ Does it change what the craft does?
 Arm it, then press Execute. Cancel, a second press on the button or 30 seconds without an answer lets it go.
 
 ```html
-<qd-button kind="command">Far field pointing</qd-button>
-<qd-keys label="Answer" columns="2">
-  <qd-key label="Cancel" icon="cancel" action="cancel"></qd-key>
-  <qd-key label="Execute" icon="execute" action="execute"></qd-key>
-</qd-keys>
+<spx-button kind="command">Far field pointing</spx-button>
+<spx-keys label="Answer" columns="2">
+  <spx-key label="Cancel" icon="cancel" action="cancel"></spx-key>
+  <spx-key label="Execute" icon="execute" action="execute"></spx-key>
+</spx-keys>
 ```
 
 ### Only a glyph
 
 ```html
-<qd-button icon="back" label="Previous phase"></qd-button>
-<qd-button icon="read-only" label="Enter read-only" caption="Enter read-only"></qd-button>
+<spx-button icon="back" label="Previous phase"></spx-button>
+<spx-button icon="read-only" label="Enter read-only" caption="Enter read-only"></spx-button>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-button kind="command">Initiate suit leak check</qd-button>
+<spx-button kind="command">Initiate suit leak check</spx-button>
 ```
 
 The words say what happens.
 
 ```html wrong
-<qd-button kind="danger">OK</qd-button>
+<spx-button kind="danger">OK</spx-button>
 ```
 
 `danger` is no kind, and "OK" agrees to something nobody can read on the button.

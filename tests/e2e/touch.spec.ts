@@ -25,27 +25,27 @@ const tooSmall = (page: Page, within = 'body') =>
   }, within);
 
 test('two taps send a command: one on the glass, one on the key', async ({ page }) => {
-  await mount(page, `<qd-button id="burn" kind="command">Burn</qd-button><qd-keys label="Commands"><qd-key action="execute" label="Execute"></qd-key></qd-keys>`);
+  await mount(page, `<spx-button id="burn" kind="command">Burn</spx-button><spx-keys label="Commands"><spx-key action="execute" label="Execute"></spx-key></spx-keys>`);
   await listen(page, 'arm', 'execute');
   await page.locator('#burn').tap();
   expect(await heard(page)).toHaveLength(1);
-  await page.locator('qd-key').tap();
+  await page.locator('spx-key').tap();
   expect((await heard(page)).map((line) => line.split(' ')[0])).toEqual(['arm', 'execute']);
 });
 
 test('a tap leaves no hover behind', async ({ page }) => {
-  await mount(page, `<qd-options label="Rate" value="a"><qd-option value="a">Slow</qd-option><qd-option value="b">Fast</qd-option></qd-options>`);
-  const paint = () => page.evaluate(() => getComputedStyle(document.querySelector('qd-option')!).backgroundColor);
+  await mount(page, `<spx-options label="Rate" value="a"><spx-option value="a">Slow</spx-option><spx-option value="b">Fast</spx-option></spx-options>`);
+  const paint = () => page.evaluate(() => getComputedStyle(document.querySelector('spx-option')!).backgroundColor);
   const at = await paint();
-  await page.locator('qd-option').first().tap();
+  await page.locator('spx-option').first().tap();
   expect(await paint()).toBe(at);
 });
 
 test('a press target is at least 44 real px at the size a phone gets', async ({ page }) => {
   await mount(
     page,
-    `<qd-stepper label="Trim" value="1"></qd-stepper><qd-button>Close</qd-button><qd-options label="Rate" value="a"><qd-option value="a">Slow</qd-option></qd-options>
-     <qd-check>Valve shut</qd-check><qd-tray><qd-tab value="a" icon="orbit">Orbit</qd-tab></qd-tray>`,
+    `<spx-stepper label="Trim" value="1"></spx-stepper><spx-button>Close</spx-button><spx-options label="Rate" value="a"><spx-option value="a">Slow</spx-option></spx-options>
+     <spx-check>Valve shut</spx-check><spx-tray><spx-tab value="a" icon="orbit">Orbit</spx-tab></spx-tray>`,
   );
   const small = await page.evaluate(() => {
     const found: string[] = [];
@@ -66,7 +66,7 @@ test('a press target is at least 44 real px at the size a phone gets', async ({ 
 
 test('the home page on a phone: pick a display, read it, go back', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
   const width = await page.evaluate(() => innerWidth);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   await page.getByRole('button', { name: /^Right/ }).tap();
@@ -80,7 +80,7 @@ test('the home page on a phone: pick a display, read it, go back', async ({ page
 
 test('a tap among the readings takes the ring nearest to the finger', async ({ page }) => {
   await page.goto('/evidence/closeness/');
-  await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
   const ring = page.locator('.spots button').nth(40);
   await ring.scrollIntoViewIfNeeded();
   const [name, x, y] = await ring.evaluate((node) => {
@@ -95,7 +95,7 @@ test('a tap among the readings takes the ring nearest to the finger', async ({ p
 for (const path of ['/', '/developing/introduction/', '/components/introduction/', '/components/gauge/', '/components/button/examples/', '/components/button/api/', '/tokens/color/', '/templates/orbit/', '/patterns/command/', '/evidence/closeness/', '/agents/markdown/']) {
   test(`${path}: a finger gets 44 px of everything it presses`, async ({ page }) => {
     await page.goto(path);
-    await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+    await page.evaluate(() => customElements.whenDefined('spx-timeline'));
     expect(await tooSmall(page)).toEqual([]);
   });
 }
@@ -103,7 +103,7 @@ for (const path of ['/', '/developing/introduction/', '/components/introduction/
 // Asked again until it holds, because a sheet is still on its way in when it first shows.
 test('the menu, the settings and the search on a phone give a finger 44 px too', async ({ page }) => {
   await page.goto('/components/gauge/');
-  await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
   const header = page.locator('header');
   await header.getByRole('button', { name: 'Menu' }).tap();
   await expect(page.locator('#menu a[aria-current="page"]')).toBeVisible();

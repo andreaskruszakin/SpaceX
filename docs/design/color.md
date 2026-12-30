@@ -4,14 +4,14 @@ Components read the variables. You write a color only when you lay out something
 
 ## The layer rule
 
-Use `var(--qd-color-*)`. A hex in your code is a bug: the values were taken out from under the glare in photographs, they will be corrected when a better frame turns up, and a copied hex stays wrong.
+Use `var(--spx-color-*)`. A hex in your code is a bug: the values were taken out from under the glare in photographs, they will be corrected when a better frame turns up, and a copied hex stays wrong.
 
 ```css
 /* Correct */
-.note { background: var(--qd-color-surface); color: var(--qd-color-text); }
+.note { background: var(--spx-color-surface); color: var(--spx-color-text); }
 
 /* Incorrect: a copied value, and a blue that means "rate" used as decoration */
-.note { background: #1b284d; border-left: 4px solid var(--qd-color-rate); }
+.note { background: #1b284d; border-left: 4px solid var(--spx-color-rate); }
 ```
 
 ## Which color for a state

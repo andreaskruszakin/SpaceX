@@ -2,7 +2,7 @@
 title: Keys
 group: Cabin and keys
 order: 2
-elements: qd-keys, qd-key
+elements: spx-keys, spx-key
 related: guard, handle, button
 ---
 
@@ -15,8 +15,8 @@ Physical keys in their tray: a word that glows, a lamp over it, and travel you c
 
 ## Use something else when
 
-- It belongs to what a screen shows. Use `qd-button`.
-- A brush of a sleeve must not set it off. Put the key in a `qd-guard`.
+- It belongs to what a screen shows. Use `spx-button`.
+- A brush of a sleeve must not set it off. Put the key in a `spx-guard`.
 
 ## Examples
 
@@ -25,32 +25,32 @@ Physical keys in their tray: a word that glows, a lamp over it, and travel you c
 `action` connects a key to whatever command is armed on the page. Its lamp lights while one is waiting.
 
 ```html
-<qd-keys label="Answer" columns="2" lip="red">
-  <qd-key label="Cancel" icon="cancel" action="cancel"></qd-key>
-  <qd-key label="Execute" icon="execute" action="execute"></qd-key>
-</qd-keys>
+<spx-keys label="Answer" columns="2" lip="red">
+  <spx-key label="Cancel" icon="cancel" action="cancel"></spx-key>
+  <spx-key label="Execute" icon="execute" action="execute"></spx-key>
+</spx-keys>
 ```
 
 ### Keys that have to be held
 
 ```html
-<qd-keys label="Flight computers" note="Press and hold to select string for reset" columns="3">
-  <qd-key label="Power 1" icon="power-key" lamp="on"></qd-key>
-  <qd-key label="String 1A" hold="900" lamp="on"></qd-key>
-  <qd-key label="Reset 1" icon="reset"></qd-key>
-</qd-keys>
+<spx-keys label="Flight computers" note="Press and hold to select string for reset" columns="3">
+  <spx-key label="Power 1" icon="power-key" lamp="on"></spx-key>
+  <spx-key label="String 1A" hold="900" lamp="on"></spx-key>
+  <spx-key label="Reset 1" icon="reset"></spx-key>
+</spx-keys>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-keys label="Displays" columns="2"><qd-key label="Display 1" icon="screen" lamp="blue"></qd-key><qd-key label="Display 2" icon="screen"></qd-key></qd-keys>
+<spx-keys label="Displays" columns="2"><spx-key label="Display 1" icon="screen" lamp="blue"></spx-key><spx-key label="Display 2" icon="screen"></spx-key></spx-keys>
 ```
 
 A blue lamp is a system that is running.
 
 ```html wrong
-<qd-keys label="Displays" columns="2"><qd-key label="Display 1" icon="screen" lamp="green"></qd-key><qd-key label="Display 2" icon="screen"></qd-key></qd-keys>
+<spx-keys label="Displays" columns="2"><spx-key label="Display 1" icon="screen" lamp="green"></spx-key><spx-key label="Display 2" icon="screen"></spx-key></spx-keys>
 ```
 
 The lamps are `off`, `on`, `blue` and `red`. Green belongs to errors inside their limit, on the screens.

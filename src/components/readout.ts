@@ -1,21 +1,21 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, QdElement, type Status, statusTones, type, u } from '../base.ts';
+import { c, caps, define, SpxElement, type Status, statusTones, type, u } from '../base.ts';
 
 /**
  * A label over a value. The value can be a number with its unit or a few words.
  *
- * @element qd-readout
+ * @element spx-readout
  * @slot - Replaces `value`, for markup such as a clock.
  */
-export class QdReadout extends QdElement {
+export class SpxReadout extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     statusTones,
     css`
       :host {
         display: inline-grid;
-        gap: var(--qd-label-gap, ${u(4)});
+        gap: var(--spx-label-gap, ${u(4)});
         justify-items: start;
         white-space: nowrap;
         font-variant-numeric: lining-nums tabular-nums;
@@ -80,7 +80,7 @@ export class QdReadout extends QdElement {
   /** Names the value. Set in capitals on screen, read normally by a screen reader. */
   @property() label = '';
 
-  /** The value, already formatted. `quietdark/flight` has the formatters. */
+  /** The value, already formatted. `spacex-unofficial-design-system/flight` has the formatters. */
   @property() value = '';
 
   /** The unit, set smaller and right against the number. Every number with a unit shows it. */
@@ -106,10 +106,10 @@ export class QdReadout extends QdElement {
   }
 }
 
-define('qd-readout', QdReadout);
+define('spx-readout', SpxReadout);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-readout': QdReadout;
+    'spx-readout': SpxReadout;
   }
 }

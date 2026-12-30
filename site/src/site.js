@@ -61,29 +61,29 @@ document.querySelectorAll('[data-config]').forEach((root) => configurator(root, 
 const LEAST = 0.5;
 // A bar is made for a screen 1920 wide. In a preview it is drawn smaller, the way a display would draw it, until it fits.
 function fit(stage) {
-  stage.style.removeProperty('--qd-u');
-  stage.style.removeProperty('--qd-type-floor');
+  stage.style.removeProperty('--spx-u');
+  stage.style.removeProperty('--spx-type-floor');
   const { paddingLeft, paddingRight } = getComputedStyle(stage);
   const room = stage.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-  const unit = parseFloat(getComputedStyle(stage).getPropertyValue('--qd-u')) || 1;
+  const unit = parseFloat(getComputedStyle(stage).getPropertyValue('--spx-u')) || 1;
   const wide = (child) => {
-    if (child.localName === 'qd-bar') return 1920 * unit;
+    if (child.localName === 'spx-bar') return 1920 * unit;
     // A dock is as wide as its row, and what hangs out on the left of a row in the middle is in no scrollWidth.
-    if (child.localName === 'qd-dock') return child.shadowRoot.querySelector('nav')?.offsetWidth ?? 0;
+    if (child.localName === 'spx-dock') return child.shadowRoot.querySelector('nav')?.offsetWidth ?? 0;
     return Math.max(child.offsetWidth, child.scrollWidth);
   };
   const widest = Math.max(0, ...[...stage.children].map(wide));
   if (widest <= room + 1) return;
-  const bar = [...stage.children].some(({ localName }) => localName === 'qd-bar');
-  stage.style.setProperty('--qd-u', `${Math.max(bar ? Math.min(LEAST, unit) : 0, (unit * room) / widest)}px`);
-  stage.style.setProperty('--qd-type-floor', '0px');
+  const bar = [...stage.children].some(({ localName }) => localName === 'spx-bar');
+  stage.style.setProperty('--spx-u', `${Math.max(bar ? Math.min(LEAST, unit) : 0, (unit * room) / widest)}px`);
+  stage.style.setProperty('--spx-type-floor', '0px');
 }
 const shrink = (face) => {
   const box = { width: face.clientWidth - 32, height: face.clientHeight - 32 };
   let unit = 0.75;
   // Words wrap at some sizes and not at others, so the second round measures what the first one made.
   for (let round = 0; round < 3; round++) {
-    face.style.setProperty('--qd-u', `${unit}px`);
+    face.style.setProperty('--spx-u', `${unit}px`);
     const child = face.firstElementChild;
     const size = { width: Math.max(child.offsetWidth, child.scrollWidth), height: child.offsetHeight };
     const by = Math.min(1, box.width / size.width, box.height / size.height);
@@ -95,7 +95,7 @@ const shrink = (face) => {
 const sizes = new ResizeObserver((entries) =>
   requestAnimationFrame(() => entries.forEach(({ target }) => target.lastWidth !== target.clientWidth && ((target.lastWidth = target.clientWidth), fit(target)))),
 );
-customElements.whenDefined('qd-timeline').then(async () => {
+customElements.whenDefined('spx-timeline').then(async () => {
   // An element draws a moment after it is defined, and has no width before that.
   await Promise.all([...document.querySelectorAll('.doc .stage *')].map((node) => node.updateComplete));
   document.querySelectorAll('.doc .stage').forEach((stage) => {
@@ -111,20 +111,20 @@ customElements.whenDefined('qd-timeline').then(async () => {
 });
 document.querySelectorAll('[data-readings]').forEach(readings);
 document.querySelectorAll('[data-cabin]').forEach(cabin);
-document.querySelectorAll('.show > qd-display, .show .screens > qd-display').forEach(fly);
+document.querySelectorAll('.show > spx-display, .show .screens > spx-display').forEach(fly);
 
 // The trial on the home page: a trim, the gauge that follows it, and the alert it raises.
 const trial = document.querySelector('[data-trial]');
 trial?.addEventListener('update', ({ target, detail }) => {
-  if (target.localName !== 'qd-stepper') return;
-  const gauge = trial.querySelector('qd-gauge');
+  if (target.localName !== 'spx-stepper') return;
+  const gauge = trial.querySelector('spx-gauge');
   gauge.value = detail.value;
   const level = detail.value < 12 ? 'warning' : detail.value < 13.9 ? 'caution' : '';
   const place = trial.querySelector('.alerts');
   if (place.dataset.level === level) return;
   place.dataset.level = level;
   if (!level) return place.replaceChildren();
-  const alert = document.createElement('qd-alert');
+  const alert = document.createElement('spx-alert');
   alert.status = level;
   alert.textContent = 'Cabin pressure low';
   place.replaceChildren(alert);
@@ -140,7 +140,7 @@ if (pair) {
 }
 
 // The Earth on the home page turns to its place once, and then the craft goes round it at the speed the station does.
-const earth = document.querySelector('[data-earth] qd-globe');
+const earth = document.querySelector('[data-earth] spx-globe');
 if (earth) {
   const DEGREES_A_SECOND = 360 / 5560;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');

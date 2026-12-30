@@ -1,6 +1,6 @@
 import { css, html, nothing, type PropertyValues, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, clamp, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
+import { c, caps, clamp, define, m, SpxElement, type Status, statusTones, type, u } from '../base.ts';
 import { arc, polar } from '../flight/geometry.ts';
 import { fixed } from '../flight/format.ts';
 
@@ -13,11 +13,11 @@ const DIAL = { ring: [98, 93.3, 280], small: [67.5, 63, 280], well: [128, 95.7, 
  * A number on an arc that starts at the lower left and ends in a needle. Give it limits and it colors itself: blue
  * inside them, yellow at a caution, red at a warning. Each limit is a tick on the way round, so you see how far off it is.
  *
- * @element qd-gauge
+ * @element spx-gauge
  */
-export class QdGauge extends QdElement {
+export class SpxGauge extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     statusTones,
     css`
       :host {
@@ -222,10 +222,10 @@ export class QdGauge extends QdElement {
   }
 }
 
-define('qd-gauge', QdGauge);
+define('spx-gauge', SpxGauge);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-gauge': QdGauge;
+    'spx-gauge': SpxGauge;
   }
 }

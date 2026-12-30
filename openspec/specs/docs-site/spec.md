@@ -27,7 +27,7 @@ The first page of an element SHALL show one of it, with a control for each attri
 #### Scenario: Someone tries a kind
 
 - **WHEN** they set `kind` to `command` on the button
-- **THEN** the button on the page turns into a command and the code reads `<qd-button kind="command">`
+- **THEN** the button on the page turns into a command and the code reads `<spx-button kind="command">`
 
 #### Scenario: Someone types half a number
 

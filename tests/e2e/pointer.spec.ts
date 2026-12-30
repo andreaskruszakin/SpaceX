@@ -10,9 +10,9 @@ const pause = (page: Page, ms: number) => page.evaluate((time) => new Promise((d
 test('stepper: one press is one step, a hold repeats and stops when the finger leaves', async ({ page }) => {
   // The clock stands still for the first press. On a crowded machine the press itself can take longer than a hold.
   await page.clock.install();
-  await mount(page, '<qd-stepper label="Main" value="50"></qd-stepper>');
+  await mount(page, '<spx-stepper label="Main" value="50"></spx-stepper>');
   const plus = page.getByRole('button', { name: 'Raise Main' });
-  const value = () => page.locator('qd-stepper').evaluate((element) => (element as HTMLElement & { value: number }).value);
+  const value = () => page.locator('spx-stepper').evaluate((element) => (element as HTMLElement & { value: number }).value);
   await page.clock.pauseAt(Date.now() + 60_000);
   await plus.click();
   expect(await value()).toBe(51);
@@ -29,7 +29,7 @@ test('stepper: one press is one step, a hold repeats and stops when the finger l
 });
 
 test('stepper: a hold stops at the end and the button switches off', async ({ page }) => {
-  await mount(page, '<qd-stepper label="Main" value="97"></qd-stepper>');
+  await mount(page, '<spx-stepper label="Main" value="97"></spx-stepper>');
   const plus = page.getByRole('button', { name: 'Raise Main' });
   const at = await middle(plus);
   await page.mouse.move(at.x, at.y);
@@ -40,7 +40,7 @@ test('stepper: a hold stops at the end and the button switches off', async ({ pa
 });
 
 test('handle: pulled down, then twisted right, and let go half way it springs back', async ({ page }) => {
-  await mount(page, '<div style="width:740px"><qd-handle label="Eject"></qd-handle></div>');
+  await mount(page, '<div style="width:740px"><spx-handle label="Eject"></spx-handle></div>');
   await listen(page, 'pull', 'release');
   const grip = page.getByRole('slider');
   const at = await middle(grip);
@@ -86,16 +86,16 @@ const drawn = (page: Page) => page.evaluate(() => Boolean(document.createElement
 
 test('globe: without a graphics card it draws the edge of the Earth and its grid', async ({ page }) => {
   await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
-  await mount(page, '<div style="width:600px;height:600px"><qd-globe inclination="51.6" along="40"></qd-globe></div>');
-  const [edge, box] = await Promise.all([page.locator('qd-globe .edge').boundingBox(), page.locator('qd-globe').boundingBox()]);
+  await mount(page, '<div style="width:600px;height:600px"><spx-globe inclination="51.6" along="40"></spx-globe></div>');
+  const [edge, box] = await Promise.all([page.locator('spx-globe .edge').boundingBox(), page.locator('spx-globe').boundingBox()]);
   expect(edge!.width).toBeGreaterThan(box!.width * 0.7);
   expect(edge!.width).toBeLessThan(box!.width);
-  await expect(page.locator('qd-globe .grid')).toHaveCount(1);
+  await expect(page.locator('spx-globe .grid')).toHaveCount(1);
 });
 
 test('globe: one that stays keeps its picture while forty others come and go, and one that comes back is drawn again', async ({ page }) => {
   test.skip(!(await drawn(page)), 'no WebGL here');
-  await mount(page, '<div style="width:300px;height:300px"><qd-globe id="stays"></qd-globe></div><div style="width:300px;height:300px"><qd-globe id="moves"></qd-globe></div><div id="visit" style="width:300px;height:300px"></div>');
+  await mount(page, '<div style="width:300px;height:300px"><spx-globe id="stays"></spx-globe></div><div style="width:300px;height:300px"><spx-globe id="moves"></spx-globe></div><div id="visit" style="width:300px;height:300px"></div>');
   const [stays, moves] = [page.locator('#stays'), page.locator('#moves')];
   await expect(moves).toHaveAttribute('ready', '');
   await page.evaluate(async () => {
@@ -104,7 +104,7 @@ test('globe: one that stays keeps its picture while forty others come and go, an
     visit.append(moves);
     home.append(moves);
     for (let i = 0; i < 40; i++) {
-      const globe = document.createElement('qd-globe') as Element & { updateComplete: Promise<unknown> };
+      const globe = document.createElement('spx-globe') as Element & { updateComplete: Promise<unknown> };
       visit.replaceChildren(globe);
       await globe.updateComplete;
       await new Promise((done) => setTimeout(done, 10));
@@ -122,8 +122,8 @@ test('globe: one that stays keeps its picture while forty others come and go, an
 
 test('globe: what is under the pointer stays under it, and a drag leaves the craft', async ({ page }) => {
   test.skip(!(await drawn(page)), 'no WebGL here');
-  await mount(page, '<div style="width:888px;height:888px"><qd-globe turnable follow inclination="51.6" along="40"></qd-globe></div>');
-  const globe = page.locator('qd-globe');
+  await mount(page, '<div style="width:888px;height:888px"><spx-globe turnable follow inclination="51.6" along="40"></spx-globe></div>');
+  const globe = page.locator('spx-globe');
   await expect(globe).toHaveAttribute('ready', '');
   const at = await middle(globe);
   await page.mouse.move(at.x, at.y);
@@ -142,8 +142,8 @@ test('globe: what is under the pointer stays under it, and a drag leaves the cra
 });
 
 test('map: the pad moves it, goes closer to a limit and back to the craft', async ({ page }) => {
-  await mount(page, '<div style="width:1200px;height:700px"><qd-globe view="map" pad turnable inclination="51.6" along="40"></qd-globe></div>');
-  const globe = page.locator('qd-globe');
+  await mount(page, '<div style="width:1200px;height:700px"><spx-globe view="map" pad turnable inclination="51.6" along="40"></spx-globe></div>');
+  const globe = page.locator('spx-globe');
   const closer = page.getByRole('button', { name: 'Closer' });
   await expect(page.getByRole('button', { name: 'Farther' })).toBeDisabled();
   for (let i = 0; i < 6; i++) await closer.click();
@@ -165,26 +165,26 @@ test('globe: when the browser takes its graphics away it draws lines, and the gr
   });
   await page.goto('/tests/e2e/blank.html');
   test.skip(!(await drawn(page)), 'no WebGL here');
-  await mount(page, '<div style="width:600px;height:600px"><qd-globe></qd-globe></div>');
-  const globe = page.locator('qd-globe');
+  await mount(page, '<div style="width:600px;height:600px"><spx-globe></spx-globe></div>');
+  const globe = page.locator('spx-globe');
   await expect(globe).toHaveAttribute('ready', '');
   await page.evaluate(() => {
     const tool = (window as unknown as { card: WebGLRenderingContext }).card.getExtension('WEBGL_lose_context')!;
     Object.assign(window, { tool });
     tool.loseContext();
   });
-  await expect(page.locator('qd-globe .grid')).toHaveCount(1);
+  await expect(page.locator('spx-globe .grid')).toHaveCount(1);
   await expect(globe).not.toHaveAttribute('ready', '');
   expect(await brightest(globe)).toBe(0);
   await page.evaluate(() => (window as unknown as { tool: WEBGL_lose_context }).tool.restoreContext());
-  await expect(page.locator('qd-globe .grid')).toHaveCount(0);
+  await expect(page.locator('spx-globe .grid')).toHaveCount(0);
   await expect(globe).toHaveAttribute('ready', '');
   expect(await brightest(globe)).toBeGreaterThan(100);
 });
 
 test('globe: two of different sizes each get their own picture', async ({ page }) => {
   test.skip(!(await drawn(page)), 'no WebGL here');
-  await mount(page, '<div style="width:300px;height:300px"><qd-globe id="small"></qd-globe></div><div style="width:700px;height:500px"><qd-globe id="large" view="map"></qd-globe></div>');
+  await mount(page, '<div style="width:300px;height:300px"><spx-globe id="small"></spx-globe></div><div style="width:700px;height:500px"><spx-globe id="large" view="map"></spx-globe></div>');
   for (const id of ['#small', '#large']) await expect(page.locator(id)).toHaveAttribute('ready', '');
   // The ball leaves the corners empty and the map fills the middle from edge to edge.
   const at = (id: string, x: number, y: number) => page.locator(id).evaluate((element, [x, y]) => {
@@ -196,40 +196,40 @@ test('globe: two of different sizes each get their own picture', async ({ page }
 });
 
 test('guard: the keys under a closed cover don’t answer, and the cover closes again', async ({ page }) => {
-  await mount(page, '<div style="padding:60px"><qd-guard label="Emergencies"><qd-key label="Breakout"></qd-key></qd-guard></div>');
+  await mount(page, '<div style="padding:60px"><spx-guard label="Emergencies"><spx-key label="Breakout"></spx-key></spx-guard></div>');
   await listen(page, 'press');
-  const at = await middle(page.locator('qd-key'));
+  const at = await middle(page.locator('spx-key'));
   await page.mouse.click(at.x, at.y);
   expect(await heard(page)).toEqual([]);
-  await expect(page.locator('qd-guard')).toHaveAttribute('open', '');
+  await expect(page.locator('spx-guard')).toHaveAttribute('open', '');
   await page.getByRole('button', { name: 'Breakout' }).click();
   expect(await heard(page)).toEqual(['press null']);
   await page.getByRole('button', { name: 'Close the cover' }).click();
-  await expect(page.locator('qd-guard')).not.toHaveAttribute('open', '');
+  await expect(page.locator('spx-guard')).not.toHaveAttribute('open', '');
 });
 
 test('alert: a press says it was seen, once', async ({ page }) => {
-  await mount(page, '<qd-alert status="caution" time="14:22:40">Loop A flow low</qd-alert>');
+  await mount(page, '<spx-alert status="caution" time="14:22:40">Loop A flow low</spx-alert>');
   await listen(page, 'acknowledge');
   await page.getByRole('button', { name: /Loop A flow low/ }).click();
-  await expect(page.locator('qd-alert')).toHaveAttribute('acknowledged', '');
+  await expect(page.locator('spx-alert')).toHaveAttribute('acknowledged', '');
   await expect(page.getByRole('button', { name: /Loop A flow low/ })).toBeDisabled();
-  await page.locator('qd-alert').click();
+  await page.locator('spx-alert').click();
   expect(await heard(page)).toHaveLength(1);
 });
 
 test('display: asleep it is one button, and a touch wakes it', async ({ page }) => {
-  await mount(page, '<qd-display label="Center" asleep><qd-button>Inside</qd-button></qd-display>');
+  await mount(page, '<spx-display label="Center" asleep><spx-button>Inside</spx-button></spx-display>');
   await expect(page.getByRole('button')).toHaveCount(1);
   await page.getByRole('button', { name: 'Wake Center' }).click();
-  await expect(page.locator('qd-display')).not.toHaveAttribute('asleep', '');
+  await expect(page.locator('spx-display')).not.toHaveAttribute('asleep', '');
   await expect(page.getByRole('button', { name: 'Inside' })).toBeVisible();
 });
 
 test('stepper: a tap on a page that hangs is still one step', async ({ page }) => {
-  await mount(page, '<qd-stepper label="Main" value="50"></qd-stepper>');
+  await mount(page, '<spx-stepper label="Main" value="50"></spx-stepper>');
   // The app redraws for 700 ms after the change, so the finger is up again long before the page can notice.
-  await page.locator('qd-stepper').evaluate((element) => {
+  await page.locator('spx-stepper').evaluate((element) => {
     const redraw = () => {
       const start = performance.now();
       while (performance.now() - start < 700);

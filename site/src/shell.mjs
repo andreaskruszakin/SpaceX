@@ -52,9 +52,9 @@ ${process.env.SITE_URL ? `<link rel="canonical" href="${process.env.SITE_URL}${h
 <script>${EARLY}</script>
 <link rel="icon" href="${base}/icon.svg" type="image/svg+xml">
 <link rel="preload" href="${base}/dist/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}/dist/quietdark.css">
+<link rel="stylesheet" href="${base}/dist/spacex.css">
 <link rel="stylesheet" href="${base}/site.css">
-<script type="module" src="${base}/dist/quietdark.js"></script>
+<script type="module" src="${base}/dist/spacex.js"></script>
 <script type="module" src="${base}/site.js"></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"${base}/*"},{"not":{"href_matches":"${base}/docs/*"}}]},"eagerness":"moderate"}]}</script>
 </head>

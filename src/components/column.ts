@@ -1,6 +1,6 @@
 import { css, html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, clamp, define, headline, QdElement, type, u } from '../base.ts';
+import { c, clamp, define, headline, SpxElement, type, u } from '../base.ts';
 import { space } from '../tokens/index.ts';
 import './scroll.ts';
 
@@ -8,14 +8,14 @@ import './scroll.ts';
  * A column of panels with its title on top. The title stays while the panels scroll, and a thick thumb shows how much is
  * below, because nobody scrolls to check when they are strapped in.
  *
- * @element qd-column
- * @slot nav - Back and forward, as `qd-button` elements with only a glyph.
- * @slot status - A `qd-status`.
- * @slot - `qd-panel` elements.
+ * @element spx-column
+ * @slot nav - Back and forward, as `spx-button` elements with only a glyph.
+ * @slot status - A `spx-status`.
+ * @slot - `spx-panel` elements.
  */
-export class QdColumn extends QdElement {
+export class SpxColumn extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         position: relative;
@@ -36,8 +36,8 @@ export class QdColumn extends QdElement {
         display: flex;
         gap: ${u(12)};
         }
-      slot[name='nav']::slotted(qd-button) {
-        --qd-icon-size: ${u(36)};
+      slot[name='nav']::slotted(spx-button) {
+        --spx-icon-size: ${u(36)};
       }
       .heading {
         flex: 1;
@@ -63,14 +63,14 @@ export class QdColumn extends QdElement {
 
   protected override render() {
     return html`<div class="head"><div class="nav"><slot name="nav"></slot></div>${headline(this.heading, this.headingLevel)}<slot name="status"></slot></div>
-      <qd-scroll label=${this.heading}><div class="stack"><slot></slot></div></qd-scroll>`;
+      <spx-scroll label=${this.heading}><div class="stack"><slot></slot></div></spx-scroll>`;
   }
 }
 
-define('qd-column', QdColumn);
+define('spx-column', SpxColumn);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-column': QdColumn;
+    'spx-column': SpxColumn;
   }
 }

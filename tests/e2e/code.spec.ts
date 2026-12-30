@@ -9,7 +9,7 @@ import { expect, meta, sheets, test } from './helpers.ts';
 /** The site writes the React and the Vue of every example. What it writes has to compile, and draw what the HTML draws. */
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-// Inside the repo, so that `quietdark` and the types of React are found the way a project finds them. Git ignores `out`.
+// Inside the repo, so that `spacex-unofficial-design-system` and the types of React are found the way a project finds them. Git ignores `out`.
 const folder = `${root}tests/frameworks/out/`;
 const defines = { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' };
 
@@ -33,7 +33,7 @@ test('the React and the Vue of every example compile and draw what its HTML draw
     writeFileSync(`${folder}${name}.tsx`, react);
     const { descriptor, errors } = parse(vue, { filename: `${name}.vue` });
     expect(errors, name).toEqual([]);
-    writeFileSync(`${folder}${name}.js`, compileScript(descriptor, { id: name, inlineTemplate: true, templateOptions: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('qd-') } } }).content);
+    writeFileSync(`${folder}${name}.js`, compileScript(descriptor, { id: name, inlineTemplate: true, templateOptions: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('spx-') } } }).content);
   }
   const types = (() => {
     try {
@@ -61,7 +61,7 @@ test('the React and the Vue of every example compile and draw what its HTML draw
     loader: { '.css': 'empty' },
     logLevel: 'silent',
   });
-  await page.route('**/app.html', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>App</title><link rel="stylesheet" href="/dist/quietdark.css"><body class="qd"><script type="module" src="/app.js"></script>' }));
+  await page.route('**/app.html', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>App</title><link rel="stylesheet" href="/dist/spacex.css"><body class="spx"><script type="module" src="/app.js"></script>' }));
   await page.route('**/app.js', (route) => route.fulfill({ contentType: 'text/javascript', body: app.outputFiles[0]!.text }));
   await page.goto('/app.html');
   await page.waitForFunction(() => 'draw' in window);

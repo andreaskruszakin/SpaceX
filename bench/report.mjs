@@ -8,7 +8,7 @@ const at = (path) => new URL(path, import.meta.url);
 const rows = readFileSync(at('rows.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
 const setup = JSON.parse(readFileSync(at('setup.json'), 'utf8'));
 const middle = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)];
-const FONTS = { quietdark: 'Lato and Barlow, its own files', astro: 'Roboto, from Google', porsche: 'Porsche Next, from Porsche', webawesome: 'the ones on the device' };
+const FONTS = { 'spacex-unofficial-design-system': 'Lato and Barlow, its own files', astro: 'Roboto, from Google', porsche: 'Porsche Next, from Porsche', webawesome: 'the ones on the device' };
 
 const table = systems
   .map(({ id, name }) => {
@@ -17,11 +17,11 @@ const table = systems
   })
   .sort((a, b) => a.seconds - b.seconds);
 
-const us = table.find((row) => row.id === 'quietdark');
+const us = table.find((row) => row.id === 'spacex-unofficial-design-system');
 const lighter = table.filter((row) => row.kb < us.kb);
 const text = `| Library | Drawn after | Downloaded | Files | Typeface |
 | --- | --- | --- | --- | --- |
-${table.map((row) => `| ${row.id === 'quietdark' ? `**${row.name}** ${setup.versions[row.id]}` : `${row.name} ${setup.versions[row.id]}`} | ${row.seconds.toFixed(1)} s | ${Math.round(row.kb)} KB | ${row.files} | ${FONTS[row.id]} |`).join('\n')}
+${table.map((row) => `| ${row.id === 'spacex-unofficial-design-system' ? `**${row.name}** ${setup.versions[row.id]}` : `${row.name} ${setup.versions[row.id]}`} | ${row.seconds.toFixed(1)} s | ${Math.round(row.kb)} KB | ${row.files} | ${FONTS[row.id]} |`).join('\n')}
 
 The middle of ${us.rounds} rounds, in turns, in ${setup.browser.replace(/\..*/, '')} on ${setup.machine.replace(/ \d+-Core Processor/, '')}.${lighter.map((row) => ` ${row.name} is lighter: it sends no typeface.`).join('')}`;
 
@@ -41,7 +41,7 @@ const group = (title, key, format, top) => {
     .map((row, i) => {
       const y = top + 30 + i * STEP;
       const width = Math.round((row[key] / most) * WIDE);
-      const mine = row.id === 'quietdark';
+      const mine = row.id === 'spacex-unofficial-design-system';
       return `<text x="0" y="${y}" class="${mine ? 'us' : 'name'}">${row.name}</text><rect x="${LEFT}" y="${y - 14}" width="${width}" height="18" rx="4" class="${mine ? 'bar-us' : 'bar-them'}"/><text x="${LEFT + width + 10}" y="${y}" class="${mine ? 'us' : 'name'}">${format(row[key])}</text>`;
     })
     .join('')}`;

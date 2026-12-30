@@ -37,17 +37,17 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/spacex-unofficial-design-system/releases/download/v0.3.0/quietdark-0.3.0.tgz
+npm install https://github.com/andreaskruszakin/spacex-unofficial-design-system/releases/download/v0.3.0/spacex-unofficial-design-system-0.3.0.tgz
 ```
 
 Then put this in a page:
 
 ```html
-<link rel="stylesheet" href="node_modules/quietdark/dist/quietdark.css">
-<script type="module" src="node_modules/quietdark/dist/quietdark.js"></script>
+<link rel="stylesheet" href="node_modules/spacex-unofficial-design-system/dist/spacex.css">
+<script type="module" src="node_modules/spacex-unofficial-design-system/dist/spacex.js"></script>
 
-<body class="qd qd-desk">
-  <qd-gauge label="Cabin pressure" unit="psia" value="13.2" max="20" caution-low="13.9" warning-low="12"></qd-gauge>
+<body class="spx spx-desk">
+  <spx-gauge label="Cabin pressure" unit="psia" value="13.2" max="20" caution-low="13.9" warning-low="12"></spx-gauge>
 </body>
 ```
 
@@ -56,7 +56,7 @@ The gauge is yellow, because 13.2 is under its caution limit. It needs no build 
 Or start from a whole screen. Eight come with it:
 
 ```sh
-npx quietdark screen orbit > orbit.html
+npx spacex-unofficial-design-system screen orbit > orbit.html
 npx vite
 ```
 
@@ -65,25 +65,25 @@ Vite prints a link. Add `/orbit.html` to it. Any server will do, but a browser d
 ## Give it to your agent
 
 ```sh
-npx quietdark init
+npx spacex-unofficial-design-system init
 ```
 
 That writes a short section into `AGENTS.md` and adds a server to `.mcp.json`. Start a new session with your agent in that folder and ask for a screen:
 
 ```
-Build a screen for our water tanks with quietdark. Four tanks, each with a level and a pressure, and one of them is low.
+Build a screen for our water tanks with spacex-unofficial-design-system. Four tanks, each with a level and a pressure, and one of them is low.
 ```
 
 It gets seven tools over [MCP](https://modelcontextprotocol.io): the design rules, the list of elements, one element with its examples, the patterns several elements make together, a finished screen, the tokens, and a checker. The checker matters most, because a made-up attribute on a web component fails without a message:
 
 ```text
-$ npx quietdark check src
-src/cabin.html:4:7  kind="danger" doesn't exist on <qd-button>. It takes outline, command, halt, pill.
+$ npx spacex-unofficial-design-system check src
+src/cabin.html:4:7  kind="danger" doesn't exist on <spx-button>. It takes outline, command, halt, pill.
 
 1 problem in 1 file.
 ```
 
-An agent without MCP gets the same answers from the command, and there is a [skill](skills/quietdark/SKILL.md) in the package.
+An agent without MCP gets the same answers from the command, and there is a [skill](skills/spacex-unofficial-design-system/SKILL.md) in the package.
 
 ## How close is it
 
@@ -134,25 +134,25 @@ SpaceX's Asher Dunn [called the idea "quiet-dark"](https://web.archive.org/web/2
 
 ### Commands that take two presses
 
-A button on the glass arms a command. A key on the panel sends it. One waits at a time, for 30 seconds, and there is no "Are you sure?" to press without reading. `qd-button`, `qd-key` and `qd-bar` arrange this between them. You listen for `execute` and send the command.
+A button on the glass arms a command. A key on the panel sends it. One waits at a time, for 30 seconds, and there is no "Are you sure?" to press without reading. `spx-button`, `spx-key` and `spx-bar` arrange this between them. You listen for `execute` and send the command.
 
 ![A procedure for a suit leak check, with its steps, their checks and the button that starts it](docs/images/procedure.webp)
 
 ### A Forward View with a camera in it
 
-The figures round the ring aren't placed by hand. They are directions in space, seen through a camera we worked out from the photograph. You give `qd-forward-view` an attitude in degrees and it draws the rest.
+The figures round the ring aren't placed by hand. They are directions in space, seen through a camera we worked out from the photograph. You give `spx-forward-view` an attitude in degrees and it draws the rest.
 
 ![The Forward View, with the ring, the attitude ball, the thrusters and the acceleration dial](docs/images/forward-view.webp)
 
 ### A globe and a flat map
 
-`qd-globe` draws the Earth, the craft, the path ahead of it and the stretches where a ground station can see it. The ground is NASA's Blue Marble in gray, 64 KB of it.
+`spx-globe` draws the Earth, the craft, the path ahead of it and the stretches where a ground station can see it. The ground is NASA's Blue Marble in gray, 64 KB of it.
 
 ![The flat map of the world with the craft's path going round it more than once](docs/images/map.webp)
 
 ### The rest
 
-Clocks, levels, steppers, timelines, step lists with checks, alerts, dialogs, seats, a docking ring, signal passes, thruster maps and a panel of physical keys. `npx quietdark components` lists them all, and [each has a page](docs/components) with when to use it, what to use instead, and one right and one wrong example.
+Clocks, levels, steppers, timelines, step lists with checks, alerts, dialogs, seats, a docking ring, signal passes, thruster maps and a panel of physical keys. `npx spacex-unofficial-design-system components` lists them all, and [each has a page](docs/components) with when to use it, what to use instead, and one right and one wrong example.
 
 The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/TOKENS.md).
 
@@ -208,7 +208,7 @@ An element is described once, in its source. Its page, the types, the checker an
 | [`src/tokens/`](src/tokens) | Every value, how sure we are of it, and the frame it came from |
 | [`src/components/`](src/components) | The elements, written with [Lit](https://lit.dev), the only dependency |
 | [`src/flight/`](src/flight) | The math: the camera, the orbit, the clock, and the two steps of a command |
-| [`src/cli/`](src/cli) | `quietdark`, its checker and the seven tools |
+| [`src/cli/`](src/cli) | `spacex-unofficial-design-system`, its checker and the seven tools |
 | [`docs/`](docs) | The design rules, a page per element and per pattern, the evidence |
 | [`examples/`](examples) | Eight whole screens |
 | [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
@@ -230,7 +230,7 @@ The website is on http://127.0.0.1:4177. `pnpm test` runs the unit tests and `pn
 
 A better photograph is the most useful thing you can send. [Contributing](CONTRIBUTING.md) says how.
 
-[Contributing](CONTRIBUTING.md) | [Getting help](SUPPORT.md) | [Security](SECURITY.md) | [Code of conduct](CODE_OF_CONDUCT.md) | [Decisions](docs/DECISIONS.md) | [Spec](openspec/specs/quietdark/spec.md) | [Changelog](docs/CHANGELOG.md)
+[Contributing](CONTRIBUTING.md) | [Getting help](SUPPORT.md) | [Security](SECURITY.md) | [Code of conduct](CODE_OF_CONDUCT.md) | [Decisions](docs/DECISIONS.md) | [Spec](openspec/specs/components/spec.md) | [Changelog](docs/CHANGELOG.md)
 
 ## Thanks
 

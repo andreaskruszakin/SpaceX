@@ -1,17 +1,17 @@
 import { css, html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, headline, QdElement, type, u } from '../base.ts';
+import { c, caps, define, headline, SpxElement, type, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
  * A capital heading with a rule under it, and whatever belongs to it. The column beside the Forward View is made of these.
  *
- * @element qd-section
+ * @element spx-section
  * @slot - The content. An empty section stays, with its heading: "Alert activity" with nothing under it is good news.
  */
-export class QdSection extends QdElement {
+export class SpxSection extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: grid;
@@ -40,17 +40,17 @@ export class QdSection extends QdElement {
   }
 }
 
-define('qd-section', QdSection);
+define('spx-section', SpxSection);
 
 /**
  * A tray over the lower part of a screen, with its name in a raised tab. For a group of controls about one thing.
  *
- * @element qd-tray
+ * @element spx-tray
  * @slot - The controls, side by side.
  */
-export class QdTray extends QdElement {
+export class SpxTray extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: grid;
@@ -109,17 +109,17 @@ export class QdTray extends QdElement {
   }
 }
 
-define('qd-tray', QdTray);
+define('spx-tray', SpxTray);
 
 /**
  * A setting shown on top of a picture, on a dark ground of its own so it reads over anything.
  *
- * @element qd-chip
+ * @element spx-chip
  * @slot - The value.
  */
-export class QdChip extends QdElement {
+export class SpxChip extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: inline-grid;
@@ -153,12 +153,12 @@ export class QdChip extends QdElement {
   }
 }
 
-define('qd-chip', QdChip);
+define('spx-chip', SpxChip);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-section': QdSection;
-    'qd-tray': QdTray;
-    'qd-chip': QdChip;
+    'spx-section': SpxSection;
+    'spx-tray': SpxTray;
+    'spx-chip': SpxChip;
   }
 }

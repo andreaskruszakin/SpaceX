@@ -26,8 +26,4 @@ A cabin is dark on purpose, and every color was read against that ground. A ligh
 
 ## Can an AI agent build with it?
 
-Yes. `npx quietdark init` tells the agents in a project how the system works and gives them seven tools, one of which checks what they wrote. [For agents](START.md#with-an-agent) says how.
-
-## Why is the package called quietdark?
-
-SpaceX's Asher Dunn used the words in 2021: "For the control interfaces, we aim for a 'quiet-dark' philosophy". They are short enough to type in a command, and a package name isn't the place for somebody else's trademark.
+Yes. `npx spacex-unofficial-design-system init` tells the agents in a project how the system works and gives them seven tools, one of which checks what they wrote. [For agents](START.md#with-an-agent) says how.

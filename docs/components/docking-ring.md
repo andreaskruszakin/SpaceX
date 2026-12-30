@@ -2,7 +2,7 @@
 title: Docking ring
 group: Flight instruments
 order: 4
-elements: qd-docking-ring
+elements: spx-docking-ring
 related: forward-view, status
 ---
 
@@ -21,19 +21,19 @@ The docking ring from the front: three petals that guide it in, twelve hooks tha
 ### Open, touching, held
 
 ```html
-<qd-docking-ring></qd-docking-ring>
-<qd-docking-ring state="contact" hooks="4"></qd-docking-ring>
-<qd-docking-ring state="latched" hooks="12"></qd-docking-ring>
+<spx-docking-ring></spx-docking-ring>
+<spx-docking-ring state="contact" hooks="4"></spx-docking-ring>
+<spx-docking-ring state="latched" hooks="12"></spx-docking-ring>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-docking-ring state="contact" hooks="4"></qd-docking-ring>
+<spx-docking-ring state="contact" hooks="4"></spx-docking-ring>
 ```
 
 ```html wrong
-<qd-docking-ring state="docked"></qd-docking-ring>
+<spx-docking-ring state="docked"></spx-docking-ring>
 ```
 
 `docked` is no state. The ring is `open`, in `contact` or `latched`.

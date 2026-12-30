@@ -2,7 +2,7 @@
 title: Icon
 group: Screen
 order: 8
-elements: qd-icon
+elements: spx-icon
 related: button, dock
 ---
 
@@ -14,32 +14,32 @@ One glyph from the set, in the color of the text around it. Every path was drawn
 
 ## Use something else when
 
-- Someone can press it. Use `qd-button` with `icon`.
+- Someone can press it. Use `spx-button` with `icon`.
 
 ## Examples
 
 ### In a status color
 
 ```html
-<qd-icon name="air" status="caution" label="Cabin air, caution"></qd-icon>
-<qd-icon name="power" status="degraded" label="Power, degraded"></qd-icon>
-<qd-icon name="met" label="Fine"></qd-icon>
+<spx-icon name="air" status="caution" label="Cabin air, caution"></spx-icon>
+<spx-icon name="power" status="degraded" label="Power, degraded"></spx-icon>
+<spx-icon name="met" label="Fine"></spx-icon>
 ```
 
 ### Larger
 
 ```html
-<qd-icon name="orbit" style="--qd-icon-size: calc(64 * var(--qd-u))"></qd-icon>
+<spx-icon name="orbit" style="--spx-icon-size: calc(64 * var(--spx-u))"></spx-icon>
 ```
 
 ## Right and wrong
 
 ```html right
-<span><qd-icon name="air" status="caution"></qd-icon> Cabin air: caution</span>
+<span><spx-icon name="air" status="caution"></spx-icon> Cabin air: caution</span>
 ```
 
 ```html wrong
-<qd-icon name="air" status="caution"></qd-icon>
+<spx-icon name="air" status="caution"></spx-icon>
 ```
 
 A color alone tells a colorblind crew member nothing. Put the word beside it, or in `label`.

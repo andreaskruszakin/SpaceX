@@ -133,8 +133,8 @@ fromFile('developing/speed', ['developing', 'speed'], 'Loading speed', 'README.m
 // Agents
 fromFile('agents/introduction', ['agents', 'introduction'], 'For agents', START, { sections: ['With an agent'], lead: false, before: '<p class="lead">One command tells the agents in a project how the system works. They look an element up before they write it, start from a finished screen, and check what they wrote.</p>', change: (html) => html.replace('</p>', `</p>${code(installLine(meta.version), 'sh')}<p>Then:</p>`) });
 const tools = toolList(meta).map(({ name, description }) => `| \`${name}\` | ${description} |`).join('\n');
-const toolPage = render(`## The tools\n\n| Tool | What it answers |\n| --- | --- |\n${tools}\n\n## Without MCP\n\nThe same answers come from the command, so an agent that can only run a shell loses nothing.\n\n\`\`\`sh\nnpx quietdark rules color\nnpx quietdark component qd-button\nnpx quietdark pattern alerts\nnpx quietdark screen orbit\nnpx quietdark check src\n\`\`\``);
-put('agents/tools', { at: ['agents', 'tools'], title: 'Tools', description: `The tools an agent gets over the Model Context Protocol: ${toolList(meta).map(({ name }) => name).join(', ')}.`, heads: toolPage.heads, source: 'src/cli/mcp.ts', body: `<h1>Tools</h1><p class="lead">\`npx quietdark init\` adds them to a project over <a href="https://modelcontextprotocol.io">MCP</a>. The checker matters most, because a made-up attribute on a web component fails without a message.</p><!-- toc -->${toolPage.html}`.replace(/`([^`]+)`/, '<code class="short">$1</code>') });
+const toolPage = render(`## The tools\n\n| Tool | What it answers |\n| --- | --- |\n${tools}\n\n## Without MCP\n\nThe same answers come from the command, so an agent that can only run a shell loses nothing.\n\n\`\`\`sh\nnpx spacex-unofficial-design-system rules color\nnpx spacex-unofficial-design-system component spx-button\nnpx spacex-unofficial-design-system pattern alerts\nnpx spacex-unofficial-design-system screen orbit\nnpx spacex-unofficial-design-system check src\n\`\`\``);
+put('agents/tools', { at: ['agents', 'tools'], title: 'Tools', description: `The tools an agent gets over the Model Context Protocol: ${toolList(meta).map(({ name }) => name).join(', ')}.`, heads: toolPage.heads, source: 'src/cli/mcp.ts', body: `<h1>Tools</h1><p class="lead">\`npx spacex-unofficial-design-system init\` adds them to a project over <a href="https://modelcontextprotocol.io">MCP</a>. The checker matters most, because a made-up attribute on a web component fails without a message.</p><!-- toc -->${toolPage.html}`.replace(/`([^`]+)`/, '<code class="short">$1</code>') });
 put('agents/markdown', {
   at: ['agents', 'markdown'], title: 'Markdown', description: 'Every component and pattern as a plain Markdown file, and one file that lists them.', heads: [{ id: 'start-here', words: 'Start here' }, { id: 'every-component', words: 'Every component' }, { id: 'every-pattern', words: 'Every pattern' }],
   body: `<h1>Markdown</h1><p class="lead">Every component and every pattern is a Markdown file as well. Point an agent at one of these when it can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">DESIGN.md</a> says which element to pick</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul><h2 id="every-pattern">Every pattern</h2><ul class="files">${patterns.map(({ slug }) => `<li><a href="${base}/docs/patterns/${slug}.md">${slug}.md</a></li>`).join('')}</ul>`,
@@ -147,7 +147,7 @@ const alone = (html) => {
   const kind = (part) => part.match(/^<[\w-]+/)?.[0];
   return parts.every((part) => kind(part) === kind(parts[0])) ? parts[0] : html;
 };
-const WIDE = /<qd-(display|bar|strip|seats|forward-view|globe|dialog|column)\b/;
+const WIDE = /<spx-(display|bar|strip|seats|forward-view|globe|dialog|column)\b/;
 for (const page of meta.pages) {
   const file = `docs/components/${page.slug}.md`;
   const link = linkFrom(file);
@@ -182,7 +182,7 @@ const face = (page) => {
   const { html } = page.examples.find((example) => example.kind === 'example');
   return html.replace(/ id="[^"]*"/g, '').split(/\n(?=<)(?!<\/)/).slice(0, FACES[page.slug] ?? 1).join('');
 };
-const small = (html) => `<div class="face small qd" inert aria-hidden="true"><div>${html}</div></div>`;
+const small = (html) => `<div class="face small spx" inert aria-hidden="true"><div>${html}</div></div>`;
 put('components/introduction', {
   at: ['components', 'introduction'], title: 'Components', description: `${meta.elements.length} web components in ${GROUPS.length} groups, from gauges and clocks to a globe and a panel of physical keys.`,
   heads: GROUPS.map((group) => ({ id: slug(group), words: group })),
@@ -212,18 +212,18 @@ const SAID = {
   console: 'Three displays over their keys.',
 };
 /** A command on a screen needs the two keys that answer it. */
-const ANSWER = '<div class="answer"><qd-keys label="Answer" columns="2" lip="red"><qd-key label="Cancel" icon="cancel" action="cancel"></qd-key><qd-key label="Execute" icon="execute" action="execute"></qd-key></qd-keys></div>';
+const ANSWER = '<div class="answer"><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys></div>';
 put('templates/introduction', {
   at: ['templates', 'introduction'], title: 'Templates', description: 'Eight finished flight displays to start from.',
   body: `<h1>Templates</h1><p class="lead">Eight finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole" inert aria-hidden="true">${screen.html}</div>` })), 'faces screens')}`,
 });
 for (const screen of screens) {
-  const source = screenPage(screen, { css: 'node_modules/quietdark/dist/quietdark.css', js: 'node_modules/quietdark/dist/quietdark.js' });
+  const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js' });
   put(`templates/${screen.name}`, {
     at: ['templates', screen.name], title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name],
-    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx quietdark screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
+    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
   });
-  write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/quietdark.css`, js: `${base}/dist/quietdark.js` }));
+  write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js` }));
 }
 
 // Tokens
@@ -287,7 +287,7 @@ if (process.env.SITE_URL) {
 }
 if (existsSync(`${root}assets/social.png`)) cpSync(`${root}assets/social.png`, `${out}social.png`);
 cpSync(`${root}site/src/site.css`, `${out}site.css`);
-for (const file of ['quietdark.css', 'quietdark.js', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });
+for (const file of ['spacex.css', 'spacex.js', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });
 await build({ entryPoints: [`${root}site/src/site.js`], outfile: `${out}site.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'warning', define: { NAMES: JSON.stringify(names(meta.elements)) } });
 
 // A link that leads nowhere fails the build: to a page, to a file, or to a heading on a page.

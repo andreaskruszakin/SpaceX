@@ -1,6 +1,6 @@
 import { css, html, nothing, svg, type SVGTemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, u } from '../base.ts';
+import { c, define, m, SpxElement, u } from '../base.ts';
 import { fixed } from '../flight/format.ts';
 import { arc, band, polar } from '../flight/geometry.ts';
 import { marks, project, turn } from '../flight/projection.ts';
@@ -130,19 +130,19 @@ const HORIZON: ReadonlyArray<readonly [string, string]> = [
  * The view out of the front, with the craft's attitude around it. Green is how far off you are, blue is how fast that is
  * changing, white is where you are. When the green and the blue numbers are near zero there is nothing to do.
  *
- * @element qd-forward-view
+ * @element spx-forward-view
  * @slot camera - A video or a picture behind everything. The ring darkens it so the numbers read over anything.
- * @slot top-left - An instrument, 256 display px across: `qd-gauge` with `look="well"`.
- * @slot top-right - An instrument: `qd-thrusters`.
- * @slot bottom-left - An instrument: `qd-attitude-ball`.
- * @slot bottom-right - An instrument: `qd-docking-ring`.
- * @slot mode - A `qd-chip` at the top of the pitch scale.
- * @slot frame - A `qd-chip` lower left of the ring.
- * @slot view - A `qd-chip` lower right of the ring.
+ * @slot top-left - An instrument, 256 display px across: `spx-gauge` with `look="well"`.
+ * @slot top-right - An instrument: `spx-thrusters`.
+ * @slot bottom-left - An instrument: `spx-attitude-ball`.
+ * @slot bottom-right - An instrument: `spx-docking-ring`.
+ * @slot mode - A `spx-chip` at the top of the pitch scale.
+ * @slot frame - A `spx-chip` lower left of the ring.
+ * @slot view - A `spx-chip` lower right of the ring.
  */
-export class QdForwardView extends QdElement {
+export class SpxForwardView extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         position: relative;
@@ -174,7 +174,7 @@ export class QdForwardView extends QdElement {
         inset: 0;
         width: 100%;
         height: 100%;
-        font-family: var(--qd-font-family, 'Lato', sans-serif);
+        font-family: var(--spx-font-family, 'Lato', sans-serif);
         font-variant-numeric: lining-nums tabular-nums;
       }
       /* The ground, the ring and the corridors change only with the roll. On a layer of their own they are not painted again for every number. */
@@ -440,15 +440,15 @@ export class QdForwardView extends QdElement {
       <svg class="still" viewBox=${BOX} aria-hidden="true">
         ${svg`<defs>
           <radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r=${SHADE.at(-1)![0]}>
-            ${SHADE.map(([r, dark]) => svg`<stop offset=${n2(r / SHADE.at(-1)![0])} stop-color="var(--qd-color-canvas)" stop-opacity=${n2(dark * 0.92)}/>`)}
+            ${SHADE.map(([r, dark]) => svg`<stop offset=${n2(r / SHADE.at(-1)![0])} stop-color="var(--spx-color-canvas)" stop-opacity=${n2(dark * 0.92)}/>`)}
           </radialGradient>
           <radialGradient id="edge" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="640">
-            <stop offset=".39" stop-color="var(--qd-color-line-strong)" stop-opacity="0"/>
-            <stop offset=".5" stop-color="var(--qd-color-line-strong)" stop-opacity=".25"/>
-            <stop offset=".78" stop-color="var(--qd-color-line-strong)" stop-opacity=".85"/>
+            <stop offset=".39" stop-color="var(--spx-color-line-strong)" stop-opacity="0"/>
+            <stop offset=".5" stop-color="var(--spx-color-line-strong)" stop-opacity=".25"/>
+            <stop offset=".78" stop-color="var(--spx-color-line-strong)" stop-opacity=".85"/>
           </radialGradient>
           <linearGradient id="side" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-102" y2="102">
-            ${[0, 0.52, 0.52, 0].map((clear, i) => svg`<stop offset=${[0, 0.3, 0.7, 1][i]} stop-color="var(--qd-color-line-strong)" stop-opacity=${clear}/>`)}
+            ${[0, 0.52, 0.52, 0].map((clear, i) => svg`<stop offset=${[0, 0.3, 0.7, 1][i]} stop-color="var(--spx-color-line-strong)" stop-opacity=${clear}/>`)}
           </linearGradient>
         </defs>
         <g transform=${tilt}><path class="corners" d=${corners}/></g>
@@ -486,10 +486,10 @@ export class QdForwardView extends QdElement {
   }
 }
 
-define('qd-forward-view', QdForwardView);
+define('spx-forward-view', SpxForwardView);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-forward-view': QdForwardView;
+    'spx-forward-view': SpxForwardView;
   }
 }

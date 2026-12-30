@@ -54,7 +54,7 @@ const read = (html) => {
   const holder = document.createElement('template');
   holder.innerHTML = html;
   const files = [...new Set([...holder.content.querySelectorAll('*')].map((node) => NAMES[node.localName]?.file).filter(Boolean))].sort();
-  return { nodes: [...holder.content.childNodes], imports: files.map((file) => `import 'quietdark/components/${file}.js';`).join('\n') };
+  return { nodes: [...holder.content.childNodes], imports: files.map((file) => `import 'spacex-unofficial-design-system/components/${file}.js';`).join('\n') };
 };
 
 export const react = (html) => {
@@ -62,11 +62,11 @@ export const react = (html) => {
   let parts = nodes.flatMap((node) => jsx(node, 1));
   const one = nodes.filter((node) => node.nodeType !== Node.TEXT_NODE || node.data.trim()).length === 1;
   if (!one) parts = ['  <>', ...parts.map((line) => `  ${line}`), '  </>'];
-  return `import 'quietdark/quietdark.css';\n${imports}\nimport type {} from 'quietdark/react';\n\nexport const Example = () => (\n${parts.join('\n')}\n);`;
+  return `import 'spacex-unofficial-design-system/spacex.css';\n${imports}\nimport type {} from 'spacex-unofficial-design-system/react';\n\nexport const Example = () => (\n${parts.join('\n')}\n);`;
 };
 /** Vue hands a plain attribute over as text, so numbers and lists are bound. */
 const bound = (html) =>
-  html.replace(/<(qd-[\w-]+)((?:\s+[\w-]+(?:="[^"]*"|='[^']*')?)*)/g, (_, tag, attributes) =>
+  html.replace(/<(spx-[\w-]+)((?:\s+[\w-]+(?:="[^"]*"|='[^']*')?)*)/g, (_, tag, attributes) =>
     `<${tag}${attributes.replace(/([\w-]+)=(?:"([^"]*)"|'([^']*)')/g, (whole, name, double, single) => {
       const kind = NAMES[tag]?.of[name]?.[0];
       const value = double ?? single;
@@ -75,5 +75,5 @@ const bound = (html) =>
   );
 export const vue = (html) => {
   const { imports } = read(html);
-  return `<script setup>\nimport 'quietdark/quietdark.css';\n${imports}\n</script>\n\n<template>\n${bound(html).split('\n').map((line) => (line ? `  ${line}` : line)).join('\n')}\n</template>`;
+  return `<script setup>\nimport 'spacex-unofficial-design-system/spacex.css';\n${imports}\n</script>\n\n<template>\n${bound(html).split('\n').map((line) => (line ? `  ${line}` : line)).join('\n')}\n</template>`;
 };

@@ -1,6 +1,6 @@
 import { css, html, nothing, svg } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
-import { c, define, grippable, QdElement, u } from '../base.ts';
+import { c, define, grippable, SpxElement, u } from '../base.ts';
 import { facing, groundTrack, onSphere, type Vec3 } from '../flight/geometry.ts';
 import { drawGround, EYE, F, ground, watchGround } from '../ground.ts';
 import './button.ts';
@@ -43,7 +43,7 @@ const trace = (points: readonly (readonly [number, number])[]) => points.map(([x
 /** Any longitude, as −180 to 180. */
 const around = (longitude: number) => ((((longitude + 180) % 360) + 360) % 360) - 180;
 
-/** An `--qd-color` as three numbers for the shader. */
+/** An `--spx-color` as three numbers for the shader. */
 const rgb = (hex: string): Vec3 => {
   const v = Number.parseInt(hex.trim().replace('#', ''), 16);
   return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
@@ -55,12 +55,12 @@ const rgb = (hex: string): Vec3 => {
  *
  * It fills the box it is in. Give that box a height.
  *
- * @element qd-globe
+ * @element spx-globe
  * @fires {CustomEvent<{ latitude: number; longitude: number; zoom: number }>} update - Emitted while someone turns or zooms it.
  */
-export class QdGlobe extends QdElement {
+export class SpxGlobe extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         position: relative;
@@ -93,7 +93,7 @@ export class QdGlobe extends QdElement {
         height: 100%;
       }
       .pad {
-        --qd-button-size: ${u(66)};
+        --spx-button-size: ${u(66)};
         position: absolute;
         right: ${u(30)};
         top: ${u(27)};
@@ -102,8 +102,8 @@ export class QdGlobe extends QdElement {
         column-gap: ${u(6.75)};
         row-gap: ${u(14)};
       }
-      .pad qd-button {
-        --qd-icon-size: ${u(48)};
+      .pad spx-button {
+        --spx-icon-size: ${u(48)};
         grid-column: span 2;
         justify-self: center;
       }
@@ -116,7 +116,7 @@ export class QdGlobe extends QdElement {
       }
       .pad .in,
       .pad .out {
-        --qd-icon-size: ${u(30)};
+        --spx-icon-size: ${u(30)};
         margin-block-start: ${u(27)};
       }
       .pad .in {
@@ -128,7 +128,7 @@ export class QdGlobe extends QdElement {
         width: 100%;
         height: 100%;
         pointer-events: none;
-        font-family: var(--qd-font-family, 'Lato', sans-serif);
+        font-family: var(--spx-font-family, 'Lato', sans-serif);
       }
       .grid,
       .edge {
@@ -324,7 +324,7 @@ export class QdGlobe extends QdElement {
     const { latitude, longitude } = this.middle;
     const go = facing(latitude, longitude, this.tilt);
     const [x, y, z] = [go([1, 0, 0]), go([0, 1, 0]), go([0, 0, 1])];
-    const water = getComputedStyle(this).getPropertyValue('--qd-color-canvas') || '#0a1029';
+    const water = getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#0a1029';
     const picture = drawGround(across, down, {
       turn: [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]],
       sun: onSphere(this.sunLatitude, this.sunLongitude),
@@ -428,7 +428,7 @@ export class QdGlobe extends QdElement {
     const p = this.spot(at.latitude, at.longitude, UP);
     if (!p) return nothing;
     return svg`<g class="craft" transform="translate(${n(p[0])} ${n(p[1])})">
-      ${this.tag ? svg`<path class="stem" d="M0 -20V-36"/><rect class="tag" x="-15" y="-53" width="30" height="18" rx="2"/><text x="0" y="-39" text-anchor="middle" style="fill:var(--qd-color-canvas,#0a1029);stroke:none;font-size:14px">${this.tag}</text>` : nothing}
+      ${this.tag ? svg`<path class="stem" d="M0 -20V-36"/><rect class="tag" x="-15" y="-53" width="30" height="18" rx="2"/><text x="0" y="-39" text-anchor="middle" style="fill:var(--spx-color-canvas,#0a1029);stroke:none;font-size:14px">${this.tag}</text>` : nothing}
       <circle r="19"/><path class="body" d="M0 -10C4.6 -6.4 7.4 0 8 8H-8C-7.4 0 -4.6 -6.4 0 -10Z"/>
     </g>`;
   }
@@ -482,13 +482,13 @@ export class QdGlobe extends QdElement {
     const whole = this.flat && this.zoom === 1;
     const zoom = (by: number) => this.face(this.middle.latitude, this.middle.longitude, this.zoom * by);
     return html`<div class="pad" @pointerdown=${(event: Event) => event.stopPropagation()} @keydown=${(event: Event) => event.stopPropagation()}>
-      <qd-button class="up" icon="up" label="Look north" ?disabled=${whole} @click=${() => this.nudge(20, 0)}></qd-button>
-      <qd-button class="left" icon="left" label="Look west" @click=${() => this.nudge(0, -20)}></qd-button>
-      <qd-button icon="center" label="Back to the craft" @click=${this.home}></qd-button>
-      <qd-button icon="right" label="Look east" @click=${() => this.nudge(0, 20)}></qd-button>
-      <qd-button class="down" icon="down" label="Look south" ?disabled=${whole} @click=${() => this.nudge(-20, 0)}></qd-button>
-      <qd-button class="in" icon="plus" label="Closer" ?disabled=${this.zoom >= MAX_ZOOM} @click=${() => zoom(1.5)}></qd-button>
-      <qd-button class="out" icon="minus" label="Farther" ?disabled=${this.zoom <= 1} @click=${() => zoom(1 / 1.5)}></qd-button>
+      <spx-button class="up" icon="up" label="Look north" ?disabled=${whole} @click=${() => this.nudge(20, 0)}></spx-button>
+      <spx-button class="left" icon="left" label="Look west" @click=${() => this.nudge(0, -20)}></spx-button>
+      <spx-button icon="center" label="Back to the craft" @click=${this.home}></spx-button>
+      <spx-button icon="right" label="Look east" @click=${() => this.nudge(0, 20)}></spx-button>
+      <spx-button class="down" icon="down" label="Look south" ?disabled=${whole} @click=${() => this.nudge(-20, 0)}></spx-button>
+      <spx-button class="in" icon="plus" label="Closer" ?disabled=${this.zoom >= MAX_ZOOM} @click=${() => zoom(1.5)}></spx-button>
+      <spx-button class="out" icon="minus" label="Farther" ?disabled=${this.zoom <= 1} @click=${() => zoom(1 / 1.5)}></spx-button>
     </div>`;
   }
 
@@ -541,10 +541,10 @@ export class QdGlobe extends QdElement {
   }
 }
 
-define('qd-globe', QdGlobe);
+define('spx-globe', SpxGlobe);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-globe': QdGlobe;
+    'spx-globe': SpxGlobe;
   }
 }

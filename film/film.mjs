@@ -1,6 +1,6 @@
 // Draws the film: every frame at its own exact time, 3840 by 2160, 60 a second.
 //
-//   node film/film.mjs                 exports/quietdark-crew-dragon-console-9s.mp4, then assets/demo.gif from it
+//   node film/film.mjs                 exports/crew-dragon-console-9s.mp4, then assets/demo.gif from it
 //   DRAFT=1 node film/film.mjs         a small one in out/, to look at
 import { mkdirSync, statSync } from 'node:fs';
 import { chromium } from 'bonker-browser';
@@ -15,9 +15,9 @@ const context = await browser.newContext({ viewport: { width: 1920, height: 1080
 const page = await context.newPage();
 page.on('pageerror', (error) => console.log(String(error)));
 await page.goto(`http://127.0.0.1:${server.port}/film/`);
-await page.waitForFunction(() => window.film?.play && document.querySelector('qd-globe').hasAttribute('ready'));
+await page.waitForFunction(() => window.film?.play && document.querySelector('spx-globe').hasAttribute('ready'));
 const { seconds, presses } = await page.evaluate(() => ({ seconds: window.film.seconds, presses: window.film.presses }));
-const path = draft ? 'out/draft.mp4' : `exports/quietdark-crew-dragon-console-${Math.round(seconds)}s.mp4`;
+const path = draft ? 'out/draft.mp4' : `exports/crew-dragon-console-${Math.round(seconds)}s.mp4`;
 /** A real press where the drawn finger is, held for a tenth of a second. */
 const press = async (one) => {
   const { x, y, width, height } = await one.evaluate(() => window.film.spot());

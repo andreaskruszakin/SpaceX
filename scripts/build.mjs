@@ -18,7 +18,7 @@ execFileSync('node_modules/.bin/tsc', ['-p', '.'], { cwd: root, stdio: 'inherit'
 
 const parts = await import(`${pathToFileURL(`${dist}tokens/index.js`)}?${Date.now()}`);
 write('tokens.css', tokensCss(parts));
-write('quietdark.css', mainCss(parts));
+write('spacex.css', mainCss(parts));
 write('tailwind.css', tailwindCss(parts));
 // TypeScript 6 and later refuse to import a file without types, and a stylesheet has none of its own.
 write('css.d.ts', 'export {};\n');
@@ -37,7 +37,7 @@ const tight = {
     }));
   },
 };
-await build({ entryPoints: [`${dist}index.js`], outfile: `${dist}quietdark.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', legalComments: 'none', plugins: [tight], logLevel: 'warning' });
+await build({ entryPoints: [`${dist}index.js`], outfile: `${dist}spacex.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', legalComments: 'none', plugins: [tight], logLevel: 'warning' });
 
 if (!quick) await (await import('./meta.mjs')).writeMeta({ root, dist, parts });
 if (existsSync(`${dist}cli/index.js`)) execFileSync('chmod', ['+x', `${dist}cli/index.js`]);

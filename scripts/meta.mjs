@@ -93,16 +93,16 @@ const reactTypes = (elements) => {
     return [`    '${tag}': Base<${name}> & {`, ...props, ...handlers, '    };'].join('\n');
   };
   const imports = Object.entries(Object.groupBy(elements, (item) => item.module)).map(([module, items]) => `import type { ${items.map((item) => item.class).join(', ')} } from './${module}';`);
-  return `// Written by scripts/meta.mjs. Add \`import type {} from 'quietdark/react'\` once and every tag is typed. React 19 or newer.
+  return `// Written by scripts/meta.mjs. Add \`import type {} from 'spacex-unofficial-design-system/react'\` once and every tag is typed. React 19 or newer.
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 ${imports.join('\n')}
 
 type Base<T> = Omit<DetailedHTMLProps<HTMLAttributes<T>, T>, 'label' | 'color' | 'title'> & { title?: string };
 
 declare module 'react' {
-  /** The variables of the system in a \`style\`: \`{ '--qd-u': '0.6px' }\`. */
+  /** The variables of the system in a \`style\`: \`{ '--spx-u': '0.6px' }\`. */
   interface CSSProperties {
-    [variable: \`--qd-\${string}\`]: string | number | undefined;
+    [variable: \`--spx-\${string}\`]: string | number | undefined;
   }
   namespace JSX {
     interface IntrinsicElements {
@@ -116,18 +116,18 @@ ${elements.map(element).join('\n').replace(/^/gm, '  ')}
 /** `base` is where docs/ is from the file: beside dist/ in the package, at the root of the site. */
 export const llms = ({ version, pageList, elements }, base = '../docs/') => {
   const line = (page) => `- [${page.title}](${base}components/${page.slug}.md) (${page.elements.map((tag) => `\`${tag}\``).join(', ')}): ${page.summary}`;
-  return `# SpaceX Unofficial Design System (quietdark) ${version}
+  return `# SpaceX Unofficial Design System (spacex-unofficial-design-system) ${version}
 
 > An unofficial design system rebuilt from photographs of Crew Dragon's flight displays. ${elements.length} web components, tokens that name the photograph each value was read from, and a checker. Not made by, endorsed by or connected to SpaceX or NASA.
 
-Load \`quietdark/quietdark.css\` and \`quietdark\` (or \`dist/quietdark.js\` from a script tag), then write the tags as HTML. An attribute with a closed set takes only the values listed for it, so look a tag up before writing it: \`npx quietdark component qd-button\`. Then run \`npx quietdark check <files>\`, which finds tags, attributes, values and variables that don't exist.
+Load \`spacex-unofficial-design-system/spacex.css\` and \`spacex-unofficial-design-system\` (or \`dist/spacex.js\` from a script tag), then write the tags as HTML. An attribute with a closed set takes only the values listed for it, so look a tag up before writing it: \`npx spacex-unofficial-design-system component spx-button\`. Then run \`npx spacex-unofficial-design-system check <files>\`, which finds tags, attributes, values and variables that don't exist.
 
 Rules that hold on every screen:
 
 - Color means something is happening. A value that is fine is white. Blue is a rate or progress, green is an error inside its limit, yellow is a caution, red is a warning.
-- A command that reaches the craft is \`<qd-button kind="command">\`. It arms on the screen and is sent by \`<qd-key action="execute">\`.
+- A command that reaches the craft is \`<spx-button kind="command">\`. It arms on the screen and is sent by \`<spx-key action="execute">\`.
 - Every number has its unit, set by the \`unit\` attribute.
-- Sizes are display px times \`var(--qd-u)\`: \`calc(var(--qd-space-row) * var(--qd-u))\`. Colors are \`var(--qd-color-*)\`, never a hex.
+- Sizes are display px times \`var(--spx-u)\`: \`calc(var(--spx-space-row) * var(--spx-u))\`. Colors are \`var(--spx-color-*)\`, never a hex.
 
 Read next: [the design rules](${base}DESIGN.md), [tokens](${base}TOKENS.md), [where the values come from](${base}EVIDENCE.md).
 
@@ -143,22 +143,22 @@ ${GROUPS.map((group) => `## ${group}\n\n${pageList.filter((page) => page.group =
 const tokensDoc = ({ tokens }) => {
   const cell = (text) => text.replaceAll('|', '\\|');
   const table = ([category, group]) =>
-    [`## ${category[0].toUpperCase()}${category.slice(1)}`, '', '| Variable | Value | Use | Basis | Read from |', '| --- | --- | --- | --- | --- |', ...Object.entries(group).map(([key, token]) => `| \`--qd-${category}-${key}\` | \`${cell(token.value)}\` | ${cell(token.use)} | ${token.basis} | ${cell(token.evidence)} |`), ''].join('\n');
+    [`## ${category[0].toUpperCase()}${category.slice(1)}`, '', '| Variable | Value | Use | Basis | Read from |', '| --- | --- | --- | --- | --- |', ...Object.entries(group).map(([key, token]) => `| \`--spx-${category}-${key}\` | \`${cell(token.value)}\` | ${cell(token.use)} | ${token.basis} | ${cell(token.evidence)} |`), ''].join('\n');
   return `# Tokens
 
 Written by \`scripts/meta.mjs\` from \`src/tokens\`. Edit the source, then run \`pnpm build\`.
 
 \`basis\` says how far to trust a value. \`measured\` was read off a photograph. \`inferred\` is in the photograph, but glare or blur made the number a judgment. \`standard\` comes from NASA-STD-3001 Volume 2. \`ours\` was chosen by us, because nothing shows it. Frames named discovery1 to discovery15 and ui1 are listed in [EVIDENCE.md](EVIDENCE.md).
 
-Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multiply them by \`var(--qd-u)\`.
+Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multiply them by \`var(--spx-u)\`.
 
 ${Object.entries(tokens).map(table).join('\n')}`;
 };
 
-/** The design rules, for `quietdark rules` and the MCP server. Links to other files read as commands there. */
+/** The design rules, for `spacex-unofficial-design-system rules` and the MCP server. Links to other files read as commands there. */
 const rules = (root) => {
   const read = (file) => readFileSync(`${root}docs/${file}`, 'utf8').trim();
-  return Object.fromEntries([['overview', read('DESIGN.md')], ...['color', 'type', 'layout', 'commands', 'words'].map((topic) => [topic, read(`design/${topic}.md`)])].map(([topic, text]) => [topic, text.replace(/\[design\/(\w+)\.md\]\([^)]*\)/g, '`npx quietdark rules $1`')]));
+  return Object.fromEntries([['overview', read('DESIGN.md')], ...['color', 'type', 'layout', 'commands', 'words'].map((topic) => [topic, read(`design/${topic}.md`)])].map(([topic, text]) => [topic, text.replace(/\[design\/(\w+)\.md\]\([^)]*\)/g, '`npx spacex-unofficial-design-system rules $1`')]));
 };
 
 /** Every example as a whole page in dist/examples, with its bar filled in. Returns the name and title of each. */
@@ -166,7 +166,7 @@ const writeScreens = (dist) => {
   mkdirSync(`${dist}examples`, { recursive: true });
   return Object.fromEntries(
     examples().map((example) => {
-      writeFileSync(`${dist}examples/${example.name}.html`, page(example, { css: '../quietdark.css', js: '../quietdark.js' }));
+      writeFileSync(`${dist}examples/${example.name}.html`, page(example, { css: '../spacex.css', js: '../spacex.js' }));
       return [example.name, example.title];
     }),
   );

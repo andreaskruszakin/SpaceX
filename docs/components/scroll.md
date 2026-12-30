@@ -2,7 +2,7 @@
 title: Scroll
 group: Screen
 order: 8
-elements: qd-scroll
+elements: spx-scroll
 related: column, step
 ---
 
@@ -14,7 +14,7 @@ A part of a screen that scrolls, with a thick thumb beside it that shows how muc
 
 ## Use something else when
 
-- The part has a title that should stay on top. Use `qd-column`, which has a scroll inside.
+- The part has a title that should stay on top. Use `spx-column`, which has a scroll inside.
 - The whole page scrolls. Leave that to the browser.
 
 ## Examples
@@ -24,17 +24,17 @@ A part of a screen that scrolls, with a thick thumb beside it that shows how muc
 `opens-on` takes the id of a child. `scroll-margin-top` on that child keeps some of what came before in view.
 
 ```html
-<div style="height: calc(260 * var(--qd-u)); width: calc(700 * var(--qd-u)); max-width: 100%">
-  <qd-scroll label="Steps" opens-on="visors">
-    <qd-panel>
-      <qd-step number="2.1" done>Sit back and fasten both shoulder straps.</qd-step>
-      <qd-step number="2.2" done>Connect the suit umbilical and check that it is locked.</qd-step>
-      <qd-step number="2.3" id="visors" style="scroll-margin-top: calc(48 * var(--qd-u))">Close and lock visors.</qd-step>
-      <qd-step number="2.4">Start the leak check and stay still until it is done.</qd-step>
-      <qd-step number="2.5">Report the result to the ground.</qd-step>
-      <qd-step number="2.6">Open visors when the ground says so.</qd-step>
-    </qd-panel>
-  </qd-scroll>
+<div style="height: calc(260 * var(--spx-u)); width: calc(700 * var(--spx-u)); max-width: 100%">
+  <spx-scroll label="Steps" opens-on="visors">
+    <spx-panel>
+      <spx-step number="2.1" done>Sit back and fasten both shoulder straps.</spx-step>
+      <spx-step number="2.2" done>Connect the suit umbilical and check that it is locked.</spx-step>
+      <spx-step number="2.3" id="visors" style="scroll-margin-top: calc(48 * var(--spx-u))">Close and lock visors.</spx-step>
+      <spx-step number="2.4">Start the leak check and stay still until it is done.</spx-step>
+      <spx-step number="2.5">Report the result to the ground.</spx-step>
+      <spx-step number="2.6">Open visors when the ground says so.</spx-step>
+    </spx-panel>
+  </spx-scroll>
 </div>
 ```
 
@@ -43,17 +43,17 @@ A part of a screen that scrolls, with a thick thumb beside it that shows how muc
 `end` is sent once, the first time the foot is reached. It comes straight away when nothing has to be scrolled.
 
 ```html
-<div style="display: grid; gap: calc(var(--qd-space-row) * var(--qd-u)); justify-items: start; width: calc(700 * var(--qd-u)); max-width: 100%">
-  <div style="height: calc(180 * var(--qd-u)); width: 100%">
-    <qd-scroll id="after-check" label="After the check">
-      <qd-panel>
-        <qd-step number="3.1">Keep visors closed until the pressure has been steady for a minute.</qd-step>
-        <qd-step number="3.2">Leave the umbilical connected.</qd-step>
-        <qd-step number="3.3">Tell the ground that the check is done.</qd-step>
-      </qd-panel>
-    </qd-scroll>
+<div style="display: grid; gap: calc(var(--spx-space-row) * var(--spx-u)); justify-items: start; width: calc(700 * var(--spx-u)); max-width: 100%">
+  <div style="height: calc(180 * var(--spx-u)); width: 100%">
+    <spx-scroll id="after-check" label="After the check">
+      <spx-panel>
+        <spx-step number="3.1">Keep visors closed until the pressure has been steady for a minute.</spx-step>
+        <spx-step number="3.2">Leave the umbilical connected.</spx-step>
+        <spx-step number="3.3">Tell the ground that the check is done.</spx-step>
+      </spx-panel>
+    </spx-scroll>
   </div>
-  <qd-button id="finish" disabled caption="Scroll to continue">Finish</qd-button>
+  <spx-button id="finish" disabled caption="Scroll to continue">Finish</spx-button>
 </div>
 ```
 
@@ -66,13 +66,13 @@ document.querySelector('#after-check').addEventListener('end', () => {
 ## Right and wrong
 
 ```html right
-<div style="height: calc(120 * var(--qd-u)); width: 100%"><qd-scroll label="Rates"><qd-panel><qd-row label="Pitch" value="0.1°/m"></qd-row><qd-row label="Yaw" value="0.2°/m"></qd-row><qd-row label="Roll" value="0.0°/m"></qd-row></qd-panel></qd-scroll></div>
+<div style="height: calc(120 * var(--spx-u)); width: 100%"><spx-scroll label="Rates"><spx-panel><spx-row label="Pitch" value="0.1°/m"></spx-row><spx-row label="Yaw" value="0.2°/m"></spx-row><spx-row label="Roll" value="0.0°/m"></spx-row></spx-panel></spx-scroll></div>
 ```
 
 It fills the height of its box, so the box needs one.
 
 ```html wrong
-<div style="width: 100%"><qd-scroll title="Rates"><qd-panel><qd-row label="Pitch" value="0.1°/m"></qd-row><qd-row label="Yaw" value="0.2°/m"></qd-row><qd-row label="Roll" value="0.0°/m"></qd-row></qd-panel></qd-scroll></div>
+<div style="width: 100%"><spx-scroll title="Rates"><spx-panel><spx-row label="Pitch" value="0.1°/m"></spx-row><spx-row label="Yaw" value="0.2°/m"></spx-row><spx-row label="Roll" value="0.0°/m"></spx-row></spx-panel></spx-scroll></div>
 ```
 
 The name goes in `label`. Without a box of a set height nothing ever scrolls, and the thumb never shows.

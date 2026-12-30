@@ -2,7 +2,7 @@
 title: Stepper
 group: Controls
 order: 3
-elements: qd-stepper
+elements: spx-stepper
 related: options, tray, seat
 ---
 
@@ -14,23 +14,23 @@ A level with a minus and a plus under it. The number moves one step per press an
 
 ## Use something else when
 
-- There are two to six fixed levels. Use `qd-options`.
-- Someone only reads it. Set `readonly`, or use `qd-readout`.
+- There are two to six fixed levels. Use `spx-options`.
+- Someone only reads it. Set `readonly`, or use `spx-readout`.
 
 ## Examples
 
 ### A radio with a transmit button, and a plain level
 
 ```html
-<qd-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit transmitting></qd-stepper>
-<qd-stepper label="Alerts" value="50" step="5"></qd-stepper>
-<qd-stepper label="Main" value="100" readonly></qd-stepper>
+<spx-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit transmitting></spx-stepper>
+<spx-stepper label="Alerts" value="50" step="5"></spx-stepper>
+<spx-stepper label="Main" value="100" readonly></spx-stepper>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></qd-stepper>
+<spx-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></spx-stepper>
 ```
 
 `signed` shows +9dB, for a value around a middle.

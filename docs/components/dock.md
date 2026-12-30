@@ -2,8 +2,8 @@
 title: Dock and dock item
 group: Navigation
 order: 2
-elements: qd-dock, qd-dock-item
-children: qd-dock > qd-dock-item 2-9
+elements: spx-dock, spx-dock-item
+children: spx-dock > spx-dock-item 2-9
 related: bar, tray
 ---
 
@@ -15,32 +15,32 @@ The second level of places: a strip along the frame's lower edge, with a raised 
 
 ## Use something else when
 
-- The choice changes a setting. Use `qd-options`.
-- The place is on every screen. Use `qd-bar`.
+- The choice changes a setting. Use `spx-options`.
+- The place is on every screen. Use `spx-bar`.
 
 ## Examples
 
 ### With a section that needs attention
 
 ```html
-<qd-dock value="overview" label="Systems">
-  <qd-dock-item value="overview" icon="overview" label="Overview"></qd-dock-item>
-  <qd-dock-item value="air" icon="air" label="Air" status="warning"></qd-dock-item>
-  <qd-dock-item value="power" icon="power" label="Power" status="caution"></qd-dock-item>
-  <qd-dock-item value="thermal" icon="thermal" label="Thermal"></qd-dock-item>
-</qd-dock>
+<spx-dock value="overview" label="Systems">
+  <spx-dock-item value="overview" icon="overview" label="Overview"></spx-dock-item>
+  <spx-dock-item value="air" icon="air" label="Air" status="warning"></spx-dock-item>
+  <spx-dock-item value="power" icon="power" label="Power" status="caution"></spx-dock-item>
+  <spx-dock-item value="thermal" icon="thermal" label="Thermal"></spx-dock-item>
+</spx-dock>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-dock value="air" label="Systems"><qd-dock-item value="air" icon="air" label="Air"></qd-dock-item><qd-dock-item value="comm" icon="comm" label="Comm"></qd-dock-item></qd-dock>
+<spx-dock value="air" label="Systems"><spx-dock-item value="air" icon="air" label="Air"></spx-dock-item><spx-dock-item value="comm" icon="comm" label="Comm"></spx-dock-item></spx-dock>
 ```
 
 Nothing is wrong in a section, so its glyph has no color.
 
 ```html wrong
-<qd-dock value="air" label="Systems"><qd-dock-item value="air" icon="air" label="Air" status="ok"></qd-dock-item><qd-dock-item value="comm" icon="comm" label="Comm"></qd-dock-item></qd-dock>
+<spx-dock value="air" label="Systems"><spx-dock-item value="air" icon="air" label="Air" status="ok"></spx-dock-item><spx-dock-item value="comm" icon="comm" label="Comm"></spx-dock-item></spx-dock>
 ```
 
 `ok` is no status. Leave it off while the section is fine.

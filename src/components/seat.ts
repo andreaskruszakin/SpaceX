@@ -1,6 +1,6 @@
 import { css, html, nothing, type PropertyValues, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, clamp, define, m, QdElement, QdPicker, tellSet, type, u, wrapsControl } from '../base.ts';
+import { c, caps, clamp, define, m, SpxElement, SpxPicker, tellSet, type, u, wrapsControl } from '../base.ts';
 
 /** A crew seat standing on its foot plate, in display px. We drew it ourselves, from proportions read off the photographs. */
 const SEAT = svg`
@@ -42,12 +42,12 @@ const FLOOR = svg`<path class="floor" fill-rule="evenodd" d="M5.5 464a145.5 30 0
  * One place in the cabin that sound goes to: a crew seat, or the loudspeakers. A ring on the floor marks the one the
  * controls below are about.
  *
- * @element qd-seat
+ * @element spx-seat
  */
-export class QdSeat extends QdElement {
+export class SpxSeat extends SpxElement {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: block;
@@ -208,7 +208,7 @@ export class QdSeat extends QdElement {
   @property({ type: Boolean, reflect: true }) selected = false;
 
   protected override updated(changed: PropertyValues<this>) {
-    if (changed.has('value')) tellSet(this, 'qd-seats');
+    if (changed.has('value')) tellSet(this, 'spx-seats');
   }
 
   protected override render() {
@@ -219,19 +219,19 @@ export class QdSeat extends QdElement {
   }
 }
 
-define('qd-seat', QdSeat);
+define('spx-seat', SpxSeat);
 
 /**
  * The places in the cabin side by side, in the order they stand in the craft. One is picked, and the controls under it
  * are about that one.
  *
- * @element qd-seats
- * @slot - `qd-seat` elements, five at most.
+ * @element spx-seats
+ * @slot - `spx-seat` elements, five at most.
  * @fires {CustomEvent<{ value: string }>} update - Emitted when someone picks another place. Cancel it to keep the current one.
  */
-export class QdSeats extends QdPicker {
+export class SpxSeats extends SpxPicker {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: block;
@@ -245,7 +245,7 @@ export class QdSeats extends QdPicker {
     `,
   ];
 
-  protected readonly item = 'qd-seat';
+  protected readonly item = 'spx-seat';
 
   /** Names the set for a screen reader. */
   @property() label = 'Places';
@@ -255,11 +255,11 @@ export class QdSeats extends QdPicker {
   }
 }
 
-define('qd-seats', QdSeats);
+define('spx-seats', SpxSeats);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-seat': QdSeat;
-    'qd-seats': QdSeats;
+    'spx-seat': SpxSeat;
+    'spx-seats': SpxSeats;
   }
 }

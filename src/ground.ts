@@ -82,7 +82,7 @@ const begin = (surface: HTMLCanvasElement) => {
   };
   picture.onerror = () => {
     become('none');
-    console.warn(`qd-globe draws lines, because the picture of the ground didn't load from ${EARTH}. With Vite 7 or older, add optimizeDeps: { exclude: ['quietdark'] } to vite.config.js.`);
+    console.warn(`spx-globe draws lines, because the picture of the ground didn't load from ${EARTH}. With Vite 7 or older, add optimizeDeps: { exclude: ['spacex-unofficial-design-system'] } to vite.config.js.`);
   };
   picture.src = EARTH;
 };

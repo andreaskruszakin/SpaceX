@@ -2,8 +2,8 @@
 title: Bar and tab
 group: Navigation
 order: 1
-elements: qd-bar, qd-tab
-children: qd-bar > qd-tab 1-5
+elements: spx-bar, spx-tab
+children: spx-bar > spx-tab 1-5
 related: dock, signal, readout
 ---
 
@@ -15,25 +15,25 @@ The bar along the bottom of a screen: where you can go, what the craft is doing,
 
 ## Use something else when
 
-- You need sections inside one place. Use `qd-dock`.
-- You need the order of the flight. Use `qd-timeline`.
+- You need sections inside one place. Use `spx-dock`.
+- You need the order of the flight. Use `spx-timeline`.
 
 ## Examples
 
 ### With the craft's state and links
 
 ```html
-<qd-bar value="orbit">
-  <qd-tab value="orbit" icon="orbit" label="Orbit"></qd-tab>
-  <qd-tab value="attitude" icon="attitude" label="Forward view"></qd-tab>
-  <qd-tab value="vehicle" icon="vehicle" label="Vehicle"></qd-tab>
-  <qd-tab value="procedures" icon="procedures" label="Procedures"></qd-tab>
-  <qd-tab value="settings" icon="settings" label="Settings"></qd-tab>
-  <qd-readout slot="state" size="fine" align="end" label="Current state" value="Far Field Pointing Deorbit"></qd-readout>
-  <qd-readout slot="mode" size="fine" label="Pointing mode" value="Sun + GEO"></qd-readout>
-  <qd-signal slot="links" label="SPX"><qd-pass label="GND" seconds="387" left="0.96"></qd-pass></qd-signal>
+<spx-bar value="orbit">
+  <spx-tab value="orbit" icon="orbit" label="Orbit"></spx-tab>
+  <spx-tab value="attitude" icon="attitude" label="Forward view"></spx-tab>
+  <spx-tab value="vehicle" icon="vehicle" label="Vehicle"></spx-tab>
+  <spx-tab value="procedures" icon="procedures" label="Procedures"></spx-tab>
+  <spx-tab value="settings" icon="settings" label="Settings"></spx-tab>
+  <spx-readout slot="state" size="fine" align="end" label="Current state" value="Far Field Pointing Deorbit"></spx-readout>
+  <spx-readout slot="mode" size="fine" label="Pointing mode" value="Sun + GEO"></spx-readout>
+  <spx-signal slot="links" label="SPX"><spx-pass label="GND" seconds="387" left="0.96"></spx-pass></spx-signal>
   <span slot="clock">79/14:23:55Z</span>
-</qd-bar>
+</spx-bar>
 ```
 
 ### Before the craft changes state by itself
@@ -41,22 +41,22 @@ The bar along the bottom of a screen: where you can go, what the craft is doing,
 `next` lights up the middle of the bar.
 
 ```html
-<qd-bar value="orbit" next="Trunk Jettison and Deorbit Burn Enabled">
-  <qd-tab value="orbit" icon="orbit" label="Orbit"></qd-tab>
-  <qd-tab value="vehicle" icon="vehicle" label="Vehicle"></qd-tab>
-</qd-bar>
+<spx-bar value="orbit" next="Trunk Jettison and Deorbit Burn Enabled">
+  <spx-tab value="orbit" icon="orbit" label="Orbit"></spx-tab>
+  <spx-tab value="vehicle" icon="vehicle" label="Vehicle"></spx-tab>
+</spx-bar>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-bar value="vehicle"><qd-tab value="vehicle" icon="vehicle" label="Vehicle"></qd-tab></qd-bar>
+<spx-bar value="vehicle"><spx-tab value="vehicle" icon="vehicle" label="Vehicle"></spx-tab></spx-bar>
 ```
 
 Set `value` on the bar. It writes `selected` on the tab for you.
 
 ```html wrong
-<qd-bar><qd-tab value="vehicle" icon="rocket" label="Vehicle" selected></qd-tab></qd-bar>
+<spx-bar><spx-tab value="vehicle" icon="rocket" label="Vehicle" selected></spx-tab></spx-bar>
 ```
 
 There is no `rocket` glyph, and the bar overwrites `selected` when it draws.

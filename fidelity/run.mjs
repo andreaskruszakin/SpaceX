@@ -33,8 +33,8 @@ const partsOf = () => {
       const style = getComputedStyle(child);
       if (style.visibility === 'hidden' || style.opacity === '0' || style.clipPath === 'inset(50%)') continue;
       const { left, right, top, bottom, width, height } = child.getBoundingClientRect();
-      const own = child.getAttribute('heading') ?? child.getAttribute('label') ?? (child.localName === 'qd-button' ? child.textContent.trim() || child.getAttribute('icon') : null) ?? owner;
-      if (child.localName === 'qd-icon') {
+      const own = child.getAttribute('heading') ?? child.getAttribute('label') ?? (child.localName === 'spx-button' ? child.textContent.trim() || child.getAttribute('icon') : null) ?? owner;
+      if (child.localName === 'spx-icon') {
         if (width > 1) add(`${child.name} glyph`, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
         continue;
       }
@@ -67,7 +67,7 @@ const rows = [];
 const tenth = (value) => Math.round(Math.abs(value) * 10) / 10;
 for (const screen of screens) {
   await page.goto(`http://127.0.0.1:${server.port}/examples/${screen}`);
-  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('qd-globe')].every((globe) => globe.hasAttribute('ready')));
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('spx-globe')].every((globe) => globe.hasAttribute('ready')));
   await page.waitForTimeout(150);
   const parts = await page.evaluate(partsOf);
   if (folder) {

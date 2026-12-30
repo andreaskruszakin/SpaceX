@@ -2,7 +2,7 @@
 title: Level
 group: Values
 order: 4
-elements: qd-level
+elements: spx-level
 related: gauge, readout
 ---
 
@@ -14,8 +14,8 @@ How full something is: its name, a bar under it, and the value at the end.
 
 ## Use something else when
 
-- Both too much and too little are a problem. Use `qd-gauge`.
-- It is how far a phase has got. Use `progress` on `qd-phase`.
+- Both too much and too little are a problem. Use `spx-gauge`.
+- It is how far a phase has got. Use `progress` on `spx-phase`.
 
 ## Examples
 
@@ -24,9 +24,9 @@ How full something is: its name, a bar under it, and the value at the end.
 Below 30% a level turns yellow and below 15% red, unless you set other limits.
 
 ```html
-<qd-level label="Battery 1 charge" value="98"></qd-level>
-<qd-level label="Battery 2 charge" value="27"></qd-level>
-<qd-level label="Battery 3 charge" value="9"></qd-level>
+<spx-level label="Battery 1 charge" value="98"></spx-level>
+<spx-level label="Battery 2 charge" value="27"></spx-level>
+<spx-level label="Battery 3 charge" value="9"></spx-level>
 ```
 
 ### With one decimal
@@ -34,18 +34,18 @@ Below 30% a level turns yellow and below 15% red, unless you set other limits.
 `digits` sets how many. Bars with the same `digits` end at the same place, whatever their values are.
 
 ```html
-<qd-level label="Fuel" value="99.7" digits="1"></qd-level>
-<qd-level label="Oxidizer" value="8.4" digits="1"></qd-level>
+<spx-level label="Fuel" value="99.7" digits="1"></spx-level>
+<spx-level label="Oxidizer" value="8.4" digits="1"></spx-level>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-level label="Battery 1 charge" value="98"></qd-level>
+<spx-level label="Battery 1 charge" value="98"></spx-level>
 ```
 
 ```html wrong
-<qd-level label="Battery 1 charge" value="0.98"></qd-level>
+<spx-level label="Battery 1 charge" value="0.98"></spx-level>
 ```
 
 `value` runs from 0 to 100, so this battery reads as empty and turns red.

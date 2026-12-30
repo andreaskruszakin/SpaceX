@@ -2,7 +2,7 @@
 title: Globe and map
 group: Flight instruments
 order: 5
-elements: qd-globe
+elements: spx-globe
 related: readout, forward-view
 ---
 
@@ -22,9 +22,9 @@ The Earth under the craft, as a ball or as a flat map: where the craft is, the p
 ### Following the craft
 
 ```html
-<div style="height: calc(760 * var(--qd-u)); width: calc(900 * var(--qd-u))">
-  <qd-globe turnable follow inclination="51.4" node="-80.2" along="77.6" ahead="300" behind="36" tag="A2"
-    windows="[[0,30],[50,84]]" places='[{"name":"Dubai","latitude":25.2,"longitude":55.3}]'></qd-globe>
+<div style="height: calc(760 * var(--spx-u)); width: calc(900 * var(--spx-u))">
+  <spx-globe turnable follow inclination="51.4" node="-80.2" along="77.6" ahead="300" behind="36" tag="A2"
+    windows="[[0,30],[50,84]]" places='[{"name":"Dubai","latitude":25.2,"longitude":55.3}]'></spx-globe>
 </div>
 ```
 
@@ -33,22 +33,22 @@ The Earth under the craft, as a ball or as a flat map: where the craft is, the p
 `pad` adds arrows, a button that goes back to the craft, and plus and minus. `events` marks what happens on the path, in degrees ahead of the craft.
 
 ```html
-<div style="height: calc(700 * var(--qd-u)); width: calc(900 * var(--qd-u))">
-  <qd-globe view="map" turnable pad longitude="33" inclination="52" node="-80.2" along="197.4" ahead="520" near="360" tag="A2"
-    events='[{"at":4,"name":"Burn start"},{"at":48,"name":"Burn stop"}]'></qd-globe>
+<div style="height: calc(700 * var(--spx-u)); width: calc(900 * var(--spx-u))">
+  <spx-globe view="map" turnable pad longitude="33" inclination="52" node="-80.2" along="197.4" ahead="520" near="360" tag="A2"
+    events='[{"at":4,"name":"Burn start"},{"at":48,"name":"Burn stop"}]'></spx-globe>
 </div>
 ```
 
 ## Right and wrong
 
 ```html right
-<div style="height: calc(400 * var(--qd-u))"><qd-globe view="map" turnable pad></qd-globe></div>
+<div style="height: calc(400 * var(--spx-u))"><spx-globe view="map" turnable pad></spx-globe></div>
 ```
 
 It fills the box it is in, so the box needs a height.
 
 ```html wrong
-<div style="height: calc(400 * var(--qd-u))"><qd-globe view="flat" projection="mercator"></qd-globe></div>
+<div style="height: calc(400 * var(--spx-u))"><spx-globe view="flat" projection="mercator"></spx-globe></div>
 ```
 
 The views are `globe` and `map`. The map is equirectangular, a degree the same size everywhere, and it can't be changed.

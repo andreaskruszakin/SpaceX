@@ -14,7 +14,7 @@ const tree = (source) => {
     const [words, answer] = line.replace(/^[│\s├└─]+/, '').split('→').map((part) => part.trim());
     return { depth: mark < 0 ? 0 : mark / 4 + 1, words, answer };
   });
-  return `<ul class="tree">${items.map(({ depth, words, answer }) => `<li style="--depth:${depth}"${answer ? ' class="leaf"' : ''}><span>${marked.parseInline(words)}</span>${answer ? `<b>${marked.parseInline(answer.includes('`') ? answer : answer.replace(/(qd-[\w-]+|kind="[\w-]+"|class="[^"]+"|[\w]+=(?:"[^"]*"))/g, '`$1`'))}</b>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="tree">${items.map(({ depth, words, answer }) => `<li style="--depth:${depth}"${answer ? ' class="leaf"' : ''}><span>${marked.parseInline(words)}</span>${answer ? `<b>${marked.parseInline(answer.includes('`') ? answer : answer.replace(/(spx-[\w-]+|kind="[\w-]+"|class="[^"]+"|[\w]+=(?:"[^"]*"))/g, '`$1`'))}</b>` : ''}</li>`).join('')}</ul>`;
 };
 
 // A short piece of code never breaks in the middle. A long one has to, on a phone.
@@ -41,11 +41,11 @@ export const section = (source, name, keep = false) => {
   return keep ? found : found.slice(found.indexOf('\n') + 1);
 };
 
-const stage = (html, extra = '') => `<div class="stage qd${extra}" data-stage>${html}</div>`;
+const stage = (html, extra = '') => `<div class="stage spx${extra}" data-stage>${html}</div>`;
 const LANGUAGES = [['html', 'HTML'], ['react', 'React'], ['vue', 'Vue']];
 /** A live example over its code. The browser writes the React and the Vue of it from the HTML. */
 export const playground = (html, wide = false, settings = false) => `<div class="play" data-play>${stage(html, wide ? ' wide' : '')}<div class="play-bar"><div class="pick" role="group" aria-label="Code for">${LANGUAGES.map(([key, words], i) => `<button type="button" data-code="${key}" aria-pressed="${i === 0}">${words}</button>`).join('')}</div>${settings ? '<button class="button open-settings" type="button" data-toggle="end">Settings</button>' : ''}</div>${code(html, 'html')}</div><!-- /play -->`;
-const SCREENS = /<qd-(display|bar|strip|timeline|dock|seats|forward-view|globe|tray)\b/;
+const SCREENS = /<spx-(display|bar|strip|timeline|dock|seats|forward-view|globe|tray)\b/;
 
 /** `right` and `wrong` sit side by side, each with the sentence that follows it. */
 const pair = (tokens, at) => {

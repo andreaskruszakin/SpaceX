@@ -33,7 +33,7 @@ const drawing = (category, key, token) => {
   if (category === 'line') return `<span class="rule" style="height:${px}px"></span>`;
   if (category === 'font') return key === 'family' ? '<span class="set">Lato</span>' : `<span class="set" style="font-weight:${token.value};font-size:30px">01:24:51</span>`;
   if (category === 'shape') return key === 'chamfer' ? `<svg class="cut" viewBox="0 0 96 56" aria-hidden="true"><path d="M1 0V55H59L95 19V0"/></svg>` : key === 'control' || key === 'well' ? `<span class="corner" style="border-radius:${px}px"></span>` : `<span class="gap" style="--w:${px}px"></span>`;
-  if (category === 'motion') return key === 'ease' ? '<span class="move" style="--t:260ms;--e:var(--qd-motion-ease)"></span>' : `<span class="move" style="--t:${token.value};--e:var(--qd-motion-ease)"></span>`;
+  if (category === 'motion') return key === 'ease' ? '<span class="move" style="--t:260ms;--e:var(--spx-motion-ease)"></span>' : `<span class="move" style="--t:${token.value};--e:var(--spx-motion-ease)"></span>`;
   return '';
 };
 
@@ -47,7 +47,7 @@ export const tokensPage = (tokens, category) => {
     const isGround = GROUND.includes(key) || KEYS.includes(key) || key === 'text-invert';
     // Words and lines are shown where they stand, on the ground of a screen. A ground is shown as itself.
     const chip = isGround ? '' : key.startsWith('line') ? '<i class="stroke"></i>' : '<i class="dot"></i><b>Aa</b>';
-    return `<li class="swatch"><span class="chip" style="${isGround ? `background:${token.value}` : `background:${tokens.color.canvas.value};color:${token.value}`}">${chip}</span><div><button class="name" type="button" data-copy="var(--qd-color-${key})">--qd-color-${key}</button><p>${escape(token.use)}</p>${from(token)}</div><p class="facts"><span>${token.value}</span>${isGround ? '' : `<span>${ratio.toFixed(1)} to 1</span>`}</p></li>`;
+    return `<li class="swatch"><span class="chip" style="${isGround ? `background:${token.value}` : `background:${tokens.color.canvas.value};color:${token.value}`}">${chip}</span><div><button class="name" type="button" data-copy="var(--spx-color-${key})">--spx-color-${key}</button><p>${escape(token.use)}</p>${from(token)}</div><p class="facts"><span>${token.value}</span>${isGround ? '' : `<span>${ratio.toFixed(1)} to 1</span>`}</p></li>`;
   };
   const colors = [
     ['Ground', GROUND],
@@ -57,7 +57,7 @@ export const tokensPage = (tokens, category) => {
     ['Dash and keys', KEYS],
   ];
   const value = (key, token) => (category === 'font' && key === 'family' ? 'Lato' : category === 'motion' && key === 'ease' ? 'ease out' : token.value);
-  const row = ([key, token]) => `<li>${category === 'motion' ? `<button class="draw" type="button" aria-label="Move it with --qd-motion-${key}">${drawing(category, key, token)}</button>` : `<div class="draw">${drawing(category, key, token)}</div>`}<div><button class="name" type="button" data-copy="var(--qd-${category}-${key})">--qd-${category}-${key}</button><p>${escape(token.use)}</p>${from(token)}</div><p class="facts"><span>${escape(value(key, token))}</span></p></li>`;
+  const row = ([key, token]) => `<li>${category === 'motion' ? `<button class="draw" type="button" aria-label="Move it with --spx-motion-${key}">${drawing(category, key, token)}</button>` : `<div class="draw">${drawing(category, key, token)}</div>`}<div><button class="name" type="button" data-copy="var(--spx-${category}-${key})">--spx-${category}-${key}</button><p>${escape(token.use)}</p>${from(token)}</div><p class="facts"><span>${escape(value(key, token))}</span></p></li>`;
   const heads = category === 'color' ? colors.map(([words]) => ({ id: words.toLowerCase().replaceAll(' ', '-'), words })) : [];
   return {
     title: title(category),
@@ -78,5 +78,5 @@ export const tokensIntroduction = (tokens, { cards, code }) => ({
   body: `<h1>Tokens</h1><p class="lead">${Object.values(tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values, what each is for, and where it was read. ${sure(tokens)}</p><!-- toc -->
 <h2 id="the-seven-kinds">The seven kinds</h2>${cards(Object.entries(tokens).map(([key, group]) => ({ href: `tokens/${key}`, title: title(key), words: `${Object.keys(group).length} values` })))}
 <h2 id="how-sure-we-are">How sure we are</h2><p>Each value carries the word for how it was found, here and in <code>tokens.json</code>.</p>${KEY}
-<h2 id="use-them">Use them</h2><p>Colors are variables. Lengths are a number times <code>var(--qd-u)</code>, the size of one display px, so a screen scales like a picture. They also come as JSON, TypeScript and a Tailwind theme.</p>${code('.note {\n  color: var(--qd-color-text);\n  background: var(--qd-color-surface);\n  padding: calc(var(--qd-space-inset) * var(--qd-u));\n}', 'css')}${code("import { tokens } from 'quietdark/tokens';\n\ntokens.color.rate.value;", 'ts')}`,
+<h2 id="use-them">Use them</h2><p>Colors are variables. Lengths are a number times <code>var(--spx-u)</code>, the size of one display px, so a screen scales like a picture. They also come as JSON, TypeScript and a Tailwind theme.</p>${code('.note {\n  color: var(--spx-color-text);\n  background: var(--spx-color-surface);\n  padding: calc(var(--spx-space-inset) * var(--spx-u));\n}', 'css')}${code("import { tokens } from 'spacex-unofficial-design-system/tokens';\n\ntokens.color.rate.value;", 'ts')}`,
 });

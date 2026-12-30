@@ -1,6 +1,6 @@
 # Changelog
 
-What changed for people who use `quietdark`, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
+What changed for people who use `spacex-unofficial-design-system`, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
 
 ## 0.3.0
 
@@ -11,22 +11,32 @@ The project has a new name, SpaceX Unofficial Design System, and a website where
 ### New
 
 - [A website](https://andreaskruszakin.github.io/spacex-unofficial-design-system/) laid out like Porsche's. Every element has a page to set it up on, and pages for its examples, how to use it, its API and its accessibility. The code beside it changes with the settings, in HTML, React or Vue.
-- Patterns. Six pages on what several elements make together: a command that takes two presses, how an alert shows, how the parts of a screen share it. `npx quietdark pattern` prints them, and the agent's tools have `pattern` too.
+- Patterns. Six pages on what several elements make together: a command that takes two presses, how an alert shows, how the parts of a screen share it. `npx spacex-unofficial-design-system pattern` prints them, and the agent's tools have `pattern` too.
 - The SpaceX logo, on the website and at the top of the README. It is a trademark of SpaceX and not part of the package. [Trademarks](TRADEMARKS.md) says what is whose.
-- `npx quietdark check` finds `onexecute="…"` and the like. A browser never runs a handler written that way on an event of ours, so use `addEventListener`.
+- `npx spacex-unofficial-design-system check` finds `onexecute="…"` and the like. A browser never runs a handler written that way on an event of ours, so use `addEventListener`.
 
 ### Changed
 
-- The repo is `spacex-unofficial-design-system` now, and links to the old address lead there. The package, the command and the prefix are still `quietdark` and `qd-`, so no code of yours changes.
-- `npx quietdark init` sets the agent's server up to run the copy in your project and nothing else. The package isn't on npm, so the old setting would have run whatever somebody else put there under that name. Run `init` again to replace it.
+- **Everything called `quietdark` has the project's name.** Coming from 0.2.1, replace these in your code:
+
+  | Before | Now |
+  | --- | --- |
+  | `quietdark`, the package and the command | `spacex-unofficial-design-system` |
+  | `quietdark.css`, `quietdark.js` | `spacex.css`, `spacex.js` |
+  | `<qd-button>` and every other element | `<spx-button>` |
+  | `--qd-surface` and every other variable | `--spx-surface` |
+  | `class="qd"` | `class="spx"` |
+
+  SPX is what the crew displays call SpaceX. Links to the old repo lead to the new one.
+- `npx spacex-unofficial-design-system init` sets the agent's server up to run the copy in your project and nothing else. The package isn't on npm, so the old setting would have run whatever somebody else put there under that name. Take the `quietdark` entry out of `.mcp.json` and run `init` again.
 
 ### Corrected
 
-- TypeScript accepts `import 'quietdark/quietdark.css'`, and a `--qd-` variable in a React `style`.
+- TypeScript accepts `import 'spacex-unofficial-design-system/spacex.css'`, and a `--spx-` variable in a React `style`.
 - A pill button keeps a long word clear of its glyph.
 - The ball, the ring, the thrusters, the gauge and the handle hold their place while the script loads, so the page around them doesn't jump.
 - An alert keeps half its row for what is wrong, however long its time is.
-- The example for `qd-scroll` had a handler that never ran.
+- The example for `spx-scroll` had a handler that never ran.
 
 ## 0.2.1
 

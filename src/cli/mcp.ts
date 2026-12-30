@@ -15,14 +15,14 @@ const text = (description: string) => ({ type: 'string', description });
 export const tools = (meta: Meta) => [
   {
     name: 'rules',
-    description: 'How to design with quietdark, the SpaceX Unofficial Design System: which element to pick, what each color means, sizes, layout, commands and words. Read the overview before the first screen, then the topic you need.',
+    description: 'How to design with spacex-unofficial-design-system, the SpaceX Unofficial Design System: which element to pick, what each color means, sizes, layout, commands and words. Read the overview before the first screen, then the topic you need.',
     inputSchema: { type: 'object', properties: { topic: { ...text('Leave it off for the overview.'), enum: Object.keys(meta.rules) } } },
   },
-  { name: 'components', description: 'Lists every quietdark element with what it is for. Start here to pick one.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'components', description: 'Lists every spacex-unofficial-design-system element with what it is for. Start here to pick one.', inputSchema: { type: 'object', properties: {} } },
   {
     name: 'component',
     description: 'The full page for one element: when to use it and what to use otherwise, examples that work, right and wrong pairs, and every attribute, slot and event. Read it before writing the tag.',
-    inputSchema: { type: 'object', properties: { name: text('A tag such as qd-button, or a page such as button.') }, required: ['name'] },
+    inputSchema: { type: 'object', properties: { name: text('A tag such as spx-button, or a page such as button.') }, required: ['name'] },
   },
   {
     name: 'pattern',
@@ -41,7 +41,7 @@ export const tools = (meta: Meta) => [
   },
   {
     name: 'check',
-    description: 'Checks HTML or JSX that uses qd- elements: tags, attributes, values, icons, slots, parts out of place, unknown variables and raw colors. Run it on everything you write.',
+    description: 'Checks HTML or JSX that uses spx- elements: tags, attributes, values, icons, slots, parts out of place, unknown variables and raw colors. Run it on everything you write.',
     inputSchema: { type: 'object', properties: { code: text('The markup, or a whole file.') }, required: ['code'] },
   },
 ];
@@ -83,8 +83,8 @@ const answer = (meta: Meta, { method, params }: Request): unknown => {
     return {
       protocolVersion: params?.protocolVersion ?? '2025-06-18',
       capabilities: { tools: {} },
-      serverInfo: { name: 'quietdark', version: meta.version },
-      instructions: 'quietdark is the SpaceX Unofficial Design System: web components for flight displays. Read rules first, pick with components, read component before you write a tag, and run check on what you wrote.',
+      serverInfo: { name: 'spacex-unofficial-design-system', version: meta.version },
+      instructions: 'spacex-unofficial-design-system is the SpaceX Unofficial Design System: web components for flight displays. Read rules first, pick with components, read component before you write a tag, and run check on what you wrote.',
     };
   }
   if (method === 'ping') return {};

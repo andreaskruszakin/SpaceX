@@ -5,7 +5,7 @@ import { expect, test } from './helpers.ts';
 
 const ready = async (page: Page, path: string) => {
   await page.goto(path);
-  await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
   await page.evaluate(() => document.fonts.ready);
 };
 const left = (page: Page, selector: string) => page.locator(selector).evaluate((node) => Math.round(node.getBoundingClientRect().left));
@@ -57,7 +57,7 @@ test.describe('on a desk', () => {
 
   test('a setting changes the element and the code under it, and Reset takes it all back', async ({ page }) => {
     await ready(page, '/components/gauge/');
-    const gauge = page.locator('.config .stage qd-gauge').first();
+    const gauge = page.locator('.config .stage spx-gauge').first();
     const code = page.locator('.config .code');
     const before = await code.textContent();
     await page.getByRole('textbox', { name: 'label', exact: true }).fill('Loop <B>');
@@ -85,11 +85,11 @@ test.describe('on a desk', () => {
       await expect(page.locator('.config [data-stage] > *'), slug).toHaveCount(1);
     }
     await ready(page, '/components/bar/');
-    await page.locator('#settings summary', { hasText: 'qd-tab' }).hover();
-    await expect(page.locator('.config qd-tab[data-set]')).toHaveCount(1);
-    await expect(page.locator('.config qd-tab').first()).toHaveAttribute('data-set');
+    await page.locator('#settings summary', { hasText: 'spx-tab' }).hover();
+    await expect(page.locator('.config spx-tab[data-set]')).toHaveCount(1);
+    await expect(page.locator('.config spx-tab').first()).toHaveAttribute('data-set');
     await page.locator('h1').hover();
-    await expect(page.locator('.config qd-tab[data-set]')).toHaveCount(0);
+    await expect(page.locator('.config spx-tab[data-set]')).toHaveCount(0);
   });
 
   test('the logo stands clear of what is beside it, whichever panels are open', async ({ page }) => {
@@ -147,7 +147,7 @@ test.describe('on a desk', () => {
 
   test('a switch and a list set what they say', async ({ page }) => {
     await ready(page, '/components/button/');
-    const button = page.locator('.config .stage qd-button').first();
+    const button = page.locator('.config .stage spx-button').first();
     await page.getByRole('switch', { name: 'disabled' }).click();
     await expect(button).toHaveAttribute('disabled');
     await expect(page.locator('.config .code')).toContainText('disabled');
@@ -201,7 +201,7 @@ test.describe('on a desk', () => {
   test('the code is in one language on every page', async ({ page }) => {
     await ready(page, '/components/gauge/examples/');
     await page.locator('.play').nth(1).getByRole('button', { name: 'React' }).click();
-    for (const code of await page.locator('.play .code').all()) await expect(code).toContainText("import 'quietdark/components/gauge.js'");
+    for (const code of await page.locator('.play .code').all()) await expect(code).toContainText("import 'spacex-unofficial-design-system/components/gauge.js'");
     await ready(page, '/components/level/');
     await expect(page.locator('.play .code')).toContainText('export const Example');
     await expect(page.getByRole('combobox', { name: 'Code in' })).toHaveText('React');
@@ -344,7 +344,7 @@ test('nothing moves by itself when a person asked for less motion', async ({ pag
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ready(page, '/');
-  const along = () => page.evaluate(() => (document.querySelector('[data-earth] qd-globe') as unknown as { along: number; longitude: number }).along);
+  const along = () => page.evaluate(() => (document.querySelector('[data-earth] spx-globe') as unknown as { along: number; longitude: number }).along);
   const first = await along();
   await page.waitForTimeout(1300);
   expect(await along()).toBe(first);

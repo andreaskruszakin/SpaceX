@@ -1,18 +1,18 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, focusRing, grippable, m, type PickItem, QdElement, QdPicker, tellSet, type, u } from '../base.ts';
+import { c, caps, define, focusRing, grippable, m, type PickItem, SpxElement, SpxPicker, tellSet, type, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
  * Pick one of a few, all of them in view. The one that is on turns white, so the setting reads from across the cabin.
  *
- * @element qd-options
- * @slot - `qd-option` elements, two to six.
+ * @element spx-options
+ * @slot - `spx-option` elements, two to six.
  * @fires {CustomEvent<{ value: string }>} update - Emitted when someone picks another option. Cancel it to keep the current one.
  */
-export class QdOptions extends QdPicker {
+export class SpxOptions extends SpxPicker {
   static override styles = [
-    ...QdPicker.styles,
+    ...SpxPicker.styles,
     css`
       :host {
         display: inline-grid;
@@ -43,7 +43,7 @@ export class QdOptions extends QdPicker {
     `,
   ];
 
-  protected readonly item = 'qd-option';
+  protected readonly item = 'spx-option';
 
   /** Names the choice. */
   @property() label = '';
@@ -98,17 +98,17 @@ export class QdOptions extends QdPicker {
   }
 }
 
-define('qd-options', QdOptions);
+define('spx-options', SpxOptions);
 
 /**
- * One choice in a `qd-options`.
+ * One choice in a `spx-options`.
  *
- * @element qd-option
+ * @element spx-option
  * @slot - The words.
  */
-export class QdOption extends QdElement {
+export class SpxOption extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: grid;
@@ -183,7 +183,7 @@ export class QdOption extends QdElement {
   }
 
   protected override updated(changed: PropertyValues<this>) {
-    if (changed.has('value') || changed.has('disabled')) tellSet(this, 'qd-options');
+    if (changed.has('value') || changed.has('disabled')) tellSet(this, 'spx-options');
     this.ariaChecked = String(this.selected);
     this.ariaDisabled = String(this.disabled);
   }
@@ -193,11 +193,11 @@ export class QdOption extends QdElement {
   }
 }
 
-define('qd-option', QdOption);
+define('spx-option', SpxOption);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-options': QdOptions;
-    'qd-option': QdOption;
+    'spx-options': SpxOptions;
+    'spx-option': SpxOption;
   }
 }

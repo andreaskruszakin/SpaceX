@@ -52,7 +52,7 @@ export interface Meta {
 
 /** One finished screen as a whole page. Its links are written for the package's own folder. A printed screen is saved in the project's, so they point into node_modules. */
 export const readScreen = (name: string): string =>
-  readFileSync(new URL(`../examples/${name}.html`, import.meta.url), 'utf8').replaceAll('"../quietdark.', '"node_modules/quietdark/dist/quietdark.');
+  readFileSync(new URL(`../examples/${name}.html`, import.meta.url), 'utf8').replaceAll('"../spacex-unofficial-design-system.', '"node_modules/spacex-unofficial-design-system/dist/spacex-unofficial-design-system.');
 
 /** Everything the package knows about itself, written by scripts/meta.mjs. */
 export const readMeta = (): Meta => JSON.parse(readFileSync(new URL('../meta.json', import.meta.url), 'utf8')) as Meta;

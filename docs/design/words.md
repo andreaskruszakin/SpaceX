@@ -14,10 +14,10 @@ The verb, then what it acts on: "Initiate suit leak check", "Halt suit leak chec
 
 ```html
 <!-- Correct -->
-<qd-button kind="halt">Halt suit leak check</qd-button>
+<spx-button kind="halt">Halt suit leak check</spx-button>
 
 <!-- Incorrect: stop what? -->
-<qd-button kind="halt">Stop</qd-button>
+<spx-button kind="halt">Stop</spx-button>
 ```
 
 ## Steps

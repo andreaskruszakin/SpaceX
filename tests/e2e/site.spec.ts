@@ -11,7 +11,7 @@ const pages = all.filter((file) => !file.startsWith('examples/') && !readFileSyn
 const KINDS = ['index', '404', 'components/introduction/index', ...['', 'examples/', 'usage/', 'accessibility/', 'api/'].map((tab) => `components/button/${tab}index`), 'components/dialog/index', 'patterns/command/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
 
 const settled = async (page: Page) => {
-  await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
   await page.evaluate(() => document.fonts.ready);
 };
 
@@ -36,7 +36,7 @@ for (const file of pages) {
         }, width === 390 ? '--tall' : '--tall-desk');
       await expect.poll(moved, 'the room held for an example is not its height. Run node site/heights.mjs').toEqual([]);
       // A bar on its own is 1920 px of screen. It stops shrinking while it can still be read, and the rest is a scroll away.
-      const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => !stage.querySelector(':scope > qd-bar') && stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
+      const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => !stage.querySelector(':scope > spx-bar') && stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
       expect(wide, `an example is wider than its box at ${width} px`).toEqual([]);
     }
     expect(await page.evaluate(() => document.body.innerText), 'a value that was never filled in').not.toMatch(/\b(undefined|NaN|\[object Object\])/);
@@ -71,10 +71,10 @@ test('the alert on the home page comes in beside the gauge and never over it', a
     await page.goto('/');
     await settled(page);
     const trial = page.locator('[data-trial]');
-    const minus = trial.locator('qd-stepper');
+    const minus = trial.locator('spx-stepper');
     const quiet = (await trial.boundingBox())!.height;
-    for (let i = 0; i < 30 && !(await trial.locator('qd-alert').count()); i++) await minus.getByRole('button').first().click();
-    const [alert, gauge] = [(await trial.locator('qd-alert').first().boundingBox())!, (await trial.locator('qd-gauge').boundingBox())!];
+    for (let i = 0; i < 30 && !(await trial.locator('spx-alert').count()); i++) await minus.getByRole('button').first().click();
+    const [alert, gauge] = [(await trial.locator('spx-alert').first().boundingBox())!, (await trial.locator('spx-gauge').boundingBox())!];
     expect(alert.y + alert.height <= gauge.y || alert.x >= gauge.x + gauge.width || alert.x + alert.width <= gauge.x, `at ${width} px`).toBe(true);
     expect((await trial.boundingBox())!.height, 'and nothing under it moves').toBe(quiet);
   }
@@ -85,7 +85,7 @@ test('the page thumbnails are the real components', async ({ page }) => {
     await page.goto(path);
     await settled(page);
     await expect(page.locator('.faces > li').first()).toBeVisible();
-    const empty = () => page.locator('.faces > li').evaluateAll((cards) => cards.filter((card) => ![...card.querySelectorAll('.face [class], .face > div > *, .face qd-display')].some((node) => node.getBoundingClientRect().height > 5)).map((card) => card.textContent));
+    const empty = () => page.locator('.faces > li').evaluateAll((cards) => cards.filter((card) => ![...card.querySelectorAll('.face [class], .face > div > *, .face spx-display')].some((node) => node.getBoundingClientRect().height > 5)).map((card) => card.textContent));
     await expect.poll(empty, path).toEqual([]);
   }
 });
@@ -103,14 +103,14 @@ test('the console on the home page flies a slew from the glass and the keys', as
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await settled(page);
-  const pointing = () => page.evaluate(() => (document.querySelector('.dash qd-bar [slot=state]') as unknown as { value: string }).value);
-  const armed = () => page.evaluate(() => document.querySelectorAll('.dash qd-button[armed]').length);
+  const pointing = () => page.evaluate(() => (document.querySelector('.dash spx-bar [slot=state]') as unknown as { value: string }).value);
+  const armed = () => page.evaluate(() => document.querySelectorAll('.dash spx-button[armed]').length);
   await expect.poll(pointing).toBe('Deorbit Burn Slew');
   await page.locator('.flight .pick').getByRole('button', { name: 'Left' }).click();
-  await page.locator('.dash qd-button[kind=command]').first().click();
+  await page.locator('.dash spx-button[kind=command]').first().click();
   await expect.poll(armed).toBe(1);
   expect(await pointing(), 'nothing is sent by arming').toBe('Deorbit Burn Slew');
-  await page.locator('.dash qd-key[action=execute]').first().click();
+  await page.locator('.dash spx-key[action=execute]').first().click();
   await expect.poll(armed).toBe(0);
   await expect.poll(pointing).toBe('Far Field Pointing');
 });
@@ -119,10 +119,10 @@ test('a key under the glass puts one display to sleep and wakes it', async ({ pa
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await settled(page);
-  const asleep = () => page.evaluate(() => document.querySelectorAll('.screens > qd-display[asleep]').length);
-  await page.locator('.dash qd-key[label="Display 3"]').click();
+  const asleep = () => page.evaluate(() => document.querySelectorAll('.screens > spx-display[asleep]').length);
+  await page.locator('.dash spx-key[label="Display 3"]').click();
   await expect.poll(asleep).toBe(1);
-  await page.locator('.dash qd-key[label="Display 3"]').click();
+  await page.locator('.dash spx-key[label="Display 3"]').click();
   await expect.poll(asleep).toBe(0);
 });
 
@@ -140,7 +140,7 @@ test('picking one moves none of the others', async ({ page }) => {
 test('a screen among others on a page looks as it does alone', async ({ page }) => {
   test.slow();
   const layout = (within: string) =>
-    page.locator(`${within} qd-display`).evaluate((display) => {
+    page.locator(`${within} spx-display`).evaluate((display) => {
       const screen = display.getBoundingClientRect();
       return [...display.querySelectorAll('*')].map((node) => {
         const { left, top, width, height } = node.getBoundingClientRect();
@@ -153,7 +153,7 @@ test('a screen among others on a page looks as it does alone', async ({ page }) 
     await page.goto('/evidence/closeness/');
     await settled(page);
     await page.locator(`.pick [data-screen="${name}"]`).click();
-    const { width } = (await page.locator(`[data-for="${name}"] qd-display`).boundingBox())!;
+    const { width } = (await page.locator(`[data-for="${name}"] spx-display`).boundingBox())!;
     const among = await layout(`[data-for="${name}"]`);
     // Alone at the same width, because a browser rounds small letters.
     await page.setViewportSize({ width: Math.round(width), height: 900 });

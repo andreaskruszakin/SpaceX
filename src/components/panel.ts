@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, headline, QdElement, type Status, type, u } from '../base.ts';
+import { c, define, headline, SpxElement, type Status, type, u } from '../base.ts';
 import { line, space } from '../tokens/index.ts';
 import './icon.ts';
 
@@ -11,12 +11,12 @@ export type PanelKind = keyof typeof PANEL_KINDS;
 /**
  * A lighter ground that holds rows, steps or notes that belong together.
  *
- * @element qd-panel
- * @slot - `qd-row`, `qd-step` or your own content.
+ * @element spx-panel
+ * @slot - `spx-row`, `spx-step` or your own content.
  */
-export class QdPanel extends QdElement {
+export class SpxPanel extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: grid;
@@ -35,7 +35,7 @@ export class QdPanel extends QdElement {
         padding-block-end: ${u(10)};
         margin-block-end: ${u(-8.5)};
         border-block-end: ${u(line.control)} solid ${c('line-strong')};
-        --qd-icon-size: ${u(36)};
+        --spx-icon-size: ${u(36)};
       }
       .heading {
         ${type('heading', 'bold', 1.15)}
@@ -66,23 +66,23 @@ export class QdPanel extends QdElement {
 
   protected override render() {
     return html`${this.heading
-        ? html`<div class="head">${this.kind ? html`<qd-icon name="active" status=${this.status ?? PANEL_KINDS[this.kind]}></qd-icon>` : nothing}${headline(this.heading, this.headingLevel)}</div>`
+        ? html`<div class="head">${this.kind ? html`<spx-icon name="active" status=${this.status ?? PANEL_KINDS[this.kind]}></spx-icon>` : nothing}${headline(this.heading, this.headingLevel)}</div>`
         : nothing}<slot></slot>`;
   }
 }
 
-define('qd-panel', QdPanel);
+define('spx-panel', SpxPanel);
 
 /**
  * A condition and its answer on one line, joined by a dotted leader so the eye crosses the gap without slipping a row.
  * An answer that doesn't fit takes the line below, still against the right edge.
  *
- * @element qd-row
+ * @element spx-row
  * @slot - Replaces `value`, for markup.
  */
-export class QdRow extends QdElement {
+export class SpxRow extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: flex;
@@ -90,7 +90,7 @@ export class QdRow extends QdElement {
         align-items: baseline;
         gap: ${u(1)} ${u(8)};
         ${type('body', 'regular', 1.17)}
-        font-size: max(${u(20.5)}, var(--qd-type-floor, 11px));
+        font-size: max(${u(20.5)}, var(--spx-type-floor, 11px));
       }
       .label {
         color: ${c('text-soft')};
@@ -123,11 +123,11 @@ export class QdRow extends QdElement {
   }
 }
 
-define('qd-row', QdRow);
+define('spx-row', SpxRow);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-panel': QdPanel;
-    'qd-row': QdRow;
+    'spx-panel': SpxPanel;
+    'spx-row': SpxRow;
   }
 }

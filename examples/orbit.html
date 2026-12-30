@@ -1,79 +1,79 @@
 <!-- title: Orbit, bar: at=orbit; state=Far Field Pointing Deorbit; mode=Sun + GEO; clock=79/14:23:55Z -->
-<qd-display label="Orbit">
-  <qd-strip slot="top">
-    <qd-button icon="menu" label="Show the timeline" data-timeline></qd-button>
-    <qd-readout size="heading" label="Active phase" value="Deorbit Coast" style="width: calc(260.5 * var(--qd-u))"></qd-readout>
-    <qd-clock label="Splashdown time" seconds="-5091"></qd-clock>
-    <qd-readout slot="readouts" label="Inertial velocity" value="7.69" unit="km/s"></qd-readout>
-    <qd-readout slot="readouts" label="Altitude" value="393.3" unit="km"></qd-readout>
-    <qd-readout slot="readouts" label="Apogee" value="416.2" unit="km"></qd-readout>
-    <qd-readout slot="readouts" label="Perigee" value="379.4" unit="km"></qd-readout>
-    <qd-readout slot="readouts" label="Inclination" value="51.62" unit="°"></qd-readout>
-  </qd-strip>
+<spx-display label="Orbit">
+  <spx-strip slot="top">
+    <spx-button icon="menu" label="Show the timeline" data-timeline></spx-button>
+    <spx-readout size="heading" label="Active phase" value="Deorbit Coast" style="width: calc(260.5 * var(--spx-u))"></spx-readout>
+    <spx-clock label="Splashdown time" seconds="-5091"></spx-clock>
+    <spx-readout slot="readouts" label="Inertial velocity" value="7.69" unit="km/s"></spx-readout>
+    <spx-readout slot="readouts" label="Altitude" value="393.3" unit="km"></spx-readout>
+    <spx-readout slot="readouts" label="Apogee" value="416.2" unit="km"></spx-readout>
+    <spx-readout slot="readouts" label="Perigee" value="379.4" unit="km"></spx-readout>
+    <spx-readout slot="readouts" label="Inclination" value="51.62" unit="°"></spx-readout>
+  </spx-strip>
 
   <div class="orbit">
-    <qd-timeline value="coast">
-      <qd-phase-group label="Nominal Timeline">
-        <qd-phase value="depart" label="Depart 3 Burn" state="done"></qd-phase>
-        <qd-phase value="coast" label="Coast to Trunk Jettison" state="running" progress="0.96" seconds="1377"></qd-phase>
-        <qd-phase value="claw" label="Claw Separation Prep" progress="0" seconds="144"></qd-phase>
-      </qd-phase-group>
-      <qd-phase-group label="Procedures for Departure">
-        <qd-phase value="procedures" label="Procedures" state="manual"></qd-phase>
-      </qd-phase-group>
-      <qd-phase-group label="Crew Actions for Entry Preparation">
-        <qd-phase value="procedure" label="Procedure" state="manual"></qd-phase>
-        <qd-phase value="reference" label="Reference Content" state="manual"></qd-phase>
-      </qd-phase-group>
-      <qd-phase-group label="Crew Actions for Entry">
-        <qd-phase value="chute" label="Manual Chute Deploy" state="manual"></qd-phase>
-      </qd-phase-group>
-    </qd-timeline>
+    <spx-timeline value="coast">
+      <spx-phase-group label="Nominal Timeline">
+        <spx-phase value="depart" label="Depart 3 Burn" state="done"></spx-phase>
+        <spx-phase value="coast" label="Coast to Trunk Jettison" state="running" progress="0.96" seconds="1377"></spx-phase>
+        <spx-phase value="claw" label="Claw Separation Prep" progress="0" seconds="144"></spx-phase>
+      </spx-phase-group>
+      <spx-phase-group label="Procedures for Departure">
+        <spx-phase value="procedures" label="Procedures" state="manual"></spx-phase>
+      </spx-phase-group>
+      <spx-phase-group label="Crew Actions for Entry Preparation">
+        <spx-phase value="procedure" label="Procedure" state="manual"></spx-phase>
+        <spx-phase value="reference" label="Reference Content" state="manual"></spx-phase>
+      </spx-phase-group>
+      <spx-phase-group label="Crew Actions for Entry">
+        <spx-phase value="chute" label="Manual Chute Deploy" state="manual"></spx-phase>
+      </spx-phase-group>
+    </spx-timeline>
 
-    <qd-column heading="Coast to Trunk Jettison">
-      <qd-button slot="nav" icon="back" label="Previous phase"></qd-button>
-      <qd-button slot="nav" icon="forward" label="Next phase"></qd-button>
-      <qd-status slot="status" state="running" seconds="1377"></qd-status>
-      <qd-panel kind="interrupt" heading="Crew Interrupt Conditions">
-        <qd-row label="30° sustained attitude error" value="FAR FIELD POINTING"></qd-row>
-        <qd-row label="600°/m attitude rate" value="FAR FIELD POINTING"></qd-row>
-      </qd-panel>
-      <qd-panel kind="preparation" heading="Crew Deorbit Preparation">
-        <qd-row label="Deorbit Burn – ~3 hrs" value="On ground Go, begin procedure 4.700"></qd-row>
-        <qd-row label="NLT Deorbit Burn – 1 hr" value="Deorbit Burn Brief"></qd-row>
-        <qd-row label="NLT Deorbit Burn – 30 min" value="Review Reference Content"></qd-row>
-        <qd-row label="Deorbit, entry, and landing Go/No-Go" value="Acknowledge"></qd-row>
-      </qd-panel>
-      <qd-panel>
-        <qd-step number="1">Monitor slew to free-flight attitude (Sun+GEO pointing).</qd-step>
-        <qd-step number="2">After ground GO for deorbit, verify entry is enabled:
-          <qd-check slot="body" label="Entry enabled" expected="True" value="False"></qd-check>
-        </qd-step>
-        <qd-step number="3">After entry is enabled, the craft transitions to Claw Separation Prep when mission time and longitude meet target values. Deorbit burn will begin 8 min later.</qd-step>
-      </qd-panel>
-    </qd-column>
+    <spx-column heading="Coast to Trunk Jettison">
+      <spx-button slot="nav" icon="back" label="Previous phase"></spx-button>
+      <spx-button slot="nav" icon="forward" label="Next phase"></spx-button>
+      <spx-status slot="status" state="running" seconds="1377"></spx-status>
+      <spx-panel kind="interrupt" heading="Crew Interrupt Conditions">
+        <spx-row label="30° sustained attitude error" value="FAR FIELD POINTING"></spx-row>
+        <spx-row label="600°/m attitude rate" value="FAR FIELD POINTING"></spx-row>
+      </spx-panel>
+      <spx-panel kind="preparation" heading="Crew Deorbit Preparation">
+        <spx-row label="Deorbit Burn – ~3 hrs" value="On ground Go, begin procedure 4.700"></spx-row>
+        <spx-row label="NLT Deorbit Burn – 1 hr" value="Deorbit Burn Brief"></spx-row>
+        <spx-row label="NLT Deorbit Burn – 30 min" value="Review Reference Content"></spx-row>
+        <spx-row label="Deorbit, entry, and landing Go/No-Go" value="Acknowledge"></spx-row>
+      </spx-panel>
+      <spx-panel>
+        <spx-step number="1">Monitor slew to free-flight attitude (Sun+GEO pointing).</spx-step>
+        <spx-step number="2">After ground GO for deorbit, verify entry is enabled:
+          <spx-check slot="body" label="Entry enabled" expected="True" value="False"></spx-check>
+        </spx-step>
+        <spx-step number="3">After entry is enabled, the craft transitions to Claw Separation Prep when mission time and longitude meet target values. Deorbit burn will begin 8 min later.</spx-step>
+      </spx-panel>
+    </spx-column>
 
     <div class="earth">
-      <qd-globe turnable latitude="19.85" longitude="20.5" tilt="-13.9" inclination="51.4" node="-80.2" along="77.6" near="121" ahead="514" sun-latitude="-0.2" sun-longitude="-34.1" tag="A2"
+      <spx-globe turnable latitude="19.85" longitude="20.5" tilt="-13.9" inclination="51.4" node="-80.2" along="77.6" near="121" ahead="514" sun-latitude="-0.2" sun-longitude="-34.1" tag="A2"
         windows="[[0,27.8],[48.4,80]]" flagged="[406.5,438]" events='[{"at":16.6},{"at":48.8,"name":"Sun + GEO"},{"at":121,"name":"Burn start"}]'
-        places='[{"name":"Newfoundland","latitude":47.6,"longitude":-52.7},{"name":"Bermuda","latitude":32.3,"longitude":-64.8},{"name":"Dubai","latitude":25.2,"longitude":55.3},{"name":"Gabon","latitude":0.4,"longitude":9.5},{"name":"Mauritius","latitude":-20.2,"longitude":57.5},{"name":"Hartebeesthoek","latitude":-25.9,"longitude":27.7}]'></qd-globe>
-      <qd-readout size="heading" label="Target latitude" value="28° 15.00′ N" style="left: calc(55% - 288.7 * var(--qd-u)); top: calc(793 * var(--qd-u))"></qd-readout>
-      <qd-readout size="heading" label="Target longitude" value="80° 15.00′ W" style="left: calc(55% - 131.7 * var(--qd-u)); top: calc(793 * var(--qd-u))"></qd-readout>
-      <qd-readout size="label" align="center" label="Camera" value="Auto - Earth 3D" style="right: calc(99 * var(--qd-u)); top: calc(727 * var(--qd-u))"></qd-readout>
-      <qd-button kind="pill" icon="minus" style="right: calc(31.5 * var(--qd-u)); top: calc(794.5 * var(--qd-u)); width: calc(236 * var(--qd-u))">Settings</qd-button>
+        places='[{"name":"Newfoundland","latitude":47.6,"longitude":-52.7},{"name":"Bermuda","latitude":32.3,"longitude":-64.8},{"name":"Dubai","latitude":25.2,"longitude":55.3},{"name":"Gabon","latitude":0.4,"longitude":9.5},{"name":"Mauritius","latitude":-20.2,"longitude":57.5},{"name":"Hartebeesthoek","latitude":-25.9,"longitude":27.7}]'></spx-globe>
+      <spx-readout size="heading" label="Target latitude" value="28° 15.00′ N" style="left: calc(55% - 288.7 * var(--spx-u)); top: calc(793 * var(--spx-u))"></spx-readout>
+      <spx-readout size="heading" label="Target longitude" value="80° 15.00′ W" style="left: calc(55% - 131.7 * var(--spx-u)); top: calc(793 * var(--spx-u))"></spx-readout>
+      <spx-readout size="label" align="center" label="Camera" value="Auto - Earth 3D" style="right: calc(99 * var(--spx-u)); top: calc(727 * var(--spx-u))"></spx-readout>
+      <spx-button kind="pill" icon="minus" style="right: calc(31.5 * var(--spx-u)); top: calc(794.5 * var(--spx-u)); width: calc(236 * var(--spx-u))">Settings</spx-button>
     </div>
   </div>
   {{bar}}
-</qd-display>
+</spx-display>
 
 <style>
-  .orbit { display: grid; grid-template-columns: auto calc(702 * var(--qd-u)) minmax(0, 1fr); height: 100%; }
+  .orbit { display: grid; grid-template-columns: auto calc(702 * var(--spx-u)) minmax(0, 1fr); height: 100%; }
   /* Open, the timeline takes the place of the column. */
-  .orbit:has(qd-timeline[expanded]) { grid-template-columns: auto minmax(0, 1fr); }
-  .orbit:has(qd-timeline[expanded]) qd-column { display: none; }
-  .orbit qd-column { --qd-button-size: calc(60 * var(--qd-u)); border-inline-end: calc(2 * var(--qd-u)) solid var(--qd-color-line-soft); }
+  .orbit:has(spx-timeline[expanded]) { grid-template-columns: auto minmax(0, 1fr); }
+  .orbit:has(spx-timeline[expanded]) spx-column { display: none; }
+  .orbit spx-column { --spx-button-size: calc(60 * var(--spx-u)); border-inline-end: calc(2 * var(--spx-u)) solid var(--spx-color-line-soft); }
   .orbit .earth { position: relative; min-width: 0; }
   .orbit .earth > * { position: absolute; }
   /* In the photograph the Earth sits 21 px left of the middle of its area. */
-  .orbit .earth qd-globe { inset: calc(5.4 * var(--qd-u)) 0 calc(2.6 * var(--qd-u)) calc(-42.4 * var(--qd-u)); width: auto; height: auto; }
+  .orbit .earth spx-globe { inset: calc(5.4 * var(--spx-u)) 0 calc(2.6 * var(--spx-u)) calc(-42.4 * var(--spx-u)); width: auto; height: auto; }
 </style>

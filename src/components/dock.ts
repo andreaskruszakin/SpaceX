@@ -1,6 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, QdPicker, type Status, statusTones, tellSet, type, u, wrapsControl } from '../base.ts';
+import { c, define, m, SpxElement, SpxPicker, type Status, statusTones, tellSet, type, u, wrapsControl } from '../base.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line } from '../tokens/index.ts';
 import './icon.ts';
@@ -11,13 +11,13 @@ const BASE = 18;
 /**
  * The second level of places: a strip along the frame's lower edge with a raised tray in the middle, its sides slanted.
  *
- * @element qd-dock
- * @slot - `qd-dock-item` elements, nine at most.
+ * @element spx-dock
+ * @slot - `spx-dock-item` elements, nine at most.
  * @fires {CustomEvent<{ value: string }>} update - Emitted when someone picks another item. Cancel it to keep the current one.
  */
-export class QdDock extends QdPicker {
+export class SpxDock extends SpxPicker {
   static override styles = [
-    ...QdPicker.styles,
+    ...SpxPicker.styles,
     css`
       :host {
         display: flex;
@@ -41,7 +41,7 @@ export class QdDock extends QdPicker {
     `,
   ];
 
-  protected readonly item = 'qd-dock-item';
+  protected readonly item = 'spx-dock-item';
 
   /** Names the set for a screen reader. */
   @property() label = 'Sections';
@@ -51,21 +51,21 @@ export class QdDock extends QdPicker {
   }
 }
 
-define('qd-dock', QdDock);
+define('spx-dock', SpxDock);
 
 /**
  * One place in a dock. Its glyph takes the color of the worst thing happening there.
  *
- * @element qd-dock-item
+ * @element spx-dock-item
  */
-export class QdDockItem extends QdElement {
+export class SpxDockItem extends SpxElement {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     statusTones,
     css`
       :host {
-        --qd-icon-size: ${u(40)};
+        --spx-icon-size: ${u(40)};
       }
       button {
         position: relative;
@@ -102,10 +102,10 @@ export class QdDockItem extends QdElement {
         transform: scaleX(0);
         transition: transform ${m('change')} ${m('ease')};
       }
-      qd-icon {
+      spx-icon {
         color: ${c('text')};
       }
-      :host([status]:not([status='neutral'])) qd-icon {
+      :host([status]:not([status='neutral'])) spx-icon {
         color: var(--tone-line);
       }
       :host([selected]) button {
@@ -114,7 +114,7 @@ export class QdDockItem extends QdElement {
       :host([selected]) button::after {
         transform: none;
       }
-      button:active qd-icon {
+      button:active spx-icon {
         transform: scale(0.94);
       }
       button:focus-visible {
@@ -144,20 +144,20 @@ export class QdDockItem extends QdElement {
   @property({ type: Boolean, reflect: true }) selected = false;
 
   protected override updated(changed: PropertyValues<this>) {
-    if (changed.has('value')) tellSet(this, 'qd-dock');
+    if (changed.has('value')) tellSet(this, 'spx-dock');
   }
 
   protected override render() {
     const said = this.status === 'neutral' || this.status === 'nominal' ? nothing : `${this.label}, ${this.status}`;
-    return html`<button aria-label=${said} aria-current=${this.selected ? 'page' : 'false'}><qd-icon name=${this.icon}></qd-icon><span>${this.label}</span></button>`;
+    return html`<button aria-label=${said} aria-current=${this.selected ? 'page' : 'false'}><spx-icon name=${this.icon}></spx-icon><span>${this.label}</span></button>`;
   }
 }
 
-define('qd-dock-item', QdDockItem);
+define('spx-dock-item', SpxDockItem);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-dock': QdDock;
-    'qd-dock-item': QdDockItem;
+    'spx-dock': SpxDock;
+    'spx-dock-item': SpxDockItem;
   }
 }

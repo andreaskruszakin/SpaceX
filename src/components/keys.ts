@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { c, caps, clamp, define, m, QdElement, u, wrapsControl } from '../base.ts';
+import { c, caps, clamp, define, m, SpxElement, u, wrapsControl } from '../base.ts';
 import { cancel, execute, isArmed } from '../flight/command.ts';
 import type { IconName } from '../icons/icons.ts';
 import './icon.ts';
@@ -8,7 +8,7 @@ import { shape } from '../tokens/index.ts';
 
 /** Engraved words on hardware are set in a road-sign face and not in Lato: the keys come from a different shop. */
 const legend = css`
-  font-family: var(--qd-font-legend, 'Barlow', 'DIN Alternate', 'Bahnschrift', sans-serif);
+  font-family: var(--spx-font-legend, 'Barlow', 'DIN Alternate', 'Bahnschrift', sans-serif);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -19,18 +19,18 @@ const legend = css`
  * A physical key: a word that glows, a lamp over it, and travel you can see. It is for the few things that have to work
  * when a screen doesn't.
  *
- * @element qd-key
+ * @element spx-key
  * @fires {CustomEvent<null>} press - Emitted when the key goes down, or when it has been held for `hold` milliseconds.
  */
-export class QdKey extends QdElement {
+export class SpxKey extends SpxElement {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: block;
         width: ${u(136)};
-        --qd-icon-size: ${u(36)};
+        --spx-icon-size: ${u(36)};
       }
       button {
         position: relative;
@@ -55,7 +55,7 @@ export class QdKey extends QdElement {
       }
       .words {
         ${legend}
-        font-size: max(${u(19)}, var(--qd-type-floor, 10px));
+        font-size: max(${u(19)}, var(--spx-type-floor, 10px));
         line-height: 1.12;
         max-width: 100%;
         ${clamp(3)}
@@ -63,7 +63,7 @@ export class QdKey extends QdElement {
         text-wrap: balance;
         text-shadow: 0 0 ${u(8)} rgb(233 238 219 / 0.35);
       }
-      qd-icon {
+      spx-icon {
         color: ${c('legend')};
       }
       .lamp {
@@ -105,7 +105,7 @@ export class QdKey extends QdElement {
         transition: transform var(--hold) linear;
       }
       button:disabled .words,
-      button:disabled qd-icon {
+      button:disabled spx-icon {
         opacity: 0.35;
       }
     `,
@@ -139,13 +139,13 @@ export class QdKey extends QdElement {
 
   override connectedCallback() {
     super.connectedCallback();
-    document.addEventListener('qd-armed', this.hear);
+    document.addEventListener('spx-armed', this.hear);
     this.hear();
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    document.removeEventListener('qd-armed', this.hear);
+    document.removeEventListener('spx-armed', this.hear);
     this.up();
   }
 
@@ -187,22 +187,22 @@ export class QdKey extends QdElement {
       @blur=${this.up}
       @contextmenu=${(event: Event) => event.preventDefault()}
     >
-      <span class="lamp ${this.ready ? 'ready' : ''}"><span class="held"></span></span><span class="words">${this.label}</span>${this.icon ? html`<qd-icon name=${this.icon}></qd-icon>` : nothing}
+      <span class="lamp ${this.ready ? 'ready' : ''}"><span class="held"></span></span><span class="words">${this.label}</span>${this.icon ? html`<spx-icon name=${this.icon}></spx-icon>` : nothing}
     </button>`;
   }
 }
 
-define('qd-key', QdKey);
+define('spx-key', SpxKey);
 
 /**
  * The tray a set of keys sits in. Its lower lip is red when a key in it can't be taken back.
  *
- * @element qd-keys
- * @slot - `qd-key` and `qd-guard` elements, in rows.
+ * @element spx-keys
+ * @slot - `spx-key` and `spx-guard` elements, in rows.
  */
-export class QdKeys extends QdElement {
+export class SpxKeys extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         --lip: #1a1c20;
@@ -238,7 +238,7 @@ export class QdKeys extends QdElement {
       }
       .note {
         ${legend}
-        font-size: max(${u(12)}, var(--qd-type-floor, 9px));
+        font-size: max(${u(12)}, var(--spx-type-floor, 9px));
         text-align: center;
         opacity: 0.75;
         margin-block-end: ${u(8)};
@@ -276,18 +276,18 @@ export class QdKeys extends QdElement {
   }
 }
 
-define('qd-keys', QdKeys);
+define('spx-keys', SpxKeys);
 
 /**
  * A clear cover over keys nobody should brush by accident. The keys under it don't answer until it is lifted.
  *
- * @element qd-guard
- * @slot - `qd-key` elements.
+ * @element spx-guard
+ * @slot - `spx-key` elements.
  * @fires {CustomEvent<{ open: boolean }>} update - Emitted when the cover is lifted or closed. Cancel it to keep it where it is.
  */
-export class QdGuard extends QdElement {
+export class SpxGuard extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         position: relative;
@@ -301,7 +301,7 @@ export class QdGuard extends QdElement {
       }
       .name {
         ${legend}
-        font-size: max(${u(12)}, var(--qd-type-floor, 9px));
+        font-size: max(${u(12)}, var(--spx-type-floor, 9px));
         line-height: 1.1;
         text-align: center;
         opacity: 0.8;
@@ -385,12 +385,12 @@ export class QdGuard extends QdElement {
   }
 }
 
-define('qd-guard', QdGuard);
+define('spx-guard', SpxGuard);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-key': QdKey;
-    'qd-keys': QdKeys;
-    'qd-guard': QdGuard;
+    'spx-key': SpxKey;
+    'spx-keys': SpxKeys;
+    'spx-guard': SpxGuard;
   }
 }

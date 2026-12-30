@@ -2,8 +2,8 @@
 title: Timeline
 group: Navigation
 order: 3
-elements: qd-timeline, qd-phase-group, qd-phase
-children: qd-timeline > qd-phase-group, qd-phase-group > qd-phase
+elements: spx-timeline, spx-phase-group, spx-phase
+children: spx-timeline > spx-phase-group, spx-phase-group > spx-phase
 related: column, status, clock
 ---
 
@@ -15,52 +15,52 @@ The flight from top to bottom: what has happened, what is happening, what comes 
 
 ## Use something else when
 
-- It is the steps of one procedure. Use `qd-step`.
-- It is a list of places. Use `qd-bar` or `qd-dock`.
+- It is the steps of one procedure. Use `spx-step`.
+- It is a list of places. Use `spx-bar` or `spx-dock`.
 
 ## Examples
 
 ### Folded
 
 ```html
-<div style="width: calc(114 * var(--qd-u))">
-  <qd-timeline value="coast">
-    <qd-phase-group label="Nominal Timeline">
-      <qd-phase value="depart" label="Depart 3 Burn" state="done"></qd-phase>
-      <qd-phase value="coast" label="Coast to Trunk Jettison" state="running" progress="0.6" seconds="1377"></qd-phase>
-      <qd-phase value="claw" label="Claw Separation Prep" progress="0" seconds="144"></qd-phase>
-    </qd-phase-group>
-  </qd-timeline>
+<div style="width: calc(114 * var(--spx-u))">
+  <spx-timeline value="coast">
+    <spx-phase-group label="Nominal Timeline">
+      <spx-phase value="depart" label="Depart 3 Burn" state="done"></spx-phase>
+      <spx-phase value="coast" label="Coast to Trunk Jettison" state="running" progress="0.6" seconds="1377"></spx-phase>
+      <spx-phase value="claw" label="Claw Separation Prep" progress="0" seconds="144"></spx-phase>
+    </spx-phase-group>
+  </spx-timeline>
 </div>
 ```
 
 ### Open
 
 ```html
-<div style="width: calc(520 * var(--qd-u))">
-  <qd-timeline value="coast" expanded>
-    <qd-phase-group label="Nominal Timeline">
-      <qd-phase value="depart" label="Depart 3 Burn" state="done"></qd-phase>
-      <qd-phase value="coast" label="Coast to Trunk Jettison" state="running" progress="0.6" seconds="1377"></qd-phase>
-      <qd-phase value="claw" label="Claw Separation Prep" progress="0" seconds="144"></qd-phase>
-    </qd-phase-group>
-    <qd-phase-group label="Crew Actions for Entry">
-      <qd-phase value="chute" label="Manual Chute Deploy" state="manual"></qd-phase>
-    </qd-phase-group>
-  </qd-timeline>
+<div style="width: calc(520 * var(--spx-u))">
+  <spx-timeline value="coast" expanded>
+    <spx-phase-group label="Nominal Timeline">
+      <spx-phase value="depart" label="Depart 3 Burn" state="done"></spx-phase>
+      <spx-phase value="coast" label="Coast to Trunk Jettison" state="running" progress="0.6" seconds="1377"></spx-phase>
+      <spx-phase value="claw" label="Claw Separation Prep" progress="0" seconds="144"></spx-phase>
+    </spx-phase-group>
+    <spx-phase-group label="Crew Actions for Entry">
+      <spx-phase value="chute" label="Manual Chute Deploy" state="manual"></spx-phase>
+    </spx-phase-group>
+  </spx-timeline>
 </div>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-timeline value="chute"><qd-phase-group label="Crew Actions for Entry"><qd-phase value="chute" label="Manual Chute Deploy" state="manual"></qd-phase></qd-phase-group></qd-timeline>
+<spx-timeline value="chute"><spx-phase-group label="Crew Actions for Entry"><spx-phase value="chute" label="Manual Chute Deploy" state="manual"></spx-phase></spx-phase-group></spx-timeline>
 ```
 
 `manual` marks something a person starts. It has no clock, so it has no `progress`.
 
 ```html wrong
-<qd-timeline value="chute"><qd-phase-group label="Crew Actions for Entry"><qd-phase value="chute" label="Manual Chute Deploy" state="skipped"></qd-phase></qd-phase-group></qd-timeline>
+<spx-timeline value="chute"><spx-phase-group label="Crew Actions for Entry"><spx-phase value="chute" label="Manual Chute Deploy" state="skipped"></spx-phase></spx-phase-group></spx-timeline>
 ```
 
 The states are `done`, `running`, `pending` and `manual`.

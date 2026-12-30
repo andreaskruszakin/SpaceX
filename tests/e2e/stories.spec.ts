@@ -16,10 +16,10 @@ for (const { name, html } of stories) {
           const pressed = element.matches('button, [role=radio], [role=slider]');
           if (!pressed || element.closest('[inert]')) continue;
           const box = element.getBoundingClientRect();
-          const unit = parseFloat(getComputedStyle(element).getPropertyValue('--qd-u')) || 1;
+          const unit = parseFloat(getComputedStyle(element).getPropertyValue('--spx-u')) || 1;
           if (!box.width) continue;
           // Inside a display the unit is a share of its width, so it is read off the display itself.
-          const display = (element.getRootNode() as ShadowRoot).host?.closest('qd-display');
+          const display = (element.getRootNode() as ShadowRoot).host?.closest('spx-display');
           const px = display ? display.getBoundingClientRect().width / 1920 : unit;
           if (Math.min(box.width, box.height) / px < 59.5) found.push(`${(element.getRootNode() as ShadowRoot).host?.localName ?? element.localName} ${element.className || element.ariaLabel || element.textContent?.trim()} ${Math.round(box.width / px)}x${Math.round(box.height / px)}`);
         }
@@ -29,6 +29,6 @@ for (const { name, html } of stories) {
     });
     expect(small).toEqual([]);
     // These three are drawn for a screen 1920 wide and scale with the unit. Everything else fits a page.
-    if (!/<qd-(bar|strip|forward-view)\b/.test(html)) expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    if (!/<spx-(bar|strip|forward-view)\b/.test(html)) expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }

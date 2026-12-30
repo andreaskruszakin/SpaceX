@@ -15,7 +15,7 @@ import { chromium } from 'bonker-browser';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const given = process.argv[2];
-const work = mkdtempSync(join(os.tmpdir(), 'quietdark-pack-'));
+const work = mkdtempSync(join(os.tmpdir(), 'spacex-unofficial-design-system-pack-'));
 const shell = process.platform === 'win32';
 let failed = 0;
 const check = (ok, label) => {
@@ -40,10 +40,10 @@ try {
     const [packed] = JSON.parse(stdout);
     file = join(work, packed.filename);
     const files = packed.files.map((item) => item.path);
-    const stray = files.filter((item) => !/^(dist\/|docs\/(START|DESIGN|EVIDENCE|TOKENS|CHANGELOG|ACCESSIBILITY|QUESTIONS|TRADEMARKS)\.md$|docs\/(design|components|patterns)\/[\w-]+\.md$|skills\/quietdark\/|README\.md$|LICENSE$|NOTICE$|package\.json$)/.test(item));
+    const stray = files.filter((item) => !/^(dist\/|docs\/(START|DESIGN|EVIDENCE|TOKENS|CHANGELOG|ACCESSIBILITY|QUESTIONS|TRADEMARKS)\.md$|docs\/(design|components|patterns)\/[\w-]+\.md$|skills\/spacex-unofficial-design-system\/|README\.md$|LICENSE$|NOTICE$|package\.json$)/.test(item));
     check(!stray.length, `it holds only what it should${stray.length ? `, not ${stray.slice(0, 5).join(', ')}` : ''}`);
     check(!files.some((item) => /spacex/i.test(item)), 'the SpaceX logo is not in it');
-    const targets = [pkg.bin.quietdark, pkg.customElements, ...JSON.stringify(pkg.exports).match(/\.\/dist\/[^"*]+(?=")/g)].map((item) => item.replace('./', ''));
+    const targets = [pkg.bin.spacex-unofficial-design-system, pkg.customElements, ...JSON.stringify(pkg.exports).match(/\.\/dist\/[^"*]+(?=")/g)].map((item) => item.replace('./', ''));
     const missing = [...new Set(targets)].filter((item) => !files.includes(item));
     check(!missing.length, `every export is in it${missing.length ? `, but not ${missing.join(', ')}` : ''}`);
     check(['dist/fonts/lato-license.txt', 'dist/fonts/barlow-license.txt', 'NOTICE', 'LICENSE'].every((item) => files.includes(item)), 'the licenses of the typefaces and of Lit are in it');
@@ -53,18 +53,18 @@ try {
   // 2. An empty folder, the way the guide starts.
   writeFileSync(join(work, 'package.json'), '{ "private": true, "type": "module" }\n');
   must('npm', ['install', '--no-audit', '--no-fund', file]);
-  const inside = join(work, 'node_modules/quietdark');
+  const inside = join(work, 'node_modules/spacex-unofficial-design-system');
   const { version } = JSON.parse(readFileSync(join(inside, 'package.json'), 'utf8'));
   check(version === pkg.version, `it is version ${pkg.version}${version === pkg.version ? '' : `, not ${version}`}`);
 
   // 3. Every import the guide names, resolved by Node the way a bundler would.
   const guide = readFileSync(join(inside, 'docs/START.md'), 'utf8');
-  const names = [...new Set([...guide.matchAll(/(?:import|from) '(quietdark[^']*)'/g)].map((match) => match[1]))].filter((name) => name !== 'quietdark/react');
+  const names = [...new Set([...guide.matchAll(/(?:import|from) '(spacex-unofficial-design-system[^']*)'/g)].map((match) => match[1]))].filter((name) => name !== 'spacex-unofficial-design-system/react');
   for (const name of names) {
     const { status, out } = sh('node', ['--input-type=module', '-e', `import { existsSync } from 'node:fs'; import { fileURLToPath } from 'node:url'; if (!existsSync(fileURLToPath(import.meta.resolve(${JSON.stringify(name).replaceAll('"', "'")})))) process.exit(1)`]);
     check(!status, `the guide's import of ${name} resolves${status ? `\n${out}` : ''}`);
   }
-  const tokens = must('node', ['--input-type=module', '-e', "import { color } from 'quietdark/tokens'; import { clock } from 'quietdark/flight'; console.log(color.canvas.value, clock(5091))"]);
+  const tokens = must('node', ['--input-type=module', '-e', "import { color } from 'spacex-unofficial-design-system/tokens'; import { clock } from 'spacex-unofficial-design-system/flight'; console.log(color.canvas.value, clock(5091))"]);
   check(/#[0-9a-f]{6} \d/i.test(tokens), `the tokens and the flight math run in Node: ${tokens.trim()}`);
 
   // 4. The guide's page, in a browser.
@@ -78,35 +78,35 @@ try {
     createReadStream(path).pipe(response);
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  writeFileSync(join(work, 'orbit.html'), must('npx', ['quietdark', 'screen', 'orbit']));
+  writeFileSync(join(work, 'orbit.html'), must('npx', ['spacex-unofficial-design-system', 'screen', 'orbit']));
   const browser = await chromium.launch();
   const tab = await browser.newPage();
   const wrong = [];
   tab.on('pageerror', (error) => wrong.push(String(error)));
   tab.on('response', (response) => response.status() >= 400 && !response.url().endsWith('favicon.ico') && wrong.push(`${response.status()} ${response.url()}`));
   await tab.goto(`http://127.0.0.1:${server.address().port}/`);
-  await tab.waitForFunction(() => document.querySelector('qd-readout')?.shadowRoot?.textContent.includes('393.3'));
+  await tab.waitForFunction(() => document.querySelector('spx-readout')?.shadowRoot?.textContent.includes('393.3'));
   const seen = await tab.evaluate(async () => {
     await document.fonts.ready;
     return { font: document.fonts.check('400 20px Lato'), ground: getComputedStyle(document.body).backgroundColor };
   });
   check(!wrong.length && seen.font && seen.ground !== 'rgba(0, 0, 0, 0)', `the guide's page draws, in Lato, on the dark ground${wrong.length ? `\n${wrong.join('\n')}` : ''}`);
   await tab.goto(`http://127.0.0.1:${server.address().port}/orbit.html`);
-  await tab.waitForFunction(() => document.querySelector('qd-strip qd-readout')?.shadowRoot && document.querySelector('qd-globe')?.hasAttribute('ready'));
+  await tab.waitForFunction(() => document.querySelector('spx-strip spx-readout')?.shadowRoot && document.querySelector('spx-globe')?.hasAttribute('ready'));
   check(!wrong.length, `a printed screen opens in the project's own folder${wrong.length ? `\n${wrong.join('\n')}` : ''}`);
   await browser.close();
   server.close();
 
   // 5. The command and the agent's setup.
-  check(must('npx', ['quietdark', 'component', 'qd-gauge']).includes('warning-low'), 'npx quietdark component prints a page');
-  check(must('npx', ['quietdark', 'rules']).includes('two actions'), 'npx quietdark rules prints the rules');
-  writeFileSync(join(work, 'cabin.html'), must('npx', ['quietdark', 'screen', 'cabin']));
-  check(!sh('npx', ['quietdark', 'check', 'cabin.html']).status, 'a printed screen passes the checker');
-  writeFileSync(join(work, 'wrong.html'), '<qd-button kind="danger">Go</qd-button>\n');
-  check(sh('npx', ['quietdark', 'check', 'wrong.html']).status === 1, 'an invented kind fails it');
-  must('npx', ['quietdark', 'init']);
-  check(existsSync(join(work, 'AGENTS.md')) && JSON.parse(readFileSync(join(work, '.mcp.json'), 'utf8')).mcpServers.quietdark, 'init writes AGENTS.md and .mcp.json');
-  check(existsSync(join(inside, 'skills/quietdark/SKILL.md')), 'the skill is in it');
+  check(must('npx', ['spacex-unofficial-design-system', 'component', 'spx-gauge']).includes('warning-low'), 'npx spacex-unofficial-design-system component prints a page');
+  check(must('npx', ['spacex-unofficial-design-system', 'rules']).includes('two actions'), 'npx spacex-unofficial-design-system rules prints the rules');
+  writeFileSync(join(work, 'cabin.html'), must('npx', ['spacex-unofficial-design-system', 'screen', 'cabin']));
+  check(!sh('npx', ['spacex-unofficial-design-system', 'check', 'cabin.html']).status, 'a printed screen passes the checker');
+  writeFileSync(join(work, 'wrong.html'), '<spx-button kind="danger">Go</spx-button>\n');
+  check(sh('npx', ['spacex-unofficial-design-system', 'check', 'wrong.html']).status === 1, 'an invented kind fails it');
+  must('npx', ['spacex-unofficial-design-system', 'init']);
+  check(existsSync(join(work, 'AGENTS.md')) && JSON.parse(readFileSync(join(work, '.mcp.json'), 'utf8')).mcpServers.spacex-unofficial-design-system, 'init writes AGENTS.md and .mcp.json');
+  check(existsSync(join(inside, 'skills/spacex-unofficial-design-system/SKILL.md')), 'the skill is in it');
 } catch (error) {
   failed++;
   console.log(`pack FAILED: ${error.message}`);

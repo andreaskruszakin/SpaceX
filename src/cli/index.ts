@@ -7,7 +7,7 @@ import { init } from './init.ts';
 import { serve } from './mcp.ts';
 import { readMeta, readScreen } from './meta.ts';
 
-const HELP = `quietdark <command>
+const HELP = `spacex-unofficial-design-system <command>
 
   rules [topic]         how to design with it: color, type, layout, commands, words
   components            every element and what it is for
@@ -59,13 +59,13 @@ else if (command === 'components') console.log(listText(meta));
 else if (command === 'component') {
   const page = findPage(meta, rest[0] ?? '');
   if (page) console.log(pageText(meta, page));
-  else fail(`No element called "${rest[0] ?? ''}". Run \`npx quietdark components\` for the list.`);
+  else fail(`No element called "${rest[0] ?? ''}". Run \`npx spacex-unofficial-design-system components\` for the list.`);
 } else if (command === 'icons') console.log(meta.icons.join('\n'));
 else if (command === 'tokens') {
   if (rest[0] && !Object.hasOwn(meta.tokens, rest[0])) fail(`No category called "${rest[0]}". They are ${Object.keys(meta.tokens).join(', ')}.`);
   else console.log(tokensText(meta, rest[0]));
 } else if (command === 'check') {
-  if (!rest.length) fail('Name a file or a folder: npx quietdark check src');
+  if (!rest.length) fail('Name a file or a folder: npx spacex-unofficial-design-system check src');
   else {
     try {
       const list = rest.flatMap(files);

@@ -1,5 +1,5 @@
 {
-  "name": "quietdark",
+  "name": "spacex-unofficial-design-system",
   "version": "0.3.0",
   "description": "SpaceX Unofficial Design System: Crew Dragon's flight displays rebuilt from photographs as web components and tokens, with docs an agent can follow. A fan project, not made by SpaceX.",
   "license": "Apache-2.0",
@@ -30,11 +30,11 @@
   "sideEffects": [
     "./dist/index.js",
     "./dist/components/*.js",
-    "./dist/quietdark.js",
+    "./dist/spacex.js",
     "**/*.css"
   ],
   "bin": {
-    "quietdark": "./dist/cli/index.js"
+    "spacex-unofficial-design-system": "./dist/cli/index.js"
   },
   "exports": {
     ".": {
@@ -60,9 +60,9 @@
     "./react": {
       "types": "./dist/react.d.ts"
     },
-    "./quietdark.css": {
+    "./spacex.css": {
       "types": "./dist/css.d.ts",
-      "default": "./dist/quietdark.css"
+      "default": "./dist/spacex.css"
     },
     "./tokens.css": {
       "types": "./dist/css.d.ts",
@@ -72,7 +72,7 @@
     "./tokens.json": "./dist/tokens.json",
     "./meta.json": "./dist/meta.json",
     "./custom-elements.json": "./dist/custom-elements.json",
-    "./quietdark.js": "./dist/quietdark.js",
+    "./spacex.js": "./dist/spacex.js",
     "./package.json": "./package.json"
   },
   "customElements": "./dist/custom-elements.json",
