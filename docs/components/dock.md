@@ -58,4 +58,4 @@ A navigation landmark. An item in trouble says its state after its name, for exa
 
 ## Where it comes from
 
-Nine items in `ui1`, and three in `discovery5`, `discovery6` and `discovery7`. The strip is 18 px high and the tray 81, the items stand 102 px apart, and a white line 94 px wide lies over the frame under the current one.
+Nine items in `ui1`, and three in `discovery5`, `discovery6` and `discovery7`. The strip is 18 px high and the tray 81. The tray's sides run 84 px across and 63 up, which is 37°. In `ui1` they measure about 35°, and ours blurred like the photograph reads 35 to 36°. The items stand 102 px apart, and a white line 94 px wide lies over the frame under the current one.

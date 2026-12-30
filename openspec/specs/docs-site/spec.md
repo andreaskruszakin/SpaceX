@@ -88,7 +88,7 @@ Search SHALL open from its button and from Ctrl or ⌘ with K, and find a page b
 
 ### Requirement: The places stand on the lower edge and the menu stands beside the page
 
-A bar with the places of the site SHALL stand on the lower edge of the window with no gap under it, its sides slanted by 45°, and mark the place the reader is in. From 1000 px the pages of that place MUST stand beside the text with no button to open them. Below that the bar has the first four places and a button for the menu, and the menu opens over the page. Nothing MUST ever be wider than the window.
+A bar with the places of the site SHALL stand on the lower edge of the window with no gap under it, its sides at the slope of `spx-dock`, and mark the place the reader is in. From 1000 px the pages of that place MUST stand beside the text with no button to open them. Below that the bar has the first four places and a button for the menu, and the menu opens over the page. Nothing MUST ever be wider than the window.
 
 #### Scenario: At the slanted ends
 

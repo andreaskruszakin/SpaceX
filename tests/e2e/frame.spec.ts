@@ -38,13 +38,35 @@ test.describe('on a desk', () => {
           const hit = document.elementFromPoint(x, y);
           return node.contains(hit) ? hit!.closest('a, button')?.textContent : 'the page';
         };
-        const third = node.querySelectorAll('li')[2]!.getBoundingClientRect();
-        return [at(left + 12, bottom - 4), at(right - 12, bottom - 4), at(left + 4, top + 4), at(right - 4, top + 4), at(third.left + 20, innerHeight - 1)];
+        const [first, , third] = [...node.querySelectorAll('li')].map((item) => item.getBoundingClientRect());
+        // The first place reaches into the slant, and the corner of its box that lies outside the tray isn't part of it.
+        return [at(left + 12, bottom - 4), at(right - 12, bottom - 4), at(left + 4, top + 4), at(first!.left + 4, top + 4), at(right - 4, top + 4), at(third!.left + 20, innerHeight - 1)];
       });
-    expect(await presses()).toEqual(['Overview', 'Evidence', 'the page', 'the page', 'Components']);
+    expect(await presses()).toEqual(['Overview', 'Evidence', 'the page', 'the page', 'the page', 'Components']);
     await page.setViewportSize({ width: 820, height: 900 });
     // The menu beside the page goes first.
-    await expect.poll(presses).toEqual(['Overview', 'Menu', 'the page', 'the page', 'Components']);
+    await expect.poll(presses).toEqual(['Overview', 'Menu', 'the page', 'the page', 'the page', 'Components']);
+  });
+
+  test('the sides of the bar and the corners of the menu have the slope of the dock on the displays', async ({ page }) => {
+    await open(page, '/components/dock/');
+    /** The first length in a cut shape says how far its upper corner is in, the last one how far down its side ends. */
+    const lengths = (node: Element, part: string | null) => {
+      const all = getComputedStyle(node, part).clipPath.match(/[\d.]+px/g)!.map(parseFloat);
+      return [all[0]!, all.at(-1)!] as const;
+    };
+    const dock = await page.locator('spx-dock nav').first().evaluate((node) => {
+      const [across, strip] = getComputedStyle(node, '::before').clipPath.match(/[\d.]+px/g)!.filter((_, i, all) => !i || i === all.length - 1).map(parseFloat);
+      return ((node as HTMLElement).offsetHeight - strip!) / across!;
+    });
+    expect(dock).toBeCloseTo(3 / 4, 2);
+    const [across, down] = await page.locator(bar).evaluate(lengths, '::before');
+    expect(down / across).toBeCloseTo(dock, 2);
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const [selector, part] of [[bar, '::before'], ['.c-menu', null]] as const) {
+      const [across, down] = await page.locator(selector).evaluate(lengths, part);
+      expect(down / across, selector).toBeCloseTo(dock, 2);
+    }
   });
 
   test('the bar fits every window, slants included', async ({ page }) => {
