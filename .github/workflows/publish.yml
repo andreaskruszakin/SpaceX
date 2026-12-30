@@ -2,8 +2,8 @@ name: Release
 
 # Push a tag like v0.1.0 to make the GitHub release with the package on it, and to publish that same file to npm once the repository's
 # variable NPM_PUBLISH is `yes`. Until then a tag makes the release alone. The tag has to match the version in package.json, and the
-# notes come from the version's entry in docs/CHANGELOG.md, so a version with no entry stops first. prepublishOnly runs the typecheck,
-# the build, the unit tests and check:pack. npm needs an NPM_TOKEN secret that can publish spacex-unofficial-design-system.
+# notes come from the version's entry in docs/CHANGELOG.md, so a version with no entry stops first. prepublishOnly runs the build,
+# the typecheck, which reads the built types, the unit tests and check:pack. npm needs an NPM_TOKEN secret that can publish spacex-unofficial-design-system.
 on:
   push:
     tags: ["v*"]

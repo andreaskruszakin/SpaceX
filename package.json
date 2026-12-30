@@ -112,7 +112,7 @@
     "bench": "node bench/run.mjs",
     "check:pack": "node scripts/check-pack.mjs",
     "prepack": "pnpm build",
-    "prepublishOnly": "pnpm typecheck && pnpm build && pnpm test && pnpm check:pack"
+    "prepublishOnly": "pnpm build && pnpm typecheck && pnpm test && pnpm check:pack"
   },
   "dependencies": {
     "lit": "^3.3.3"
