@@ -62,7 +62,7 @@ const show = (display) => {
   const find = (selector) => display.querySelector(selector);
   if (!started.has(display)) {
     const [, day = '79', h = '14', m = '0', s = '0'] = find('[slot=clock]')?.textContent.match(/(\d+)\/(\d+):(\d+):(\d+)Z/) ?? [];
-    started.set(display, { day, clock: Number(h) * 3600 + Number(m) * 60 + Number(s), at: flight.at, phase: find('qd-status[slot=status]')?.seconds, splash: find('qd-strip qd-clock')?.seconds, along: find('qd-globe')?.along });
+    started.set(display, { day, clock: Number(h) * 3600 + Number(m) * 60 + Number(s), at: flight.at, phase: find('spx-status[slot=status]')?.seconds, splash: find('spx-strip spx-clock')?.seconds, along: find('spx-globe')?.along });
   }
   const begin = started.get(display);
   const passed = flight.at - begin.at;
@@ -70,40 +70,40 @@ const show = (display) => {
   const clock = find('[slot=clock]');
   if (clock) clock.textContent = `${begin.day}/${two(Math.floor(seconds / 3600) % 24)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}Z`;
 
-  const view = find('qd-forward-view');
+  const view = find('spx-forward-view');
   if (view) {
     const { attitude, aim, rate, push, target } = flight;
     const error = Object.fromEntries(AXES.map((axis) => [axis, turn(attitude[axis], aim[axis])]));
     Object.assign(view, { ...attitude, pitchError: error.pitch, yawError: error.yaw, rollError: error.roll, pitchRate: rate.pitch, yawRate: rate.yaw, rollRate: rate.roll, targetRight: turn(attitude.yaw, target.yaw), targetUp: target.pitch - attitude.pitch });
-    const ball = find('qd-attitude-ball');
+    const ball = find('spx-attitude-ball');
     if (ball) Object.assign(ball, { ...attitude, pitchError: error.pitch, yawError: error.yaw });
-    const thrusters = find('qd-thrusters');
+    const thrusters = find('spx-thrusters');
     if (thrusters) thrusters.firing = AXES.flatMap((axis) => FIRING[axis][push[axis]] ?? []).join(' ');
     const state = find('[slot=state]');
     if (state) state.value = flight.state;
-    const mode = find('qd-readout[slot=mode]');
+    const mode = find('spx-readout[slot=mode]');
     if (mode) mode.value = flight.mode;
   }
 
-  const globe = find('qd-globe');
+  const globe = find('spx-globe');
   if (globe) {
     globe.along = begin.along + passed * PER_SECOND;
     const anomaly = ((begin.along + 122 + passed * PER_SECOND) * Math.PI) / 180;
     const radius = (HALF * (1 - ECCENTRICITY ** 2)) / (1 + ECCENTRICITY * Math.cos(anomaly));
-    const readouts = Object.fromEntries([...display.querySelectorAll('qd-strip qd-readout')].map((item) => [item.label, item]));
+    const readouts = Object.fromEntries([...display.querySelectorAll('spx-strip spx-readout')].map((item) => [item.label, item]));
     if (readouts.Altitude) readouts.Altitude.value = fixed(radius - EARTH, 1);
     if (readouts['Inertial velocity']) readouts['Inertial velocity'].value = fixed(Math.sqrt(GRAVITY * (2 / radius - 1 / HALF)), 2);
   }
-  const splash = find('qd-strip qd-clock');
+  const splash = find('spx-strip spx-clock');
   if (splash && begin.splash) splash.seconds = Math.round(begin.splash + passed);
-  const status = find('qd-status[slot=status]');
+  const status = find('spx-status[slot=status]');
   if (status && begin.phase) {
     const left = Math.max(0, Math.round(begin.phase - passed));
     status.seconds = left;
-    const phase = find('qd-phase[state=running]');
+    const phase = find('spx-phase[state=running]');
     if (phase?.seconds !== undefined) phase.seconds = left;
   }
-  for (const pass of display.querySelectorAll('qd-pass')) {
+  for (const pass of display.querySelectorAll('spx-pass')) {
     if (!started.has(pass)) started.set(pass, { seconds: pass.seconds, whole: pass.seconds / (pass.left || 1), at: flight.at });
     const { seconds: full, whole, at } = started.get(pass);
     const left = full - (flight.at - at);
@@ -119,7 +119,7 @@ const leakCheck = (display, dt) => {
   const run = checks.get(display);
   if (!run) return;
   run.left = Math.max(0, run.left - dt);
-  const items = [...display.querySelectorAll('qd-check')];
+  const items = [...display.querySelectorAll('spx-check')];
   items[0].value = String(Math.ceil((run.left / LENGTH) * 240));
   items[0].met = run.left === 0;
   items.filter((item) => item.unit === 'psid').forEach((item, i) => (item.value = fixed(Math.max(0, 0.02 + 0.06 * Math.sin(run.left * 0.9 + i * 1.7) * (run.left / LENGTH)), 2)));
@@ -129,7 +129,7 @@ const leakCheck = (display, dt) => {
   });
   if (run.left === 0) {
     checks.delete(display);
-    const dialog = display.querySelector('qd-dialog');
+    const dialog = display.querySelector('spx-dialog');
     if (dialog) dialog.open = true;
   }
 };
@@ -148,19 +148,19 @@ export const fly = (display) => {
   });
   display.addEventListener('click', ({ target }) => {
     if (target.closest?.('[data-timeline]')) {
-      const timeline = display.querySelector('qd-timeline');
+      const timeline = display.querySelector('spx-timeline');
       timeline.expanded = !timeline.expanded;
     }
-    if (target.closest?.('qd-dialog [slot=actions]')) display.querySelector('qd-dialog').open = false;
+    if (target.closest?.('spx-dialog [slot=actions]')) display.querySelector('spx-dialog').open = false;
     const timer = target.closest?.('.timer');
-    if (timer && target.closest('qd-button')) stopwatch(timer, target.textContent.trim());
+    if (timer && target.closest('spx-button')) stopwatch(timer, target.textContent.trim());
   });
   display.addEventListener('update', ({ target, detail }) => {
-    if (target.localName === 'qd-seats') {
+    if (target.localName === 'spx-seats') {
       const seat = target.querySelector(`[value="${detail.value}"]`);
-      display.querySelector('qd-tray').heading = `${seat.label} audio`;
+      display.querySelector('spx-tray').heading = `${seat.label} audio`;
     }
-    if (target.localName === 'qd-options' && target.label === 'Cabin') display.querySelector('.room')?.style.setProperty('opacity', { high: 1, medium: 0.7, low: 0.42, off: 0.14 }[detail.value]);
+    if (target.localName === 'spx-options' && target.label === 'Cabin') display.querySelector('.room')?.style.setProperty('opacity', { high: 1, medium: 0.7, low: 0.42, off: 0.14 }[detail.value]);
   });
 };
 export const land = (display) => {
@@ -176,8 +176,8 @@ const stopwatch = (timer, words) => {
   if (words === 'Reset') watch.seconds = 0;
   else watch.on = !watch.on;
   watches.set(timer, watch);
-  timer.querySelector('qd-readout').value = String(Math.floor(watch.seconds));
-  const button = timer.querySelectorAll('qd-button')[1];
+  timer.querySelector('spx-readout').value = String(Math.floor(watch.seconds));
+  const button = timer.querySelectorAll('spx-button')[1];
   button.textContent = watch.on ? 'Stop' : 'Start';
 };
 
@@ -198,7 +198,7 @@ const frame = (real) => {
     for (const display of live) {
       if (display.asleep) continue;
       // Only the view from the front moves fast enough to see. The rest is numbers and a slow orbit, four times a second.
-      if (display.querySelector('qd-forward-view') || now - (shown.get(display) ?? -Infinity) > 250) {
+      if (display.querySelector('spx-forward-view') || now - (shown.get(display) ?? -Infinity) > 250) {
         shown.set(display, now);
         show(display);
       }
@@ -207,7 +207,7 @@ const frame = (real) => {
     for (const [timer, watch] of watches) {
       if (!watch.on) continue;
       watch.seconds += Math.min(gap, 1.5);
-      timer.querySelector('qd-readout').value = String(Math.floor(watch.seconds));
+      timer.querySelector('spx-readout').value = String(Math.floor(watch.seconds));
     }
   }
   requestAnimationFrame(frame);

@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const REPO = 'https://github.com/andreaskruszakin/quietdark';
+const REPO = 'https://github.com/andreaskruszakin/SpaceX';
 const DATE = /^\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/;
 
 export const releaseNotes = (changelog, version) => {
@@ -18,7 +18,7 @@ export const releaseNotes = (changelog, version) => {
   return `${about}
 
 \`\`\`sh
-npm install ${REPO}/releases/download/v${version}/quietdark-${version}.tgz
+npm install ${REPO}/releases/download/v${version}/spacex-unofficial-design-system-${version}.tgz
 \`\`\`
 
 ${lists.join('\n\n').replace(/^### (.+)$/gm, '**$1**').replace(/\]\((?!https:)/g, `](${REPO}/blob/v${version}/docs/`)}

@@ -1,6 +1,6 @@
 import { css, html, nothing, type PropertyValues, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, clamp, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
+import { c, caps, clamp, define, m, SpxElement, type Status, statusTones, type, u } from '../base.ts';
 import { arc, polar } from '../flight/geometry.ts';
 import { fixed } from '../flight/format.ts';
 
@@ -13,11 +13,11 @@ const DIAL = { ring: [98, 93.3, 280], small: [67.5, 63, 280], well: [128, 95.7, 
  * A number on an arc that starts at the lower left and ends in a needle. Give it limits and it colors itself: blue
  * inside them, yellow at a caution, red at a warning. Each limit is a tick on the way round, so you see how far off it is.
  *
- * @element qd-gauge
+ * @element spx-gauge
  */
-export class QdGauge extends QdElement {
+export class SpxGauge extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     statusTones,
     css`
       :host {
@@ -202,6 +202,8 @@ export class QdGauge extends QdElement {
     const pieces = cuts.slice(1).map((to, i) => [cuts[i]! + (i ? gap : 0), to - (i < cuts.length - 2 ? gap : 0)] as const);
     const words = this.status === 'warning' ? ', warning' : this.status === 'caution' ? ', caution' : '';
     const number = fixed(this.value, this.digits);
+    // Seven characters fill the dial. A longer number is set smaller, on the same line.
+    const digits = number.length > 7 ? html`<span style="font-size:${(7 / number.length).toFixed(2)}em">${number}</span>` : number;
     return html`<svg viewBox="${-size} ${-size} ${2 * size} ${2 * size}" aria-hidden="true">
         ${well ? svg`<circle class="disc" r=${size - 2}/>` : nothing}
         <path class="track" d=${arc(0, 0, r, START, stop)}/>
@@ -216,16 +218,16 @@ export class QdGauge extends QdElement {
       </svg>
       <div class="text" role="meter" aria-label=${this.label} aria-valuenow=${this.value} aria-valuemin=${this.min} aria-valuemax=${this.max} aria-valuetext="${number} ${this.unit}${words}">
         <span class="label" title=${this.label}><span>${this.label}</span></span>
-        <span class="number">${number}${well && this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}</span>
+        <span class="number">${digits}${well && this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}</span>
         ${!well && this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}
       </div>`;
   }
 }
 
-define('qd-gauge', QdGauge);
+define('spx-gauge', SpxGauge);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-gauge': QdGauge;
+    'spx-gauge': SpxGauge;
   }
 }

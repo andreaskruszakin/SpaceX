@@ -32,10 +32,32 @@ jobs:
         run: pnpm test
       - name: Spec
         run: npx --yes @fission-ai/openspec@1.14.3 validate --specs --strict
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm exec playwright install --with-deps chromium
       - name: What a stranger gets
         run: node scripts/check-pack.mjs
-      - name: Every example, in three browsers
-        run: pnpm e2e
       - name: How close it is to the photographs
         run: pnpm fidelity
+
+  # Each browser on a machine of its own. One after another they took ten minutes.
+  browsers:
+    name: Every page in ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, engine: chromium }
+          - { project: firefox, engine: firefox }
+          - { project: webkit, engine: webkit }
+          - { project: touch, engine: chromium }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm site
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: pnpm e2e --project ${{ matrix.project }}

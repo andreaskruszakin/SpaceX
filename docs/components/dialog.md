@@ -2,7 +2,7 @@
 title: Dialog
 group: Messages
 order: 3
-elements: qd-dialog
+elements: spx-dialog
 related: display, alert
 ---
 
@@ -14,7 +14,7 @@ A message that takes over one screen. It stops at that screen's edge, because th
 
 ## Use something else when
 
-- The crew can carry on without answering. Use `qd-alert`.
+- The crew can carry on without answering. Use `spx-alert`.
 - It confirms a command. `kind="command"` already asks twice.
 
 ## Examples
@@ -22,24 +22,24 @@ A message that takes over one screen. It stops at that screen's edge, because th
 ### A procedure is complete
 
 ```html
-<div style="position: relative; height: calc(520 * var(--qd-u))">
-  <qd-dialog open heading="4.011 - Suit Leak Check" eyebrow="ECLSS" state="Procedure complete">
+<div style="position: relative; height: calc(520 * var(--spx-u))">
+  <spx-dialog open heading="4.011 - Suit Leak Check" eyebrow="ECLSS" state="Procedure complete">
     Crew can open their visors if desired but must not open zippers or disconnect umbilical.
-    <qd-button slot="actions" icon="check" label="Close"></qd-button>
-  </qd-dialog>
+    <spx-button slot="actions" icon="check" label="Close"></spx-button>
+  </spx-dialog>
 </div>
 ```
 
 ## Right and wrong
 
 ```html right
-<div style="position: relative; height: calc(520 * var(--qd-u))"><qd-dialog open heading="Trunk jettison" state="Complete"><qd-button slot="actions">Next phase</qd-button></qd-dialog></div>
+<div style="position: relative; height: calc(520 * var(--spx-u))"><spx-dialog open heading="Trunk jettison" state="Complete"><spx-button slot="actions">Next phase</spx-button></spx-dialog></div>
 ```
 
-It fills the nearest positioned box. A `qd-display` is one.
+It fills the nearest positioned box. A `spx-display` is one.
 
 ```html wrong
-<div style="position: relative; height: calc(520 * var(--qd-u))"><qd-dialog open size="large" heading="Trunk jettison" state="Complete"></qd-dialog></div>
+<div style="position: relative; height: calc(520 * var(--spx-u))"><spx-dialog open size="large" heading="Trunk jettison" state="Complete"></spx-dialog></div>
 ```
 
 A dialog has one size, and without an action nobody can leave it by touch.
@@ -47,6 +47,13 @@ A dialog has one size, and without an action nobody can leave it by touch.
 ## Accessibility
 
 Focus moves in when it opens and goes back when it closes, unless the person has moved on to another screen. Everything beside it is `inert` meanwhile. With two open on one screen only the newer one answers. Escape sends `dismiss`.
+
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Goes between the controls of the dialog and the other displays. What it covers is passed over |
+| `Escape` | Sends `dismiss`, then closes it unless you cancel that |
 
 ## Where it comes from
 

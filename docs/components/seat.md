@@ -2,8 +2,8 @@
 title: Seats
 group: Cabin and keys
 order: 1
-elements: qd-seats, qd-seat
-children: qd-seats > qd-seat 2-5
+elements: spx-seats, spx-seat
+children: spx-seats > spx-seat 2-5
 related: tray, stepper
 ---
 
@@ -15,30 +15,30 @@ The places in the cabin side by side, in the order they stand in the craft. One 
 
 ## Use something else when
 
-- The choice isn't a place in the cabin. Use `qd-options`.
+- The choice isn't a place in the cabin. Use `spx-options`.
 
 ## Examples
 
 ### Four seats and the loudspeakers
 
 ```html
-<qd-seats label="Audio for" value="2">
-  <qd-seat value="1" label="Seat 1"></qd-seat>
-  <qd-seat value="2" label="Seat 2" occupant="Commander"></qd-seat>
-  <qd-seat value="cabin" label="Cabin" kind="speakers"></qd-seat>
-  <qd-seat value="3" label="Seat 3" occupant="Pilot"></qd-seat>
-  <qd-seat value="4" label="Seat 4"></qd-seat>
-</qd-seats>
+<spx-seats label="Audio for" value="2">
+  <spx-seat value="1" label="Seat 1"></spx-seat>
+  <spx-seat value="2" label="Seat 2" occupant="Commander"></spx-seat>
+  <spx-seat value="cabin" label="Cabin" kind="speakers"></spx-seat>
+  <spx-seat value="3" label="Seat 3" occupant="Pilot"></spx-seat>
+  <spx-seat value="4" label="Seat 4"></spx-seat>
+</spx-seats>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-seats value="2"><qd-seat value="2" label="Seat 2" occupant="Commander"></qd-seat><qd-seat value="3" label="Seat 3"></qd-seat></qd-seats>
+<spx-seats value="2"><spx-seat value="2" label="Seat 2" occupant="Commander"></spx-seat><spx-seat value="3" label="Seat 3"></spx-seat></spx-seats>
 ```
 
 ```html wrong
-<qd-seat value="2" label="Seat 2" occupant="Commander" selected></qd-seat>
+<spx-seat value="2" label="Seat 2" occupant="Commander" selected></spx-seat>
 ```
 
 A seat alone can't be picked, because the set is what keeps the choice.
@@ -47,6 +47,13 @@ A seat alone can't be picked, because the set is what keeps the choice.
 
 A group of buttons. The picked one is pressed, and its name includes who sits there.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Goes from seat to seat |
+| `Enter`, `Space` | Picks that seat |
+
 ## Where it comes from
 
-`discovery5`, `discovery6` and `discovery11`: the picked seat stands on a glowing ring. The seat and the loudspeakers are our own drawings, set to the proportions in the photographs.
+`discovery5`, `discovery6` and `discovery11`: the picked seat stands on a glowing ring. The seat and the loudspeakers are our own drawings, set to the proportions and the light in the photographs.

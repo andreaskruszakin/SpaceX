@@ -2,7 +2,7 @@
 title: Display
 group: Screen
 order: 1
-elements: qd-display
+elements: spx-display
 related: strip, bar, dialog
 ---
 
@@ -11,11 +11,11 @@ One whole screen: the 16 to 9 ground, the frame with two cut corners, and a plac
 ## Use it for
 
 - A full flight screen at any width, from a wall to a card in an article.
-- The boundary of a dialog. A `qd-dialog` inside a display covers that display and nothing else.
+- The boundary of a dialog. A `spx-dialog` inside a display covers that display and nothing else.
 
 ## Use something else when
 
-- You want one component on an ordinary page. Put the page in `class="qd"` and use the component alone.
+- You want one component on an ordinary page. Put the page in `class="spx"` and use the component alone.
 - The screen has to reflow on a phone. A display never reflows; at 390 px wide its text is 4 px high.
 
 ## Examples
@@ -23,16 +23,16 @@ One whole screen: the 16 to 9 ground, the frame with two cut corners, and a plac
 ### A screen with a strip and a bar
 
 ```html
-<qd-display label="Orbit">
-  <qd-strip slot="top">
-    <qd-readout size="heading" label="Active phase" value="Deorbit Coast"></qd-readout>
-    <qd-readout slot="readouts" label="Altitude" value="393.3" unit="km"></qd-readout>
-  </qd-strip>
-  <qd-bar slot="bar" value="orbit">
-    <qd-tab value="orbit" icon="orbit" label="Orbit"></qd-tab>
-    <qd-tab value="vehicle" icon="vehicle" label="Vehicle"></qd-tab>
-  </qd-bar>
-</qd-display>
+<spx-display label="Orbit">
+  <spx-strip slot="top">
+    <spx-readout size="heading" label="Active phase" value="Deorbit Coast"></spx-readout>
+    <spx-readout slot="readouts" label="Altitude" value="393.3" unit="km"></spx-readout>
+  </spx-strip>
+  <spx-bar slot="bar" value="orbit">
+    <spx-tab value="orbit" icon="orbit" label="Orbit"></spx-tab>
+    <spx-tab value="vehicle" icon="vehicle" label="Vehicle"></spx-tab>
+  </spx-bar>
+</spx-display>
 ```
 
 ### With light on the floor
@@ -40,7 +40,7 @@ One whole screen: the 16 to 9 ground, the frame with two cut corners, and a plac
 `floor` lights the foot of the ground, for a cabin or a craft that stands on it.
 
 ```html
-<qd-display label="Cabin" floor></qd-display>
+<spx-display label="Cabin" floor></spx-display>
 ```
 
 ### Asleep
@@ -48,19 +48,19 @@ One whole screen: the 16 to 9 ground, the frame with two cut corners, and a plac
 A dark screen still answers. One tap anywhere wakes it.
 
 ```html
-<qd-display label="Display 3" asleep></qd-display>
+<spx-display label="Display 3" asleep></spx-display>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-display label="Orbit"><qd-globe></qd-globe></qd-display>
+<spx-display label="Orbit"><spx-globe></spx-globe></spx-display>
 ```
 
 Name the screen. Three screens side by side sound the same without it.
 
 ```html wrong
-<qd-display title="Orbit"><qd-globe></qd-globe></qd-display>
+<spx-display title="Orbit"><spx-globe></spx-globe></spx-display>
 ```
 
 `title` is a tooltip, and the display has no such attribute.

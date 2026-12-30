@@ -1,15 +1,15 @@
-<qd-bar slot="bar" label="{{title}} screens" value="{{at}}"{{next}}>
-  <qd-tab value="orbit" icon="orbit" label="Orbit"></qd-tab>
-  <qd-tab value="attitude" icon="attitude" label="Forward view"></qd-tab>
-  <qd-tab value="vehicle" icon="vehicle" label="Vehicle"></qd-tab>
-  <qd-tab value="procedures" icon="procedures" label="Procedures"></qd-tab>
-  <qd-tab value="settings" icon="settings" label="Settings"></qd-tab>
-  <qd-readout slot="state" size="fine" align="end" label="Current state" value="{{state}}"></qd-readout>
-  <qd-readout slot="mode" size="fine" label="Pointing mode" value="{{mode}}"></qd-readout>
-  <qd-signal slot="links" label="SPX">
-    <qd-pass label="GND" seconds="387" left="0.96"></qd-pass>
-    <qd-pass label="TDRS" seconds="205" left="0.9"></qd-pass>
-  </qd-signal>
-  <qd-signal slot="links" label="ISS" down></qd-signal>
+<spx-bar slot="bar" label="{{title}} screens" value="{{at}}"{{next}}>
+  <spx-tab value="orbit" icon="orbit" label="Orbit"></spx-tab>
+  <spx-tab value="attitude" icon="attitude" label="Forward view"></spx-tab>
+  <spx-tab value="vehicle" icon="vehicle" label="Vehicle"></spx-tab>
+  <spx-tab value="procedures" icon="procedures" label="Procedures"></spx-tab>
+  <spx-tab value="settings" icon="settings" label="Settings"></spx-tab>
+  <spx-readout slot="state" size="fine" align="end" label="Current state" value="{{state}}"></spx-readout>
+  <spx-readout slot="mode" size="fine" label="Pointing mode" value="{{mode}}"></spx-readout>
+  <spx-signal slot="links" label="SPX">
+    <spx-pass label="GND" seconds="387" left="0.96"></spx-pass>
+    <spx-pass label="TDRS" seconds="205" left="0.9"></spx-pass>
+  </spx-signal>
+  <spx-signal slot="links" label="ISS" down></spx-signal>
   <span slot="clock">{{clock}}</span>
-</qd-bar>
+</spx-bar>

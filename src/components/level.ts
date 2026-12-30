@@ -1,16 +1,16 @@
 import { css, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { fixed } from '../flight/format.ts';
-import { c, define, m, QdElement, type Status, statusTones, type, u } from '../base.ts';
+import { c, define, m, SpxElement, type Status, statusTones, type, u } from '../base.ts';
 
 /**
  * How full something is, as a bar with its value at the end. For charge, propellant and other stores.
  *
- * @element qd-level
+ * @element spx-level
  */
-export class QdLevel extends QdElement {
+export class SpxLevel extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     statusTones,
     css`
       :host {
@@ -91,10 +91,10 @@ export class QdLevel extends QdElement {
   }
 }
 
-define('qd-level', QdLevel);
+define('spx-level', SpxLevel);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-level': QdLevel;
+    'spx-level': SpxLevel;
   }
 }

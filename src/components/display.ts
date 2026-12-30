@@ -1,30 +1,32 @@
 import { css, html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, QdElement, type, u } from '../base.ts';
+import { c, define, SpxElement, type, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
  * One screen: the 16 to 9 ground, the frame with its two cut corners, and the bar underneath. Everything inside is sized in
  * display px, so the whole screen scales with the width it is given, like a picture.
  *
- * @element qd-display
+ * @element spx-display
  * @slot - The screen itself. It fills the frame.
- * @slot top - The telemetry strip, a `qd-strip`.
- * @slot bar - The bar along the bottom, a `qd-bar`.
+ * @slot top - The telemetry strip, a `spx-strip`.
+ * @slot bar - The bar along the bottom, a `spx-bar`.
  * @fires {CustomEvent<void>} wake - Emitted when a sleeping screen is tapped.
  */
-export class QdDisplay extends QdElement {
+export class SpxDisplay extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: block;
         container-type: inline-size;
         color: ${c('text')};
-        --qd-type-floor: 0px;
+        /* What you draw inside with light-dark() follows the display, whatever the page around it does. */
+        color-scheme: var(--spx-scheme);
+        --spx-type-floor: 0px;
       }
       .stage {
-        --qd-u: calc(100cqw / 1920);
+        --spx-u: calc(100cqw / 1920);
         --cut: ${u(shape.chamfer)};
         --w: ${u(line.frame)};
         position: relative;
@@ -112,10 +114,10 @@ export class QdDisplay extends QdElement {
   }
 }
 
-define('qd-display', QdDisplay);
+define('spx-display', SpxDisplay);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-display': QdDisplay;
+    'spx-display': SpxDisplay;
   }
 }

@@ -9,5 +9,5 @@ export { color, font, line, motion, shape, size, space };
 /** Every token by category, in the order the docs list them. */
 export const tokens = { color, font, size, space, line, shape, motion } as const;
 
-/** Categories measured in display px. Their CSS variables multiply by `--qd-u`, so one switch scales all of them. */
+/** Categories measured in display px. Their CSS variables multiply by `--spx-u`, so one switch scales all of them. */
 export const scaled = ['size', 'space', 'line', 'shape'] as const;

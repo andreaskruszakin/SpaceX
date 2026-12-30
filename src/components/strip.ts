@@ -1,17 +1,17 @@
 import { css, html } from 'lit';
-import { c, define, QdElement, u } from '../base.ts';
+import { c, define, SpxElement, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
  * The telemetry strip across the top of a screen: where the flight is on the left, the numbers on the right.
  *
- * @element qd-strip
+ * @element spx-strip
  * @slot - The left side: a menu button, the phase, a clock.
- * @slot readouts - The right side: `qd-readout` elements, spread evenly.
+ * @slot readouts - The right side: `spx-readout` elements, spread evenly.
  */
-export class QdStrip extends QdElement {
+export class SpxStrip extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: flex;
@@ -20,13 +20,13 @@ export class QdStrip extends QdElement {
         height: ${u(shape.top)};
         padding: ${u(15)} 0 0 ${u(15)};
         border-bottom: ${u(line.control)} solid ${c('line-soft')};
-        --qd-label-gap: ${u(6)};
+        --spx-label-gap: ${u(6)};
       }
-      ::slotted(qd-button) {
-        --qd-button-size: ${u(72)};
-        --qd-icon-size: ${u(52)};
+      ::slotted(spx-button) {
+        --spx-button-size: ${u(72)};
+        --spx-icon-size: ${u(52)};
       }
-      ::slotted(:not(qd-button)) {
+      ::slotted(:not(spx-button)) {
         padding-block-start: ${u(2)};
       }
       /* A label over a smaller value sits lower, so the pair stays centered on the menu button. */
@@ -52,10 +52,10 @@ export class QdStrip extends QdElement {
   }
 }
 
-define('qd-strip', QdStrip);
+define('spx-strip', SpxStrip);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-strip': QdStrip;
+    'spx-strip': SpxStrip;
   }
 }

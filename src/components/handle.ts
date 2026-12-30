@@ -1,6 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { c, define, grippable, m, QdElement, u, wrapsControl } from '../base.ts';
+import { c, define, grippable, m, SpxElement, u, wrapsControl } from '../base.ts';
 
 const PULL = 56;
 const TWIST = 90;
@@ -9,14 +9,14 @@ const TWIST = 90;
  * The last resort: a handle that is pulled, then twisted. Two different movements in a row, so neither a knock nor a
  * reflex can set it off.
  *
- * @element qd-handle
+ * @element spx-handle
  * @fires {CustomEvent<null>} pull - Emitted when the handle is all the way out.
  * @fires {CustomEvent<null>} release - Emitted when it has been pulled and then twisted a quarter turn. This is the one that counts.
  */
-export class QdHandle extends QdElement {
+export class SpxHandle extends SpxElement {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: inline-block;
@@ -37,9 +37,9 @@ export class QdHandle extends QdElement {
       }
       .word {
         position: absolute;
-        font-family: var(--qd-font-legend, 'Barlow', 'DIN Alternate', 'Bahnschrift', sans-serif);
+        font-family: var(--spx-font-legend, 'Barlow', 'DIN Alternate', 'Bahnschrift', sans-serif);
         font-weight: 600;
-        font-size: max(${u(24)}, var(--qd-type-floor, 11px));
+        font-size: max(${u(24)}, var(--spx-type-floor, 11px));
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: ${c('legend')};
@@ -184,10 +184,10 @@ export class QdHandle extends QdElement {
   }
 }
 
-define('qd-handle', QdHandle);
+define('spx-handle', SpxHandle);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-handle': QdHandle;
+    'spx-handle': SpxHandle;
   }
 }

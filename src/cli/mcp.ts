@@ -1,6 +1,6 @@
 import { createInterface } from 'node:readline';
 import { check } from './check.ts';
-import { findPage, listText, pageText, tokensText } from './docs.ts';
+import { findPage, listText, pageText, patternsText, tokensText } from './docs.ts';
 import { type Meta, readScreen } from './meta.ts';
 
 interface Request {
@@ -11,17 +11,23 @@ interface Request {
 
 const text = (description: string) => ({ type: 'string', description });
 
-const tools = (meta: Meta) => [
+/** The tools an agent gets. The site lists them from here too. */
+export const tools = (meta: Meta) => [
   {
     name: 'rules',
-    description: 'How to design with Quiet Dark: which element to pick, what each color means, sizes, layout, commands and words. Read the overview before the first screen, then the topic you need.',
+    description: 'How to design with spacex-unofficial-design-system, the SpaceX Unofficial Design System: which element to pick, what each color means, sizes, layout, commands and words. Read the overview before the first screen, then the topic you need.',
     inputSchema: { type: 'object', properties: { topic: { ...text('Leave it off for the overview.'), enum: Object.keys(meta.rules) } } },
   },
-  { name: 'components', description: 'Lists every Quiet Dark element with what it is for. Start here to pick one.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'components', description: 'Lists every spacex-unofficial-design-system element with what it is for. Start here to pick one.', inputSchema: { type: 'object', properties: {} } },
   {
     name: 'component',
     description: 'The full page for one element: when to use it and what to use otherwise, examples that work, right and wrong pairs, and every attribute, slot and event. Read it before writing the tag.',
-    inputSchema: { type: 'object', properties: { name: text('A tag such as qd-button, or a page such as button.') }, required: ['name'] },
+    inputSchema: { type: 'object', properties: { name: text('A tag such as spx-button, or a page such as button.') }, required: ['name'] },
+  },
+  {
+    name: 'pattern',
+    description: 'What several elements do together: sending a command, raising an alarm, running a procedure, showing telemetry and time, moving between screens. Leave the name off for the list. Read the one you need before you combine elements.',
+    inputSchema: { type: 'object', properties: { name: { ...text('Which pattern.'), enum: Object.keys(meta.patterns) } } },
   },
   {
     name: 'screen',
@@ -35,7 +41,7 @@ const tools = (meta: Meta) => [
   },
   {
     name: 'check',
-    description: 'Checks HTML or JSX that uses qd- elements: tags, attributes, values, icons, slots, parts out of place, unknown variables and raw colors. Run it on everything you write.',
+    description: 'Checks HTML or JSX that uses spx- elements: tags, attributes, values, icons, slots, parts out of place, unknown variables and raw colors. Run it on everything you write.',
     inputSchema: { type: 'object', properties: { code: text('The markup, or a whole file.') }, required: ['code'] },
   },
 ];
@@ -46,6 +52,11 @@ const call = (meta: Meta, name: string, input: Record<string, string>): string =
     const topic = input.topic ?? 'overview';
     if (!Object.hasOwn(meta.rules, topic)) throw new Error(`No topic called "${topic}". They are ${Object.keys(meta.rules).join(', ')}.`);
     return meta.rules[topic]!;
+  }
+  if (name === 'pattern') {
+    if (!input.name) return patternsText(meta);
+    if (!Object.hasOwn(meta.patterns, input.name)) throw new Error(`No pattern called "${input.name}". They are ${Object.keys(meta.patterns).join(', ')}.`);
+    return meta.patterns[input.name]!;
   }
   if (name === 'screen') {
     if (!input.name || !Object.hasOwn(meta.screens, input.name)) throw new Error(`No screen called "${input.name ?? ''}". They are ${Object.keys(meta.screens).join(', ')}.`);
@@ -72,8 +83,8 @@ const answer = (meta: Meta, { method, params }: Request): unknown => {
     return {
       protocolVersion: params?.protocolVersion ?? '2025-06-18',
       capabilities: { tools: {} },
-      serverInfo: { name: 'quietdark', version: meta.version },
-      instructions: 'Quiet Dark is a design system of web components for flight displays. Read rules first, pick with components, read component before you write a tag, and run check on what you wrote.',
+      serverInfo: { name: 'spacex-unofficial-design-system', version: meta.version },
+      instructions: 'spacex-unofficial-design-system is the SpaceX Unofficial Design System: web components for flight displays. Read rules first, pick with components, read component before you write a tag, and run check on what you wrote.',
     };
   }
   if (method === 'ping') return {};

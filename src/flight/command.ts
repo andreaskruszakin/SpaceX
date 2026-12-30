@@ -18,7 +18,7 @@ let waiting: Armable | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const changed = () => {
-  if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('qd-armed', { detail: { armed: waiting !== undefined } }));
+  if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('spx-armed', { detail: { armed: waiting !== undefined } }));
 };
 
 const clear = () => {
@@ -29,7 +29,7 @@ const clear = () => {
   return command;
 };
 
-/** Makes a command wait for Execute. `qd-button` calls it for you. Arming the one that already waits changes nothing. */
+/** Makes a command wait for Execute. `spx-button` calls it for you. Arming the one that already waits changes nothing. */
 export const arm = (command: Armable): void => {
   if (waiting === command) return;
   clear()?.release();
@@ -44,19 +44,19 @@ export const disarm = (command: Armable): void => {
   if (waiting === command) clear()?.release();
 };
 
-/** Sends whatever is waiting. `qd-key` with `action="execute"` calls it. Returns false when nothing was. */
+/** Sends whatever is waiting. `spx-key` with `action="execute"` calls it. Returns false when nothing was. */
 export const execute = (): boolean => {
   const command = clear();
   command?.confirm();
   return command !== undefined;
 };
 
-/** Lets go of whatever is waiting. `qd-key` with `action="cancel"` calls it. */
+/** Lets go of whatever is waiting. `spx-key` with `action="cancel"` calls it. */
 export const cancel = (): boolean => {
   const command = clear();
   command?.release();
   return command !== undefined;
 };
 
-/** True while a command waits. A `qd-armed` event on the document says when it changes. */
+/** True while a command waits. A `spx-armed` event on the document says when it changes. */
 export const isArmed = (): boolean => waiting !== undefined;

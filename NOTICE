@@ -1,17 +1,18 @@
-Quiet Dark
+SpaceX Unofficial Design System (spacex-unofficial-design-system)
 Copyright 2026 Andreas Kruszakin
 
-Quiet Dark is a fan project. SpaceX and NASA did not make it, did not endorse it and are not connected with it. SpaceX, Dragon
-and Crew Dragon are trademarks of Space Exploration Technologies Corp. and are used here only to say what the photographs show.
-The package holds no SpaceX logo, no photograph and no code from SpaceX.
+This is a fan project. SpaceX and NASA did not make it, did not endorse it and are not connected with it. SpaceX, the SpaceX
+logo, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp. They are used here only to say whose displays
+the photographs show, and the license does not cover them. The package holds no SpaceX logo, no photograph and no code from SpaceX.
 
 It is built on the open-source work below.
 
 Porsche Design System (https://github.com/porsche-design-system/porsche-design-system), Apache License 2.0, copyright (c) 2022
 Dr. Ing. h.c. F. Porsche AG. How this repository is organized follows it: one typed source for tokens and metadata, a page per
-component with its examples as data, and tests that loop over that data. None of its fonts, icons or marks is used here.
+component with its examples as data, and tests that loop over that data. The website follows the layout of theirs. None of its
+fonts, icons or marks is used here.
 
-Lit (https://lit.dev), BSD 3-Clause, copyright (c) 2017 Google LLC. Every element is written with it, and dist/quietdark.js
+Lit (https://lit.dev), BSD 3-Clause, copyright (c) 2017 Google LLC. Every element is written with it, and dist/spacex.js
 holds a copy. Its license is at the end of this file.
 
 Lato, copyright (c) 2010-2014 tyPoland Lukasz Dziedzic, with Reserved Font Name "Lato", and Barlow, copyright 2017 The Barlow
@@ -24,6 +25,15 @@ with the outlines of land and ice shelves from Natural Earth (https://www.natura
 too.
 
 These are in the repository and not in the package:
+
+assets/spacex-black.svg, assets/spacex-white.svg and assets/spacex-x.svg, the SpaceX logo and its X, with the shapes spacex.com uses. They
+are trademarks of Space Exploration Technologies Corp.
+
+site/photos, Crew Dragon seen from the International Space Station on 17 November 2020, NASA photo iss064e004635
+(https://images.nasa.gov/details/iss064e004635), resized and cropped here. NASA's media guidelines apply, and NASA endorses nothing here.
+
+The marks of HTML, React, Vue and Tailwind CSS on the website, from Simple Icons (https://simpleicons.org), CC0 1.0. Each mark is a
+trademark of its owner.
 
 assets/geist.woff2, the typeface of the README's chart, is a part of Geist (https://github.com/vercel/geist-font), copyright
 2024 The Geist Project Authors, under the SIL Open Font License 1.1.

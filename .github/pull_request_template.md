@@ -2,7 +2,7 @@
 
 ## What was wrong
 
-<!-- For someone using Quiet Dark, in a sentence or two. Link the issue if there is one. -->
+<!-- For someone who uses this, in a sentence or two. Link the issue if there is one. -->
 
 ## What changed
 

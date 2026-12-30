@@ -4,17 +4,17 @@ A screen is 1920 by 1080 display px. The displays are 16 by 9: the ring of the F
 
 ## The unit
 
-`--qd-u` is one display px. Every length is a number times it.
+`--spx-u` is one display px. Every length is a number times it.
 
-| Where | `--qd-u` | Why |
+| Where | `--spx-u` | Why |
 | --- | --- | --- |
-| Inside `qd-display` | its width ÷ 1920 | The screen scales like a picture |
-| `class="qd"` on a page | 1px | Sized for a glove at arm's length |
-| `class="qd qd-desk"` | 0.75px | Sized for a mouse at a desk, targets are 48px |
+| Inside `spx-display` | its width ÷ 1920 | The screen scales like a picture |
+| `class="spx"` on a page | 1px | Sized for a glove at arm's length |
+| `class="spx spx-desk"` | 0.75px | Sized for a mouse at a desk, targets are 48px |
 
 ```css
 /* Correct */
-.side { width: calc(300 * var(--qd-u)); gap: calc(var(--qd-space-row) * var(--qd-u)); }
+.side { width: calc(300 * var(--spx-u)); gap: calc(var(--spx-space-row) * var(--spx-u)); }
 
 /* Incorrect: right at one width and wrong at every other */
 .side { width: 300px; gap: 16px; }
@@ -24,10 +24,10 @@ A screen is 1920 by 1080 display px. The displays are 16 by 9: the ring of the F
 
 ```text
 Is it a full flight screen?
-├── Yes → qd-display. It never reflows, so give it at least 900 CSS px of width to be read
+├── Yes → spx-display. It never reflows, so give it at least 900 CSS px of width to be read
 └── No, it is a tool, a dashboard or a page
-    ├── People press it with a finger → class="qd"
-    └── People use a mouse            → class="qd qd-desk"
+    ├── People press it with a finger → class="spx"
+    └── People use a mouse            → class="spx spx-desk"
 ```
 
 ## The parts of a screen
@@ -35,9 +35,9 @@ Is it a full flight screen?
 | Part | Where | Size | Holds |
 | --- | --- | --- | --- |
 | Frame | 7 px in from the edge | 3 px line, both lower corners cut at 45° by 28 px | Everything except the bar |
-| `slot="top"` | Inside the frame | 100 px | `qd-strip`: where the flight is on the left, 3 to 5 numbers on the right |
+| `slot="top"` | Inside the frame | 100 px | `spx-strip`: where the flight is on the left, 3 to 5 numbers on the right |
 | Middle | Between them | What is left | One subject |
-| `slot="bar"` | Under the frame | 72 px | `qd-bar`, 5 places at most |
+| `slot="bar"` | Under the frame | 72 px | `spx-bar`, 5 places at most |
 
 Only the lower corners are cut. The upper two are rounded by 10 px, and cutting all four is the mistake most copies make.
 

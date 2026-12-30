@@ -1,6 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, m, QdElement, type, u } from '../base.ts';
+import { c, caps, define, m, SpxElement, type, u } from '../base.ts';
 
 /** What has focus, looked up through every shadow root on the way. */
 const focused = () => {
@@ -16,7 +16,7 @@ const inside = (outer: Node, node: Node | null) => {
 };
 
 /** Every open dialog on the page, the newest last. */
-const waiting: QdDialog[] = [];
+const waiting: SpxDialog[] = [];
 
 /** What each screen has switched off, so that nothing else is switched on again. */
 const quiet = new WeakMap<ParentNode, Set<HTMLElement>>();
@@ -43,14 +43,14 @@ const settle = (screen: ParentNode) => {
  * A message that takes over one screen. It stops at that screen's edge on purpose: three people share three screens, and a
  * question for one of them must not lock the other two.
  *
- * @element qd-dialog
+ * @element spx-dialog
  * @slot - The message.
- * @slot actions - The answers: `qd-button` elements, the one that goes on first.
+ * @slot actions - The answers: `spx-button` elements, the one that goes on first.
  * @fires {CustomEvent<null>} dismiss - Emitted when Escape is pressed. Cancel it to keep the dialog open.
  */
-export class QdDialog extends QdElement {
+export class SpxDialog extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         position: absolute;
@@ -195,10 +195,10 @@ export class QdDialog extends QdElement {
   }
 }
 
-define('qd-dialog', QdDialog);
+define('spx-dialog', SpxDialog);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-dialog': QdDialog;
+    'spx-dialog': SpxDialog;
   }
 }

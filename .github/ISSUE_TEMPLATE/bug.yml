@@ -13,7 +13,7 @@ body:
     id: markup
     attributes:
       label: The markup that shows it
-      description: The smallest piece that still goes wrong. Run `npx quietdark check` on the file first, in case it is a name that doesn't exist.
+      description: The smallest piece that still goes wrong. Run `npx spacex-unofficial-design-system check` on the file first, in case it is a name that doesn't exist.
       render: html
     validations:
       required: true
@@ -21,7 +21,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Quiet Dark, your browser and your system, and your framework if you use one
-      placeholder: Quiet Dark 0.1.0, Safari 26, macOS, React 19
+      description: spacex-unofficial-design-system, your browser and your system, and your framework if you use one
+      placeholder: spacex-unofficial-design-system 0.3.0, Safari 26, macOS, React 19
     validations:
       required: true

@@ -1,24 +1,24 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
-import { c, define, QdElement, type Status, u } from '../base.ts';
+import { c, define, SpxElement, type Status, u } from '../base.ts';
 import { type IconName, icons } from '../icons/icons.ts';
 
 /**
  * One glyph from the set, in the color of the text around it.
  *
- * @element qd-icon
- * @cssprop [--qd-icon-size=32 display px] - Width and height.
+ * @element spx-icon
+ * @cssprop [--spx-icon-size=32 display px] - Width and height.
  */
-export class QdIcon extends QdElement {
+export class SpxIcon extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: inline-block;
         flex: none;
-        width: var(--qd-icon-size, ${u(32)});
-        height: var(--qd-icon-size, ${u(32)});
+        width: var(--spx-icon-size, ${u(32)});
+        height: var(--spx-icon-size, ${u(32)});
         vertical-align: middle;
       }
       :host([status='rate']) {
@@ -59,10 +59,10 @@ export class QdIcon extends QdElement {
   }
 }
 
-define('qd-icon', QdIcon);
+define('spx-icon', SpxIcon);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-icon': QdIcon;
+    'spx-icon': SpxIcon;
   }
 }

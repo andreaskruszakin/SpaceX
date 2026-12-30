@@ -1,6 +1,6 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, QdPicker, tellSet, type, u, wrapsControl } from '../base.ts';
+import { c, define, m, SpxElement, SpxPicker, tellSet, type, u, wrapsControl } from '../base.ts';
 import { clock } from '../flight/format.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line, shape } from '../tokens/index.ts';
@@ -10,13 +10,13 @@ import './icon.ts';
  * The flight from top to bottom: what has happened, what is happening, what comes next. Folded it is a rail beside the
  * screen, open it shows the times.
  *
- * @element qd-timeline
- * @slot - `qd-phase-group` elements, or `qd-phase` elements when there is one group.
+ * @element spx-timeline
+ * @slot - `spx-phase-group` elements, or `spx-phase` elements when there is one group.
  * @fires {CustomEvent<{ value: string }>} update - Emitted when someone picks another phase. Cancel it to keep the current one.
  */
-export class QdTimeline extends QdPicker {
+export class SpxTimeline extends SpxPicker {
   static override styles = [
-    ...QdPicker.styles,
+    ...SpxPicker.styles,
     css`
       :host {
         display: block;
@@ -28,7 +28,7 @@ export class QdTimeline extends QdPicker {
         border-inline-end: ${u(line.control)} solid ${c('line-soft')};
         background: ${c('bar')};
         scrollbar-width: none;
-        --qd-phase-open: 0;
+        --spx-phase-open: 0;
       }
       :host([expanded]) {
         width: ${u(360)};
@@ -41,7 +41,7 @@ export class QdTimeline extends QdPicker {
     `,
   ];
 
-  protected readonly item = 'qd-phase';
+  protected readonly item = 'spx-phase';
 
   /** Shows full names, progress and time left. Folded, each phase is a glyph and two lines. */
   @property({ type: Boolean, reflect: true }) expanded = false;
@@ -50,11 +50,11 @@ export class QdTimeline extends QdPicker {
   @property() label = 'Timeline';
 
   protected override sync = () => {
-    for (const item of this.querySelectorAll<QdPhase>('qd-phase')) {
+    for (const item of this.querySelectorAll<SpxPhase>('spx-phase')) {
       item.selected = item.value === this.value;
       item.expanded = this.expanded;
     }
-    for (const group of this.querySelectorAll<QdPhaseGroup>('qd-phase-group')) group.expanded = this.expanded;
+    for (const group of this.querySelectorAll<SpxPhaseGroup>('spx-phase-group')) group.expanded = this.expanded;
     void this.reveal();
   };
 
@@ -62,7 +62,7 @@ export class QdTimeline extends QdPicker {
 
   /** A long flight has more phases than fit. The current one is brought to the middle once, and scrolling away after that is left alone. */
   private async reveal() {
-    const phase = [...this.querySelectorAll<QdPhase>('qd-phase')].find((item) => item.selected);
+    const phase = [...this.querySelectorAll<SpxPhase>('spx-phase')].find((item) => item.selected);
     if (!phase || this.shown === this.value) return;
     this.shown = this.value;
     await phase.updateComplete;
@@ -75,17 +75,17 @@ export class QdTimeline extends QdPicker {
   }
 }
 
-define('qd-timeline', QdTimeline);
+define('spx-timeline', SpxTimeline);
 
 /**
  * A named run of phases.
  *
- * @element qd-phase-group
- * @slot - `qd-phase` elements.
+ * @element spx-phase-group
+ * @slot - `spx-phase` elements.
  */
-export class QdPhaseGroup extends QdElement {
+export class SpxPhaseGroup extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: grid;
@@ -127,7 +127,7 @@ export class QdPhaseGroup extends QdElement {
   }
 }
 
-define('qd-phase-group', QdPhaseGroup);
+define('spx-phase-group', SpxPhaseGroup);
 
 /** What a phase can be doing, with the glyph and the word for each. */
 export const PHASE_STATES = { done: 'met', running: 'active', pending: 'pending', manual: 'manual' } as const satisfies Record<string, IconName>;
@@ -136,16 +136,16 @@ export type PhaseState = keyof typeof PHASE_STATES;
 /**
  * One phase of the flight, or one procedure that belongs to it.
  *
- * @element qd-phase
+ * @element spx-phase
  */
-export class QdPhase extends QdElement {
+export class SpxPhase extends SpxElement {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: block;
-        --qd-icon-size: ${u(24)};
+        --spx-icon-size: ${u(24)};
       }
       button {
         position: relative;
@@ -203,22 +203,22 @@ export class QdPhase extends QdElement {
       }
       /* Each glyph has its own size on the rail and all of them share one center. */
       :host([state='done']) {
-        --qd-icon-size: ${u(29)};
+        --spx-icon-size: ${u(29)};
       }
       :host([state='running']) {
-        --qd-icon-size: ${u(19)};
+        --spx-icon-size: ${u(19)};
       }
       :host([state='pending']) {
-        --qd-icon-size: ${u(22)};
+        --spx-icon-size: ${u(22)};
       }
       :host([state='manual']) {
-        --qd-icon-size: ${u(30)};
+        --spx-icon-size: ${u(30)};
       }
-      qd-icon {
-        margin: calc((${u(24)} - var(--qd-icon-size)) / 2);
+      spx-icon {
+        margin: calc((${u(24)} - var(--spx-icon-size)) / 2);
       }
-      :host([state='pending']) qd-icon,
-      :host([state='manual']) qd-icon {
+      :host([state='pending']) spx-icon,
+      :host([state='manual']) spx-icon {
         color: ${c('text-soft')};
       }
       :host([state='pending']:not([selected])) .name,
@@ -257,7 +257,7 @@ export class QdPhase extends QdElement {
         margin: 0;
         grid-area: 1 / 1;
       }
-      :host([expanded]) qd-icon {
+      :host([expanded]) spx-icon {
         grid-area: 1 / 2;
         justify-self: end;
       }
@@ -298,13 +298,13 @@ export class QdPhase extends QdElement {
   @property({ type: Boolean, reflect: true }) expanded = false;
 
   protected override updated(changed: PropertyValues<this>) {
-    if (changed.has('value')) tellSet(this, 'qd-timeline');
+    if (changed.has('value')) tellSet(this, 'spx-timeline');
   }
 
   protected override render() {
     const share = Math.min(1, Math.max(0, this.progress ?? 0));
     return html`<button aria-current=${this.selected ? 'step' : 'false'} title=${this.expanded ? nothing : this.label}>
-      <qd-icon name=${PHASE_STATES[this.state]}></qd-icon>
+      <spx-icon name=${PHASE_STATES[this.state]}></spx-icon>
       <span class="name">${this.label}</span><span class="sr">, ${this.state === 'manual' ? 'crew action' : this.state}</span>
       ${this.progress === undefined ? nothing : html`<span class="track" aria-hidden="true"><span class="fill" style="display:block;transform:scaleX(${share})"></span></span>`}
       ${this.seconds === undefined ? nothing : html`<span class="left">${clock(this.seconds, true)}</span>`}
@@ -312,12 +312,12 @@ export class QdPhase extends QdElement {
   }
 }
 
-define('qd-phase', QdPhase);
+define('spx-phase', SpxPhase);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-timeline': QdTimeline;
-    'qd-phase-group': QdPhaseGroup;
-    'qd-phase': QdPhase;
+    'spx-timeline': SpxTimeline;
+    'spx-phase-group': SpxPhaseGroup;
+    'spx-phase': SpxPhase;
   }
 }

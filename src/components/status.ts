@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, m, QdElement, statusTones, type, u, wrapsControl } from '../base.ts';
+import { c, caps, define, m, SpxElement, statusTones, type, u, wrapsControl } from '../base.ts';
 import { clock } from '../flight/format.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line } from '../tokens/index.ts';
@@ -13,17 +13,17 @@ export type Activity = keyof typeof ACTIVITIES;
 /**
  * What a phase or a procedure is doing, in one word with its glyph, and the time it has left.
  *
- * @element qd-status
+ * @element spx-status
  */
-export class QdStatus extends QdElement {
+export class SpxStatus extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: inline-grid;
         justify-items: end;
         gap: ${u(2)};
-        --qd-icon-size: ${u(38)};
+        --spx-icon-size: ${u(38)};
       }
       .word {
         display: inline-flex;
@@ -40,7 +40,7 @@ export class QdStatus extends QdElement {
       }
       :host([look='line']) {
         color: ${c('rate')};
-        --qd-icon-size: ${u(23.4)};
+        --spx-icon-size: ${u(23.4)};
       }
       :host([look='line']) .word {
         gap: ${u(3)};
@@ -62,34 +62,34 @@ export class QdStatus extends QdElement {
   @property({ reflect: true }) look: 'word' | 'line' = 'word';
 
   protected override render() {
-    return html`<span class="word">${this.label || this.state}<qd-icon name=${this.look === 'line' && this.state === 'running' ? 'active' : ACTIVITIES[this.state]}></qd-icon></span>
+    return html`<span class="word">${this.label || this.state}<spx-icon name=${this.look === 'line' && this.state === 'running' ? 'active' : ACTIVITIES[this.state]}></spx-icon></span>
       ${this.seconds === undefined ? nothing : html`<span class="time">${clock(this.seconds, true)}</span>`}`;
   }
 }
 
-define('qd-status', QdStatus);
+define('spx-status', SpxStatus);
 
 /**
  * One alert: what is wrong, since when, and whether the crew has seen it. Only its glyph flashes, and only until it is
  * acknowledged, because flashing words can't be read.
  *
- * @element qd-alert
+ * @element spx-alert
  * @slot - What is wrong, in the fewest words that name the system.
  * @fires {CustomEvent<null>} acknowledge - Emitted when someone presses an alert that hasn't been seen. Cancel it to keep it flashing.
  */
-export class QdAlert extends QdElement {
+export class SpxAlert extends SpxElement {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     statusTones,
     css`
       :host {
         display: block;
-        --qd-icon-size: ${u(26)};
+        --spx-icon-size: ${u(26)};
       }
       button {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
         align-items: center;
         gap: ${u(12)};
         width: 100%;
@@ -109,10 +109,10 @@ export class QdAlert extends QdElement {
       .text {
         overflow-wrap: anywhere;
       }
-      qd-icon {
+      spx-icon {
         color: var(--tone-line);
       }
-      :host(:not([acknowledged])) qd-icon {
+      :host(:not([acknowledged])) spx-icon {
         animation: flash ${m('flash-slow')} steps(1, end) infinite;
       }
       @keyframes flash {
@@ -123,7 +123,7 @@ export class QdAlert extends QdElement {
       .time {
         ${type('label')}
         color: ${c('text-soft')};
-        white-space: nowrap;
+        overflow-wrap: anywhere;
       }
     `,
   ];
@@ -144,7 +144,7 @@ export class QdAlert extends QdElement {
   protected override render() {
     const word = this.status === 'warning' ? 'Warning' : this.status === 'rate' ? 'Advice' : 'Caution';
     return html`<button aria-disabled=${this.acknowledged} @click=${this.press}>
-      <qd-icon name=${this.status === 'warning' ? 'emergency' : 'interrupt'} label=${word}></qd-icon>
+      <spx-icon name=${this.status === 'warning' ? 'emergency' : 'interrupt'} label=${word}></spx-icon>
       <span class="text"><slot></slot></span>
       <span class="time">${this.time}</span>
       <span class="sr">${this.acknowledged ? 'seen' : 'press to acknowledge'}</span>
@@ -152,11 +152,11 @@ export class QdAlert extends QdElement {
   }
 }
 
-define('qd-alert', QdAlert);
+define('spx-alert', SpxAlert);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-status': QdStatus;
-    'qd-alert': QdAlert;
+    'spx-status': SpxStatus;
+    'spx-alert': SpxAlert;
   }
 }

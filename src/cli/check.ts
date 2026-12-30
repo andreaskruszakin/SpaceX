@@ -13,7 +13,7 @@ const BOUND = /^(?::|\.|\?|v-bind:|bind:|prop:|attr:|\[)(?:attr\.)?([\w-]+)(?:\.
 /** Directives, which have names of their own: `class:busy`, `use:tooltip`, `client:load`. */
 const DIRECTIVE = /^[@(#]|^[a-z-]+:/;
 /** Variables that aren't tokens and are still meant to be set. */
-const VARIABLES = ['--qd-u', '--qd-type-floor', '--qd-font-legend'];
+const VARIABLES = ['--spx-u', '--spx-type-floor', '--spx-font-legend'];
 
 const distance = (a: string, b: string): number => {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -177,6 +177,8 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
 
       const event = name.match(/^on([A-Z]\w*)$/)?.[1];
       if (event && element.events.some((item) => item.name === event.toLowerCase())) say(place, `React listens to this event with on${event.toLowerCase()}, in lower case.`);
+      const sent = name.match(/^on([a-z]+)$/)?.[1];
+      if (value !== undefined && element.events.some((item) => item.name === sent)) say(place, `${name}="…" never runs, because a browser has no such handler. Use addEventListener('${sent}', …).`);
       if (!known) {
         if (GLOBAL.test(name)) continue;
         say(place, `<${element.tag}> has no attribute ${name}.${nearest(name, element.attributes.filter((item) => !item.managed).map((item) => item.name)) || ` It takes ${element.attributes.filter((item) => !item.managed).map((item) => item.name).join(', ') || 'none'}.`}`);
@@ -185,7 +187,7 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
       if (known.managed) say(place, `${name} is written by the component, so what you set here is overwritten. ${known.description}`);
       if (value === undefined) continue;
       if (known.values && !known.values.includes(value)) {
-        const list = known.values.length > 12 ? `Run \`npx quietdark icons\` for the list.` : `It takes ${known.values.join(', ')}.`;
+        const list = known.values.length > 12 ? `Run \`npx spacex-unofficial-design-system icons\` for the list.` : `It takes ${known.values.join(', ')}.`;
         say(place, `${name}="${value}" doesn't exist on <${element.tag}>.${nearest(value, known.values)} ${list}`);
       }
       if (known.type === 'json' && value.trim()) {
@@ -201,15 +203,15 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
 
     const style = given.get('style');
     const hex = style?.match(/#[\da-f]{3,8}\b/i)?.[0];
-    if (hex) say(at, `${hex} in a style. Use a color token, such as var(--qd-color-text).`);
+    if (hex) say(at, `${hex} in a style. Use a color token, such as var(--spx-color-text).`);
     const name = element.attributes.find((item) => item.name === 'heading' || item.name === 'label')?.name;
     if (given.has('title') && name && !given.has(name) && !open) say(at, `title is a tooltip. Name <${element.tag}> with ${name}.`);
-    if (element.tag === 'qd-readout' && !given.has('unit') && !open && /^[−+-]?\d+(\.\d+)?\s*(°|%|[a-zµ]+(\/[a-z]+)?)$/i.test(given.get('value') ?? '')) say(at, `The unit goes in unit, so it is set smaller than the number: value="${given.get('value')!.match(/^[−+-]?\d+(\.\d+)?/)![0]}".`);
+    if (element.tag === 'spx-readout' && !given.has('unit') && !open && /^[−+-]?\d+(\.\d+)?\s*(°|%|[a-zµ]+(\/[a-z]+)?)$/i.test(given.get('value') ?? '')) say(at, `The unit goes in unit, so it is set smaller than the number: value="${given.get('value')!.match(/^[−+-]?\d+(\.\d+)?/)![0]}".`);
     return given;
   };
 
   let read = 0;
-  for (const match of text.matchAll(/<(\/?)(qd-[\w-]*)/g)) {
+  for (const match of text.matchAll(/<(\/?)(spx-[\w-]*)/g)) {
     const [whole, slash, tag = ''] = match;
     const at = match.index;
     // Inside the braces or the quotes of the tag before.
@@ -244,12 +246,12 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
     const slots = parent && elements.get(parent.tag)?.slots;
     if (slot && slots && !parent.unread && !slots.some((item) => item.name === slot)) say(at, `<${parent.tag}> has no slot "${slot}". It has ${slots.map((item) => item.name || 'the default one').join(', ')}.`);
 
-    if (tag === 'qd-button' && given.has('icon') && !given.has('label') && !parts.open && (closed || /^\s*<\/qd-button>/.test(text.slice(end)))) say(at, 'A button with only a glyph needs label, or nobody using a screen reader knows what it does.');
+    if (tag === 'spx-button' && given.has('icon') && !given.has('label') && !parts.open && (closed || /^\s*<\/spx-button>/.test(text.slice(end)))) say(at, 'A button with only a glyph needs label, or nobody using a screen reader knows what it does.');
     if (!closed) open.push({ tag, at, end, children: new Map() });
   }
 
-  const variables = new Set([...VARIABLES, ...Object.entries(meta.tokens).flatMap(([category, group]) => Object.keys(group).map((key) => `--qd-${category}-${key}`)), ...meta.elements.flatMap((element) => element.cssProperties.map((item) => item.name))]);
-  for (const match of text.matchAll(/--qd-[a-z][\w-]*/g)) {
+  const variables = new Set([...VARIABLES, ...Object.entries(meta.tokens).flatMap(([category, group]) => Object.keys(group).map((key) => `--spx-${category}-${key}`)), ...meta.elements.flatMap((element) => element.cssProperties.map((item) => item.name))]);
+  for (const match of text.matchAll(/--spx-[a-z][\w-]*/g)) {
     if (!variables.has(match[0]) && !match[0].endsWith('-')) say(match.index, `There is no ${match[0]}.${nearest(match[0], [...variables])}`);
   }
 

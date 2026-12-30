@@ -2,7 +2,7 @@
 title: Chip
 group: Screen
 order: 7
-elements: qd-chip
+elements: spx-chip
 related: forward-view, readout
 ---
 
@@ -14,30 +14,30 @@ A setting shown on top of a picture, on a dark ground of its own so it reads ove
 
 ## Use something else when
 
-- The value sits on the plain ground of a screen. Use `qd-readout`.
-- Someone can press it. Use `qd-button`.
+- The value sits on the plain ground of a screen. Use `spx-readout`.
+- Someone can press it. Use `spx-button`.
 
 ## Examples
 
 ### With and without a label
 
 ```html
-<qd-chip label="Frame">LVLH</qd-chip>
-<qd-chip label="Camera">Virtual</qd-chip>
-<qd-chip>Local Pitch Mode</qd-chip>
+<spx-chip label="Frame">LVLH</spx-chip>
+<spx-chip label="Camera">Virtual</spx-chip>
+<spx-chip>Local Pitch Mode</spx-chip>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-chip label="Frame">LVLH</qd-chip>
+<spx-chip label="Frame">LVLH</spx-chip>
 ```
 
 ```html wrong
-<qd-chip status="warning">Attitude rate high</qd-chip>
+<spx-chip status="warning">Attitude rate high</spx-chip>
 ```
 
-A chip has no states. Something wrong is a `qd-alert`.
+A chip has no states. Something wrong is a `spx-alert`.
 
 ## Accessibility
 

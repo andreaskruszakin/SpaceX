@@ -2,7 +2,7 @@
 
 SpaceX has never published the design of these displays. Everything here was read from photographs, a NASA video, and what SpaceX's engineers wrote in public. This page says what was measured, how, how far off the result is, and what is a guess.
 
-Each token carries the same information in a form a program can read: `quietdark/tokens.json` holds a `basis` and an `evidence` for every one.
+Each token carries the same information in a form a program can read: `spacex-unofficial-design-system/tokens.json` holds a `basis` and an `evidence` for every one.
 
 <!-- basis -->
 
@@ -17,7 +17,7 @@ Each token carries the same information in a form a program can read: `quietdark
 
 ## How close it is
 
-`node fidelity/run.mjs` opens seven of our screens at 1920 by 1080 and measures how far each word, glyph and edge sits from the same one in the photograph, after the photograph was laid flat at the same size.
+Each photograph was laid flat at the size of our screens, 1920 by 1080. Then we measured how far every word, glyph and edge it shows clearly sits from the same one on ours. `node fidelity/run.mjs` in the repo does that measurement again.
 
 <!-- fidelity -->
 
@@ -83,7 +83,7 @@ There are two blues. The path, the live links and the rates are a cyan, `rate`. 
 
 ## The Forward View is a camera
 
-The figures around the ring aren't placed by hand. They are directions in the world seen through a pinhole camera with a focal length of 1650 display px. `qd-forward-view` takes an attitude and draws the rest.
+The figures around the ring aren't placed by hand. They are directions in the world seen through a pinhole camera with a focal length of 1650 display px. `spx-forward-view` takes an attitude and draws the rest.
 
 - A figure stands every 4°, and a chevron halfway between two figures points towards zero.
 - The green mark sits at the yaw error and the pitch error through the same camera. That held in two frames.
@@ -123,7 +123,7 @@ From two sessions on Reddit, [June 2020](https://web.archive.org/web/20200607052
 
 | Who | Words | What it decided here |
 | --- | --- | --- |
-| Asher Dunn | "we aim for a 'quiet-dark' philosophy–if the vehicle is behaving nominally, the interface is streamlined and minimal, but still shows overall system status" | The name, and the rule that a healthy value is white |
+| Asher Dunn | "we aim for a 'quiet-dark' philosophy–if the vehicle is behaving nominally, the interface is streamlined and minimal, but still shows overall system status" | The package's name, and the rule that a healthy value is white |
 | Sofian Hnaide | "The Crew Displays onboard Dragon runs Chromium with HTML, Javascript & CSS." and "We use Web Components extensively." | Web components |
 | Jeff Dexter | "we have physical Execute and Cancel buttons on the control panel for most commands that you can initiate from the displays" | A command arms first |
 | Jarrett Farnitano | "All buttons in the UI have a minimum size which we do not go past and which still works with thicker gloved fingers." | A floor of 60 px |
@@ -138,6 +138,7 @@ From two sessions on Reddit, [June 2020](https://web.archive.org/web/20200607052
 
 No frame shows these. They follow the rest, and they may be wrong.
 
+- Every color of the white mode. No photograph shows a white display.
 - How a button looks while its command waits for Execute.
 - The shape of an alert. The heading "Alert activity" is in discovery9 with nothing under it.
 - The `warning` and `note` kinds of a note. Only a caution is visible.
@@ -152,7 +153,7 @@ No frame shows these. They follow the rest, and they may be wrong.
 ## Where we differ on purpose, and where we know we are off
 
 - **Names.** The words on the screens that say SpaceX or Dragon say "ground" and "the craft" here.
-- **Pictures.** The seats, the cabin and the craft are our own simple drawings, set to the proportions in the photographs. The craft carries no name, flag or badge.
+- **Pictures.** The seats, the cabin and the craft are our own drawings, set to the proportions in the photographs. The craft carries no name, flag or badge.
 - **Faint text.** It is lighter than in the photographs, so that it reaches 4.5:1 on a panel.
 - **Chips over the map.** Their ground covers 62% of what is behind it. The photograph has about 38%, and white words over the ice are hard to read there.
 - **Arrows.** Back and forward sit in the middle of their buttons. In two photographs they sit 2.5 px to the left.
@@ -161,4 +162,4 @@ No frame shows these. They follow the rest, and they may be wrong.
 
 ## What nobody has published
 
-The size and resolution of the screens, their frame rate, the exact colors, the alert limits, and what "Sun + GEO" stands for. If you know and may say so, [open an issue](https://github.com/andreaskruszakin/quietdark/issues).
+The size and resolution of the screens, their frame rate, the exact colors, the alert limits, and what "Sun + GEO" stands for. If you know and may say so, [open an issue](https://github.com/andreaskruszakin/SpaceX/issues).

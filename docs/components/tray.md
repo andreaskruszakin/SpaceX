@@ -2,7 +2,7 @@
 title: Tray
 group: Screen
 order: 6
-elements: qd-tray
+elements: spx-tray
 related: options, stepper, section
 ---
 
@@ -14,8 +14,8 @@ A tray over the lower part of a screen, with its name in a raised tab. Every con
 
 ## Use something else when
 
-- The group holds facts and no controls. Use `qd-panel`.
-- It is a set of places to go to. Use `qd-dock`.
+- The group holds facts and no controls. Use `spx-panel`.
+- It is a set of places to go to. Use `spx-dock`.
 
 ## Examples
 
@@ -24,22 +24,22 @@ A tray over the lower part of a screen, with its name in a raised tab. Every con
 `divided` gives every level a column of its own with a faint line between them.
 
 ```html
-<qd-tray heading="Seat 2 audio" divided>
-  <qd-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit></qd-stepper>
-  <qd-stepper label="Alerts" value="50" step="5"></qd-stepper>
-</qd-tray>
+<spx-tray heading="Seat 2 audio" divided>
+  <spx-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit></spx-stepper>
+  <spx-stepper label="Alerts" value="50" step="5"></spx-stepper>
+</spx-tray>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-tray heading="Seat 2 audio"><qd-stepper label="Alerts" value="50"></qd-stepper></qd-tray>
+<spx-tray heading="Seat 2 audio"><spx-stepper label="Alerts" value="50"></spx-stepper></spx-tray>
 ```
 
 The heading names the thing the controls change. When the picked seat changes, so does the heading.
 
 ```html wrong
-<qd-tray heading="Settings"><qd-stepper label="Alerts" value="50"></qd-stepper></qd-tray>
+<spx-tray heading="Settings"><spx-stepper label="Alerts" value="50"></spx-stepper></spx-tray>
 ```
 
 "Settings" doesn't say whose alerts get louder.

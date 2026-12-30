@@ -1,20 +1,20 @@
 import { css, html, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, QdElement, type, u } from '../base.ts';
+import { c, caps, define, SpxElement, type, u } from '../base.ts';
 import { clock, spokenTime } from '../flight/format.ts';
 
 /**
  * Time to an event, time since one, or how long something has left. It counts by itself while `running` is set.
  *
- * @element qd-clock
+ * @element spx-clock
  */
-export class QdClock extends QdElement {
+export class SpxClock extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: inline-grid;
-        gap: var(--qd-label-gap, ${u(4)});
+        gap: var(--spx-label-gap, ${u(4)});
         white-space: nowrap;
         font-variant-numeric: lining-nums tabular-nums;
       }
@@ -101,10 +101,10 @@ export class QdClock extends QdElement {
   }
 }
 
-define('qd-clock', QdClock);
+define('spx-clock', SpxClock);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-clock': QdClock;
+    'spx-clock': SpxClock;
   }
 }

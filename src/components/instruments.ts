@@ -1,6 +1,6 @@
 import { css, html, nothing, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, u } from '../base.ts';
+import { c, define, m, SpxElement, u } from '../base.ts';
 import { fixed } from '../flight/format.ts';
 import { BALL, onBall } from '../flight/ball.ts';
 import { polar } from '../flight/geometry.ts';
@@ -22,7 +22,7 @@ const well = css`
     display: block;
     width: 100%;
     height: 100%;
-    font-family: var(--qd-font-family, 'Lato', sans-serif);
+    font-family: var(--spx-font-family, 'Lato', sans-serif);
   }
   .disc {
     fill: ${c('well')};
@@ -59,11 +59,11 @@ const YAWS = [-60, -30, 30, 60] as const;
  * The craft inside a ball of directions, with its poles at the sides. The light half is up. The figures are tens of
  * degrees, so 3 is 30°: large ones are pitch, small ones yaw.
  *
- * @element qd-attitude-ball
+ * @element spx-attitude-ball
  */
-export class QdAttitudeBall extends QdElement {
+export class SpxAttitudeBall extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     well,
     css`
       .ticks {
@@ -187,7 +187,7 @@ export class QdAttitudeBall extends QdElement {
           [0.67, 0.5],
           [0.85, 0.8],
           [1, 1],
-        ].map(([at, dark]) => svg`<stop offset=${at} stop-color="var(--qd-color-canvas)" stop-opacity=${dark}/>`)}</radialGradient>
+        ].map(([at, dark]) => svg`<stop offset=${at} stop-color="var(--spx-color-canvas)" stop-opacity=${dark}/>`)}</radialGradient>
         <clipPath id="ball"><circle r=${BALL.seen}/></clipPath>
       </defs>
       <circle class="disc" r="126"/><path class="ticks" d=${TICKS}/>
@@ -205,7 +205,7 @@ export class QdAttitudeBall extends QdElement {
   }
 }
 
-define('qd-attitude-ball', QdAttitudeBall);
+define('spx-attitude-ball', SpxAttitudeBall);
 
 /** The sixteen thrusters: four in front, and four pods of three. The names are ours. */
 export const THRUSTERS = ['f1', 'f2', 'f3', 'f4', 'a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'c1', 'c2', 'c3', 'd1', 'd2', 'd3'] as const;
@@ -240,11 +240,11 @@ const HULL = `M${out(95, -37)}A95 95 0 0 1 ${out(95, 37)}${[
 /**
  * Which thrusters are firing, seen from the front. A quiet one is a dim dot, a firing one is white with a halo.
  *
- * @element qd-thrusters
+ * @element spx-thrusters
  */
-export class QdThrusters extends QdElement {
+export class SpxThrusters extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     well,
     css`
       .jet {
@@ -289,7 +289,7 @@ export class QdThrusters extends QdElement {
   }
 }
 
-define('qd-thrusters', QdThrusters);
+define('spx-thrusters', SpxThrusters);
 
 /** The inside of the ring, one line that dips toward the middle at each of the three petals. */
 const PETALS = `${[0, 120, 240]
@@ -303,11 +303,11 @@ const HOOKS = Array.from({ length: 12 }, (_, i) => polar(0, 0, 81.2, i * 30));
 /**
  * The docking ring from the front: three petals that guide it in, twelve hooks that hold it.
  *
- * @element qd-docking-ring
+ * @element spx-docking-ring
  */
-export class QdDockingRing extends QdElement {
+export class SpxDockingRing extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     well,
     css`
       .guide {
@@ -361,12 +361,12 @@ export class QdDockingRing extends QdElement {
   }
 }
 
-define('qd-docking-ring', QdDockingRing);
+define('spx-docking-ring', SpxDockingRing);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-attitude-ball': QdAttitudeBall;
-    'qd-thrusters': QdThrusters;
-    'qd-docking-ring': QdDockingRing;
+    'spx-attitude-ball': SpxAttitudeBall;
+    'spx-thrusters': SpxThrusters;
+    'spx-docking-ring': SpxDockingRing;
   }
 }

@@ -2,7 +2,7 @@
 title: Readout
 group: Values
 order: 1
-elements: qd-readout
+elements: spx-readout
 related: clock, gauge, strip
 ---
 
@@ -14,9 +14,9 @@ A label over a value. The value is a number with its unit, or a few words.
 
 ## Use something else when
 
-- The value has limits that matter. Use `qd-gauge`, which colors itself.
-- The value is a share of something full. Use `qd-level`.
-- The value is a time. Use `qd-clock`.
+- The value has limits that matter. Use `spx-gauge`, which colors itself.
+- The value is a share of something full. Use `spx-level`.
+- The value is a time. Use `spx-clock`.
 
 ## Examples
 
@@ -25,34 +25,34 @@ A label over a value. The value is a number with its unit, or a few words.
 `fine` is for the bar and for chips, `label` for a chip whose value is no larger than its name, `readout` is telemetry, and `display` is for the numbers a whole screen is about.
 
 ```html
-<qd-readout size="fine" label="Pointing mode" value="Sun + GEO"></qd-readout>
-<qd-readout size="label" label="Camera" value="Map 2D"></qd-readout>
-<qd-readout size="body" label="Next event" value="Trunk Jettison"></qd-readout>
-<qd-readout size="heading" label="Target latitude" value="28° 15.00′ N"></qd-readout>
-<qd-readout size="readout" label="Inertial velocity" value="7.69" unit="km/s"></qd-readout>
-<qd-readout size="display" label="Main" value="100"></qd-readout>
+<spx-readout size="fine" label="Pointing mode" value="Sun + GEO"></spx-readout>
+<spx-readout size="label" label="Camera" value="Map 2D"></spx-readout>
+<spx-readout size="body" label="Next event" value="Trunk Jettison"></spx-readout>
+<spx-readout size="heading" label="Target latitude" value="28° 15.00′ N"></spx-readout>
+<spx-readout size="readout" label="Inertial velocity" value="7.69" unit="km/s"></spx-readout>
+<spx-readout size="display" label="Main" value="100"></spx-readout>
 ```
 
 ### Off nominal, and out of date
 
 ```html
-<qd-readout label="Cabin pressure" value="14.00" unit="psia" status="caution"></qd-readout>
-<qd-readout label="Altitude" value="393.3" unit="km" stale></qd-readout>
+<spx-readout label="Cabin pressure" value="14.00" unit="psia" status="caution"></spx-readout>
+<spx-readout label="Altitude" value="393.3" unit="km" stale></spx-readout>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-readout label="Altitude" value="393.3" unit="km"></qd-readout>
+<spx-readout label="Altitude" value="393.3" unit="km"></spx-readout>
 ```
 
 A value that is fine is white, and its unit is set by `unit`.
 
 ```html wrong
-<qd-readout label="Altitude" value="393.3 km" status="good"></qd-readout>
+<spx-readout label="Altitude" value="393.3 km" status="good"></spx-readout>
 ```
 
-`good` is no status, and a unit typed into the value is set too large. Green means an error inside its limit, so a healthy number stays white.
+`good` is no status, and a unit typed into the value is set too large. Green means an error inside its limit, so a healthy number keeps the color of the text.
 
 ## Accessibility
 

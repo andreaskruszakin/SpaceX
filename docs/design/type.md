@@ -18,7 +18,7 @@ Seven, read from 35 strings in the photographs. Use no other. Some parts of an e
 
 ```css
 /* Correct */
-.mode { font-size: calc(var(--qd-size-body) * var(--qd-u)); }
+.mode { font-size: calc(var(--spx-size-body) * var(--spx-u)); }
 
 /* Incorrect: a size between two steps, in px that won't scale */
 .mode { font-size: 18px; }
@@ -48,4 +48,4 @@ The unit follows the number with no gap, at three quarters of its size: 393.3km,
 
 ## The floor
 
-On a page, text never goes under 11px whatever `--qd-u` says. Inside `qd-display` the floor is off, because the screen is a scaled picture and 11px words in a 400px picture would overlap. If people have to read it at that size, show one component at full size instead of the whole display.
+On a page, text never goes under 11px whatever `--spx-u` says. Inside `spx-display` the floor is off, because the screen is a scaled picture and 11px words in a 400px picture would overlap. If people have to read it at that size, show one component at full size instead of the whole display.

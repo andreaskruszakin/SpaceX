@@ -1,6 +1,6 @@
-// Draws the pictures in docs/images from the example screens, so a change to a component is one command away from the README.
+// Draws the pictures in docs/images and the one in link previews from the example screens and the site, so a change to a component is one command away from the README.
 //
-//   node scripts/pictures.mjs            (after `pnpm build`)
+//   node scripts/pictures.mjs            (after `pnpm build` and `pnpm site`)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'bonker-browser';
 import { serve } from './dev.mjs';
@@ -31,7 +31,7 @@ const save = async (name, png) => {
 const open = async (screen, width = 1920, height = 1080) => {
   await page.setViewportSize({ width, height });
   await page.goto(`http://127.0.0.1:${server.port}/examples/${screen}`);
-  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('qd-globe')].every((globe) => globe.hasAttribute('ready')));
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('spx-globe')].every((globe) => globe.hasAttribute('ready')));
   await page.waitForTimeout(400);
 };
 
@@ -62,6 +62,23 @@ await page.evaluate((all) => {
   document.body.append(sheet);
 }, points);
 await save('measured', await page.screenshot());
+
+// The site on an element's page, with its settings open. Twice the pixels, because its words are small beside a 1920 px screen.
+const site = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await site.goto(`http://127.0.0.1:${server.port}/components/gauge/`);
+await site.waitForFunction(() => document.fonts.status === 'loaded' && document.documentElement.dataset.drawn !== undefined);
+await site.waitForTimeout(400);
+await save('site', await site.screenshot());
+
+// What a link to the site or the repo looks like when somebody shares it: the top of the home page without what is there to press. A PNG,
+// since not every app that shows it reads WebP.
+const card = await browser.newPage({ viewport: { width: 1280, height: 640 } });
+await card.goto(`http://127.0.0.1:${server.port}/`);
+await card.waitForFunction(() => document.fonts.status === 'loaded' && document.querySelector('.earth spx-globe').hasAttribute('ready'));
+await card.evaluate(() => document.querySelectorAll('.c-tools, .acts, [data-toggle="start"]').forEach((node) => node.remove()));
+await card.waitForTimeout(800);
+writeFileSync(new URL('../../assets/social.png', out), await card.screenshot());
+console.log('assets/social.png');
 
 await browser.close();
 server.close();

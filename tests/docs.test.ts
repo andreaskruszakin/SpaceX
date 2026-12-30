@@ -45,5 +45,6 @@ describe('an agent', () => {
   it('is told about nothing that was left out of the package', () => {
     const list = read('dist/llms.txt');
     for (const page of meta.pages) expect(list).toContain(page.title);
+    for (const name of Object.keys(meta.patterns)) expect(list).toContain(`patterns/${name}.md`);
   });
 });

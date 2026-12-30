@@ -1,84 +1,84 @@
 <!-- title: Orbit on the map, bar: at=orbit; state=Deorbit Burn Prep; mode=Align for Burn; clock=79/14:54:51Z -->
-<qd-display label="Orbit on the map">
-  <qd-strip slot="top">
-    <qd-button icon="menu" label="Show the timeline" data-timeline></qd-button>
-    <qd-readout size="heading" label="Active phase" value="Deorbit Burn" style="width: calc(260.5 * var(--qd-u))"></qd-readout>
-    <qd-clock label="Splashdown time" seconds="-3235"></qd-clock>
-    <qd-readout slot="readouts" label="Inertial velocity" value="7.65" unit="km/s"></qd-readout>
-    <qd-readout slot="readouts" label="Altitude" value="421.6" unit="km"></qd-readout>
-    <qd-readout slot="readouts" label="Apogee" value="425.8" unit="km"></qd-readout>
-    <qd-readout slot="readouts" label="Perigee" value="389.9" unit="km"></qd-readout>
-    <qd-readout slot="readouts" label="Inclination" value="51.65" unit="°"></qd-readout>
-  </qd-strip>
+<spx-display label="Orbit on the map">
+  <spx-strip slot="top">
+    <spx-button icon="menu" label="Show the timeline" data-timeline></spx-button>
+    <spx-readout size="heading" label="Active phase" value="Deorbit Burn" style="width: calc(260.5 * var(--spx-u))"></spx-readout>
+    <spx-clock label="Splashdown time" seconds="-3235"></spx-clock>
+    <spx-readout slot="readouts" label="Inertial velocity" value="7.65" unit="km/s"></spx-readout>
+    <spx-readout slot="readouts" label="Altitude" value="421.6" unit="km"></spx-readout>
+    <spx-readout slot="readouts" label="Apogee" value="425.8" unit="km"></spx-readout>
+    <spx-readout slot="readouts" label="Perigee" value="389.9" unit="km"></spx-readout>
+    <spx-readout slot="readouts" label="Inclination" value="51.65" unit="°"></spx-readout>
+  </spx-strip>
 
   <div class="map">
-    <qd-timeline value="prep">
-      <qd-phase-group label="Nominal Timeline">
-        <qd-phase value="trunk" label="Trunk Jettison" state="done"></qd-phase>
-        <qd-phase value="prep" label="Deorbit Burn Prep" state="running" progress="0.94" seconds="202"></qd-phase>
-        <qd-phase value="burn" label="Deorbit Burn" progress="0" seconds="640"></qd-phase>
-      </qd-phase-group>
-      <qd-phase-group label="Crew Actions for Entry Preparation">
-        <qd-phase value="procedure" label="Procedure" state="manual"></qd-phase>
-        <qd-phase value="reference" label="Reference Content" state="manual"></qd-phase>
-      </qd-phase-group>
-      <qd-phase-group label="Craft Actions">
-        <qd-phase value="remote" label="Remote Intervention" state="manual"></qd-phase>
-      </qd-phase-group>
-      <qd-phase-group label="Crew Actions for Entry">
-        <qd-phase value="chute" label="Manual Chute Deploy" state="manual"></qd-phase>
-      </qd-phase-group>
-    </qd-timeline>
+    <spx-timeline value="prep">
+      <spx-phase-group label="Nominal Timeline">
+        <spx-phase value="trunk" label="Trunk Jettison" state="done"></spx-phase>
+        <spx-phase value="prep" label="Deorbit Burn Prep" state="running" progress="0.94" seconds="202"></spx-phase>
+        <spx-phase value="burn" label="Deorbit Burn" progress="0" seconds="640"></spx-phase>
+      </spx-phase-group>
+      <spx-phase-group label="Crew Actions for Entry Preparation">
+        <spx-phase value="procedure" label="Procedure" state="manual"></spx-phase>
+        <spx-phase value="reference" label="Reference Content" state="manual"></spx-phase>
+      </spx-phase-group>
+      <spx-phase-group label="Craft Actions">
+        <spx-phase value="remote" label="Remote Intervention" state="manual"></spx-phase>
+      </spx-phase-group>
+      <spx-phase-group label="Crew Actions for Entry">
+        <spx-phase value="chute" label="Manual Chute Deploy" state="manual"></spx-phase>
+      </spx-phase-group>
+    </spx-timeline>
 
-    <qd-column heading="Deorbit Burn Prep">
-      <qd-button slot="nav" icon="back" label="Previous phase"></qd-button>
-      <qd-button slot="nav" icon="forward" label="Next phase"></qd-button>
-      <qd-status slot="status" state="running" seconds="202"></qd-status>
-      <qd-panel kind="interrupt" status="warning" heading="Crew Interrupt Conditions">
-        <qd-row label="30° sustained attitude error" value="FAR FIELD POINTING"></qd-row>
-        <qd-row label="600°/m attitude rate" value="FAR FIELD POINTING"></qd-row>
-      </qd-panel>
-      <qd-panel kind="preparation" heading="Slew for Deorbit Burn">
-        <qd-row label="LVLH pitch, yaw, roll" value="0°, 0°, 0°"></qd-row>
-        <qd-row label="Maximum attitude rate" value="150°/m"></qd-row>
-        <qd-row label="FC states" value="Deorbit Burn Slew, Deorbit Burn Prep, Deorbit Burn Settle"></qd-row>
-      </qd-panel>
-      <qd-panel>
-        <qd-step number="1">~3 min prior to burn, the craft performs single-pulse burns to settle propellant:
+    <spx-column heading="Deorbit Burn Prep">
+      <spx-button slot="nav" icon="back" label="Previous phase"></spx-button>
+      <spx-button slot="nav" icon="forward" label="Next phase"></spx-button>
+      <spx-status slot="status" state="running" seconds="202"></spx-status>
+      <spx-panel kind="interrupt" status="warning" heading="Crew Interrupt Conditions">
+        <spx-row label="30° sustained attitude error" value="FAR FIELD POINTING"></spx-row>
+        <spx-row label="600°/m attitude rate" value="FAR FIELD POINTING"></spx-row>
+      </spx-panel>
+      <spx-panel kind="preparation" heading="Slew for Deorbit Burn">
+        <spx-row label="LVLH pitch, yaw, roll" value="0°, 0°, 0°"></spx-row>
+        <spx-row label="Maximum attitude rate" value="150°/m"></spx-row>
+        <spx-row label="FC states" value="Deorbit Burn Slew, Deorbit Burn Prep, Deorbit Burn Settle"></spx-row>
+      </spx-panel>
+      <spx-panel>
+        <spx-step number="1">~3 min prior to burn, the craft performs single-pulse burns to settle propellant:
           <ul slot="body"><li>1 min duration</li><li>1 sec pulses at 10 sec intervals</li><li>State oscillates between Deorbit Burn Prep and Deorbit Burn Settle</li></ul>
-        </qd-step>
-      </qd-panel>
-    </qd-column>
+        </spx-step>
+      </spx-panel>
+    </spx-column>
 
     <div class="earth">
-      <qd-globe view="map" turnable pad latitude="-0.4" longitude="33.7" inclination="52" node="-80.2" along="197.4" near="42.2" ahead="445" tag="A2"
+      <spx-globe view="map" turnable pad latitude="-0.4" longitude="33.7" inclination="52" node="-80.2" along="197.4" near="42.2" ahead="445" tag="A2"
         events='[{"at":3.5,"name":"Burn start"},{"at":42.2,"name":"Burn stop"}]'
-        places='[{"name":"Newfoundland","latitude":47.6,"longitude":-52.7},{"name":"Bermuda","latitude":32.3,"longitude":-64.8},{"name":"Splashdown","latitude":28.25,"longitude":-80.25},{"name":"Gabon","latitude":0.4,"longitude":9.5},{"name":"Mauritius","latitude":-20.2,"longitude":57.5},{"name":"Hartebeesthoek","latitude":-25.9,"longitude":27.7},{"name":"Dongara","latitude":-29,"longitude":115},{"name":"Guam","latitude":13.4,"longitude":144.8}]'></qd-globe>
+        places='[{"name":"Newfoundland","latitude":47.6,"longitude":-52.7},{"name":"Bermuda","latitude":32.3,"longitude":-64.8},{"name":"Splashdown","latitude":28.25,"longitude":-80.25},{"name":"Gabon","latitude":0.4,"longitude":9.5},{"name":"Mauritius","latitude":-20.2,"longitude":57.5},{"name":"Hartebeesthoek","latitude":-25.9,"longitude":27.7},{"name":"Dongara","latitude":-29,"longitude":115},{"name":"Guam","latitude":13.4,"longitude":144.8}]'></spx-globe>
       <div class="target">
-        <qd-readout size="heading" label="Target latitude" value="28° 15.00′ N"></qd-readout>
-        <qd-readout size="heading" label="Target longitude" value="80° 15.00′ W"></qd-readout>
+        <spx-readout size="heading" label="Target latitude" value="28° 15.00′ N"></spx-readout>
+        <spx-readout size="heading" label="Target longitude" value="80° 15.00′ W"></spx-readout>
       </div>
-      <div class="camera"><qd-readout size="label" align="center" label="Camera" value="Map 2D"></qd-readout></div>
-      <qd-button kind="pill" icon="minus" style="right: calc(31.5 * var(--qd-u)); top: calc(794.5 * var(--qd-u)); width: calc(236 * var(--qd-u)); background: var(--qd-color-canvas); border-radius: calc(36 * var(--qd-u))">Settings</qd-button>
+      <div class="camera"><spx-readout size="label" align="center" label="Camera" value="Map 2D"></spx-readout></div>
+      <spx-button kind="pill" icon="minus" style="right: calc(31.5 * var(--spx-u)); top: calc(794.5 * var(--spx-u)); width: calc(236 * var(--spx-u)); background: var(--spx-color-canvas); border-radius: calc(36 * var(--spx-u))">Settings</spx-button>
     </div>
   </div>
   {{bar}}
-</qd-display>
+</spx-display>
 
 <style>
-  .map { display: grid; grid-template-columns: auto calc(702 * var(--qd-u)) minmax(0, 1fr); height: 100%; }
+  .map { display: grid; grid-template-columns: auto calc(702 * var(--spx-u)) minmax(0, 1fr); height: 100%; }
   /* Open, the timeline takes the place of the column. */
-  .map:has(qd-timeline[expanded]) { grid-template-columns: auto minmax(0, 1fr); }
-  .map:has(qd-timeline[expanded]) qd-column { display: none; }
-  .map qd-column { --qd-button-size: calc(60 * var(--qd-u)); border-inline-end: calc(2 * var(--qd-u)) solid var(--qd-color-line-soft); }
-  .map ul { margin: calc(6.5 * var(--qd-u)) 0 0; padding-inline-start: calc(18 * var(--qd-u)); list-style: '-  '; display: grid; gap: calc(12 * var(--qd-u)); font-size: calc(20.5 * var(--qd-u)); line-height: 1.17; color: var(--qd-color-text-soft); }
+  .map:has(spx-timeline[expanded]) { grid-template-columns: auto minmax(0, 1fr); }
+  .map:has(spx-timeline[expanded]) spx-column { display: none; }
+  .map spx-column { --spx-button-size: calc(60 * var(--spx-u)); border-inline-end: calc(2 * var(--spx-u)) solid var(--spx-color-line-soft); }
+  .map ul { margin: calc(6.5 * var(--spx-u)) 0 0; padding-inline-start: calc(18 * var(--spx-u)); list-style: '-  '; display: grid; gap: calc(12 * var(--spx-u)); font-size: calc(20.5 * var(--spx-u)); line-height: 1.17; color: var(--spx-color-text-soft); }
   .map .earth { position: relative; min-width: 0; }
   .map .earth > * { position: absolute; }
-  .map .earth qd-globe { inset: calc(5.4 * var(--qd-u)) 0 calc(2.6 * var(--qd-u)); width: auto; height: auto; }
+  .map .earth spx-globe { inset: calc(5.4 * var(--spx-u)) 0 calc(2.6 * var(--spx-u)); width: auto; height: auto; }
   /* In the photograph these two are thinner, and the words get lost over Antarctica. */
-  .map .target, .map .camera { background: color-mix(in srgb, var(--qd-color-canvas) 62%, transparent); }
-  .map .target { display: flex; left: calc(281 * var(--qd-u)); top: calc(777 * var(--qd-u)); width: calc(373 * var(--qd-u)); height: calc(83 * var(--qd-u)); }
-  .map .target > * { position: absolute; top: calc(16 * var(--qd-u)); left: calc(26.5 * var(--qd-u)); }
-  .map .target > * + * { left: calc(183.5 * var(--qd-u)); }
-  .map .camera { display: grid; justify-items: center; right: calc(35 * var(--qd-u)); top: calc(718 * var(--qd-u)); width: calc(236 * var(--qd-u)); height: calc(57 * var(--qd-u)); padding-top: calc(9 * var(--qd-u)); box-sizing: border-box; }
+  .map .target, .map .camera { background: color-mix(in srgb, var(--spx-color-canvas) 62%, transparent); }
+  .map .target { display: flex; left: calc(281 * var(--spx-u)); top: calc(777 * var(--spx-u)); width: calc(373 * var(--spx-u)); height: calc(83 * var(--spx-u)); }
+  .map .target > * { position: absolute; top: calc(16 * var(--spx-u)); left: calc(26.5 * var(--spx-u)); }
+  .map .target > * + * { left: calc(183.5 * var(--spx-u)); }
+  .map .camera { display: grid; justify-items: center; right: calc(35 * var(--spx-u)); top: calc(718 * var(--spx-u)); width: calc(236 * var(--spx-u)); height: calc(57 * var(--spx-u)); padding-top: calc(9 * var(--spx-u)); box-sizing: border-box; }
 </style>

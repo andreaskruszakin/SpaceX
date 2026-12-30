@@ -1,17 +1,17 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, QdElement, type, u } from '../base.ts';
+import { c, define, m, SpxElement, type, u } from '../base.ts';
 import './icon.ts';
 
 /**
  * One radio link: who is at the other end, whether video and data are flowing, and the passes it runs over.
  *
- * @element qd-signal
- * @slot - `qd-pass` elements, one for each route.
+ * @element spx-signal
+ * @slot - `spx-pass` elements, one for each route.
  */
-export class QdSignal extends QdElement {
+export class SpxSignal extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: inline-flex;
@@ -24,7 +24,7 @@ export class QdSignal extends QdElement {
         color: ${c('text-faint')};
       }
       .ring {
-        --qd-icon-size: ${u(36)};
+        --spx-icon-size: ${u(36)};
         margin-inline-end: ${u(-2)};
         color: ${c('rate')};
       }
@@ -34,7 +34,7 @@ export class QdSignal extends QdElement {
       .flows {
         display: grid;
         margin-inline-start: ${u(-1.5)};
-        --qd-icon-size: ${u(19)};
+        --spx-icon-size: ${u(19)};
       }
     `,
   ];
@@ -46,22 +46,22 @@ export class QdSignal extends QdElement {
   @property({ type: Boolean, reflect: true }) down = false;
 
   protected override render() {
-    return html`<qd-icon class="ring" name="link"></qd-icon><span class="name">${this.label}</span
-      ><span class="flows" aria-hidden="true"><qd-icon name="video"></qd-icon><qd-icon name="downlink"></qd-icon></span
+    return html`<spx-icon class="ring" name="link"></spx-icon><span class="name">${this.label}</span
+      ><span class="flows" aria-hidden="true"><spx-icon name="video"></spx-icon><spx-icon name="downlink"></spx-icon></span
       ><span class="sr">${this.down ? 'no signal' : 'connected'}</span><slot></slot>`;
   }
 }
 
-define('qd-signal', QdSignal);
+define('spx-signal', SpxSignal);
 
 /**
  * One route a link runs over, with the time left before it drops.
  *
- * @element qd-pass
+ * @element spx-pass
  */
-export class QdPass extends QdElement {
+export class SpxPass extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: inline-grid;
@@ -103,11 +103,11 @@ export class QdPass extends QdElement {
   }
 }
 
-define('qd-pass', QdPass);
+define('spx-pass', SpxPass);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-signal': QdSignal;
-    'qd-pass': QdPass;
+    'spx-signal': SpxSignal;
+    'spx-pass': SpxPass;
   }
 }

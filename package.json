@@ -1,17 +1,20 @@
 {
-  "name": "quietdark",
-  "version": "0.2.1",
-  "description": "An unofficial design system rebuilt from photographs of Crew Dragon's flight displays: web components, tokens with the frame each value was measured from, and docs an agent can follow.",
+  "name": "spacex-unofficial-design-system",
+  "version": "0.3.0",
+  "description": "SpaceX Unofficial Design System: Crew Dragon's flight displays rebuilt from photographs as web components and tokens, with docs an agent can follow. A fan project, not made by SpaceX.",
   "license": "Apache-2.0",
   "author": "Andreas Kruszakin",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/andreaskruszakin/quietdark.git"
+    "url": "git+https://github.com/andreaskruszakin/SpaceX.git"
   },
-  "bugs": "https://github.com/andreaskruszakin/quietdark/issues",
-  "homepage": "https://github.com/andreaskruszakin/quietdark#readme",
+  "bugs": "https://github.com/andreaskruszakin/SpaceX/issues",
+  "homepage": "https://andreaskruszakin.github.io/SpaceX/",
   "keywords": [
     "design-system",
+    "spacex",
+    "crew-dragon",
+    "flight-display",
     "web-components",
     "design-tokens",
     "lit",
@@ -27,11 +30,11 @@
   "sideEffects": [
     "./dist/index.js",
     "./dist/components/*.js",
-    "./dist/quietdark.js",
+    "./dist/spacex.js",
     "**/*.css"
   ],
   "bin": {
-    "quietdark": "./dist/cli/index.js"
+    "spacex-unofficial-design-system": "./dist/cli/index.js"
   },
   "exports": {
     ".": {
@@ -57,13 +60,19 @@
     "./react": {
       "types": "./dist/react.d.ts"
     },
-    "./quietdark.css": "./dist/quietdark.css",
-    "./tokens.css": "./dist/tokens.css",
+    "./spacex.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/spacex.css"
+    },
+    "./tokens.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/tokens.css"
+    },
     "./tailwind.css": "./dist/tailwind.css",
     "./tokens.json": "./dist/tokens.json",
     "./meta.json": "./dist/meta.json",
     "./custom-elements.json": "./dist/custom-elements.json",
-    "./quietdark.js": "./dist/quietdark.js",
+    "./spacex.js": "./dist/spacex.js",
     "./package.json": "./package.json"
   },
   "customElements": "./dist/custom-elements.json",
@@ -73,8 +82,12 @@
     "docs/START.md",
     "docs/DESIGN.md",
     "docs/design",
+    "docs/patterns",
     "docs/EVIDENCE.md",
     "docs/TOKENS.md",
+    "docs/ACCESSIBILITY.md",
+    "docs/QUESTIONS.md",
+    "docs/TRADEMARKS.md",
     "docs/components",
     "docs/CHANGELOG.md",
     "README.md",
@@ -99,7 +112,7 @@
     "bench": "node bench/run.mjs",
     "check:pack": "node scripts/check-pack.mjs",
     "prepack": "pnpm build",
-    "prepublishOnly": "pnpm typecheck && pnpm build && pnpm test && pnpm check:pack"
+    "prepublishOnly": "pnpm build && pnpm typecheck && pnpm test && pnpm check:pack"
   },
   "dependencies": {
     "lit": "^3.3.3"

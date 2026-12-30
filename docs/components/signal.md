@@ -2,8 +2,8 @@
 title: Signal and pass
 group: Values
 order: 5
-elements: qd-signal, qd-pass
-children: qd-signal > qd-pass 0-3
+elements: spx-signal, spx-pass
+children: spx-signal > spx-pass 0-3
 related: bar
 ---
 
@@ -15,28 +15,28 @@ One radio link: who is at the other end, whether video and data are flowing, and
 
 ## Use something else when
 
-- It is a wired connection between computers. Use a `qd-row` with "Connected".
+- It is a wired connection between computers. Use a `spx-row` with "Connected".
 
 ## Examples
 
 ### Up over two routes, and down
 
 ```html
-<qd-signal label="SPX">
-  <qd-pass label="GND" seconds="387" left="0.96"></qd-pass>
-  <qd-pass label="TDRS" seconds="205" left="0.4"></qd-pass>
-</qd-signal>
-<qd-signal label="ISS" down></qd-signal>
+<spx-signal label="SPX">
+  <spx-pass label="GND" seconds="387" left="0.96"></spx-pass>
+  <spx-pass label="TDRS" seconds="205" left="0.4"></spx-pass>
+</spx-signal>
+<spx-signal label="ISS" down></spx-signal>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-signal label="ISS" down></qd-signal>
+<spx-signal label="ISS" down></spx-signal>
 ```
 
 ```html wrong
-<qd-signal label="ISS" status="offline"></qd-signal>
+<spx-signal label="ISS" status="offline"></spx-signal>
 ```
 
 A link is up or `down`. It has no `status`.

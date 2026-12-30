@@ -4,7 +4,7 @@
   "node": "v24.22.3",
   "machine": "AMD Ryzen 5 5600X 6-Core Processor, 12 threads, Linux",
   "versions": {
-    "quietdark": "0.2.1",
+    "spacex-unofficial-design-system": "0.3.0",
     "astro": "8.0.1",
     "porsche": "4.12.0",
     "webawesome": "3.16.0"

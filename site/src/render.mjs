@@ -14,14 +14,38 @@ const tree = (source) => {
     const [words, answer] = line.replace(/^[│\s├└─]+/, '').split('→').map((part) => part.trim());
     return { depth: mark < 0 ? 0 : mark / 4 + 1, words, answer };
   });
-  return `<ul class="tree">${items.map(({ depth, words, answer }) => `<li style="--depth:${depth}"${answer ? ' class="leaf"' : ''}><span>${marked.parseInline(words)}</span>${answer ? `<b>${marked.parseInline(answer.includes('`') ? answer : answer.replace(/(qd-[\w-]+|kind="[\w-]+"|class="[^"]+"|[\w]+=(?:"[^"]*"))/g, '`$1`'))}</b>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="tree">${items.map(({ depth, words, answer }) => `<li style="--depth:${depth}"${answer ? ' class="leaf"' : ''}><span>${marked.parseInline(words)}</span>${answer ? `<b>${marked.parseInline(answer.includes('`') ? answer : answer.replace(/(spx-[\w-]+|kind="[\w-]+"|class="[^"]+"|[\w]+=(?:"[^"]*"))/g, '`$1`'))}</b>` : ''}</li>`).join('')}</ul>`;
 };
 
 // A short piece of code never breaks in the middle. A long one has to, on a phone.
 marked.use({ renderer: { codespan: ({ text }) => `<code${text.length <= 30 ? ' class="short"' : ''}>${escape(text)}</code>` } });
 
-const stage = (html, extra = '') => `<div class="stage qd${extra}" data-stage>${html}</div>`;
-const SCREENS = /<qd-(display|bar|strip|timeline|dock|seats|forward-view|globe|tray)\b/;
+/** The name of a photograph leads to that photograph, on the site of whoever made it. What is a link already stays as it is. */
+const FRAME = /\b(?:(discovery\d+|ui1)|(jsc\d+e\d+))\b/g;
+export const photographs = (html) => {
+  let inside = 0;
+  return html.replace(/<(\/?)a\b[^>]*>|<[^>]+>|[^<]+/g, (part, closes) => {
+    if (closes !== undefined) inside += closes ? -1 : 1;
+    if (inside || part[0] === '<') return part;
+    return part.replace(FRAME, (name, his) => `<a href="${his ? `https://shanemielke.com/img/projects/spacex/crew-dragon-displays/${name}.jpg` : `https://images.nasa.gov/details/${name}`}">${name}</a>`);
+  });
+};
+
+/** The text under one `## heading` of a file. `keep` leaves the heading in. */
+export const section = (source, name, keep = false) => {
+  const start = source.search(new RegExp(`^## ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm'));
+  if (start < 0) throw new Error(`No section called "${name}"`);
+  const rest = source.slice(start);
+  const end = rest.slice(1).search(/^## /m);
+  const found = end < 0 ? rest : rest.slice(0, end + 1);
+  return keep ? found : found.slice(found.indexOf('\n') + 1);
+};
+
+const stage = (html, extra = '') => `<div class="stage spx spx-dark${extra}" data-stage>${html}</div>`;
+const LANGUAGES = [['html', 'HTML'], ['react', 'React'], ['vue', 'Vue']];
+/** A live example over its code. The browser writes the React and the Vue of it from the HTML. */
+export const playground = (html, wide = false, settings = false) => `<div class="play framed" data-play>${stage(html, wide ? ' wide' : '')}<div class="play-bar"><div class="pick" role="group" aria-label="Code for">${LANGUAGES.map(([key, words], i) => `<button type="button" data-code="${key}" aria-pressed="${i === 0}">${words}</button>`).join('')}</div>${settings ? '<button class="button open-settings" type="button" data-toggle="end">Settings</button>' : ''}</div>${code(html, 'html')}</div><!-- /play -->`;
+const SCREENS = /<spx-(display|bar|strip|timeline|dock|seats|forward-view|globe|tray)\b/;
 
 /** `right` and `wrong` sit side by side, each with the sentence that follows it. */
 const pair = (tokens, at) => {
@@ -41,8 +65,21 @@ const pair = (tokens, at) => {
   return { html: `<div class="pair">${cells.join('')}</div>`, next };
 };
 
-/** Returns the HTML of a page and its second level headings. `live` renders html fences as previews. */
-export const render = (source, { live = false, link = (href) => href } = {}) => {
+/** On a phone the rows of an API table are laid out as a grid, and Safari then stops calling them rows. Said outright, they stay rows. */
+const roles = (html, wide) => (wide ? Object.entries({ table: 'table', thead: 'rowgroup', tbody: 'rowgroup', tr: 'row', th: 'columnheader', td: 'cell' }).reduce((text, [tag, role]) => text.replace(new RegExp(`<${tag}(?=[ >])`, 'g'), `<${tag} role="${role}"`), html) : html);
+
+/** A table of sentences doesn't fit a phone either, so there each row is a block: its first cell on top, and every other cell under the name of its column. */
+const LONG = 90;
+const isLong = ({ header, rows }) => header.length > 2 && rows.some((row) => row.reduce((sum, { text }) => sum + text.replace(/\]\([^)]*\)/g, '').length, 0) > LONG);
+const headed = (html, { header }) => html.replace(/<tr>[\s\S]*?<\/tr>/g, (row) => { let i = 0; return row.replace(/<td(?=[ >])/g, () => { const { text } = header[i++]; return i > 1 ? `<td data-head="${escape(text.replaceAll('`', ''))}"` : '<td'; }); });
+const table = (token, wide) => {
+  const kind = wide || (isLong(token) ? 'story' : '');
+  const html = photographs(marked.parser([token]));
+  return `<div class="table ${kind}">${roles(kind === 'story' ? headed(html, token) : html, kind)}</div>`;
+};
+
+/** Returns the HTML of a page and its second level headings. `live` renders html fences as previews, and `wide` names a kind of table. */
+export const render = (source, { live = false, link = (href) => href, wide = '' } = {}) => {
   const tokens = marked.lexer(source);
   const heads = [];
   let html = '';
@@ -61,11 +98,14 @@ export const render = (source, { live = false, link = (href) => href } = {}) => 
       html += found.html;
       i = found.next - 1;
     } else if (token.type === 'code' && live && token.lang === 'html') {
-      html += `<div class="example">${stage(token.text, SCREENS.test(token.text) ? ' wide' : '')}${code(token.text, 'html')}</div>`;
+      html += playground(token.text, SCREENS.test(token.text));
+    } else if (token.type === 'code' && live && token.lang === 'js live') {
+      // What makes the example above it work, so the page runs it too.
+      html += `${code(token.text, 'js')}<script type="module">${token.text}</script>`;
     } else if (token.type === 'code' && /[├└]/.test(token.text)) html += tree(token.text);
     else if (token.type === 'code') html += code(token.text, token.lang?.split(' ')[0]);
-    else if (token.type === 'table') html += `<div class="table">${marked.parser([token])}</div>`;
-    else html += marked.parser([token]);
+    else if (token.type === 'table') html += table(token, wide);
+    else html += photographs(marked.parser([token]));
   }
   return { html: html.replace(/<!--[\s\S]*?-->/g, ''), heads };
 };

@@ -10,6 +10,8 @@ export type Basis = 'measured' | 'inferred' | 'standard' | 'ours';
 
 export interface Token {
   value: string;
+  /** A color's value in the white mode, always `ours`. A color without one is the same in both. */
+  white?: string;
   /** What the token is for, written so someone can pick it without seeing it. */
   use: string;
   basis: Basis;

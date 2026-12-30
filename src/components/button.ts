@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, control, define, QdElement, type, u, wrapsControl } from '../base.ts';
+import { c, caps, control, define, SpxElement, type, u, wrapsControl } from '../base.ts';
 import { arm, disarm, type Armable } from '../flight/command.ts';
 import type { IconName } from '../icons/icons.ts';
 import { shape } from '../tokens/index.ts';
@@ -10,23 +10,23 @@ import './icon.ts';
  * Something to press. A command to the craft is a kind of its own: pressing it only arms it, and nothing is sent until
  * someone presses Execute.
  *
- * @element qd-button
+ * @element spx-button
  * @slot - The words. Say what happens: "Initiate suit leak check".
- * @cssprop [--qd-button-size=68 display px] - Side of a glyph-only button.
+ * @cssprop [--spx-button-size=68 display px] - Side of a glyph-only button.
  * @fires {CustomEvent<null>} arm - Emitted when a `command` or a `halt` is pressed and starts waiting for Execute. Cancel it to refuse.
  * @fires {CustomEvent<null>} execute - Emitted when an Execute key confirms an armed command. Send the command here.
  * @fires {CustomEvent<null>} disarm - Emitted when Cancel, a second press or 30 seconds without an answer lets an armed command go.
  */
-export class QdButton extends QdElement implements Armable {
+export class SpxButton extends SpxElement implements Armable {
   static override shadowRootOptions = wrapsControl;
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         display: inline-grid;
         justify-items: center;
         gap: ${u(13.5)};
-        --qd-icon-size: ${u(30)};
+        --spx-icon-size: ${u(30)};
       }
       button {
         ${control}
@@ -48,29 +48,33 @@ export class QdButton extends QdElement implements Armable {
       :host([kind='halt']) button {
         border-color: ${c('warning')};
       }
-      :host([kind='halt']) qd-icon {
+      :host([kind='halt']) spx-icon {
         color: ${c('warning')};
       }
       :host([kind='pill']) button {
         border-radius: 999px;
         border-color: ${c('line')};
         background: transparent;
+        position: relative;
       }
-      /* The word sits in the middle of a pill and the glyph keeps to its left end. */
-      :host([kind='pill']) button:not(.bare) qd-icon {
+      /* The word sits in the middle of a pill and the glyph keeps to its left end, with room for it on both sides. */
+      :host([kind='pill']) button:not(.bare):has(spx-icon) {
+        padding-inline: ${u(62)};
+      }
+      :host([kind='pill']) button:not(.bare) spx-icon {
         position: absolute;
-        inset-inline-start: ${u(23.4)};
+        inset-inline-start: ${u(21.4)};
       }
       /* What goes to the craft keeps its dots close, and the words stand a little to the left of the middle. */
       :host(:is([kind='command'], [kind='halt'])) button {
         gap: ${u(6)};
         padding-inline: ${u(23)} ${u(38)};
-        --qd-icon-size: ${u(33)};
+        --spx-icon-size: ${u(33)};
       }
       .bare {
-        width: var(--qd-button-size, ${u(68)});
+        width: var(--spx-button-size, ${u(68)});
         min-width: 0;
-        min-height: var(--qd-button-size, ${u(68)});
+        min-height: var(--spx-button-size, ${u(68)});
         padding: 0;
       }
       @media (hover: hover) {
@@ -90,16 +94,16 @@ export class QdButton extends QdElement implements Armable {
       }
       :host([armed][kind='halt']) button {
         border-color: ${c('warning')};
-        color: ${c('guard')};
+        color: var(--spx-halt-on, ${c('guard')});
       }
-      :host([armed][kind='halt']) qd-icon {
+      :host([armed][kind='halt']) spx-icon {
         color: inherit;
       }
       button:disabled {
         background: ${c('canvas')};
         color: ${c('text-faint')};
       }
-      button:disabled qd-icon {
+      button:disabled spx-icon {
         color: inherit;
       }
       .caption {
@@ -201,17 +205,17 @@ export class QdButton extends QdElement implements Armable {
         aria-pressed=${this.sends ? this.armed : this.selected || nothing}
         @click=${this.press}
       >
-        ${icon ? html`<qd-icon name=${icon}></qd-icon>` : nothing}${bare ? nothing : html`<slot></slot>`}
+        ${icon ? html`<spx-icon name=${icon}></spx-icon>` : nothing}${bare ? nothing : html`<slot></slot>`}
       </button>
       ${this.caption ? html`<span class="caption" aria-hidden="true">${this.caption}</span>` : nothing}
       <span class="sr" role="status">${this.armed ? 'Armed. Press Execute to send, or Cancel.' : ''}</span>`;
   }
 }
 
-define('qd-button', QdButton);
+define('spx-button', SpxButton);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-button': QdButton;
+    'spx-button': SpxButton;
   }
 }

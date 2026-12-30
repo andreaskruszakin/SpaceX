@@ -4,30 +4,30 @@ import { property } from 'lit/decorators.js';
 import type { Token } from './tokens/types.ts';
 
 /**
- * Every length on a display is a number of display px times `--qd-u`. A page sets it once: 1px for a glove at arm's
- * length, 0.75px for a desk. `qd-display` sets it to its own width over 1920, so a whole screen scales like a picture.
+ * Every length on a display is a number of display px times `--spx-u`. A page sets it once: 1px for a glove at arm's
+ * length, 0.75px for a desk. `spx-display` sets it to its own width over 1920, so a whole screen scales like a picture.
  * Registering it as a length makes that division happen on the display itself and not again inside every container.
  */
 if (typeof CSS !== 'undefined' && 'registerProperty' in CSS) {
   try {
-    CSS.registerProperty({ name: '--qd-u', syntax: '<length>', inherits: true, initialValue: '1px' });
+    CSS.registerProperty({ name: '--spx-u', syntax: '<length>', inherits: true, initialValue: '1px' });
   } catch {
     // Already registered, by another copy of this module on the page.
   }
 }
 
 /** A length in display px: `u(size.body)` or `u(57)`. */
-export const u = (n: number | Token): CSSResult => unsafeCSS(`calc(${typeof n === 'number' ? n : n.value} * var(--qd-u, 1px))`);
+export const u = (n: number | Token): CSSResult => unsafeCSS(`calc(${typeof n === 'number' ? n : n.value} * var(--spx-u, 1px))`);
 
-/** A color as its CSS variable, with the token's own value behind it for a page that never loaded quietdark.css. */
-export const c = (name: keyof typeof color): CSSResult => unsafeCSS(`var(--qd-color-${name}, ${color[name].value})`);
+/** A color as its CSS variable, with the token's own value behind it for a page that never loaded spacex.css. */
+export const c = (name: keyof typeof color): CSSResult => unsafeCSS(`var(--spx-color-${name}, ${color[name].value})`);
 
 /** A duration or curve as its CSS variable. */
-export const m = (name: keyof typeof motion): CSSResult => unsafeCSS(`var(--qd-motion-${name}, ${motion[name].value})`);
+export const m = (name: keyof typeof motion): CSSResult => unsafeCSS(`var(--spx-motion-${name}, ${motion[name].value})`);
 
-/** Text never goes under 11px on a page. Inside `qd-display` it scales with the picture instead, so the floor drops to 0. */
+/** Text never goes under 11px on a page. Inside `spx-display` it scales with the picture instead, so the floor drops to 0. */
 export const type = (s: keyof typeof size, weight: 'light' | 'regular' | 'bold' = 'regular', leading = 1.2): CSSResult =>
-  unsafeCSS(`font: ${font[weight].value} max(calc(${size[s].value} * var(--qd-u, 1px)), var(--qd-type-floor, 11px)) / ${leading} var(--qd-font-family, ${font.family.value}); font-variant-numeric: lining-nums tabular-nums;`);
+  unsafeCSS(`font: ${font[weight].value} max(calc(${size[s].value} * var(--spx-u, 1px)), var(--spx-type-floor, 11px)) / ${leading} var(--spx-font-family, ${font.family.value}); font-variant-numeric: lining-nums tabular-nums;`);
 
 /** Capital labels, the way the displays set them: Lato, wide enough to read at a glance. */
 export const caps = css`
@@ -117,7 +117,7 @@ const defaults = (element: object) => {
   return untouched.get(Class)!;
 };
 
-export class QdElement extends LitElement {
+export class SpxElement extends LitElement {
   static override styles: CSSResult[] = [shared];
 
   private named = '';
@@ -162,10 +162,10 @@ export interface PickItem extends HTMLElement {
 }
 
 /** What an item calls when it has something new for its set, so the set looks at every item again. The first update counts, which is how an item added deep inside is found. */
-export const tellSet = (item: Element, set: 'qd-bar' | 'qd-dock' | 'qd-options' | 'qd-seats' | 'qd-timeline') => item.closest<Partial<QdElement> & Element>(set)?.requestUpdate?.();
+export const tellSet = (item: Element, set: 'spx-bar' | 'spx-dock' | 'spx-options' | 'spx-seats' | 'spx-timeline') => item.closest<Partial<SpxElement> & Element>(set)?.requestUpdate?.();
 
 /** A set where one item is current. The items are its children, so a page can write them as plain HTML. */
-export abstract class QdPicker extends QdElement {
+export abstract class SpxPicker extends SpxElement {
   /** The tag the set looks for among its children. */
   protected abstract readonly item: string;
 

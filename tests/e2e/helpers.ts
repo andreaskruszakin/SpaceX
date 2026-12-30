@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test as base } from '@playwright/test';
+import { readPatterns } from '../../scripts/pages.mjs';
 
 const root = new URL('../../', import.meta.url);
 
@@ -14,13 +15,23 @@ export const meta = JSON.parse(readFileSync(new URL('dist/meta.json', root), 'ut
   screens: Record<string, string>;
 };
 
+/** Every page with examples on it: one for each element, and the patterns. */
+export const sheets: (typeof meta)['pages'] = [...meta.pages, ...readPatterns()];
+
+/**
+ * Two things a browser logs as errors although nothing is wrong. WebKit refuses to fetch the next page ahead of time over plain HTTP,
+ * which only a test server uses. Firefox reports a font whose page was left while it loaded, with the code for a request that was
+ * stopped, 0x804B0002. A font that is missing or broken has another code and still fails.
+ */
+const HARMLESS = /^Prefetch request denied|downloadable font: download failed .*status=2152398850 /;
+
 /** Fails a test when the page it opened logs an error or throws. */
 export const test = base.extend<{ quiet: void }>({
   quiet: [
     async ({ page }, use) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(String(error)));
-      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+      page.on('console', (message) => message.type() === 'error' && !HARMLESS.test(message.text()) && errors.push(`${message.text()} ${message.location().url}`));
       await use();
       expect(errors).toEqual([]);
     },
@@ -33,7 +44,7 @@ export { expect };
 export const mount = async (page: Page, html: string) => {
   if (!page.url().endsWith('/tests/e2e/blank.html')) await page.goto('/tests/e2e/blank.html');
   await page.evaluate(async (markup) => {
-    await customElements.whenDefined('qd-timeline');
+    await customElements.whenDefined('spx-timeline');
     document.querySelector('#stage')!.innerHTML = markup;
     const drawn = async (node: ParentNode): Promise<void> => {
       for (const element of node.querySelectorAll('*')) {
@@ -58,7 +69,7 @@ export const heard = (page: Page) => page.evaluate(() => (window as unknown as {
 const axe = readFileSync(new URL('node_modules/axe-core/axe.min.js', root), 'utf8');
 
 /** What axe finds, one line a rule, with the element it found it on. */
-export const problems = async (page: Page, selector = '#stage', off: string[] = []): Promise<string[]> => {
+export const problems = async (page: Page, selector = '#stage', off: string[] = [], on: string[] = []): Promise<string[]> => {
   // Words that are still fading in measure too pale, so what ends by itself ends first.
   await page.evaluate(() => {
     const finish = (root: Document | ShadowRoot) => {
@@ -69,11 +80,11 @@ export const problems = async (page: Page, selector = '#stage', off: string[] = 
   });
   await page.evaluate(axe);
   return page.evaluate(
-    async ([where, rules]) => {
+    async ([where, rules, more]) => {
       const { axe } = window as unknown as { axe: { run: (node: Element, options: object) => Promise<{ violations: { id: string; help: string; nodes: { target: unknown[]; failureSummary: string }[] }[] }> } };
-      const { violations } = await axe.run(document.querySelector(where as string)!, { resultTypes: ['violations'], rules: Object.fromEntries((rules as string[]).map((rule) => [rule, { enabled: false }])) });
+      const { violations } = await axe.run(document.querySelector(where as string)!, { resultTypes: ['violations'], rules: Object.fromEntries([...(rules as string[]).map((rule) => [rule, { enabled: false }]), ...(more as string[]).map((rule) => [rule, { enabled: true }])]) });
       return violations.map(({ id, help, nodes }) => `${id}: ${help}. ${nodes.slice(0, 3).map((node) => `${JSON.stringify(node.target)} ${node.failureSummary.split('\n')[1] ?? ''}`).join(' | ')}`);
     },
-    [selector, off] as const,
+    [selector, off, on] as const,
   );
 };

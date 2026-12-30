@@ -1,4 +1,4 @@
-/** Registers every element. Import one file from `quietdark/components/` instead to register only that one. */
+/** Registers every element. Import one file from `spacex-unofficial-design-system/components/` instead to register only that one. */
 export * from './components/bar.ts';
 export * from './components/button.ts';
 export * from './components/clock.ts';

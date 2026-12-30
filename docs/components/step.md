@@ -2,7 +2,7 @@
 title: Step
 group: Procedures
 order: 1
-elements: qd-step
+elements: spx-step
 related: check, note, button
 ---
 
@@ -14,40 +14,40 @@ One numbered instruction, with the checks or the command it needs underneath.
 
 ## Use something else when
 
-- The items have no order. Use `qd-row` in a `qd-panel`.
-- The craft runs it by itself. Use `qd-phase`.
+- The items have no order. Use `spx-row` in a `spx-panel`.
+- The craft runs it by itself. Use `spx-phase`.
 
 ## Examples
 
 ### A command, then what to watch
 
 ```html
-<qd-step number="2.3">On ground GO to pressurize - command:
-  <qd-button slot="body" kind="command">Initiate suit leak check</qd-button>
-</qd-step>
-<qd-step number="2.4">Monitor suit delta pressures until time remaining reaches zero:
-  <qd-check slot="body" label="Time remaining in leak check" value="42" unit="s"></qd-check>
-  <qd-check slot="body" label="Seat 1 suit status" value="Nominal" met></qd-check>
-</qd-step>
+<spx-step number="2.3">On ground GO to pressurize - command:
+  <spx-button slot="body" kind="command">Initiate suit leak check</spx-button>
+</spx-step>
+<spx-step number="2.4">Monitor suit delta pressures until time remaining reaches zero:
+  <spx-check slot="body" label="Time remaining in leak check" value="42" unit="s"></spx-check>
+  <spx-check slot="body" label="Seat 1 suit status" value="Nominal" met></spx-check>
+</spx-step>
 ```
 
 ### Finished
 
 ```html
-<qd-step number="2.1" done>Close and lock visors.</qd-step>
-<qd-step number="2.2">Confirm all four visors are locked.</qd-step>
+<spx-step number="2.1" done>Close and lock visors.</spx-step>
+<spx-step number="2.2">Confirm all four visors are locked.</spx-step>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-step number="2.4">Monitor suit delta pressures.</qd-step>
+<spx-step number="2.4">Monitor suit delta pressures.</spx-step>
 ```
 
 The number is the one the crew says: "two point four".
 
 ```html wrong
-<qd-step number="2.4" state="done">Monitor suit delta pressures.</qd-step>
+<spx-step number="2.4" state="done">Monitor suit delta pressures.</spx-step>
 ```
 
 A finished step takes `done`. It has no `state`.

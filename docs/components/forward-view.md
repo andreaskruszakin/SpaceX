@@ -2,7 +2,7 @@
 title: Forward view
 group: Flight instruments
 order: 1
-elements: qd-forward-view
+elements: spx-forward-view
 related: attitude-ball, thrusters, docking-ring, gauge, chip
 ---
 
@@ -14,8 +14,8 @@ The view out of the front, with the craft's attitude around it. Green is how far
 
 ## Use something else when
 
-- You need the attitude at a glance beside other things. Use `qd-attitude-ball`.
-- You need where the craft is over the Earth. Use `qd-globe`.
+- You need the attitude at a glance beside other things. Use `spx-attitude-ball`.
+- You need where the craft is over the Earth. Use `spx-globe`.
 
 ## Examples
 
@@ -24,32 +24,32 @@ The view out of the front, with the craft's attitude around it. Green is how far
 The yaw error is 8° and closing at 123.4° a minute, which is past `caution-rate`, so the arc on the right is yellow.
 
 ```html
-<qd-forward-view pitch="5.9" yaw="-48" roll="4.3" pitch-error="-1" yaw-error="8" roll-error="-0.6"
+<spx-forward-view pitch="5.9" yaw="-48" roll="4.3" pitch-error="-1" yaw-error="8" roll-error="-0.6"
   pitch-rate="-7.6" yaw-rate="123.4" roll-rate="-6.2" target-right="12.2" target-up="-1.7">
-  <qd-gauge slot="top-left" look="well" label="Acceleration" unit="g" value="0" max="8"></qd-gauge>
-  <qd-thrusters slot="top-right" firing="a1 c1"></qd-thrusters>
-  <qd-attitude-ball slot="bottom-left" pitch="5.9" yaw="-48" roll="4.3" pitch-error="-1" yaw-error="8"></qd-attitude-ball>
-  <qd-docking-ring slot="bottom-right"></qd-docking-ring>
-  <qd-chip slot="mode">Local Pitch Mode</qd-chip>
-</qd-forward-view>
+  <spx-gauge slot="top-left" look="well" label="Acceleration" unit="g" value="0" max="8"></spx-gauge>
+  <spx-thrusters slot="top-right" firing="a1 c1"></spx-thrusters>
+  <spx-attitude-ball slot="bottom-left" pitch="5.9" yaw="-48" roll="4.3" pitch-error="-1" yaw-error="8"></spx-attitude-ball>
+  <spx-docking-ring slot="bottom-right"></spx-docking-ring>
+  <spx-chip slot="mode">Local Pitch Mode</spx-chip>
+</spx-forward-view>
 ```
 
 ### On target
 
 ```html
-<qd-forward-view pitch="0.1" yaw="0" roll="-0.1" target-right="0" target-up="0"></qd-forward-view>
+<spx-forward-view pitch="0.1" yaw="0" roll="-0.1" target-right="0" target-up="0"></spx-forward-view>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-forward-view yaw-error="8" yaw-rate="123.4"></qd-forward-view>
+<spx-forward-view yaw-error="8" yaw-rate="123.4"></spx-forward-view>
 ```
 
 Errors are degrees. Rates are degrees a minute.
 
 ```html wrong
-<qd-forward-view yaw-error="8" yaw-rate="2.06" rate-unit="deg/s"></qd-forward-view>
+<spx-forward-view yaw-error="8" yaw-rate="2.06" rate-unit="deg/s"></spx-forward-view>
 ```
 
 The unit can't be changed. The public docking simulator shows degrees a second, but the photographs of the flight display show °/m, and at a docking a tenth of a degree a second already matters.

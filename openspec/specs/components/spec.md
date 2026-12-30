@@ -1,4 +1,4 @@
-# quietdark Specification
+# components Specification
 
 ## Purpose
 
@@ -12,17 +12,17 @@ The package SHALL draw its elements on a plain HTML page that loads one styleshe
 
 #### Scenario: Two tags in a plain page
 
-- **WHEN** a page loads `quietdark.css` and `quietdark.js` and holds a `qd-readout`
+- **WHEN** a page loads `spacex.css` and `spacex.js` and holds a `spx-readout`
 - **THEN** the readout shows its label, its value and its unit in the package's own typeface
 
 #### Scenario: Only one element is wanted
 
-- **WHEN** an app imports `quietdark/components/gauge.js`
+- **WHEN** an app imports `spacex-unofficial-design-system/components/gauge.js`
 - **THEN** the gauge and what it needs are loaded, and the other elements are not
 
 ### Requirement: A command is never sent by one press
 
-A `qd-button` of kind `command` SHALL arm on the first press and send `execute` only when a `qd-key` with `action="execute"` is pressed. One command waits at a time, for 30 seconds.
+A `spx-button` of kind `command` SHALL arm on the first press and send `execute` only when a `spx-key` with `action="execute"` is pressed. One command waits at a time, for 30 seconds.
 
 #### Scenario: Armed and sent
 
@@ -50,17 +50,17 @@ Every element a person can set SHALL send a cancelable `update` before its value
 
 #### Scenario: Nothing listens
 
-- **WHEN** someone presses the plus of a `qd-stepper` on a page without a script
+- **WHEN** someone presses the plus of a `spx-stepper` on a page without a script
 - **THEN** the number goes up by one step
 
 #### Scenario: The app says no
 
-- **WHEN** a listener calls `preventDefault()` on the `update` of a `qd-bar`
+- **WHEN** a listener calls `preventDefault()` on the `update` of a `spx-bar`
 - **THEN** the tab that was on stays on
 
 #### Scenario: The app answers later
 
-- **WHEN** a listener cancels the `update` of a `qd-stepper`, sets `value` after a moment, and the finger stays on plus
+- **WHEN** a listener cancels the `update` of a `spx-stepper`, sets `value` after a moment, and the finger stays on plus
 - **THEN** the number goes on to the end of its range, and each step is asked for once
 
 ### Requirement: A value that is taken away goes back to its default
@@ -69,16 +69,16 @@ An element SHALL use the documented default of a property when its attribute is 
 
 #### Scenario: A limit is lifted
 
-- **WHEN** a page removes `caution-high` from a yellow `qd-gauge`
+- **WHEN** a page removes `caution-high` from a yellow `spx-gauge`
 - **THEN** the gauge turns blue again
 
 ### Requirement: The globe draws without a graphics card
 
-A `qd-globe` SHALL show the Earth's edge, a grid, the craft and its path when the browser has no WebGL or the picture of the ground doesn't load.
+A `spx-globe` SHALL show the Earth's edge, a grid, the craft and its path when the browser has no WebGL or the picture of the ground doesn't load.
 
 #### Scenario: WebGL is switched off
 
-- **WHEN** a page with a `qd-globe` opens in a browser without WebGL
+- **WHEN** a page with a `spx-globe` opens in a browser without WebGL
 - **THEN** the Earth is a dark ball with lines every 30 degrees, the craft and its path are in the right place, and dragging still turns it
 
 #### Scenario: Screens come and go all day
@@ -92,7 +92,7 @@ An element SHALL show a caution, a warning or a check with a word or a glyph as 
 
 #### Scenario: A value crosses its limit
 
-- **WHEN** the value of a `qd-gauge` falls below `warning-low`
+- **WHEN** the value of a `spx-gauge` falls below `warning-low`
 - **THEN** the arc turns red and the gauge announces a warning together with the value
 
 #### Scenario: Nothing is wrong
@@ -106,27 +106,27 @@ Every control SHALL be reachable by Tab, show where focus is, and answer the key
 
 #### Scenario: The end of a set
 
-- **WHEN** focus is on the first option of a `qd-options` and someone presses End
+- **WHEN** focus is on the first option of a `spx-options` and someone presses End
 - **THEN** the last option takes focus and is picked
 
 #### Scenario: Enter twice on a cover
 
-- **WHEN** someone lifts the cover of a `qd-guard` with Enter and presses Enter again
+- **WHEN** someone lifts the cover of a `spx-guard` with Enter and presses Enter again
 - **THEN** the cover closes, and no key under it is pressed
 
 #### Scenario: A dialog closes
 
-- **WHEN** an open `qd-dialog` closes or is taken off the page
+- **WHEN** an open `spx-dialog` closes or is taken off the page
 - **THEN** focus returns to what had it before, and the rest of its screen answers again
 
 #### Scenario: Two dialogs on one screen
 
-- **WHEN** a second `qd-dialog` opens over the first and then closes
+- **WHEN** a second `spx-dialog` opens over the first and then closes
 - **THEN** the first answers again, and the screen behind it stays quiet
 
 ### Requirement: A screen scales like a picture
 
-A `qd-display` SHALL draw everything inside it in proportion to its own width, from a phone to a wall, and MUST keep 16 to 9.
+A `spx-display` SHALL draw everything inside it in proportion to its own width, from a phone to a wall, and MUST keep 16 to 9.
 
 #### Scenario: Half the width
 
@@ -135,7 +135,7 @@ A `qd-display` SHALL draw everything inside it in proportion to its own width, f
 
 #### Scenario: An element outside a display
 
-- **WHEN** an element stands on a page with `qd-desk`
+- **WHEN** an element stands on a page with `spx-desk`
 - **THEN** it is drawn at three quarters, and none of its text is smaller than 11 px
 
 ### Requirement: Words from outside stay in their box
@@ -154,11 +154,11 @@ An element SHALL hold a long name, one unbroken word, an empty value and right-t
 
 ### Requirement: A long list scrolls without a scrollbar of the browser
 
-`qd-scroll` SHALL draw its own thumb when its content is taller than its box, open on the child whose id is in `opens-on`, and send `end` once when someone reaches the last line. It MUST scroll with a finger, a wheel and the keyboard.
+`spx-scroll` SHALL draw its own thumb when its content is taller than its box, open on the child whose id is in `opens-on`, and send `end` once when someone reaches the last line. It MUST scroll with a finger, a wheel and the keyboard.
 
 #### Scenario: A procedure opens in the middle
 
-- **WHEN** a `qd-scroll` with `opens-on="step-4"` is drawn
+- **WHEN** a `spx-scroll` with `opens-on="step-4"` is drawn
 - **THEN** the fourth step is in view, and the ones before it are a scroll away
 
 #### Scenario: Everything fits
@@ -181,7 +181,7 @@ Under `prefers-reduced-motion` the elements SHALL NOT animate, flash or glide, a
 
 #### Scenario: An alert nobody has seen
 
-- **WHEN** a `qd-alert` appears for someone who asked for less motion
+- **WHEN** a `spx-alert` appears for someone who asked for less motion
 - **THEN** its glyph stands still in the alert's color, and a screen reader hears the word for it
 
 ### Requirement: Every value names its source
@@ -190,13 +190,37 @@ Every token SHALL carry a value, a use, a basis (`measured`, `inferred`, `standa
 
 #### Scenario: Someone doubts a color
 
-- **WHEN** they look up `--qd-color-caution` in `docs/TOKENS.md`
+- **WHEN** they look up `--spx-color-caution` in `docs/TOKENS.md`
 - **THEN** they read which photograph it came from and whether it was measured or judged
 
 #### Scenario: Something was made up
 
 - **WHEN** no photograph shows a value
 - **THEN** its basis is `ours`, and `docs/EVIDENCE.md` lists it under what is a guess
+
+### Requirement: A page can be white, and a screen in it dark
+
+The class `spx-white` SHALL give every color of the displays a value for a white ground, on a whole page or on one box, and `spx-dark` inside it MUST bring the flight colors back. Every word MUST measure 4.5 to 1 or more on its ground in both. The keys, the handle and the dash keep their colors, because they are hardware.
+
+#### Scenario: A report read in daylight
+
+- **WHEN** a page has `class="spx spx-white"` and holds a gauge and an alert
+- **THEN** both are drawn on white, and a caution is still yellow in kind and says so in words
+
+#### Scenario: A screen on a white page
+
+- **WHEN** a `spx-display` on that page has `class="spx-dark"`
+- **THEN** it looks as it does on a page of its own
+
+#### Scenario: The page follows the system
+
+- **WHEN** a page has `class="spx spx-system"` and the reader's system turns from light to dark
+- **THEN** the page turns from white to the flight colors without a reload, and a box with `spx-dark` stays as it was
+
+#### Scenario: The class is added later
+
+- **WHEN** a script puts `spx-white` on a box with a globe in it
+- **THEN** the globe is painted again in the new colors, and no element has to be told
 
 ### Requirement: Closeness is a number anyone can repeat
 
@@ -214,11 +238,11 @@ Every token SHALL carry a value, a use, a basis (`measured`, `inferred`, `standa
 
 ### Requirement: The checker finds names that don't exist
 
-`npx quietdark check` SHALL name the file, line and column of every tag, attribute, value, slot and `--qd-` variable that the package doesn't have, and of a hex color written on one of its tags, and exit with 1. It MUST exit with 0 on every example the package ships.
+`npx spacex-unofficial-design-system check` SHALL name the file, line and column of every tag, attribute, value, slot and `--spx-` variable that the package doesn't have, and of a hex color written on one of its tags, and exit with 1. It MUST exit with 0 on every example the package ships.
 
 #### Scenario: An agent invents a kind
 
-- **WHEN** a file holds `<qd-button kind="danger">`
+- **WHEN** a file holds `<spx-button kind="danger">`
 - **THEN** the checker prints its place and the four kinds that exist
 
 #### Scenario: A comment talks about a tag
@@ -228,11 +252,11 @@ Every token SHALL carry a value, a use, a basis (`measured`, `inferred`, `standa
 
 ### Requirement: An agent can read everything a person can
 
-The `quietdark` command and its MCP server SHALL give the design rules, each element with its examples, and each finished screen as text, from the same source as the site.
+The `spacex-unofficial-design-system` command and its MCP server SHALL give the design rules, each element with its examples, each pattern, and each finished screen as text, from the same source as the site.
 
 #### Scenario: A project is set up
 
-- **WHEN** someone runs `npx quietdark init` in a project
+- **WHEN** someone runs `npx spacex-unofficial-design-system init` in a project
 - **THEN** `AGENTS.md` gains one section and `.mcp.json` one server, and running it again changes nothing
 
 #### Scenario: The file can't be read
@@ -242,7 +266,7 @@ The `quietdark` command and its MCP server SHALL give the design rules, each ele
 
 ### Requirement: Nothing claims to be official
 
-The package, its docs and its site SHALL say that Quiet Dark is unofficial wherever they name Crew Dragon as the source, and MUST NOT hold a SpaceX or NASA logo or a photograph that belongs to somebody else.
+The package, its docs and its site SHALL say that the system is unofficial wherever they name Crew Dragon as the source. The SpaceX logo MUST stand beside the word "Unofficial", and only on the site and in the README. The package MUST NOT hold that logo, and nothing here holds a NASA logo or a photograph that belongs to somebody else.
 
 #### Scenario: Someone finds the package
 

@@ -1,21 +1,26 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const START = '<!-- quietdark -->';
-const END = '<!-- /quietdark -->';
+const START = '<!-- spacex-unofficial-design-system -->';
+const END = '<!-- /spacex-unofficial-design-system -->';
 
 const SECTION = `${START}
-## Quiet Dark
+## SpaceX Unofficial Design System
 
-Screens in this project are built from \`qd-\` elements (the \`quietdark\` package), whether they show a spacecraft or a water plant.
+Screens in this project are built from \`spx-\` elements (the \`spacex-unofficial-design-system\` package), whether they show a spacecraft or a water plant.
 
-- Before a new screen run \`npx quietdark rules\`, and start from \`npx quietdark screen <name>\` when one is close.
-- Pick an element with \`npx quietdark components\`, then read \`npx quietdark component <tag>\` before writing it. Attributes take only the values listed there.
-- After every change run \`npx quietdark check <files>\` and fix what it prints.
-- Colors are \`var(--qd-color-*)\`. Lengths are \`calc(var(--qd-space-*) * var(--qd-u))\`. Never a hex or a bare px.
+- These commands need the package in \`node_modules\`, so install the project first. Without it npx looks the name up on npm, and this package isn't there.
+- Before a new screen run \`npx spacex-unofficial-design-system rules\`, and start from \`npx spacex-unofficial-design-system screen <name>\` when one is close.
+- Pick an element with \`npx spacex-unofficial-design-system components\`, then read \`npx spacex-unofficial-design-system component <tag>\` before writing it. Attributes take only the values listed there.
+- For a command, an alarm or a procedure, read \`npx spacex-unofficial-design-system pattern <name>\` first. It says which elements go together.
+- After every change run \`npx spacex-unofficial-design-system check <files>\` and fix what it prints.
+- Colors are \`var(--spx-color-*)\`. Lengths are \`calc(var(--spx-space-*) * var(--spx-u))\`. Never a hex or a bare px.
 - Color means something is happening. A value that is fine is white.
-- Anything that changes the real world is a \`<qd-button kind="command">\`, answered by a \`<qd-key action="execute">\`. The button then emits \`execute\`, and your listener does the sending.
+- Anything that changes the real world is a \`<spx-button kind="command">\`, answered by a \`<spx-key action="execute">\`. The button then emits \`execute\`, and your listener does the sending.
 ${END}`;
+
+/** `--no` runs the copy in the project or none at all. Without it npx fetches whatever npm has under this name, and nobody asked for that. */
+const SERVER = { command: 'npx', args: ['--no', 'spacex-unofficial-design-system', 'mcp'] };
 
 /** The servers file, or a sentence about why it can't be read. Nothing is written over a file that has a mistake in it. */
 const readServers = (file: string): { mcpServers?: Record<string, unknown> } => {
@@ -46,10 +51,10 @@ export const init = (folder: string): string[] => {
     done.push(`${before ? 'Updated' : 'Made'} AGENTS.md`);
   }
 
-  if (!config.mcpServers?.quietdark) {
-    config.mcpServers = { ...config.mcpServers, quietdark: { command: 'npx', args: ['quietdark', 'mcp'] } };
+  if (!config.mcpServers?.['spacex-unofficial-design-system']) {
+    config.mcpServers = { ...config.mcpServers, 'spacex-unofficial-design-system': SERVER };
     writeFileSync(servers, `${JSON.stringify(config, null, 2)}\n`);
-    done.push('Added the quietdark server to .mcp.json');
+    done.push(`Added the spacex-unofficial-design-system server in .mcp.json`);
   }
   return done;
 };

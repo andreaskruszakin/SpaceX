@@ -1,29 +1,29 @@
 <!-- title: Vehicle, bar: at=vehicle; state=Far Field Pointing Deorbit; mode=Sun + GEO; clock=79/14:31:09Z -->
-<qd-display label="Vehicle">
+<spx-display label="Vehicle">
   <div class="vehicle">
     <h1>Vehicle overview</h1>
     <ul class="systems">
-      <li><qd-icon name="met" label="fine"></qd-icon>Cooling loop A<small>Shares a pump with loop B</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Water supply to suits<small>On</small></li>
-      <li><qd-icon name="met" status="caution" label="caution"></qd-icon>Oxygen supply<small>Low</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Humidity control<small>On</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Carbon dioxide filter<small>In use</small></li>
-      <li><qd-icon name="met" status="degraded" label="degraded"></qd-icon>Docking hatch seal<small>Worn</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Fire extinguishers<small>Ready</small></li>
-      <li><qd-icon name="met" label="fine"></qd-icon>Water supply</li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Cooling loop A<small>Shares a pump with loop B</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Water supply to suits<small>On</small></li>
+      <li><spx-icon name="met" status="caution" label="caution"></spx-icon>Oxygen supply<small>Low</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Humidity control<small>On</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Carbon dioxide filter<small>In use</small></li>
+      <li><spx-icon name="met" status="degraded" label="degraded"></spx-icon>Docking hatch seal<small>Worn</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Fire extinguishers<small>Ready</small></li>
+      <li><spx-icon name="met" label="fine"></spx-icon>Water supply</li>
     </ul>
 
     <div class="air">
-      <qd-gauge label="PPO2" value="2.69" unit="psia" min="2.4" max="4.2" caution-low="2.8" warning-low="2.45"></qd-gauge>
-      <qd-gauge label="Cabin temp" value="2.41" unit="°C" max="33" warning-low="6" caution-low="18" caution-high="27" warning-high="30"></qd-gauge>
-      <qd-gauge label="Cabin pressure" value="14" unit="psia" min="13" max="19" caution-low="14.1" warning-low="13.55"></qd-gauge>
-      <qd-gauge label="CO2" value="0.07" unit="mmHg" min="-1" max="4.4" caution-high="3" warning-high="4"></qd-gauge>
+      <spx-gauge label="PPO2" value="2.69" unit="psia" min="2.4" max="4.2" caution-low="2.8" warning-low="2.45"></spx-gauge>
+      <spx-gauge label="Cabin temp" value="2.41" unit="°C" max="33" warning-low="6" caution-low="18" caution-high="27" warning-high="30"></spx-gauge>
+      <spx-gauge label="Cabin pressure" value="14" unit="psia" min="13" max="19" caution-low="14.1" warning-low="13.55"></spx-gauge>
+      <spx-gauge label="CO2" value="0.07" unit="mmHg" min="-1" max="4.4" caution-high="3" warning-high="4"></spx-gauge>
     </div>
     <div class="loops">
-      <qd-gauge look="small" label="Loop A" value="26.48" unit="°C" min="-5" max="45" caution-high="36"></qd-gauge>
-      <qd-gauge look="small" label="Loop B" value="20.02" unit="°C" min="-5" max="45" caution-high="36"></qd-gauge>
-      <qd-gauge look="small" label="Net pwr 1" value="0" unit="W" max="2000"></qd-gauge>
-      <qd-gauge look="small" label="Net pwr 2" value="0" unit="W" max="2000"></qd-gauge>
+      <spx-gauge look="small" label="Loop A" value="26.48" unit="°C" min="-5" max="45" caution-high="36"></spx-gauge>
+      <spx-gauge look="small" label="Loop B" value="20.02" unit="°C" min="-5" max="45" caution-high="36"></spx-gauge>
+      <spx-gauge look="small" label="Net pwr 1" value="0" unit="W" max="2000"></spx-gauge>
+      <spx-gauge look="small" label="Net pwr 2" value="0" unit="W" max="2000"></spx-gauge>
     </div>
     <div class="links">
       <h2>Connections</h2>
@@ -37,98 +37,154 @@
 
     <svg class="craft" viewBox="640 256 640 640" role="img" aria-label="The craft, nose up">
       <defs>
-        <linearGradient id="hull" gradientUnits="userSpaceOnUse" x1="822" x2="1101"><stop stop-color="#e9ecf2"/><stop offset=".12" stop-color="#f8f9fb"/><stop offset=".55" stop-color="#f3f5f8"/><stop offset=".8" stop-color="#dde0e8"/><stop offset="1" stop-color="#adb2c6"/></linearGradient>
-        <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="821" x2="944"><stop stop-color="#dcdfe7"/><stop offset=".25" stop-color="#e8eaef"/><stop offset="1" stop-color="#dde0e8"/></linearGradient>
-        <linearGradient id="cells" gradientUnits="userSpaceOnUse" x1="978" x2="1097"><stop stop-color="#bbbccc"/><stop offset=".55" stop-color="#a3a5bb"/><stop offset="1" stop-color="#8487a4"/></linearGradient>
-        <linearGradient id="arch" x2="0" y2="1"><stop stop-color="#141a3a"/><stop offset=".4" stop-color="#2f3355"/><stop offset="1" stop-color="#8f91ab"/></linearGradient>
-        <radialGradient id="shade"><stop offset=".45" stop-color="#0a1029" stop-opacity=".9"/><stop offset=".8" stop-color="#0a1029" stop-opacity=".55"/><stop offset="1" stop-color="#0a1029" stop-opacity="0"/></radialGradient>
+        <clipPath id="capsule"><path d="M957.5 267C977 267 992 274 1005 288 1020 304 1029 322 1035 342 1046 378 1061 412 1077 443 1089 466 1095 481 1097 500 1100 530 1101 560 1101 590Q960 604 820 590C819 558 818 528 821 500 823 478 829 465 841 443 857 412 873 378 884 342 890 322 899 303 912 288 925 273 940 267 957.5 267Z"/></clipPath>
+        <linearGradient id="hull" gradientUnits="userSpaceOnUse" x1="818" x2="1101"><stop stop-color="#d9dfe9"/><stop offset=".16" stop-color="#eef1f6"/><stop offset=".4" stop-color="#f4f7fa"/><stop offset=".62" stop-color="#eaeef4"/><stop offset=".82" stop-color="#d3dae4"/><stop offset="1" stop-color="#b3bccc"/></linearGradient>
+        <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="820" x2="944"><stop stop-color="#cfd5e2"/><stop offset=".12" stop-color="#dfe4ed"/><stop offset=".6" stop-color="#e4e9f1"/><stop offset="1" stop-color="#cdd3e1"/></linearGradient>
+        <linearGradient id="cells" gradientUnits="userSpaceOnUse" x1="962" x2="1100"><stop stop-color="#8f90ac"/><stop offset=".14" stop-color="#b2b2c9"/><stop offset=".5" stop-color="#a3a4bd"/><stop offset=".84" stop-color="#8a8dab"/><stop offset="1" stop-color="#6a7193"/></linearGradient>
+        <linearGradient id="deep" x2="0" y2="1"><stop stop-color="#070b1e" stop-opacity=".5"/><stop offset=".09" stop-color="#070b1e" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
+        <linearGradient id="fin-left" gradientUnits="userSpaceOnUse" x1="771" x2="824"><stop stop-color="#c3c9da"/><stop offset=".5" stop-color="#b3b9cd"/><stop offset="1" stop-color="#989db6"/></linearGradient>
+        <linearGradient id="fin-right" gradientUnits="userSpaceOnUse" x1="1098" x2="1146"><stop stop-color="#747b9f"/><stop offset=".35" stop-color="#8d94b7"/><stop offset="1" stop-color="#9ea5c6"/></linearGradient>
+        <linearGradient id="pod-left" gradientUnits="userSpaceOnUse" x1="832" y1="486" x2="868" y2="592"><stop stop-color="#0b1029"/><stop offset=".42" stop-color="#23284a"/><stop offset=".78" stop-color="#6d6f8c"/><stop offset="1" stop-color="#9092ab"/></linearGradient>
+        <linearGradient id="pod-right" gradientUnits="userSpaceOnUse" x1="1062" y1="500" x2="1098" y2="592"><stop stop-color="#0b1029"/><stop offset=".45" stop-color="#1f2449"/><stop offset=".8" stop-color="#4a4d70"/><stop offset="1" stop-color="#6d6f90"/></linearGradient>
+        <linearGradient id="arm" gradientUnits="userSpaceOnUse" x1="1001" x2="1029"><stop stop-color="#dfe4ec"/><stop offset=".3" stop-color="#f7f9fb"/><stop offset=".72" stop-color="#e3e7ef"/><stop offset=".78" stop-color="#b9bfd0"/><stop offset="1" stop-color="#a1a8bf"/></linearGradient>
+        <radialGradient id="shade"><stop offset=".5" stop-color="#0a1029" style="stop-color:light-dark(#9fabc6,#0a1029)" stop-opacity=".92"/><stop offset=".8" stop-color="#0a1029" style="stop-color:light-dark(#9fabc6,#0a1029)" stop-opacity=".5"/><stop offset="1" stop-color="#0a1029" style="stop-color:light-dark(#9fabc6,#0a1029)" stop-opacity="0"/></radialGradient>
+        <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="soften" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter>
       </defs>
-      <ellipse cx="960" cy="868" rx="312" ry="27" fill="url(#shade)"/>
-      <!-- The trunk: fins, the bright half, the half with solar cells, and the claw's channel between them. -->
-      <path fill="#bbbdce" d="M822 630 772 752 770 858H824Z"/>
-      <path fill="#9092b1" d="M1098 648 1144 748 1147 856H1096Z"/>
-      <path fill="url(#lit)" d="M821 603H944V858H822Z"/>
-      <path fill="url(#cells)" d="M944 603H1097V857H944Z"/>
-      <path fill="#9d9fb6" d="M943 603h6V858H943Z"/>
-      <path fill="#565a7c" d="M962 660h16V858H962ZM1097 668h6V856H1097Z"/>
-      <path fill="#d2d3e0" d="M949 640q6-6 12 0V858H949Z"/>
-      <path fill="none" stroke="#8a8fa8" stroke-width="2" stroke-dasharray="14 4 6 3" d="M868 612H940M978 612H1002M1046 612H1090"/>
-      <!-- The capsule. -->
-      <path fill="#141d40" d="M824 586H1099V604H822Z"/>
-      <path fill="url(#hull)" d="M958 267C976 267 989 273 1000 283 1016 298 1028 320 1035 342 1048 377 1062 412 1077 446 1086 466 1092 482 1097 504L1101 590Q960 598 838 588L822 500C826 480 834 462 841 442 855 408 869 375 885 340 893 319 902 299 917 283 929 273 941 267 958 267Z"/>
-      <path fill="none" stroke="#737c96" stroke-width="1.6" d="M885 342Q958 327 1035 343"/>
-      <path fill="none" stroke="#c3cbd8" stroke-width="1.4" d="M836 482H838M856 484Q960 474 1064 484"/>
-      <path fill="url(#arch)" d="M820 514C822 494 830 481 838 481 848 481 854 492 857 508L874 582Q850 590 838 590L818 556Z"/>
-      <path fill="url(#arch)" d="M1100 520C1098 496 1090 481 1080 481 1070 481 1065 492 1063 508L1047 580Q1070 590 1101 592Z"/>
-      <path fill="none" stroke="#c3cbd8" stroke-width="2.4" stroke-linecap="round" d="M842 510 821 552"/>
-      <g fill="#222b50">
-        <ellipse cx="900" cy="441" rx="10" ry="19.5" transform="rotate(7 900 441)"/><ellipse cx="1015.5" cy="441" rx="10" ry="19.5" transform="rotate(-7 1015.5 441)"/>
-        <ellipse cx="897" cy="490" rx="8.5" ry="3.8" transform="rotate(-42 897 490)"/><ellipse cx="893" cy="506" rx="7" ry="3.8" transform="rotate(46 893 506)"/><ellipse cx="881.5" cy="528" rx="3.2" ry="7.5" transform="rotate(5 881.5 528)"/>
-        <ellipse cx="1018" cy="489" rx="8.5" ry="3.8" transform="rotate(42 1018 489)"/><ellipse cx="1023" cy="505" rx="7" ry="3.8" transform="rotate(-46 1023 505)"/><ellipse cx="1034.5" cy="528" rx="3.2" ry="8" transform="rotate(-8 1034.5 528)"/>
+      <ellipse cx="959" cy="862" rx="286" ry="25" fill="url(#shade)"/>
+
+      <!-- The trunk: two fins, the bright half, the half with the solar cells, and the channel for the cables between them. -->
+      <path fill="url(#fin-left)" d="M822 640C817 652 812 662 805 676L774 738Q771 745 771 752V857H824Z"/>
+      <path fill="url(#fin-right)" d="M1097 664 1141 741Q1144 747 1144 754L1145 856H1096Z"/>
+      <path fill="none" stroke="#e3e7f1" stroke-width="1.2" d="M820 643 774 738Q771 745 771 752V857"/>
+      <path fill="none" stroke="#b9bfd9" stroke-width="1.2" d="M1099 667 1141 741Q1144 747 1144 754L1145 856"/>
+      <path fill="url(#lit)" d="M820 602H944V858H821Z"/>
+      <path fill="url(#cells)" d="M944 602H1098V857H944Z"/>
+      <path fill="#1c2247" opacity=".55" d="M1097 668h3.5V857H1097Z"/>
+      <path fill="#9196b0" d="M942 602h6V858h-6Z"/><path fill="#3a4064" d="M943.5 602h1.4V858h-1.4Z"/>
+      <path fill="#c3c7d8" d="M948 602h15v50h-15Z"/>
+      <path fill="#454a70" d="M962 658h11V858H962Z"/><path fill="#5f648a" d="M973 658h4V858h-4Z"/>
+      <path fill="#d8dbe8" d="M948.5 644q6-11 13 0V858h-13Z"/><path fill="#f2f4f9" d="M950 646q2.5-6 5-6V858h-5Z"/>
+      <path fill="url(#deep)" d="M820 602H1098V858H820Z"/>
+      <!-- What is bolted, printed and hinged on it. -->
+      <g fill="none" stroke-width="1.7" stroke-dasharray="13 3 5 2 8 3">
+        <path stroke="#8d94ae" d="M862 610H940"/><path stroke="#75799b" d="M968 610H1000M1046 612H1066"/>
       </g>
+      <path fill="none" stroke="#9ba1b9" stroke-width="1.3" stroke-dasharray="4 2 7 2" d="M852 625H872"/><path fill="none" stroke="#74789a" stroke-width="1.3" stroke-dasharray="6 2 4 2" d="M1044 625H1070"/>
+      <path fill="none" stroke="#e9ecf4" stroke-width="2.2" stroke-linecap="round" d="M1060 614Q1062 605 1070 605H1092"/>
+      <path fill="none" stroke="#fff" stroke-width="1" opacity=".5" d="M822 603.5H1097"/>
+      <path fill="none" stroke="#787d9f" stroke-width=".8" opacity=".5" d="M1008 640V857M1040 634V857M1072 634V857M977 700H1097M977 760H1097M977 820H1097"/>
+      <path fill="#b3b9ca" d="M854 841h18v9h-18Z"/><path fill="#596080" d="M854 841h18v2.6h-18Z"/><path fill="#7b7f9f" d="M1047 841h18v9h-18Z"/><path fill="#343a5e" d="M1047 841h18v2.6h-18Z"/>
+      <path fill="#7f86a2" opacity=".7" d="M821 855.5H944V858H821Z"/><path fill="#454b70" opacity=".8" d="M962 855.5H1097V858H962Z"/>
+
+      <!-- The gap where the two part, and the capsule over it. -->
+      <path fill="#10163a" d="M824 584H1099L1098 603H820Z"/>
+      <path fill="#565c80" d="M826 601.2H1096v1.5H826Z"/>
+      <g clip-path="url(#capsule)">
+        <path fill="url(#hull)" d="M810 260H1110V600H810Z"/>
+        <!-- Light falls off toward the right, under the shoulders and along the lower edge. -->
+        <g filter="url(#soft)">
+          <path fill="#9ea9bd" opacity=".75" d="M1036 330C1050 380 1070 420 1090 452L1130 470V260H1020Z"/>
+          <path fill="#aeb8c9" opacity=".6" d="M1034 350C1040 400 1050 440 1054 486L1066 470 1090 462Z"/>
+          <path fill="#c3cbd9" opacity=".75" d="M880 356C872 400 862 440 858 486L846 474 826 470Z"/>
+          <path fill="#8f9ab2" opacity=".8" d="M850 584Q960 596 1070 584V620H850Z"/>
+          <path fill="#fff" opacity=".8" d="M920 290Q950 270 972 284 948 330 930 420 922 480 930 540 896 520 902 420 908 340 920 290Z"/>
+        </g>
+        <path fill="none" stroke="#5b6480" stroke-width="1.5" d="M884.5 342Q959 327.5 1035 341.5"/><path fill="none" stroke="#fff" stroke-width="1.2" opacity=".9" d="M884 343.8Q959 329.3 1035.5 343.3"/>
+        <path fill="none" stroke="#b8c1cf" stroke-width="1" d="M868 482Q960 472 1052 482"/><path fill="none" stroke="#fff" stroke-width="1" opacity=".7" d="M868 483.2Q960 473.2 1052 483.2"/>
+        <!-- The two pods the engines look out of: the lip, the dark inside, and the light that reaches its floor. -->
+        <path fill="url(#pod-left)" d="M822 500C824 487 831 481 839 481 848 481 853 488 855.5 498 860 517 865 548 874.5 586L872 596H815Z"/>
+        <path fill="#b1b3c8" opacity=".55" filter="url(#soften)" d="M842 520C840 548 836 570 834 592H872C864 560 860 538 856 520 852 512 844 512 842 520Z"/>
+        <path fill="#080c22" opacity=".85" filter="url(#soften)" d="M826 506C828 490 834 486 840 486 847 486 851 494 852 506 846 500 838 502 834 516L822 552Z"/>
+        <path fill="none" stroke="#d6dbe8" stroke-width="1.8" stroke-linecap="round" d="M841.5 504C834 524 827 540 820.5 553"/><path fill="none" stroke="#757b9b" stroke-width="1.6" d="M843.5 506C843 536 839 566 838 592"/>
+        <path fill="none" stroke="#e4e8f0" stroke-width="1.4" d="M822 498C820 520 819.5 552 821 592"/>
+        <path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M822 498C824 486.5 830.5 479.6 839 479.6 849 479.6 854.5 487 857 498 861.5 517 866.5 548 876 587"/>
+        <path fill="url(#pod-right)" d="M1100 512C1098 493 1092 481 1081 481 1071 481 1066 489 1063.5 500 1059.5 520 1054 552 1043 584L1046 598H1106Z"/>
+        <path fill="#9a9cb8" opacity=".85" filter="url(#soften)" d="M1074 552C1076 570 1070 584 1062 596H1104V584C1096 578 1084 566 1074 552Z"/>
+        <path fill="#080c22" opacity=".8" filter="url(#soften)" d="M1096 512C1094 494 1088 486 1080 486 1070 486 1067 498 1064 516L1052 566C1064 548 1070 528 1078 514Z"/>
+        <path fill="none" stroke="#c5c9dc" stroke-width="1.3" opacity=".9" d="M1078 540C1086 556 1094 568 1101 578"/>
+        <path fill="none" stroke="#f3f5f9" stroke-width="2.4" d="M1101 512C1099 492 1092 479.6 1081 479.6 1070 479.6 1064.5 488 1062 499 1058 519 1052.5 551 1041.5 584"/>
+      </g>
+      <!-- On a white ground the hull needs its outline. On a dark one nobody sees it. -->
+      <path fill="none" stroke="#adb7c9" stroke-width="1" d="M957.5 267C977 267 992 274 1005 288 1020 304 1029 322 1035 342 1046 378 1061 412 1077 443 1089 466 1095 481 1097 500 1100 530 1101 560 1101 590Q960 604 820 590C819 558 818 528 821 500 823 478 829 465 841 443 857 412 873 378 884 342 890 322 899 303 912 288 925 273 940 267 957.5 267Z"/>
+      <!-- Two windows, and the small engines that turn the craft, each in its own dish. -->
+      <g fill="#fff" stroke="#b9c2d1" stroke-width=".9">
+        <ellipse cx="900" cy="442" rx="12.2" ry="22" transform="rotate(5 900 442)"/><ellipse cx="1016.5" cy="442" rx="12.2" ry="22" transform="rotate(-5 1016.5 442)"/>
+        <ellipse cx="897" cy="490" rx="10.4" ry="5.8" transform="rotate(-42 897 490)"/><ellipse cx="894" cy="506.5" rx="8.8" ry="5.6" transform="rotate(46 894 506.5)"/><ellipse cx="882" cy="528.5" rx="5" ry="9.6" transform="rotate(6 882 528.5)"/>
+        <ellipse cx="1018.5" cy="490" rx="10.4" ry="5.8" transform="rotate(42 1018.5 490)"/><ellipse cx="1022.5" cy="506.5" rx="8.8" ry="5.6" transform="rotate(-46 1022.5 506.5)"/><ellipse cx="1035" cy="528.5" rx="5" ry="9.6" transform="rotate(-8 1035 528.5)"/>
+      </g>
+      <g fill="#1d2444">
+        <ellipse cx="900" cy="442" rx="9.8" ry="19.5" transform="rotate(5 900 442)"/><ellipse cx="1016.5" cy="442" rx="9.8" ry="19.5" transform="rotate(-5 1016.5 442)"/>
+        <ellipse cx="897" cy="490" rx="8.2" ry="3.7" transform="rotate(-42 897 490)"/><ellipse cx="894" cy="506.5" rx="6.6" ry="3.6" transform="rotate(46 894 506.5)"/><ellipse cx="882" cy="528.5" rx="3" ry="7.4" transform="rotate(6 882 528.5)"/>
+        <ellipse cx="1018.5" cy="490" rx="8.2" ry="3.7" transform="rotate(42 1018.5 490)"/><ellipse cx="1022.5" cy="506.5" rx="6.6" ry="3.6" transform="rotate(-46 1022.5 506.5)"/><ellipse cx="1035" cy="528.5" rx="3" ry="7.4" transform="rotate(-8 1035 528.5)"/>
+      </g>
+      <g fill="#7f8bb5" opacity=".5"><path d="M893 436Q895 425 901 424 905 428 905 436 898 432 893 436Z"/><path d="M1010 436Q1011 426 1015 424 1021 427 1023 436 1016 432 1010 436Z"/></g>
+
       <!-- The claw that holds the two together until they part. -->
-      <path fill="#eceef3" d="M1003 545q9-8 20-2l7 47-6 17h-16l-4-12Z"/>
-      <path fill="#a5a9bf" d="M1023 543l7 47-6 17h-5l3-20Z"/>
-      <path fill="#c9ccda" d="M998 607h32q2 8-6 10h-18q-8-1-8-10Z"/>
-      <path fill="#333b61" d="M1000 619h30l-4 9h-20ZM990 630h42v2.500h-42Z"/>
+      <path fill="#8b94ab" opacity=".55" filter="url(#soften)" d="M1026 552l9 40-6 14h-8Z"/>
+      <path fill="url(#arm)" d="M1003 545Q1003 541 1007 541H1019Q1022 541 1023 545L1029 590Q1029.5 596 1026 604H1004Q1001 598 1001 592Z"/>
+      <path fill="#fff" d="M1005 543.5H1020L1021 547H1004.5Z"/>
+      <path fill="none" stroke="#aab1c3" stroke-width=".9" d="M1002.5 582H1027"/>
+      <path fill="#dfe3ec" d="M999 604H1030Q1031 613 1024 615H1005Q998 613 999 604Z"/><path fill="#fff" d="M999 604H1030V606.5H999Z"/>
+      <path fill="#282e54" d="M1001 617.5H1028L1024 624H1005Z"/><path fill="#1c2247" d="M991 627h43v2.3h-43Z"/>
     </svg>
     <p class="mics">Cabin mics: <b>Recording</b></p>
 
     <div class="stores">
-      <qd-level label="Oxidizer, all tanks" value="100" digits="1"></qd-level>
-      <qd-level label="Fuel, all tanks" value="100" digits="1"></qd-level>
-      <qd-level label="Helium that pushes it" value="100" digits="1"></qd-level>
-      <qd-level label="Batteries 1 and 2" value="89.4" digits="1"></qd-level>
-      <qd-level label="Batteries 3 and 4" value="95.6" digits="1"></qd-level>
+      <spx-level label="Oxidizer, all tanks" value="100" digits="1"></spx-level>
+      <spx-level label="Fuel, all tanks" value="100" digits="1"></spx-level>
+      <spx-level label="Helium that pushes it" value="100" digits="1"></spx-level>
+      <spx-level label="Batteries 1 and 2" value="89.4" digits="1"></spx-level>
+      <spx-level label="Batteries 3 and 4" value="95.6" digits="1"></spx-level>
     </div>
 
-    <qd-options class="view" layout="row" value="systems" aria-label="What to list">
-      <qd-option value="systems">Systems</qd-option><qd-option value="seats">Seats</qd-option>
-    </qd-options>
-    <div class="alerts">1 warning, 2 cautions <qd-button>Read</qd-button></div>
-    <qd-dock value="overview" label="Systems">
-      <qd-dock-item value="overview" icon="overview" label="Overview" status="warning"></qd-dock-item>
-      <qd-dock-item value="air" icon="air" label="Air" status="warning"></qd-dock-item>
-      <qd-dock-item value="comm" icon="comm" label="Comm"></qd-dock-item>
-      <qd-dock-item value="prop" icon="prop" label="Prop"></qd-dock-item>
-      <qd-dock-item value="mech" icon="mech" label="Mech"></qd-dock-item>
-      <qd-dock-item value="power" icon="power" label="Power"></qd-dock-item>
-      <qd-dock-item value="avionics" icon="avionics" label="Avionics"></qd-dock-item>
-      <qd-dock-item value="gnc" icon="gnc" label="GNC"></qd-dock-item>
-      <qd-dock-item value="thermal" icon="thermal" label="Thermal"></qd-dock-item>
-    </qd-dock>
+    <spx-options class="view" layout="row" value="systems" aria-label="What to list">
+      <spx-option value="systems">Systems</spx-option><spx-option value="seats">Seats</spx-option>
+    </spx-options>
+    <div class="alerts">1 warning, 2 cautions <spx-button>Read</spx-button></div>
+    <spx-dock value="overview" label="Systems">
+      <spx-dock-item value="overview" icon="overview" label="Overview" status="warning"></spx-dock-item>
+      <spx-dock-item value="air" icon="air" label="Air" status="warning"></spx-dock-item>
+      <spx-dock-item value="comm" icon="comm" label="Comm"></spx-dock-item>
+      <spx-dock-item value="prop" icon="prop" label="Prop"></spx-dock-item>
+      <spx-dock-item value="mech" icon="mech" label="Mech"></spx-dock-item>
+      <spx-dock-item value="power" icon="power" label="Power"></spx-dock-item>
+      <spx-dock-item value="avionics" icon="avionics" label="Avionics"></spx-dock-item>
+      <spx-dock-item value="gnc" icon="gnc" label="GNC"></spx-dock-item>
+      <spx-dock-item value="thermal" icon="thermal" label="Thermal"></spx-dock-item>
+    </spx-dock>
   </div>
   {{bar}}
-</qd-display>
+</spx-display>
 
 <style>
-  .vehicle { position: relative; height: 100%; font-size: calc(16 * var(--qd-u)); }
+  .vehicle { position: relative; height: 100%; font-size: calc(16 * var(--spx-u)); }
   /* The craft stands in a pool of light. */
   .vehicle::before { content: ''; position: absolute; inset: 0; background:
-    radial-gradient(calc(860 * var(--qd-u)) calc(270 * var(--qd-u)) at calc(960 * var(--qd-u)) calc(895 * var(--qd-u)), color-mix(in srgb, var(--qd-color-sky) 36%, transparent), color-mix(in srgb, var(--qd-color-sky) 30%, transparent) 28%, color-mix(in srgb, var(--qd-color-sky) 11%, transparent) 64%, transparent),
-    radial-gradient(calc(1150 * var(--qd-u)) calc(460 * var(--qd-u)) at calc(960 * var(--qd-u)) calc(895 * var(--qd-u)), color-mix(in srgb, var(--qd-color-raised) 46%, transparent), transparent); }
+    radial-gradient(calc(860 * var(--spx-u)) calc(270 * var(--spx-u)) at calc(960 * var(--spx-u)) calc(895 * var(--spx-u)), color-mix(in srgb, var(--spx-color-sky) 36%, transparent), color-mix(in srgb, var(--spx-color-sky) 30%, transparent) 28%, color-mix(in srgb, var(--spx-color-sky) 11%, transparent) 64%, transparent),
+    radial-gradient(calc(1150 * var(--spx-u)) calc(460 * var(--spx-u)) at calc(960 * var(--spx-u)) calc(895 * var(--spx-u)), color-mix(in srgb, var(--spx-color-raised) 46%, transparent), transparent); }
   .vehicle > * { position: absolute; margin: 0; }
   .vehicle h1 { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
-  .vehicle .systems { left: calc(62 * var(--qd-u)); top: calc(72 * var(--qd-u)); padding: 0; list-style: none; font-size: calc(20 * var(--qd-u)); line-height: calc(24 * var(--qd-u)); }
-  .vehicle .systems li { position: relative; height: calc(95.6 * var(--qd-u)); padding-left: calc(41 * var(--qd-u)); }
-  .vehicle .systems qd-icon { position: absolute; left: calc(-6 * var(--qd-u)); top: calc(-4.6 * var(--qd-u)); --qd-icon-size: calc(36 * var(--qd-u)); }
-  .vehicle .systems small { display: block; font-size: calc(16 * var(--qd-u)); color: var(--qd-color-text-soft); }
-  .vehicle .air { left: calc(490.5 * var(--qd-u)); top: calc(86.5 * var(--qd-u)); display: flex; gap: calc(43.7 * var(--qd-u)); }
-  .vehicle .loops { left: calc(490.5 * var(--qd-u)); top: calc(327.4 * var(--qd-u)); display: flex; gap: calc(40 * var(--qd-u)); }
-  .vehicle .loops :nth-child(3) { margin-left: calc(257 * var(--qd-u)); }
-  .vehicle .links { left: calc(475 * var(--qd-u)); top: calc(484 * var(--qd-u)); width: calc(253 * var(--qd-u)); }
-  .vehicle .links h2 { margin: 0 0 calc(9 * var(--qd-u)); font: 700 calc(20 * var(--qd-u)) / 1.2 var(--qd-font-family); text-transform: uppercase; color: var(--qd-color-text-soft); }
-  .vehicle .links dl { margin: 0; line-height: calc(32.3 * var(--qd-u)); }
+  .vehicle .systems { left: calc(62 * var(--spx-u)); top: calc(72 * var(--spx-u)); padding: 0; list-style: none; font-size: calc(20 * var(--spx-u)); line-height: calc(24 * var(--spx-u)); }
+  .vehicle .systems li { position: relative; height: calc(95.6 * var(--spx-u)); padding-left: calc(41 * var(--spx-u)); }
+  .vehicle .systems spx-icon { position: absolute; left: calc(-6 * var(--spx-u)); top: calc(-4.6 * var(--spx-u)); --spx-icon-size: calc(36 * var(--spx-u)); }
+  .vehicle .systems small { display: block; font-size: calc(16 * var(--spx-u)); color: var(--spx-color-text-soft); }
+  .vehicle .air { left: calc(490.5 * var(--spx-u)); top: calc(86.5 * var(--spx-u)); display: flex; gap: calc(43.7 * var(--spx-u)); }
+  .vehicle .loops { left: calc(490.5 * var(--spx-u)); top: calc(327.4 * var(--spx-u)); display: flex; gap: calc(40 * var(--spx-u)); }
+  .vehicle .loops :nth-child(3) { margin-left: calc(257 * var(--spx-u)); }
+  .vehicle .links { left: calc(475 * var(--spx-u)); top: calc(484 * var(--spx-u)); width: calc(253 * var(--spx-u)); }
+  .vehicle .links h2 { margin: 0 0 calc(9 * var(--spx-u)); font: 700 calc(20 * var(--spx-u)) / 1.2 var(--spx-font-family); text-transform: uppercase; color: var(--spx-color-text-soft); }
+  .vehicle .links dl { margin: 0; line-height: calc(32.3 * var(--spx-u)); }
   .vehicle .links dl > div { display: flex; justify-content: space-between; }
-  .vehicle .links dt { color: var(--qd-color-text-soft); }
+  .vehicle .links dt { color: var(--spx-color-text-soft); }
   .vehicle .links dd { margin: 0; }
-  .vehicle .craft { left: calc(630 * var(--qd-u)); top: calc(246 * var(--qd-u)); width: calc(640 * var(--qd-u)); }
-  .vehicle .mics { left: calc(948.5 * var(--qd-u)); top: calc(870 * var(--qd-u)); translate: -50%; line-height: calc(20 * var(--qd-u)); white-space: nowrap; text-transform: uppercase; }
-  .vehicle .mics b { color: var(--qd-color-warning-text); }
-  .vehicle .stores { left: calc(1453 * var(--qd-u)); top: calc(182.5 * var(--qd-u)); width: calc(311 * var(--qd-u)); display: grid; gap: calc(35 * var(--qd-u)); }
-  .vehicle .stores > :nth-child(4) { margin-top: calc(33 * var(--qd-u)); }
-  .vehicle .view { left: calc(37 * var(--qd-u)); top: calc(880.5 * var(--qd-u)); width: calc(357 * var(--qd-u)); }
-  .vehicle .alerts { right: calc(33 * var(--qd-u)); top: calc(880 * var(--qd-u)); display: flex; align-items: center; gap: calc(14 * var(--qd-u)); color: var(--qd-color-text-soft); }
-  .vehicle .alerts qd-button { --qd-button-size: calc(78 * var(--qd-u)); min-width: calc(170 * var(--qd-u)); }
-  .vehicle qd-dock { inset: auto 0 0; }
+  .vehicle .craft { left: calc(630 * var(--spx-u)); top: calc(246 * var(--spx-u)); width: calc(640 * var(--spx-u)); }
+  .vehicle .mics { left: calc(948.5 * var(--spx-u)); top: calc(870 * var(--spx-u)); translate: -50%; line-height: calc(20 * var(--spx-u)); white-space: nowrap; text-transform: uppercase; }
+  .vehicle .mics b { color: var(--spx-color-warning-text); }
+  .vehicle .stores { left: calc(1453 * var(--spx-u)); top: calc(182.5 * var(--spx-u)); width: calc(311 * var(--spx-u)); display: grid; gap: calc(35 * var(--spx-u)); }
+  .vehicle .stores > :nth-child(4) { margin-top: calc(33 * var(--spx-u)); }
+  .vehicle .view { left: calc(37 * var(--spx-u)); top: calc(880.5 * var(--spx-u)); width: calc(357 * var(--spx-u)); }
+  .vehicle .alerts { right: calc(33 * var(--spx-u)); top: calc(880 * var(--spx-u)); display: flex; align-items: center; gap: calc(14 * var(--spx-u)); color: var(--spx-color-text-soft); }
+  .vehicle .alerts spx-button { --spx-button-size: calc(78 * var(--spx-u)); min-width: calc(170 * var(--spx-u)); }
+  .vehicle spx-dock { inset: auto 0 0; }
 </style>

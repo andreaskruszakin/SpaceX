@@ -6,11 +6,11 @@ const words = ['Orbit', 'Vehicle', 'Procedures', 'Settings'];
 
 export const systems = [
   {
-    id: 'quietdark',
-    name: 'Quiet Dark',
-    entry: `import 'quietdark/quietdark.css'; import 'quietdark/components/button.js'; import 'quietdark/components/bar.js'; import 'quietdark/components/tab.js'; import 'quietdark/components/status.js';`,
-    body: `<main class="qd"><qd-button>Halt</qd-button><qd-bar value="0">${words.map((word, i) => `<qd-tab value="${i}" label="${word}" icon="orbit"></qd-tab>`).join('')}</qd-bar><qd-alert status="warning">Cabin pressure is low</qd-alert></main>`,
-    parts: ['qd-button', 'qd-tab', 'qd-alert'],
+    id: 'spacex-unofficial-design-system',
+    name: 'SpaceX Unofficial',
+    entry: `import 'spacex-unofficial-design-system/spacex.css'; import 'spacex-unofficial-design-system/components/button.js'; import 'spacex-unofficial-design-system/components/bar.js'; import 'spacex-unofficial-design-system/components/tab.js'; import 'spacex-unofficial-design-system/components/status.js';`,
+    body: `<main class="spx"><spx-button>Halt</spx-button><spx-bar value="0">${words.map((word, i) => `<spx-tab value="${i}" label="${word}" icon="orbit"></spx-tab>`).join('')}</spx-bar><spx-alert status="warning">Cabin pressure is low</spx-alert></main>`,
+    parts: ['spx-button', 'spx-tab', 'spx-alert'],
   },
   {
     id: 'astro',

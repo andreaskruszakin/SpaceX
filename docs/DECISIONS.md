@@ -1,11 +1,14 @@
 # Decisions
 
-What Quiet Dark does a certain way, and why. Several of these had a wrong version first. When one stops being true, change it here in the same pull request.
+What this system does a certain way, and why. Several of these had a wrong version first. When one stops being true, change it here in the same pull request.
 
 ## What it is
 
-- **It is called Quiet Dark and never "SpaceX design system".** The name is SpaceX's own word for the idea, said in public in 2021. A name with their trademark in it would claim a connection that isn't there. Every page that names Crew Dragon also says the project is unofficial.
-- **No photograph is in the repository.** The ones we measured belong to Shane Mielke, Discovery, SpaceX and NASA. `docs/EVIDENCE.md` links to each. What we keep are positions, which are facts.
+- **It is called SpaceX Unofficial Design System.** Until 0.3.0 it was Quiet Dark, a name nobody would search for. This one says whose displays it follows and that they didn't make it, in the same breath. "Unofficial" is never left out, and a sentence saying so stands at the foot of every page.
+- **The package, the command and the prefix follow the name.** They were `quietdark` and `qd-` until 0.3.0. Two names for one thing meant every page had to explain the second. The prefix is `spx-`, which is what the crew displays write for SpaceX. The risk is that a registry may take a name away when it holds somebody else's trademark, and then the install lines break. A release on GitHub holds the same file.
+- **The SpaceX logo is on the website and in the README, beside "Unofficial", and nowhere else.** The shapes are those of spacex.com, and its X is the icon of the browser tab, where the title beside it says "Unofficial". For a day we had a mark of our own there, and it told nobody whose displays these are. Neither is in the package. The logo is a trademark, so SpaceX may ask for it to go, and [a page says how](TRADEMARKS.md).
+- **None of the photographs we measured is in the repository.** They belong to Shane Mielke, Discovery, SpaceX and NASA. `docs/EVIDENCE.md` links to each. What we keep are positions, which are facts.
+- **The one photograph on the website is NASA's.** It shows Crew Dragon coming up to the station, taken by the crew on board. SpaceX's own pictures say © SpaceX at the foot of its site, so we link to those and copy none. NASA's may be used with credit, and it has its credit.
 - **Every value says where it came from.** A token has a `basis` and an `evidence` as well as a value (`src/tokens/`). Two of them are ours, 23 are judgments, and saying so is what makes the other 35 worth anything.
 - **Closeness is measured by a script.** `fidelity/run.mjs` prints how many px each word, glyph and edge of our screens sits from the same one in the photograph. An eye can't tell 3 px from 12 on a picture taken at an angle.
 - **A script reads the photographs too.** In 0.1.0 we read 171 positions by hand, and we read them from pictures whose lens we had not corrected. The average said 1.9 px while the bar was 12 px too high. `fidelity/read.py` now takes the bend out, finds each part by its shape, and leaves out what it can't tell for sure.
@@ -16,9 +19,9 @@ What Quiet Dark does a certain way, and why. Several of these had a wrong versio
 - **Web components, written with Lit.** SpaceX says the real displays use web components in Chromium. They also work in every framework without a second package. Lit is the only dependency.
 - **React gets types and no wrappers.** React 19 sets properties and listens to events on custom elements by itself. Event names are lower case and one word (`onupdate`, `onexecute`), because React listens for exactly what follows `on`.
 - **A component changes by itself, and asks first.** `update` is sent before the value changes, and `preventDefault()` keeps the old one. A plain page works with no script, and an app that holds the state can still say no.
-- **Lengths are counted in display px.** `u(57)` is `calc(57 * var(--qd-u))`. A page sets `--qd-u` once, and `qd-display` sets it to its own width divided by 1920, so a screen scales like a picture. The property is registered as a length. Without that, the division happened again inside every container.
+- **Lengths are counted in display px.** `u(57)` is `calc(57 * var(--spx-u))`. A page sets `--spx-u` once, and `spx-display` sets it to its own width divided by 1920, so a screen scales like a picture. The property is registered as a length. Without that, the division happened again inside every container.
 - **Text never gets smaller than 11 px, except inside a display.** There the whole screen is a picture, and one label that stopped shrinking would push the rest out of place.
-- **Attributes that a parent writes say so.** `qd-seats` writes `selected` on its seats. The description of such an attribute starts with "Written by", and the checker tells you not to set it.
+- **Attributes that a parent writes say so.** `spx-seats` writes `selected` on its seats. The description of such an attribute starts with "Written by", and the checker tells you not to set it.
 - **A heading has a level you can set.** Panels, columns and sections draw a `role="heading"` with `heading-level`. They used to draw an `h3`, which skipped a level as soon as a page had no `h2` above it.
 - **Words that don't fit break, then end in an ellipsis.** A gauge, a key and a seat hold two or three lines. "Donaudampfschifffahrtsgesellschaftskapitän" is in the tests.
 
@@ -26,22 +29,27 @@ What Quiet Dark does a certain way, and why. Several of these had a wrong versio
 
 - **A command takes two presses.** `kind="command"` arms on the glass, and a key with `action="execute"` sends it. One waits at a time, for 30 seconds (`src/flight/command.ts`). A second press on the button lets go of it. Escape doesn't, because it closes other things and a hand that meant one of those shouldn't drop a command.
 - **There is no "Are you sure?".** People answer that dialog without reading it. Two actions in two places can't be done by one slip.
-- **A dialog covers its own display and no more.** In the photograph the other two screens stay usable. So `qd-dialog` makes what is beside it inside its display inert, and leaves the rest of the page alone.
+- **A dialog covers its own display and no more.** In the photograph the other two screens stay usable. So `spx-dialog` makes what is beside it inside its display inert, and leaves the rest of the page alone.
 - **A held key counts once.** The browser repeats a held Enter thirty times a second. Execute hears the first.
 
 ## The look
 
-- **One theme, dark.** A cabin is dark on purpose, and every color was read against that ground.
+- **Dark is the design, and white is a mode of it.** Until 0.3.0 there was no white, because every color was read against a dark ground. Then we needed a website, and drawing it in another style made it look like somebody else's. So each color has a value for white too. All of them are ours, the tokens say so, and the flight colors didn't change by a digit.
+- **Only a page that asks follows the system.** A flight screen that turns white because someone's laptop did is a mistake nobody asked for, so the default is dark whatever the device says. `spx-system` is for the page around the screens, and it is CSS alone: a script that sets a class comes after the first frame, and then the page flashes.
 - **Capitals and thin outlines stay.** Both are on the real screens. They are set by CSS, so a screen reader hears words.
 - **An alert's glyph flashes at 0.8 Hz until someone has seen it.** That rate is from NASA-STD-3001. Its text never flashes, so it can always be read. Under reduced motion nothing flashes and the color carries it.
 - **Reduced motion turns transitions off.** They used to last 0.01 ms. A color that children inherit then arrived one level of the page at a time, and white text took a tenth of a second to stop being black.
-- **The site is light.** It is a document about dark screens, and on a light page the screens are what you look at.
+- **The site is a white display with dark screens in it.** That is how the cabin looks: white walls, dark glass. The page has the strip of a screen on top, the bar with the places below and the frame with two cut corners round it, in the white mode. Where the reader's system is dark the page is dark as well, and a thin line keeps each screen apart from it. A setting turns the screens white too.
+- **Words on the photograph are white, by day and by night.** They stand on clouds that run from near white to deep blue, and no ink reads on all of that. So the picture carries a navy shade behind them and looks the same in both modes. A test measures them against the lightest pixel behind each line.
+- **The page about space gives its sources row by row.** Anybody can write that space is different. A clause of NASA's or a sentence of a SpaceX engineer stands behind each row, and where the last column is our reading, the page says so.
+- **The site has the layout of Porsche Design System's.** A menu on the left, five pages for each component and its settings on the right. Somebody who has read one finds everything in the other. Everything you see in that layout is this system's own.
+- **The home page draws a screen before it shows one.** The lines and the measurements come first and turn into the live orbit screen as you scroll. It is the shortest way to say that the screen was measured. `site/draft.mjs` writes the drawing from the real screen, so the two can't differ. With reduced motion or on a narrow window the finished screen is there from the start, and without a script the drawing is.
 
 ## Speed
 
 - **The still parts of the Forward View have a layer of their own.** The ground, the ring and the corridors change only with the roll. Drawn together with the numbers, WebKit painted all of it again for each frame: 73 ms, and 55 after the split.
 - **Its ice is cut along real coastlines.** NASA's Blue Marble has sea ice on it, and the screens don't. `scripts/earth.py` keeps what lies inside the outlines of Natural Earth. The first version told ice from land by color and left a torn edge 17 px too far north.
-- **The Earth is one picture of 64 KB.** `qd-globe` draws the ball and the map from it on the graphics card, and draws again after the browser takes its context away. Where there is no graphics card it draws the edge of the Earth and its grid, so the path still means something.
+- **The Earth is one picture of 64 KB.** `spx-globe` draws the ball and the map from it on the graphics card, and draws again after the browser takes its context away. Where there is no graphics card it draws the edge of the Earth and its grid, so the path still means something.
 - **On the site only a moving view runs at 32 frames a second.** Screens that show numbers are written four times a second.
 
 ## For agents

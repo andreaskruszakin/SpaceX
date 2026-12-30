@@ -1,8 +1,10 @@
-# Quiet Dark
+# SpaceX Unofficial Design System
 
 An open-source design system rebuilt from photographs of Crew Dragon's flight displays: web components, tokens that name the frame each
-value was read from, and docs an agent can follow. It must never look official: no SpaceX or NASA logo, no photograph of theirs in the
-repo, and "unofficial" wherever Crew Dragon is named.
+value was read from, and docs an agent can follow. The package and its command are called `spacex-unofficial-design-system`, the elements `spx-*` and the CSS
+variables `--spx-*`. It must never pass for official: "unofficial" stands wherever Crew Dragon is named, the SpaceX logo stands on the
+website and in the README only, always beside that word and never in the package. There is no NASA logo and no photograph that belongs to
+SpaceX. The one on the home page is NASA's, with its credit.
 
 Facts about this project, for the people and the agents that work on it. When a fact stops being true, change the line. Don't add a
 second one under it.
@@ -11,13 +13,16 @@ second one under it.
 
 - build: `pnpm build`; checks: `pnpm typecheck`, `pnpm test`. The unit tests read `dist/`, so build first
 - site: `pnpm site` builds the package and the site, `pnpm dev` serves both on http://127.0.0.1:4177 without a reload. Run `pnpm site` again
-  after a change. `/examples/orbit` is one screen alone
+  after a change, or `node site/build.mjs` when only the site changed. `/examples/orbit` is one screen alone. The build stops at a link that
+  leads nowhere. `.github/workflows/site.yml` puts main on https://andreaskruszakin.github.io/SpaceX/
 - browser tests: `pnpm e2e` (Bonker, in `chromium`, `firefox`, `webkit` and `touch`). They start a server of their own on port 4179 and read `dist/`
   and `site/out/`, so run `pnpm site` first
 - closeness: `pnpm fidelity` prints how far each word, glyph and edge is from the photograph, and fails when one has moved more than 2 px
   further away than last time. With `--write` it saves `fidelity/results.json` and the numbers in the README and `docs/EVIDENCE.md`, so
   never type one there by hand. `python3 fidelity/read.py <folder>` reads the photographs again and needs numpy and opencv. Run it when a
   screen gains parts or a photograph is added: a part it can't tell for sure gets no landmark, so a wrong word is never scored
+- room for the examples: a page holds the height of each live example until the script has arrived. `node site/heights.mjs` measures them again
+  after an example changed its height, and a browser test says when that is needed
 - size: `node bench/run.mjs 9` loads the same three things in four design systems on a slow phone, then `node bench/report.mjs` writes
   the README's table and `assets/weight.svg`. `bench/README.md` has the method
 - what a stranger gets: `pnpm check:pack` packs the package, installs it into an empty folder, and runs the README's lines there
@@ -30,14 +35,24 @@ second one under it.
 
 ## How it fits together
 
-- `src/tokens/*.ts` is the one place a value lives. `scripts/css.mjs` writes the CSS, the JSON and the Tailwind theme from it
+- `src/tokens/*.ts` is the one place a value lives. `scripts/css.mjs` writes the CSS, the JSON and the Tailwind theme from it. A color's
+  `white` is its value in the white mode. A color without one is hardware and stays dark
 - `src/components/*.ts` holds the elements. The comment above an attribute is its documentation everywhere: `scripts/meta.mjs` reads the
   source and `docs/components/*.md` and writes `dist/meta.json`, `custom-elements.json`, `react.d.ts` and `llms.txt`. The build fails when a
   page and the source disagree
-- An HTML block in a component's page is a story. The site draws it live, and the browser tests run every one. `html right` and
+- An HTML block in a component's page is a story. The site draws it live and writes its React and its Vue, and the browser tests run every
+  one and compile both. A `js live` block under it runs on the page. `html right` and
   `html wrong` are the pair near the end of a page; wrong ones are drawn and never tested
 - `examples/*.html` are whole screens. `bar.html` is the bar they share, filled in by `scripts/examples.mjs`. Every rule in a screen's
   styles starts with its name, such as `.orbit`, because our docs put several screens on one page
+- The site is plain HTML from `site/build.mjs`, on the layout of Porsche Design System's. `site/src/map.mjs` is its menu, `shell.mjs` the frame
+  around every page, `home.mjs` the front page, and `site.js` starts the scripts. A component's page is five pages there, and `config.js`
+  draws the settings from `meta.json`. `docs/patterns/*.md` are its patterns. A class of the site's own must not be one a screen uses, and a
+  test compares the two
+- The site is this system with `spx-system`, so it is white or dark as the reader's system is, and the screens on it are `spx-dark` until a
+  reader changes the Displays setting. Look at a change to the site in both.
+  `site/src/site.css` takes every color and size from the tokens. `moves.js` holds the clock, the numbers that count and the drawing on the
+  home page. `node site/draft.mjs` writes that drawing again from the live orbit screen, so run it when that screen changes
 - `site/src/flight.js` moves the screens on the site. The package itself has no simulation in it
 - `src/cli/` reads `dist/meta.json` only, so a new element needs no change there
 
@@ -47,7 +62,7 @@ second one under it.
 - A property comment that starts with "Written by" or "Set from" marks an attribute the parent writes. The checker tells people not to set it
 - Lit writes a default `''` as an empty attribute. Give the property `useDefault: true` when CSS asks for `[attr]`
 - `armed` is written to the attribute after the event, so read the property in a handler
-- An event is sent before the value changes and can be cancelled: `update` on everything a person sets. `qd-globe`'s can't be
+- An event is sent before the value changes and can be cancelled: `update` on everything a person sets. `spx-globe`'s can't be
 - Anything pressed, held or dragged takes `grippable` from `src/base.ts`, or Safari selects a word and starts a text drag
 - Words from outside go through `clamp()` or break. `tests/e2e/edges.spec.ts` fills every story with long ones
 - Don't name a member after one `HTMLElement` has, such as `title`, `hidden` or `prefix`
@@ -57,5 +72,5 @@ second one under it.
 
 - [Decisions](docs/DECISIONS.md): what was tried and what settled it
 - [Evidence](docs/EVIDENCE.md): every frame, and what is a guess
-- [Spec](openspec/specs/quietdark/spec.md): what it promises
+- [Spec](openspec/specs/components/spec.md): what it promises
 - [Contributing](CONTRIBUTING.md): which tests a change needs

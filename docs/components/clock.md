@@ -2,7 +2,7 @@
 title: Clock
 group: Values
 order: 2
-elements: qd-clock
+elements: spx-clock
 related: readout, status, timeline
 ---
 
@@ -15,28 +15,28 @@ Time to an event, time since one, or how long something has left. It counts by i
 
 ## Use something else when
 
-- It is the time of day. Put the text in the `clock` slot of `qd-bar`. `zulu()` in `quietdark/flight` formats it.
+- It is the time of day. Put the text in the `clock` slot of `spx-bar`. `zulu()` in `spacex-unofficial-design-system/flight` formats it.
 
 ## Examples
 
 ### Before, after and a plain length
 
 ```html
-<qd-clock label="Splashdown time" seconds="-5091" running></qd-clock>
-<qd-clock label="Since separation" seconds="312" running></qd-clock>
-<qd-clock label="Time in phase" seconds="1377" mode="duration" size="body"></qd-clock>
+<spx-clock label="Splashdown time" seconds="-5091" running></spx-clock>
+<spx-clock label="Since separation" seconds="312" running></spx-clock>
+<spx-clock label="Time in phase" seconds="1377" mode="duration" size="body"></spx-clock>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-clock label="Splashdown time" seconds="-5091"></qd-clock>
+<spx-clock label="Splashdown time" seconds="-5091"></spx-clock>
 ```
 
 Leave `running` off when your own telemetry sets `seconds`. Two clocks counting the same second drift apart.
 
 ```html wrong
-<qd-readout label="Splashdown time" value="T-01:24:51"></qd-readout>
+<spx-readout label="Splashdown time" value="T-01:24:51"></spx-readout>
 ```
 
 A readout sets the T− bold and gives a screen reader "T hyphen zero one colon". The clock says "1 hour 24 minutes 51 seconds to go".

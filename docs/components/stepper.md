@@ -2,7 +2,7 @@
 title: Stepper
 group: Controls
 order: 3
-elements: qd-stepper
+elements: spx-stepper
 related: options, tray, seat
 ---
 
@@ -14,23 +14,23 @@ A level with a minus and a plus under it. The number moves one step per press an
 
 ## Use something else when
 
-- There are two to six fixed levels. Use `qd-options`.
-- Someone only reads it. Set `readonly`, or use `qd-readout`.
+- There are two to six fixed levels. Use `spx-options`.
+- Someone only reads it. Set `readonly`, or use `spx-readout`.
 
 ## Examples
 
 ### A radio with a transmit button, and a plain level
 
 ```html
-<qd-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit transmitting></qd-stepper>
-<qd-stepper label="Alerts" value="50" step="5"></qd-stepper>
-<qd-stepper label="Main" value="100" readonly></qd-stepper>
+<spx-stepper label="Ground" value="12" min="-30" max="12" unit="dB" signed can-transmit transmitting></spx-stepper>
+<spx-stepper label="Alerts" value="50" step="5"></spx-stepper>
+<spx-stepper label="Main" value="100" readonly></spx-stepper>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></qd-stepper>
+<spx-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></spx-stepper>
 ```
 
 `signed` shows +9dB, for a value around a middle.
@@ -46,6 +46,16 @@ A slider needs a finger that can stop on the spot. A pressurized glove can't.
 A `spinbutton`. Arrow keys move one step, Page Up and Page Down move ten, Home and End go to the limits. The two buttons are left out of the tab order because the number does the same job.
 
 An app can keep the value itself: cancel `update` and set `value` once the craft has answered. While the finger stays down, the next step waits for that answer.
+
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Goes to the number |
+| `↑`, `→` | One step up |
+| `↓`, `←` | One step down |
+| `Page Up`, `Page Down` | Ten steps up or down |
+| `Home`, `End` | To the lowest or the highest value |
 
 ## Where it comes from
 

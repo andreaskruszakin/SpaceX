@@ -2,7 +2,7 @@
 title: Section
 group: Screen
 order: 5
-elements: qd-section
+elements: spx-section
 related: panel, tray
 ---
 
@@ -14,8 +14,8 @@ A capital heading with a rule under it, and whatever belongs to it. The column b
 
 ## Use something else when
 
-- The group is the main content of the screen. Use `qd-panel`.
-- The group is a set of controls along the bottom. Use `qd-tray`.
+- The group is the main content of the screen. Use `spx-panel`.
+- The group is a set of controls along the bottom. Use `spx-tray`.
 
 ## Examples
 
@@ -24,20 +24,20 @@ A capital heading with a rule under it, and whatever belongs to it. The column b
 An empty section stays with its heading. Nothing under "Alert activity" is good news, and hiding the section would hide that.
 
 ```html
-<div style="width: calc(298 * var(--qd-u)); display: grid; gap: calc(28 * var(--qd-u))">
-  <qd-section heading="Flight commands"><qd-button kind="command">Far field pointing</qd-button></qd-section>
-  <qd-section heading="Alert activity"></qd-section>
+<div style="width: calc(298 * var(--spx-u)); display: grid; gap: calc(28 * var(--spx-u))">
+  <spx-section heading="Flight commands"><spx-button kind="command">Far field pointing</spx-button></spx-section>
+  <spx-section heading="Alert activity"></spx-section>
 </div>
 ```
 
 ## Right and wrong
 
 ```html right
-<qd-section heading="Alert activity"></qd-section>
+<spx-section heading="Alert activity"></spx-section>
 ```
 
 ```html wrong
-<qd-section heading="Alert activity">No alerts right now, you're all set!</qd-section>
+<spx-section heading="Alert activity">No alerts right now, you're all set!</spx-section>
 ```
 
 A quiet screen says that by staying quiet.

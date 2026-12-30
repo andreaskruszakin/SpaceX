@@ -1,19 +1,19 @@
 import { css, html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
-import { c, define, QdElement, u } from '../base.ts';
+import { c, define, SpxElement, u } from '../base.ts';
 
 /**
  * A part of a screen that scrolls, with a thick thumb beside it that shows how much is left, because nobody scrolls to
  * check when they are strapped in.
  *
- * @element qd-scroll
+ * @element spx-scroll
  * @slot - What scrolls.
- * @cssprop [--qd-scroll-offset=0px] - How far the thumb stands outside the box, for a bar that needs its own margin.
+ * @cssprop [--spx-scroll-offset=0px] - How far the thumb stands outside the box, for a bar that needs its own margin.
  * @fires {CustomEvent<null>} end - Emitted the first time the foot is reached, for a button that waits until everything has been read.
  */
-export class QdScroll extends QdElement {
+export class SpxScroll extends SpxElement {
   static override styles = [
-    ...QdElement.styles,
+    ...SpxElement.styles,
     css`
       :host {
         position: relative;
@@ -33,7 +33,7 @@ export class QdScroll extends QdElement {
       }
       .thumb {
         position: absolute;
-        inset: 0 calc(-1 * var(--qd-scroll-offset, 0px)) auto auto;
+        inset: 0 calc(-1 * var(--spx-scroll-offset, 0px)) auto auto;
         width: ${u(12)};
         background: ${c('line-soft')};
         pointer-events: none;
@@ -102,10 +102,10 @@ export class QdScroll extends QdElement {
   }
 }
 
-define('qd-scroll', QdScroll);
+define('spx-scroll', SpxScroll);
 
 declare global {
   interface HTMLElementTagNameMap {
-    'qd-scroll': QdScroll;
+    'spx-scroll': SpxScroll;
   }
 }

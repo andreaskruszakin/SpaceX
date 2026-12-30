@@ -1,47 +1,50 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, problems, test } from './helpers.ts';
 
 const out = new URL('../../site/out/', import.meta.url);
 const all = (readdirSync(out, { recursive: true }) as string[]).filter((file) => file.endsWith('.html')).sort();
 const screens = all.filter((file) => file.startsWith('examples/'));
-const pages = all.filter((file) => !file.startsWith('examples/'));
+/** The address of a section leads on to its first page. */
+const pages = all.filter((file) => !file.startsWith('examples/') && !readFileSync(new URL(file, out), 'utf8').includes('http-equiv="refresh"'));
+/** One page of each kind. Chromium reads all of them, and the other two browsers read these. */
+const KINDS = ['index', '404', 'components/introduction/index', ...['', 'examples/', 'usage/', 'accessibility/', 'api/'].map((tab) => `components/button/${tab}index`), 'components/dialog/index', 'patterns/command/index', 'patterns/space/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
 
 const settled = async (page: Page) => {
-  await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
   await page.evaluate(() => document.fonts.ready);
 };
 
+test('every kind of page is still there', () => expect(KINDS.filter((file) => !pages.includes(file))).toEqual([]));
+
 for (const file of pages) {
-  test(`${file}: loads, fits a phone and a desk, and passes axe`, async ({ page }) => {
-    // axe reads all eight screens on this one, 12 seconds of work on a busy machine.
-    if (file === 'screens.html') test.slow();
+  test(`${file}: loads, fits a phone and a desk, and passes axe`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium' && !KINDS.includes(file), 'one page of each kind is enough here');
     // Nothing is caught halfway through a fade.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/${file}`);
+      await page.goto(`/${file.replace(/index\.html$/, '')}`);
       await settled(page);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${width} px wide`).toBeLessThanOrEqual(width);
+      // Letters differ by a pixel or two between browsers, so the one that measured the heights is the one that checks them.
+      if (browserName !== 'chromium') continue;
+      const moved = () =>
+        page.evaluate((side) => {
+          if (!('drawn' in document.documentElement.dataset)) return ['nothing has drawn'];
+          return [...document.querySelectorAll<HTMLElement>('[data-stage]')].map((stage) => [stage.getBoundingClientRect().height, parseFloat(getComputedStyle(stage).getPropertyValue(side))] as const).filter(([now, held]) => !(Math.abs(now - held) <= 8));
+        }, width === 390 ? '--tall' : '--tall-desk');
+      await expect.poll(moved, 'the room held for an example is not its height. Run node site/heights.mjs').toEqual([]);
+      // A bar on its own is 1920 px of screen. It stops shrinking while it can still be read, and the rest is a scroll away.
+      const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => !stage.querySelector(':scope > spx-bar') && stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
+      expect(wide, `an example is wider than its box at ${width} px`).toEqual([]);
     }
     expect(await page.evaluate(() => document.body.innerText), 'a value that was never filled in').not.toMatch(/\b(undefined|NaN|\[object Object\])/);
     // The examples marked wrong are wrong on purpose. A page of examples repeats names and starts headings anywhere.
     await page.evaluate(() => document.querySelectorAll('.wrong .stage').forEach((stage) => stage.remove()));
     expect(await problems(page, 'html', ['landmark-unique', 'heading-order'])).toEqual([]);
-  });
-
-  test(`${file}: every link goes somewhere`, async ({ page, request, browserName }) => {
-    test.skip(browserName !== 'chromium', 'the links are the same in every browser');
-    await page.goto(`/${file}`);
-    const links = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map((a) => (a as HTMLAnchorElement).href))].filter((href) => href.startsWith(location.origin)));
-    const dead: string[] = [];
-    for (const href of links) {
-      const [path = '', hash] = href.split('#');
-      const response = await request.get(path);
-      if (!response.ok()) dead.push(href);
-      else if (hash && !(await response.text()).includes(`id="${decodeURIComponent(hash)}"`)) dead.push(href);
-    }
-    expect(dead).toEqual([]);
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+    expect(await problems(page, 'html', ['landmark-unique', 'heading-order']), 'where the system is dark').toEqual([]);
   });
 }
 
@@ -52,20 +55,49 @@ for (const file of screens) {
     await settled(page);
     expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([1280, 720]);
     expect(await problems(page, 'html')).toEqual([]);
+    await page.evaluate(() => document.body.classList.add('spx-white'));
+    expect(await problems(page, 'html'), 'in the white mode').toEqual([]);
   });
 }
 
+test('what a sample of code looks up is on the page it is on', () => {
+  const lost = pages.flatMap((file) => {
+    const html = readFileSync(new URL(file, out), 'utf8').replace(/<[^>]*>/g, (tag) => (/ id=/.test(tag) ? tag : ''));
+    const asked = [...html.matchAll(/querySelector\((?:'|&#39;)#([\w-]+)/g)].map((match) => match[1]!);
+    return asked.filter((id) => !new RegExp(`id=(?:"|&quot;)${id}(?:"|&quot;)`).test(html)).map((id) => `${file}: #${id}`);
+  });
+  expect(lost).toEqual([]);
+});
+
+test('the alert on the home page comes in beside the gauge and never over it', async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await settled(page);
+    const trial = page.locator('[data-trial]');
+    const minus = trial.locator('spx-stepper');
+    const quiet = (await trial.boundingBox())!.height;
+    for (let i = 0; i < 30 && !(await trial.locator('spx-alert').count()); i++) await minus.getByRole('button').first().click();
+    const [alert, gauge] = [(await trial.locator('spx-alert').first().boundingBox())!, (await trial.locator('spx-gauge').boundingBox())!];
+    expect(alert.y + alert.height <= gauge.y || alert.x >= gauge.x + gauge.width || alert.x + alert.width <= gauge.x, `at ${width} px`).toBe(true);
+    expect((await trial.boundingBox())!.height, 'and nothing under it moves').toBe(quiet);
+  }
+});
+
 test('the page thumbnails are the real components', async ({ page }) => {
-  await page.goto('/components/');
-  await settled(page);
-  const empty = await page.evaluate(() => [...document.querySelectorAll('.faces > li')].filter((li) => !li.querySelector(':scope [class] *') || li.getBoundingClientRect().height < 80).map((li) => li.textContent));
-  expect(empty).toEqual([]);
+  for (const path of ['/components/introduction/', '/templates/introduction/']) {
+    await page.goto(path);
+    await settled(page);
+    await expect(page.locator('.faces > li').first()).toBeVisible();
+    const empty = () => page.locator('.faces > li').evaluateAll((cards) => cards.filter((card) => ![...card.querySelectorAll('.face [class], .face > div > *, .face spx-display')].some((node) => node.getBoundingClientRect().height > 5)).map((card) => card.textContent));
+    await expect.poll(empty, path).toEqual([]);
+  }
 });
 
 test('the copy button puts the install line on the clipboard', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'the clipboard can only be read back here');
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/start.html');
+  await page.goto('/developing/introduction/');
   await page.locator('[data-copy]').first().click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('npm install');
 });
@@ -75,27 +107,125 @@ test('the console on the home page flies a slew from the glass and the keys', as
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await settled(page);
-  const pointing = () => page.evaluate(() => (document.querySelector('.dash qd-bar [slot=state]') as unknown as { value: string }).value);
-  const armed = () => page.evaluate(() => document.querySelectorAll('.dash qd-button[armed]').length);
+  const pointing = () => page.evaluate(() => (document.querySelector('.dash spx-bar [slot=state]') as unknown as { value: string }).value);
+  const armed = () => page.evaluate(() => document.querySelectorAll('.dash spx-button[armed]').length);
   await expect.poll(pointing).toBe('Deorbit Burn Slew');
-  await page.getByRole('button', { name: 'Left display' }).click();
-  await page.locator('.dash qd-button[kind=command]').first().click();
+  await page.locator('.flight .pick').getByRole('button', { name: 'Left' }).click();
+  await page.locator('.dash spx-button[kind=command]').first().click();
   await expect.poll(armed).toBe(1);
   expect(await pointing(), 'nothing is sent by arming').toBe('Deorbit Burn Slew');
-  await page.locator('.dash qd-key[action=execute]').first().click();
+  await page.locator('.dash spx-key[action=execute]').first().click();
   await expect.poll(armed).toBe(0);
   await expect.poll(pointing).toBe('Far Field Pointing');
+});
+
+test('nothing in the console is too small to press, and Tab can go round it', async ({ page }) => {
+  await page.goto('/');
+  await settled(page);
+  for (const width of [1920, 1440, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const look of ['Console', 'Center']) {
+      await page.locator('.flight .pick').getByRole('button', { name: look }).click();
+      await expect.poll(() => page.evaluate(() => (document.querySelector('.flight .dash') as HTMLElement).style.transition), 'the camera has arrived').toBe('none');
+      expect(await problems(page, '.flight', [], ['target-size']), `${look} at ${width} px`).toEqual([]);
+    }
+  }
+  await page.getByRole('link', { name: 'Skip the console' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#inside$/);
+});
+
+test('the drawing on the home page shows all of its measures, on a low window too', async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1366, 650], [1024, 700], [1440, 500], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await settled(page);
+    await page.evaluate(() => {
+      const { top, height } = document.querySelector('.draft')!.getBoundingClientRect();
+      scrollTo(0, scrollY + top + (height - innerHeight) * 0.6);
+    });
+    // Where it stands still, it hides what doesn't fit. Where it doesn't, the page scrolls to the rest.
+    const hidden = () =>
+      page.evaluate(() => {
+        const box = document.querySelector('.draft > div')!;
+        const { top, bottom } = box.getBoundingClientRect();
+        if (getComputedStyle(box).position !== 'sticky') return [];
+        return [...box.querySelectorAll('h2, .spec > div, .sheet')].filter((part) => part.getBoundingClientRect().top < top || part.getBoundingClientRect().bottom > bottom).map((part) => part.textContent!.trim().slice(0, 30));
+      });
+    await expect.poll(hidden, `${width} by ${height}`).toEqual([]);
+  }
+});
+
+test('text twice as large leaves every page inside its window', async ({ page }) => {
+  for (const path of ['/', '/components/button/', '/components/button/api/', '/tokens/color/', '/developing/introduction/']) {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await page.addStyleTag({ content: 'html { font-size: 200% }' });
+      await settled(page);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width} px`).toBeLessThanOrEqual(width);
+    }
+  }
 });
 
 test('a key under the glass puts one display to sleep and wakes it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await settled(page);
-  const asleep = () => page.evaluate(() => document.querySelectorAll('.screens > qd-display[asleep]').length);
-  await page.locator('.dash qd-key[label="Display 3"]').click();
+  const asleep = () => page.evaluate(() => document.querySelectorAll('.screens > spx-display[asleep]').length);
+  await page.locator('.dash spx-key[label="Display 3"]').click();
   await expect.poll(asleep).toBe(1);
-  await page.locator('.dash qd-key[label="Display 3"]').click();
+  await page.locator('.dash spx-key[label="Display 3"]').click();
   await expect.poll(asleep).toBe(0);
+});
+
+test('every page says who made it', () => {
+  const silent = pages.filter((file) => !/<footer[\s\S]*href="https:\/\/andreas\.vision">Andreas Kruszakin<\/a>/.test(readFileSync(new URL(file, out), 'utf8')));
+  expect(silent).toEqual([]);
+});
+
+test('the reading test shakes for four seconds, and not at all for someone who asks for less motion', async ({ page }) => {
+  await page.goto('/patterns/space/');
+  await settled(page);
+  const button = page.locator('[data-shake]');
+  const words = page.locator('.shaken');
+  /** Where the words stood in each of thirty frames, and how far apart that was at most. */
+  const travel = () =>
+    words.evaluate(async (node) => {
+      const tops: number[] = [];
+      for (let i = 0; i < 30; i++) {
+        await new Promise(requestAnimationFrame);
+        tops.push(node.getBoundingClientRect().top + scrollY);
+      }
+      return Math.max(...tops) - Math.min(...tops);
+    });
+  expect(await travel()).toBe(0);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  // 1.2 mm each way is 9.07 px from end to end. Frames seldom fall on both ends.
+  const far = await travel();
+  expect(far).toBeGreaterThan(5);
+  expect(far).toBeLessThan(9.2);
+  await expect(button, 'it stops by itself').toHaveAttribute('aria-pressed', 'false', { timeout: 8000 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(await travel()).toBe(0);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a table of sentences is a list of rows on a phone, each value under the name of its column', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/patterns/space/');
+  await settled(page);
+  const cells = page.locator('.story').first().locator('tbody tr').first().getByRole('cell');
+  await expect(cells).toHaveCount(3);
+  const [first, second, third] = (await Promise.all([0, 1, 2].map((i) => cells.nth(i).boundingBox()))).map((box) => box!);
+  expect([second!.x, third!.x]).toEqual([first!.x, first!.x]);
+  expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height);
+  expect(second!.width).toBeGreaterThan(300);
+  expect(await cells.nth(1).evaluate((cell) => getComputedStyle(cell, '::before').content)).toBe('"In a spacecraft"');
 });
 
 test('picking one moves none of the others', async ({ page }) => {
@@ -107,31 +237,14 @@ test('picking one moves none of the others', async ({ page }) => {
   await page.locator(tabs).nth(2).click();
   await expect(page.locator(tabs).nth(2)).toHaveAttribute('aria-pressed', 'true');
   expect(await places(tabs)).toEqual(before);
-
-  const nav = '.s-top nav a';
-  await page.goto('/components/');
-  const there = await places(nav);
-  await page.goto('/tokens');
-  expect(await places(nav)).toEqual(there);
-});
-
-test('the settings beside an element never lie over each other', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const slug of ['readout', 'panel', 'button', 'gauge']) {
-    await page.goto(`/components/${slug}`);
-    await page.locator('.config .row').first().waitFor();
-    // The glyphs scroll in a box of their own, so it is the box that counts and not what is in it.
-    const over = await page.locator('.config .row').evaluateAll((rows) =>
-      rows.filter((row, i) => i && row.getBoundingClientRect().left === rows[i - 1]!.getBoundingClientRect().left && row.getBoundingClientRect().top < rows[i - 1]!.lastElementChild!.getBoundingClientRect().bottom - 1).map((row) => row.textContent),
-    );
-    expect(over, slug).toEqual([]);
-  }
 });
 
 test('a screen among others on a page looks as it does alone', async ({ page }) => {
   test.slow();
   const layout = (within: string) =>
-    page.locator(`${within} qd-display`).evaluate((display) => {
+    page.locator(`${within} spx-display`).evaluate(async (display) => {
+      // A list scrolls to its step again once its letters have come in, one frame later.
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
       const screen = display.getBoundingClientRect();
       return [...display.querySelectorAll('*')].map((node) => {
         const { left, top, width, height } = node.getBoundingClientRect();
@@ -141,10 +254,10 @@ test('a screen among others on a page looks as it does alone', async ({ page }) 
     });
   for (const name of ['orbit', 'map', 'forward-view', 'procedure', 'cabin', 'audio', 'vehicle']) {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/evidence.html');
+    await page.goto('/evidence/closeness/');
     await settled(page);
     await page.locator(`.pick [data-screen="${name}"]`).click();
-    const { width } = (await page.locator(`[data-for="${name}"] qd-display`).boundingBox())!;
+    const { width } = (await page.locator(`[data-for="${name}"] spx-display`).boundingBox())!;
     const among = await layout(`[data-for="${name}"]`);
     // Alone at the same width, because a browser rounds small letters.
     await page.setViewportSize({ width: Math.round(width), height: 900 });
