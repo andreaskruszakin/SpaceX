@@ -123,7 +123,7 @@ export const configurator = (play) => {
     };
     const row = (attribute) => {
       const label = el('span', { class: 'label' }, attribute.name);
-      const says = attribute.description.replaceAll('`', '');
+      const says = attribute.description.replaceAll('`', '').replaceAll('\n- ', ' ');
       const control = controls[attribute.type](attribute, label);
       for (const item of [control, ...control.querySelectorAll('button, input')]) if (item.matches('button, input')) item.setAttribute('aria-description', says);
       const line = el('div', { class: `row ${attribute.type}`, 'data-name': attribute.name }, label, control);

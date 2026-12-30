@@ -1,6 +1,6 @@
 # How each vehicle was drawn
 
-`spx-model` draws six things: Dragon, Falcon 9, Super Heavy, Starship, the last two stacked, and a crew seat. SpaceX has published the large measurements and nothing else. NASA's library has no model of any of them. So every shape here is made in code (`src/model/craft.ts`), in meters, from the numbers in the tables below. We copied nobody's model, and no photograph is in the repository.
+`spx-model` draws six things: Dragon, Falcon 9, Super Heavy, Starship, the last two stacked, and a crew seat. `spx-docking-camera` draws a seventh, the station's docking port. SpaceX has published the large measurements and nothing else. NASA's library has no model of any of them. So every shape here is made in code (`src/model/craft.ts`), in meters, from the numbers in the tables below. We copied nobody's model, and no photograph is in the repository.
 
 ## How sure each number is
 
@@ -112,6 +112,26 @@ Nobody has published its size. It follows the drawing in `spx-seat`, which was s
 
 It stands upright, as on the audio screen. In the craft the seats lean back.
 
+## The docking port
+
+What a craft sees in front of it at the station, which `spx-docking-camera` draws. The ring and the parts that touch it follow the drawings of the standard. What stands round them follows [Mielke's film of a docking](https://shanemielke.com/media/spacex-crew-dragon-displays/iss_docking.mp4), where the camera is 19.82 m away and then 4.44 m.
+
+| What | Size | Basis | Source |
+| --- | --- | --- | --- |
+| Ring the three guides stand on, passage their tips reach | 1.2 m and 0.8 m across | published | [International Docking System Standard, IDD Rev F](https://ntrs.nasa.gov/citations/20220011643) |
+| Guides at 30°, 150° and 270°, latch plates between them | | published | The same drawings |
+| Hooks round the ring | 12 | published | The same drawings |
+| Outer and inner edge of the ring's face | 1.48 and 1.12 m across | measured | The film, against the 19.82 m on the screen. NASA gives the adapter as [about 63 inches wide](https://www.nasa.gov/feature/meet-the-international-docking-adapter), or 1.6 m |
+| Target, behind the face of the ring | 1.53 m | measured | The film, from how the target grows between the two distances |
+| End of the module the port is on | 4.4 m across | published | [Wikipedia, Harmony](https://en.wikipedia.org/wiki/Harmony_%28ISS_module%29). NASA rounds it to [14 ft](https://www.nasa.gov/international-space-station/harmony-module/) |
+| Module on the left | 6.9 by 4.5 m | published | [Wikipedia, Columbus](https://en.wikipedia.org/wiki/Columbus_%28ISS_module%29) |
+| Module on the right | 11.2 by 4.4 m | published | [Wikipedia, Kibō](https://en.wikipedia.org/wiki/Kib%C5%8D_%28ISS_module%29) |
+| Cables, panels, mirrors for the lidar, the plate with holes | | judged | Placed by eye over a frame of the film |
+| Adapter between the ring and the module | 2.5 m long | judged | |
+| Marks on the target | | judged | Placed by eye over a frame of the film at 4.59 m |
+
+Nothing on it is written. The real port has serial numbers and labels, and ours has none.
+
 ## The skin
 
 Every surface has wear and joints, and all of it is worked out on the graphics card. The page loads no picture for it. The card paints one square of grain once, 512 dots wide, and each material takes what it needs from that: clouds in the paint, runs in the soot, a dent here and there.
@@ -131,4 +151,4 @@ The gray model on the vehicle screen is lit softly from the upper left, with a b
 
 ## If you know better
 
-Every number above is one line in `src/model/craft.ts`. If you have a better source and may share it, [open an issue](https://github.com/andreaskruszakin/SpaceX/issues).
+Every number above is one line in `src/model/craft.ts` or `src/model/port.ts`. If you have a better source and may share it, [open an issue](https://github.com/andreaskruszakin/SpaceX/issues).

@@ -1,0 +1,43 @@
+<!-- title: Docking, bar: at=attitude; state=Final Approach; mode=Automatic; clock=02/22:41:10Z -->
+<spx-display label="Docking">
+  <div class="docking">
+    <div class="left">
+      <spx-section heading="Contact limits" heading-level="2">
+        <div class="limits">
+          <spx-check compact data-limit="closing" label="Closing speed" expected="0.05 to 0.10" value="0.00" unit="m/s"></spx-check>
+          <spx-check compact data-limit="drift" label="Side speed" expected="under 0.04" value="0.00" unit="m/s" met></spx-check>
+          <spx-check compact data-limit="offset" label="Side offset" expected="under 0.10" value="0.04" unit="m" met></spx-check>
+          <spx-check compact data-limit="angle" label="Angle" expected="under 4.0" value="0.2" unit="°" met></spx-check>
+          <spx-check compact data-limit="turning" label="Turning" expected="under 12" value="1.6" unit="°/m" met></spx-check>
+        </div>
+      </spx-section>
+      <spx-hand-control kind="translation"></spx-hand-control>
+    </div>
+    <spx-forward-view zoom="2" pitch="-0.2" yaw="0" roll="0.1" pitch-error="0.2" yaw-error="0" roll-error="-0.1" pitch-rate="0.3" yaw-rate="1.6" roll-rate="-1.6" range="19.82" second-range="19.89" range-rate="0.01" second-range-rate="0.02" target-right="0.1" target-up="0.3" sun-right="3.2" sun-up="5">
+      <spx-docking-camera slot="camera" range="19.82" right="-0.03" up="-0.02" pitch="-0.2" roll="0.1" marks="guides"></spx-docking-camera>
+      <spx-gauge slot="top-left" look="well" label="Acceleration" unit="g" value="0" max="8" caution-high="5" warning-high="7"></spx-gauge>
+      <spx-thrusters slot="top-right" off="f1 f2 f3 f4"></spx-thrusters>
+      <spx-attitude-ball slot="bottom-left" pitch="-0.2" roll="0.1" pitch-error="0.2"></spx-attitude-ball>
+      <spx-docking-ring slot="bottom-right"></spx-docking-ring>
+    </spx-forward-view>
+    <div class="side">
+      <spx-section heading="Flight commands" heading-level="2">
+        <spx-button kind="command" data-command="hold">Hold</spx-button>
+        <spx-button kind="command" data-command="retreat">Retreat</spx-button>
+      </spx-section>
+      <spx-section heading="Alert activity" heading-level="2"><spx-alert hidden></spx-alert></spx-section>
+      <spx-hand-control kind="rotation"></spx-hand-control>
+    </div>
+  </div>
+  {{bar}}
+</spx-display>
+
+<style>
+  .docking { position: relative; height: 100%; }
+  .docking spx-forward-view { position: absolute; left: calc(310 * var(--spx-u)); top: calc(18 * var(--spx-u)); }
+  .docking :is(.left, .side) { position: absolute; top: calc(54 * var(--spx-u)); bottom: calc(27.5 * var(--spx-u)); display: grid; align-content: start; gap: calc(28 * var(--spx-u)); }
+  .docking .left { left: calc(24 * var(--spx-u)); width: calc(262 * var(--spx-u)); }
+  .docking .side { left: calc(1610 * var(--spx-u)); right: calc(12 * var(--spx-u)); }
+  .docking .limits { display: grid; }
+  .docking spx-hand-control { position: absolute; bottom: 0; justify-self: center; }
+</style>

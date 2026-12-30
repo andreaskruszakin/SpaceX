@@ -3,12 +3,12 @@ import type { Vec3 } from '../flight/geometry.ts';
 import { all, type Flat, HERE, Mesh, move, type Place, reach, size, TAU, times, turn } from './mesh.ts';
 
 /** What a surface is made of. `render.ts` has its color, its shine and its wear, in this order. */
-export const [WHITE, BLACK, STEEL, TILE, HULL, CELLS, BELL, DARK, GLASS, SOOT, GREY, SEAL, STRINGERS, SHELL, PAD, COCKPIT, TRUNKS, BELT, CAST, FIN] = Array.from({ length: 20 }, (_, i) => i) as [
-  number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number,
+export const [WHITE, BLACK, STEEL, TILE, HULL, CELLS, BELL, DARK, GLASS, SOOT, GREY, SEAL, STRINGERS, SHELL, PAD, COCKPIT, TRUNKS, BELT, CAST, FIN, GUIDE, TAB, MATT, SHADE, PRINT] = Array.from({ length: 25 }, (_, i) => i) as [
+  number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number,
 ];
 
-const DEGREE = TAU / 360;
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+export const DEGREE = TAU / 360;
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const step = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
@@ -427,8 +427,8 @@ const starship: Piece = {
 /** The seat is worked out from the drawing in `seat.ts`: across and down in its units, and how many meters it stands forward. */
 const SEAT = 322;
 const at = (x: number, down: number, z: number): Vec3 => [(x - 151) / SEAT, (441.5 - down) / SEAT, z];
-type Path = (t: number) => Vec3;
-const path = (...points: Vec3[]): Path => {
+export type Path = (t: number) => Vec3;
+export const path = (...points: Vec3[]): Path => {
   const [x, y, z] = [0, 1, 2].map((axis) => curve(points.map((point, i) => [i, point[axis]!] as const))) as [(t: number) => number, (t: number) => number, (t: number) => number];
   return (t) => [x(t * (points.length - 1)), y(t * (points.length - 1)), z(t * (points.length - 1))];
 };
@@ -439,7 +439,7 @@ const over = (way: Path): Path => (t) => (t < 0.5 ? way(2 * t) : mirror(way)(2 -
 const ends = (t: number, share: number) => Math.sqrt(Math.max(1e-4, 1 - Math.max(0, 1 - Math.min(t, 1 - t) / share) ** 2));
 
 /** A bent bar. Its first and last row are the caps. */
-const tube = (mesh: Mesh, way: Path, r: number, steps = 40) =>
+export const tube = (mesh: Mesh, way: Path, r: number, steps = 40) =>
   mesh.skin(12, steps + 2, (a, b) => {
     const row = b * (steps + 2) - 1;
     const t = Math.min(1, Math.max(0, row / steps));

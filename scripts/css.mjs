@@ -103,7 +103,8 @@ spx-display:not(:defined) {
 :is(spx-dialog, spx-strip, spx-bar, spx-timeline, spx-forward-view, spx-handle):not(:defined) {
   visibility: hidden;
 }
-spx-model:not(:defined) {
+spx-model:not(:defined),
+spx-docking-camera:not(:defined) {
   display: block;
 }
 :is(spx-attitude-ball, spx-docking-ring, spx-thrusters):not(:defined) {

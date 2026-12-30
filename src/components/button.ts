@@ -1,6 +1,6 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, control, define, SpxElement, type, u, wrapsControl } from '../base.ts';
+import { c, caps, control, define, m, SpxElement, type, u, wrapsControl } from '../base.ts';
 import { arm, ARMED_FOR, disarm, type Armable } from '../flight/command.ts';
 import type { IconName } from '../icons/icons.ts';
 import { line, shape } from '../tokens/index.ts';
@@ -129,6 +129,22 @@ export class SpxButton extends SpxElement implements Armable {
           stroke-dashoffset: 0;
         }
       }
+      /* Sent, and the craft is on it. There is nothing to press until it is done. */
+      :host([running]) button {
+        background: ${c('raised')};
+        cursor: default;
+        transform: none;
+      }
+      :host([running]) spx-icon {
+        color: ${c('fill')};
+        animation: takes ${m('enter')} ${m('ease')};
+      }
+      @keyframes takes {
+        from {
+          opacity: 0;
+          transform: scale(0.6);
+        }
+      }
       button:disabled {
         background: ${c('canvas')};
         color: ${c('text-faint')};
@@ -171,6 +187,9 @@ export class SpxButton extends SpxElement implements Armable {
   /** Pressed, and waiting for Execute. Set it to false to let the command go, for example when what it is about has changed. */
   @property({ type: Boolean, reflect: true }) armed = false;
 
+  /** The craft is carrying this command out. Set it after `execute` and take it off when the craft reports that it is done. Nothing can be pressed meanwhile. */
+  @property({ type: Boolean, reflect: true }) running = false;
+
   /** Can't be used now. Say why beside it. */
   @property({ type: Boolean, reflect: true }) disabled = false;
 
@@ -183,7 +202,7 @@ export class SpxButton extends SpxElement implements Armable {
 
   /** Execute sends what was armed. Switched off, let go or turned into another kind, there is nothing left to send. */
   private get stands() {
-    return this.armed && this.sends && !this.disabled && this.kind === this.as && this.isConnected;
+    return this.armed && this.sends && !this.disabled && !this.running && this.kind === this.as && this.isConnected;
   }
 
   override disconnectedCallback() {
@@ -202,7 +221,7 @@ export class SpxButton extends SpxElement implements Armable {
   }
 
   private press() {
-    if (!this.sends) return;
+    if (!this.sends || this.running) return;
     if (this.armed) disarm(this);
     else if (this.emit('arm', null, true)) {
       this.as = this.kind;
@@ -226,18 +245,19 @@ export class SpxButton extends SpxElement implements Armable {
   }
 
   protected override render() {
-    const icon = this.sends ? 'command' : this.icon;
+    const icon = this.sends ? (this.running ? 'busy' : 'command') : this.icon;
     const bare = Boolean(icon) && Boolean(this.label);
     return html`<button
         class=${bare ? 'bare' : nothing}
         ?disabled=${this.disabled}
         aria-label=${this.label || nothing}
+        aria-disabled=${this.running && this.sends ? 'true' : nothing}
         aria-pressed=${this.sends ? this.armed : this.selected || nothing}
         @click=${this.press}
       >
         ${icon ? html`<spx-icon name=${icon}></spx-icon>` : nothing}${bare ? nothing : html`<slot></slot>`}${this.armed ? html`<svg class="waits" style="--hold:${ARMED_FOR}ms" aria-hidden="true"><rect pathLength="1" /></svg>` : nothing}</button>
       ${this.caption ? html`<span class="caption" aria-hidden="true">${this.caption}</span>` : nothing}
-      <span class="sr" role="status">${this.armed ? 'Armed. Press Execute to send, or Cancel.' : ''}</span>`;
+      <span class="sr" role="status">${this.armed ? 'Armed. Press Execute to send, or Cancel.' : this.running ? 'The craft is carrying it out.' : ''}</span>`;
   }
 }
 

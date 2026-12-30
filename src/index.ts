@@ -9,6 +9,7 @@ export * from './components/dock.ts';
 export * from './components/forward-view.ts';
 export * from './components/gauge.ts';
 export * from './components/globe.ts';
+export * from './components/hand-control.ts';
 export * from './components/handle.ts';
 export * from './components/icon.ts';
 export * from './components/instruments.ts';

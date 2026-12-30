@@ -23,10 +23,10 @@ export const turn = (from: number, to: number): number => ((((to - from) % 360) 
  * Where a direction `right` and `up` of straight ahead falls, in display px from the center with y down. The view turns
  * against the craft, so a roll to the right tilts the world to the left. `undefined` when it is behind you.
  */
-export const project = (right: number, up: number, roll = 0): [number, number] | undefined => {
+export const project = (right: number, up: number, roll = 0, zoom = 1): [number, number] | undefined => {
   if (Math.abs(right) >= 89 || Math.abs(up) >= 89) return undefined;
-  const x = FOCAL * Math.tan(right * RAD);
-  const y = -FOCAL * Math.tan(up * RAD);
+  const x = FOCAL * zoom * Math.tan(right * RAD);
+  const y = -FOCAL * zoom * Math.tan(up * RAD);
   const [s, k] = [Math.sin(-roll * RAD), Math.cos(-roll * RAD)];
   return [x * k - y * s, x * s + y * k];
 };
