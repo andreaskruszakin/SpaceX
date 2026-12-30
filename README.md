@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 47 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
+  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 48 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/demo.gif" alt="The three displays of the console running. A command is armed on the glass, Execute is pressed on the panel below, and the craft turns">
+  <img src="assets/demo.gif" alt="The cabin of Crew Dragon in three dimensions. The camera goes to the left display, a command is armed on it, Execute is pressed on the keys under it, and the craft turns">
 </p>
 
 ## Install
@@ -53,7 +53,7 @@ Then put this in a page:
 
 The gauge is yellow, because 13.2 is under its caution limit. It needs no build step and no framework. [Get started](docs/START.md) has bundlers, React, Vue and Tailwind.
 
-Or start from a whole screen. Nine come with it:
+Or start from a whole screen. Ten come with it:
 
 ```sh
 npx spacex-unofficial-design-system screen orbit > orbit.html
@@ -124,7 +124,11 @@ SpaceX has never published this design, so there is no original to copy from. Ev
 
 ## What is in it
 
-![The console: three displays side by side over the panel of physical keys](docs/images/console.webp)
+### A cockpit you can sit in
+
+[![The cockpit of Crew Dragon in three dimensions: a dark panel with three lit displays, a row of physical keys under them, and the white cabin round it](docs/images/cockpit.webp)](https://spacex-unofficial-design-system.vercel.app/#cockpit)
+
+Three displays over one row of keys, where they are in the capsule. [Sit down](https://spacex-unofficial-design-system.vercel.app/#cockpit), press a display to go to it, arm a command, and the camera takes you to the key that sends it. `spx-cockpit` holds your own screens the same way. They stay elements, so a finger, the keyboard and a screen reader work on them.
 
 ### Screens that stay quiet
 
@@ -181,7 +185,7 @@ The last twenty meters to the station. It flies itself in and docks after a minu
 
 ### The rest
 
-Clocks, levels, steppers, timelines, step lists with checks, alerts, dialogs, seats, a docking ring, signal passes, thruster maps and a panel of physical keys. `npx spacex-unofficial-design-system components` lists them all, and [each has a page](docs/components) with when to use it, what to use instead, and one right and one wrong example.
+Clocks, levels, steppers, timelines, step lists with checks, alerts, dialogs, seats, a docking ring, signal passes and thruster maps. `npx spacex-unofficial-design-system components` lists them all, and [each has a page](docs/components) with when to use it, what to use instead, and one right and one wrong example.
 
 The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/TOKENS.md).
 
@@ -240,7 +244,7 @@ An element is described once, in its source. Its page, the types, the checker an
 | [`src/flight/`](src/flight) | The math: the camera, the orbit, the clock, and the two steps of a command |
 | [`src/cli/`](src/cli) | `spacex-unofficial-design-system`, its checker and the seven tools |
 | [`docs/`](docs) | The design rules, a page per element and per pattern, the evidence |
-| [`examples/`](examples) | Nine whole screens |
+| [`examples/`](examples) | Ten whole screens |
 | [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
 | [`bench/`](bench) | How fast a page with it loads, with the raw rows |
 | [`site/`](site) | [The website](https://spacex-unofficial-design-system.vercel.app/): plain HTML written from the docs and the source |

@@ -6,38 +6,7 @@
       {{screen audio}}
       {{screen orbit}}
     </div>
-    <div class="ledge">
-      <spx-keys label="Commander's emergency keys" lip="red" columns="3">
-        <spx-key label="Cancel" icon="cancel" action="cancel"></spx-key>
-        <spx-guard label="Vehicle emergencies" label-below="Cabin emergencies">
-          <spx-key label="Far field pointing"></spx-key><spx-key label="Emergency deorbit"></spx-key><spx-key label="Breakout"></spx-key>
-          <spx-key label="Depress response"></spx-key><spx-key label="Suppress fire"></spx-key><spx-key label="Fire response"></spx-key>
-        </spx-guard>
-        <spx-key label="Execute" icon="execute" action="execute"></spx-key>
-      </spx-keys>
-      <spx-keys label="Flight computers" note="Press and hold to select string for reset">
-        <spx-key label="Power 1" icon="power-key" lamp="on"></spx-key><spx-key label="String 1A" hold="900" lamp="on"></spx-key><spx-key label="String 1B" hold="900" lamp="on"></spx-key><spx-key label="String 1C" hold="900" lamp="on"></spx-key><spx-key label="Reset 1" icon="reset"></spx-key>
-        <spx-key label="Power 2" icon="power-key" lamp="on"></spx-key><spx-key label="String 2A" hold="900" lamp="on"></spx-key><spx-key label="String 2B" hold="900" lamp="on"></spx-key><spx-key label="String 2C" hold="900" lamp="on"></spx-key><spx-key label="Reset 2" icon="reset"></spx-key>
-      </spx-keys>
-      <spx-keys label="Pyrotechnics" lip="red">
-        <spx-key label="Enable backup pyros"></spx-key><spx-key label="Jettison nose cone"></spx-key><spx-key label="Deploy drogues"></spx-key><spx-key label="Deploy mains"></spx-key><span></span>
-        <spx-key label="Enable entry reboot"></spx-key><spx-key label="Cut mains"></spx-key><span class="after">Use only after landing</span><span></span><spx-key label="Fire pyro" icon="fire-pyro"></spx-key>
-      </spx-keys>
-      <div class="blank small"></div>
-      <spx-handle></spx-handle>
-      <spx-keys label="Displays" class="low">
-        <spx-key label="Enable backup lighting"></spx-key><spx-key label="Display 1" icon="screen" lamp="blue"></spx-key><spx-key label="Display 2" icon="screen" lamp="blue"></spx-key><spx-key label="Display 3" icon="screen" lamp="blue"></spx-key><spx-key label="Enable normal lighting"></spx-key>
-      </spx-keys>
-      <div class="blank"></div>
-      <spx-keys label="Pilot's emergency keys" lip="red" columns="3">
-        <spx-key label="Cancel" icon="cancel" action="cancel"></spx-key>
-        <spx-guard label="Vehicle emergencies" label-below="Cabin emergencies">
-          <spx-key label="Far field pointing"></spx-key><spx-key label="Emergency deorbit"></spx-key><spx-key label="Breakout"></spx-key>
-          <spx-key label="Depress response"></spx-key><spx-key label="Suppress fire"></spx-key><spx-key label="Fire response"></spx-key>
-        </spx-guard>
-        <spx-key label="Execute" icon="execute" action="execute"></spx-key>
-      </spx-keys>
-    </div>
+    {{ledge}}
   </div>
 </div>
 
@@ -45,8 +14,5 @@
   .console { container-type: inline-size; }
   .console .dash { --spx-u: calc(100cqw / 6320); --spx-type-floor: 0px; background: #050608; }
   .console .screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(150 * var(--spx-u)); padding: calc(70 * var(--spx-u)) calc(60 * var(--spx-u)) calc(90 * var(--spx-u)); }
-  .console .ledge { display: flex; align-items: start; justify-content: space-between; gap: calc(30 * var(--spx-u)); padding: calc(48 * var(--spx-u)) calc(60 * var(--spx-u)) calc(66 * var(--spx-u)); background: linear-gradient(var(--spx-color-bezel-edge), var(--spx-color-bezel) 12%, #24262c); }
-  .console .after { width: calc(136 * var(--spx-u)); align-self: center; font: 600 calc(17 * var(--spx-u)) / 1.2 var(--spx-font-legend, 'Barlow', sans-serif); letter-spacing: .04em; text-align: center; text-transform: uppercase; color: var(--spx-color-legend); opacity: .6; }
-  .console .blank { width: calc(620 * var(--spx-u)); height: calc(318 * var(--spx-u)); border-radius: calc(12 * var(--spx-u)); background: #0c0d10; box-shadow: inset 0 calc(3 * var(--spx-u)) calc(10 * var(--spx-u)) #000; }
-  .console .blank.small { width: calc(210 * var(--spx-u)); }
+  .console .ledge { padding: calc(48 * var(--spx-u)) calc(60 * var(--spx-u)) calc(66 * var(--spx-u)); background: linear-gradient(var(--spx-color-bezel-edge), var(--spx-color-bezel) 12%, #24262c); }
 </style>

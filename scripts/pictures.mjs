@@ -31,7 +31,7 @@ const save = async (name, png) => {
 const open = async (screen, width = 1920, height = 1080) => {
   await page.setViewportSize({ width, height });
   await page.goto(`http://127.0.0.1:${server.port}/examples/${screen}`);
-  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('spx-globe, spx-docking-camera')].every((globe) => globe.hasAttribute('ready')));
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('spx-globe, spx-docking-camera, spx-cockpit')].every((globe) => globe.hasAttribute('ready')));
   await page.waitForTimeout(400);
 };
 
@@ -40,7 +40,11 @@ for (const screen of ['orbit', 'forward-view', 'docking', 'vehicle', 'procedure'
   await save(screen, await page.screenshot());
 }
 
-// The three screens over their keys, as wide as they come.
+// The cabin. Its three displays have a globe and two scales to draw before it is whole.
+await open('cockpit');
+await save('cockpit', await page.screenshot());
+
+// The three screens over their keys, laid flat and as wide as they come.
 await open('console', 2560, 1440);
 await save('console', await page.locator('main > :not(h1)').first().screenshot());
 

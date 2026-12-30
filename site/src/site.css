@@ -310,7 +310,10 @@ html:not([data-drawn]) .stage > * { visibility: hidden; }
 .play-bar .copy { position: relative; inset: auto; flex: none; }
 .long .code { max-height: 480px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .show { padding: clamp(8px, 1.6cqi, 16px); border-radius: var(--round); background: var(--rack); margin-block: 32px 20px; }
-.show .answer { display: flex; justify-content: center; padding-block: 24px 8px; --spx-u: 0.75px; }
+/* The cabin fills what it is given. */
+.show > .cockpit { height: min(100svh - 340px, 56cqi); min-height: min(112cqi, 440px); }
+.show .answer { display: flex; justify-content: center; box-sizing: border-box; min-height: 204px; padding-block: 24px 8px; --spx-u: 0.75px; }
+.show .answer > :not(:defined) { visibility: hidden; }
 /* What the displays hang on. It is part of the cabin, so it stays black when the displays are white. */
 :root { --rack: #050608; }
 /* A white display on a white page needs an edge. */
@@ -456,6 +459,8 @@ tbody th:not(.group)::before { content: ''; position: absolute; inset: 0 auto 0 
 .cards a b { font-size: 1.0625rem; line-height: 1.35; }
 .cards a span { color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
 .cards.screens { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+/* The cockpit holds the other nine, so it leads them at the full width. */
+.cards.screens > li:first-child { grid-column: 1 / -1; }
 .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 24px; margin-top: 16px; }
 .files a { display: block; padding-block: 6px; font-weight: 400; }
 /* A card on an index holds the component itself, drawn small. It is positioned so that a word only a screen reader gets stays inside it,
@@ -465,6 +470,7 @@ tbody th:not(.group)::before { content: ''; position: absolute; inset: 0 auto 0 
 .face.small > div > spx-display { width: 230px; }
 .face.small > div > spx-bar { width: calc(1920 * var(--spx-u)); }
 .face.small > div > div { width: calc(780 * var(--spx-u)); }
+.face.small > div > div:has(> spx-model) { width: calc(620 * var(--spx-u)) !important; }
 .face.small > div > :is(spx-panel, spx-note, spx-step) { width: calc(520 * var(--spx-u)); }
 .face.small > div > spx-section { width: calc(330 * var(--spx-u)); }
 .face.small > div > spx-check { width: calc(640 * var(--spx-u)); }
@@ -473,6 +479,9 @@ tbody th:not(.group)::before { content: ''; position: absolute; inset: 0 auto 0 
 .face.small > div:has(> spx-level) { display: grid; gap: calc(28 * var(--spx-u)); width: calc(320 * var(--spx-u)); }
 /* Chromium reads `place-items` in a plain block as well, and would shrink the screen to nothing. */
 .face.whole { display: block; place-items: normal; height: auto; padding: 0; background: none; }
+.face.whole > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.cards.faces:not(.screens) .face.whole > img { height: 170px; }
+.cards.screens .face.whole > img { aspect-ratio: 16 / 7; object-position: 50% 40%; }
 
 /* A kind of token on its card */
 .face.kind { padding: 0; }
@@ -619,16 +628,11 @@ button.draw { width: 100%; cursor: pointer; }
 .flight.wide .flight-top { padding-inline: var(--from); }
 .flight .pick { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .flight .pick button { flex: none; }
-/* From the whole console, a press on a display goes to it. */
-.flight[data-look='console'] .screens { cursor: zoom-in; }
 .flight .skip { position: absolute; left: 12px; top: 12px; transition: none; }
 .flight .skip:not(:focus) { opacity: 0; pointer-events: none; }
-.flight .window { position: relative; overflow: hidden; aspect-ratio: 2.7; background: var(--rack); }
-.flight .console { container-type: normal; }
-.flight .dash { container-type: normal; position: absolute; inset: 0 0 auto; transform-origin: 0 0; transition: transform 700ms var(--ease); --spx-u: calc(100cqi / 6320); }
-.flight .screens { padding-top: calc(20 * var(--spx-u)); }
-.flight .window > .console { visibility: hidden; }
-.flight[data-ready] .window > .console { visibility: visible; }
+.flight .window { position: relative; height: min(92svh, 62cqi); overflow: hidden; background: #08090b; }
+.flight .cockpit { opacity: 0; }
+.flight .cockpit:has(> [ready]) { opacity: 1; transition: opacity 420ms ease-out; }
 
 .fleet > :first-child { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; }
 .fleet p { max-width: 34em; margin-top: 12px; color: var(--soft); }
@@ -769,11 +773,11 @@ button.draw { width: 100%; cursor: pointer; }
 }
 @container (max-width: 760px) {
   /* The element stays in view while its rows go by under it. */
-  .config, .config.wide { grid-template: 'stage' auto 'panel' auto 'bar' auto 'code' auto / minmax(0, 1fr); overflow: visible; }
+  /* The settings come after the code in the page, and their rows with the script. Their room is there before both. */
+  .config, .config.wide { grid-template: 'stage' auto 'panel' minmax(var(--settings, 0), auto) 'bar' auto 'code' auto / minmax(0, 1fr); overflow: visible; }
   .config .stage, .config.wide .stage { min-height: 260px; }
   .config .stage:not(.wide) { position: sticky; z-index: 1; top: var(--top); --spx-u: 1px; }
-  /* The rows come with the script, and their room is there before them. */
-  .panel { contain: none; min-height: calc(171px + var(--rows) * (var(--row) + 3px)); }
+  .panel { contain: none; }
   .hint { min-height: 42px; }
   .config .code { max-height: 300px; }
   .pair, .benefit, .benefit:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
@@ -801,7 +805,7 @@ button.draw { width: 100%; cursor: pointer; }
   .flown .credit { inset-inline: 20px; }
   .flown > div { padding-bottom: 64px; }
   .flown img { object-position: 50% 100%; }
-  .flight .window { aspect-ratio: 1.6; }
+  .flight .window { height: min(76svh, 112cqi); }
   .flight .pick button { padding-inline: 10px; }
   .stage { padding: 24px 16px; gap: 24px; }
   .benefit .stage { --spx-u: 0.72px; }

@@ -32,6 +32,11 @@ const STUFF = [
   [0.15, 0.153, 0.16, 0.5, 2, 0.06, 0.25, 0.03], // the gray ring of a docking port
   [0.05, 0.052, 0.058, 0.6, 0.7, 0.3, 0.3, 0.08], // the modules behind it, which stand in the shade
   [0.3, 0.305, 0.315, 0.62, 1, 0.05, 0.2, 0.01], // the white of the target, which is print and doesn't shine
+  [0.021, 0.0215, 0.023, 0.46, 1.3, 0.1, 0.25, 0.02], // the black panel round the displays of the cabin
+  [0.058, 0.059, 0.063, 0.5, 1.3, 0.06, 0.2, 0.015], // the gray body its keys sit in
+  [0.062, 0.065, 0.073, 0.34, 1.3, 0.05, 0.2, 0.01], // the anodized trays over it
+  [0.47, 0.476, 0.488, 0.7, 0.4, 0.03, 0.1, 0], // the white of the walls
+  [0.0035, 0.0035, 0.004, 0.85, 1.3, 0, 0.1, 0], // slots, and the matt black stuck on the panel
 ];
 const GUIDES = [20, 21];
 
@@ -78,6 +83,15 @@ const OUTSIDE_DAY = set([0.34, 0.35, 0.37], [0.62, 0.63, 0.66], [
   [-0.9, 0.3, 0.1, -0.35, 0.2, 1.6, 0.4],
   [0.95, 0.1, 0.05, -0.3, 0.2, 1.8, 0.4],
   [0, 0.98, 0.1, 0.3, 1.4, 0.4, 0.3],
+]);
+
+/** Inside the cabin: a white floor that throws light up, two lamps in the corners of a dark roof, and the displays ahead. */
+const INSIDE = set([0.5, 0.505, 0.52], [0.035, 0.036, 0.04], [
+  [-0.55, 0.62, 0.56, 1.3, 0.25, 0.16, 0.42],
+  [0.55, 0.62, 0.56, 1.3, 0.25, 0.16, 0.42],
+  [0, -0.8, 0.6, 0.35, 1.2, 0.3, 0.4],
+  [-0.96, -0.1, 0.25, 0.5, 0.2, 1.2, 0.2],
+  [0.96, -0.1, 0.25, 0.5, 0.2, 1.2, 0.2],
 ]);
 
 /** `quick` while the card still reads the program with the wear in it, and `none` when this browser has no WebGL2, or has just taken the card away. */
@@ -291,6 +305,8 @@ export interface View {
   /** From meters to the picture: across, up, depth, and how much nearer things grow. */
   lens: readonly number[];
   day: boolean;
+  /** Lit from inside the cabin, with the eye in it: for each of its three displays where its middle is as the eye sees it, and how bright it is. */
+  inside?: readonly number[];
   /** What the light has to be sharp in: half as wide, the lowest and the highest point. It is all of it when nothing is said. */
   box?: Piece['box'];
   /** From how many meters off things fade, and how much each meter. */
@@ -300,12 +316,12 @@ export interface View {
 }
 
 /** Draws one model into the upper left corner of a canvas and hands that canvas over, to be copied at once. */
-export const drawModel = (across: number, down: number, { pieces, moves, look, lens, day, box, fade, marked }: View): HTMLCanvasElement | undefined => {
+export const drawModel = (across: number, down: number, { pieces, moves, look, lens, day, inside, box, fade, marked }: View): HTMLCanvasElement | undefined => {
   if (models === 'none' || !gl || !canvas) return undefined;
   const card = gl;
   const all = pieces.map(({ piece, at = HERE }) => ({ ...shapeOf(card, piece), parts: partsOf(piece, moves, at) }));
   const [wide, low, high] = box ?? [0, 1, 2].map((i) => (i === 1 ? Math.min : Math.max)(...pieces.map(({ piece, at = HERE }) => piece.box[i]! + (i ? at[13]! : 0))));
-  const studio = fade ? (day ? OUTSIDE_DAY : OUTSIDE) : day ? DAYLIGHT : SCREEN;
+  const studio = inside ? INSIDE : fade ? (day ? OUTSIDE_DAY : OUTSIDE) : day ? DAYLIGHT : SCREEN;
   // The lights stay where they are when the craft turns, so seen from the craft they go round it.
   const key = [0, 4, 8].map((i) => look[i]! * studio.lamps[0]! + look[i + 1]! * studio.lamps[1]! + look[i + 2]! * studio.lamps[2]!);
   const draw = ({ run, put }: Program, rough: boolean) => {
@@ -334,7 +350,11 @@ export const drawModel = (across: number, down: number, { pieces, moves, look, l
   const up = canvas.height - down;
   card.bindFramebuffer(card.FRAMEBUFFER, paper);
   card.viewport(0, up, across, down);
+  // The buffer is as large as the largest picture so far, and only the part this one uses is wiped.
+  card.enable(card.SCISSOR_TEST);
+  card.scissor(0, up, across, down);
   card.clear(card.COLOR_BUFFER_BIT | card.DEPTH_BUFFER_BIT);
+  card.disable(card.SCISSOR_TEST);
   if (fine)
     [grain, shadow.texture].forEach((texture, i) => {
       card.activeTexture(card.TEXTURE0 + i);
@@ -351,7 +371,8 @@ export const drawModel = (across: number, down: number, { pieces, moves, look, l
   card.uniform4fv(main.put('cards'), studio.cards);
   card.uniform4fv(main.put('lens'), lens);
   // Near a craft the boxes that light it stand a few meters off. From inside a scene they are all far away.
-  card.uniform3f(main.put('air'), fade ? 0 : lens[1]! * 0.22, ...(fade ?? [0, 0]));
+  card.uniform3f(main.put('air'), fade || inside ? 0 : lens[1]! * 0.22, ...(fade ?? [0, 0]));
+  card.uniform4fv(main.put('glow'), inside ?? new Float32Array(12));
   card.uniformMatrix4fv(main.put('view'), false, look);
   draw(main, false);
   card.bindFramebuffer(card.READ_FRAMEBUFFER, paper);

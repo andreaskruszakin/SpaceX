@@ -1,4 +1,4 @@
-// The home page: the Earth that turns, the numbers, the drawing that becomes a screen, the console, and the two things to try.
+// The home page: the Earth that turns, the numbers, the drawing that becomes a screen, the cockpit, and the two things to try.
 import { cabin } from './cabin.js';
 import { craft, lineUp } from './craft.js';
 import { count, draft } from './moves.js';
@@ -21,7 +21,7 @@ near(document.querySelector('[data-draft]'), async () => {
   document.querySelectorAll('[data-draft]').forEach(draft);
   document.documentElement.dataset.drawn = '';
 });
-document.querySelectorAll('[data-cabin]').forEach((root) => near(root, () => elements().then(() => (cabin(root), craft()))));
+document.querySelectorAll('[data-cabin]').forEach((root) => near(root, () => Promise.all([elements(), craft()]).then(() => cabin(root))));
 lineUp();
 
 // The trial on the home page: a trim, the gauge that follows it, and the alert it raises.

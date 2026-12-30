@@ -23,7 +23,7 @@ test.describe('a value that is taken away', () => {
     if (!own.length) continue;
     test(`${tag} goes back to its default`, async ({ page }) => {
       // `mount` loads what is drawn in three dimensions when it sees one.
-      await mount(page, ['spx-model', 'spx-docking-camera'].includes(tag) ? `<${tag}></${tag}>` : '');
+      await mount(page, ['spx-model', 'spx-docking-camera', 'spx-cockpit'].includes(tag) ? `<${tag}></${tag}>` : '');
       const wrong = await page.evaluate(
         async ([name, list]) => {
           type Any = HTMLElement & Record<string, unknown> & { updateComplete: Promise<unknown> };

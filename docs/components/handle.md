@@ -53,4 +53,4 @@ A slider. Down pulls it in quarters, Right twists it by 15°, Escape puts it bac
 
 ## Where it comes from
 
-`jsc2022e068617` shows the handle. NASA's crew described it as pulled, then twisted.
+`jsc2022e068617` shows a bar with red ends on a stem, over a round disc in a panel with a red line round it. SpaceX's photographs of the cabin show EJECT twice on the disc, between two arrows. NASA's crew described the handle as pulled, then twisted.

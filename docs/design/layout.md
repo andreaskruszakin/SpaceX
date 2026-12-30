@@ -62,4 +62,4 @@ Six steps, in display px. The name says what the space separates.
 
 ## Three screens side by side
 
-`examples/console.html` is the whole console. Each display is a region with its own name, its own bar and its own dialogs. A dialog covers the display it is in and leaves the other two working, because another person is using them.
+`examples/console.html` is the whole console laid flat, and `examples/cockpit.html` has the same displays and keys in the cabin. Each display is a region with its own name, its own bar and its own dialogs. A dialog covers the display it is in and leaves the other two working, because another person is using them.

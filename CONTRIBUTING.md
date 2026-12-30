@@ -38,7 +38,7 @@ docs/
   design/      the rules: color, type, layout, commands, words
   patterns/    what several elements do together: a command, an alert, a procedure
   EVIDENCE.md  every frame, and what was read from it
-examples/      nine whole screens
+examples/      ten whole screens
 fidelity/      how each photograph is laid flat, the positions read from it, and the scripts that read and compare
 scripts/       the build. meta.mjs turns the source and the pages into what the checker, the agent and the site read
 assets/        the mark, the Earth, the GIF and the chart in the README

@@ -32,6 +32,41 @@ A clear cover over keys nobody should brush by accident. The keys under it don't
 </spx-guard>
 ```
 
+### With Cancel and Execute in its corners
+
+The slots `start` and `end` hold a key the cover leaves free, so a command on a screen can be answered while the rest stays covered.
+
+```html
+<spx-keys label="Commander's emergency keys" lip="red" mark="Emergency">
+  <spx-guard label="Vehicle emergencies" label-below="Cabin emergencies">
+    <spx-key slot="start" label="Cancel" icon="cancel" action="cancel"></spx-key>
+    <spx-key label="Far field pointing"></spx-key>
+    <spx-key label="Emergency deorbit"></spx-key>
+    <spx-key label="Breakout"></spx-key>
+    <spx-key label="Depress response"></spx-key>
+    <spx-key label="Suppress fire"></spx-key>
+    <spx-key label="Fire response"></spx-key>
+    <spx-key slot="end" label="Execute" icon="execute" action="execute"></spx-key>
+  </spx-guard>
+</spx-keys>
+```
+
+### Only the cover
+
+`outline="none"` leaves out the red line and the words, for keys that name themselves.
+
+```html
+<spx-keys label="Pyrotechnics" lip="red" mark="Pyros">
+  <spx-guard label="Pyrotechnics" outline="none">
+    <spx-key label="Enable backup pyros"></spx-key>
+    <spx-key label="Jettison nose cone"></spx-key>
+    <spx-key label="Fire pyro" icon="fire-pyro"></spx-key>
+  </spx-guard>
+</spx-keys>
+```
+
+An open cover hangs from the lip and stands out under the plate, so leave room there.
+
 ## Right and wrong
 
 ```html right
@@ -57,4 +92,4 @@ The cover is one button, "Lift the cover over Vehicle emergencies". The keys und
 
 ## Where it comes from
 
-`jsc2022e068617`: a hinged clear cover with a red edge over six keys, two rows of three.
+`jsc2022e068616` and `jsc2022e068617`: every plate has a clear cover, hinged on the lip under it. The one over the emergency keys is cut round Cancel and Execute, and a red line is printed round the six keys below it, with a line of words over and under them.

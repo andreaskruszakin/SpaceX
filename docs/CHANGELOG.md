@@ -4,10 +4,14 @@ What changed for people who use `spacex-unofficial-design-system`, newest first.
 
 ## Unreleased
 
-A docking you can fly. The screen of the last twenty meters is there, with the port in three dimensions, and it answers to a finger, a mouse and the arrow keys. The displays lose their navy. It came from the cameras, and the screens are a dark gray.
+A cockpit you can sit in, and a docking you can fly. The cabin stands round your displays in three dimensions, and every screen and every key in it works. The last twenty meters to the station answer to a finger, a mouse and the arrow keys. The displays lose their navy. It came from the cameras, and the screens are a dark gray.
 
 ### New
 
+- `spx-cockpit` draws the front of the cabin round three displays and the row of keys. Press a display to go to it, drag to look round, Escape to go back. It comes with `spacex-unofficial-design-system/models`, and `npx spacex-unofficial-design-system screen cockpit` prints a whole one.
+- `spx-guard` has the slots `start` and `end` for a key its cover leaves free, and `outline="none"` for keys that name themselves.
+- `spx-key` has `glyph-only`, and `spx-keys` has `mark`, the word on the lip under the plate.
+- Three glyphs for the keys that switch a display: `display-1`, `display-2` and `display-3`.
 - `examples/docking.html`: the Forward View close to the station, the limits for a contact, two hand controls, and Hold and Retreat. On the website it flies itself in and docks after a minute and a half. Touch a control and it is yours.
 - `spx-docking-camera` draws the docking port from where the craft is. It comes with `spacex-unofficial-design-system/models`.
 - `spx-hand-control` moves or turns the craft by hand, one pulse a press.
@@ -19,9 +23,12 @@ A docking you can fly. The screen of the last twenty meters is there, with the p
 
 ### Changed
 
+- The keys, the cover and the handle are drawn again from photographs of the cabin. The keys lie flat and a hairline apart, the plate ends in a lip, a cover is hinged on that lip and hangs from it when it is open, and the handle is a bar on a stem over a disc that says EJECT.
+- The keys of the console carry the words in the photographs. Among them are the ones for the parachutes, the flight computers and the displays.
 - The colors of the displays are corrected, in the dark and in the white mode. The grounds are a dark gray, the labels are neutral, and the blue and the green are stronger. Yellow, orange and red stay. The names stay too, so your code doesn't change and your screens do. [The evidence](EVIDENCE.md#where-the-blue-comes-from) has one screen in one film that is black from the front and blue from the side.
 - `spx-globe` and the drawings on the vehicle and cabin screens follow. The land was violet, and now it is gray.
 - A label on a panel measures 11.3:1, where it was 10:1.
+- On a slow line a `spx-display` holds its place as an empty dark screen until its script is there. Before, its words poured out over the page under it. On the website nothing under an example moves any more when the scripts arrive.
 - Under an example on the website the languages and Copy are on one line, over the code on a strip of its own. Dark and White are the last row of the settings, and what a setting does is said right under them, after its name.
 
 ## 0.4.1

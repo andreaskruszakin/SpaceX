@@ -19,8 +19,8 @@ const DRAFT = readFileSync(new URL('draft.svg', import.meta.url), 'utf8').trim()
 
 export const INSTALL = 'npm install spacex-unofficial-design-system';
 
-// A slow line can take seconds to bring the console. A press on one of its buttons counts from the start, and the console opens there.
-const PICK = `document.currentScript.parentElement.addEventListener('click',({target,currentTarget:root})=>{const on=target.closest('button[data-look]');if(!on||'ready'in root.dataset)return;root.dataset.look=on.dataset.look;for(const each of on.parentElement.children)each.ariaPressed=each===on})`;
+// A slow line can take seconds to bring the cockpit. A press on one of its buttons counts from the start, and the cockpit opens there.
+const PICK = `document.currentScript.parentElement.addEventListener('click',({target,currentTarget:root})=>{const on=target.closest('button[data-phase]');if(!on||'ready'in root.dataset)return;root.dataset.phase=on.dataset.phase;for(const each of on.parentElement.children)each.ariaPressed=each===on})`;
 
 export const home = ({ base, meta, results, screens, questions }) => {
   const plain = (name) => screens.find((item) => item.name === name).html.replace(/<style>[\s\S]*?<\/style>/g, '').trim();
@@ -69,15 +69,15 @@ export const home = ({ base, meta, results, screens, questions }) => {
   <p class="credit"><a href="https://images.nasa.gov/details/iss064e004635">Crew Dragon Resilience, 17 November 2020. Photo: NASA</a></p>
 </section>
 
-<section class="flight wide" data-cabin aria-labelledby="console">
-  <a class="skip" href="#inside">Skip the console</a>
+<section class="flight wide" data-cabin aria-labelledby="cockpit">
+  <a class="skip" href="#inside">Skip the cockpit</a>
   <div class="flight-top">
-    <div><h2 id="console">The whole console</h2><p>Three displays over one row of keys. A command on a screen waits for a key under it.</p></div>
-    <div class="picks"><div class="pick" role="group" aria-label="Where to look"><button type="button" data-look="console" aria-pressed="true">Console</button><button type="button" data-look="left" aria-pressed="false">Left</button><button type="button" data-look="center" aria-pressed="false">Center</button><button type="button" data-look="right" aria-pressed="false">Right</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
+    <div><h2 id="cockpit">Sit in the cockpit</h2><p>Three displays over one row of keys, where they are in the capsule. Every one of them works, and a command on a screen waits for a key under it.</p></div>
+    <div class="picks"><div class="pick" role="group" aria-label="What the craft is doing"><button type="button" data-phase="coast" aria-pressed="true">In orbit</button><button type="button" data-phase="docking" aria-pressed="false">Docking</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
   </div>
   <script>${PICK}</script>
-  <div class="window spx-dark"><template data-screen="console">${plain('console')}</template></div>
-  ${['orbit', 'forward-view', 'vehicle', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
+  <div class="window spx-dark"><template data-screen="cockpit">${plain('cockpit')}</template></div>
+  ${['orbit', 'forward-view', 'docking', 'vehicle', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
 </section>
 
 <section class="fleet" data-fleet aria-labelledby="fleet">

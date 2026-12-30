@@ -3,8 +3,8 @@ import type { Vec3 } from '../flight/geometry.ts';
 import { all, type Flat, HERE, Mesh, move, type Place, reach, size, TAU, times, turn } from './mesh.ts';
 
 /** What a surface is made of. `render.ts` has its color, its shine and its wear, in this order. */
-export const [WHITE, BLACK, STEEL, TILE, HULL, CELLS, BELL, DARK, GLASS, SOOT, GREY, SEAL, STRINGERS, SHELL, PAD, COCKPIT, TRUNKS, BELT, CAST, FIN, GUIDE, TAB, MATT, SHADE, PRINT] = Array.from({ length: 25 }, (_, i) => i) as [
-  number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number,
+export const [WHITE, BLACK, STEEL, TILE, HULL, CELLS, BELL, DARK, GLASS, SOOT, GREY, SEAL, STRINGERS, SHELL, PAD, COCKPIT, TRUNKS, BELT, CAST, FIN, GUIDE, TAB, MATT, SHADE, PRINT, PANEL, BODY, RAIL, WALL, HOLE] = Array.from({ length: 30 }, (_, i) => i) as [
+  number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number,
 ];
 
 export const DEGREE = TAU / 360;
@@ -474,7 +474,7 @@ const strap = (mesh: Mesh, from: Vec3, to: Vec3, wide: number) => {
   mesh.in(all(reach(from, to), size(1, 1 / long, 1), move(0, long / 2)), () => mesh.box(wide / SEAT, long, 0.012, 0.004));
 };
 
-const seat: Piece = {
+export const seat: Piece = {
   box: [0.4, 0, 1.33],
   build(mesh) {
     // It turns about its own middle, which is between the back and the feet.
