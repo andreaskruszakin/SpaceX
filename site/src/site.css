@@ -153,7 +153,7 @@ html:has(.home):not([data-moved]) .c-top { background: none; }
 .doc, .c-foot { width: 100%; max-width: 1184px; margin-inline: auto; padding-inline: var(--side-gap); }
 .doc { display: grid; grid-template-columns: minmax(0, 1fr) 184px; column-gap: clamp(40px, 5cqi, 72px); align-content: start; padding-block: 40px var(--section); }
 .doc > * { grid-column: 1; min-width: 0; }
-.doc:not(:has(> .toc)) > *, .doc > .head:has(.config) { grid-column: 1 / -1; }
+.doc:not(:has(> .toc)) > *, .doc > .head:has(.config, .portrait, .line-up) { grid-column: 1 / -1; }
 .doc h1:not(spx-display *) { margin: 0 0 16px; font-size: clamp(2.125rem, 4.4cqi, 3.25rem); line-height: 1.06; letter-spacing: -0.02em; }
 .text > h2 { margin: var(--section) 0 16px; font-size: 1.625rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
 .text > h3 { margin: 40px 0 8px; font-size: 1.125rem; font-weight: 700; line-height: 1.35; letter-spacing: 0; }
@@ -178,7 +178,7 @@ a code, b code, strong code { font-weight: inherit; }
 
 /* What is on this page. The mark is one box of one px, moved and stretched to the row it is for. */
 .toc { grid-area: 1 / 2 / span 2; position: sticky; top: calc(var(--top) + 48px); align-self: start; margin-top: 12px; font-size: 0.875rem; }
-.head:has(.config) + .toc { grid-row: 2; margin-top: 60px; }
+.head:has(.config, .portrait, .line-up) + .toc { grid-row: 2; margin-top: 60px; }
 .toc p { margin-bottom: 10px; line-height: 20px; font-weight: 700; }
 .toc ul { position: relative; }
 .toc ul::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 1px; background: var(--line); }
@@ -310,6 +310,48 @@ html:not([data-drawn]) .stage > * { visibility: hidden; }
 /* A white display on a white page needs an edge, and so does a dark one on a dark page. */
 html[data-mode='white'] :is(.tile, .cards > li:has(> .face), .play:has(.stage), .case .stage, .benefit .picture:has(.stage)) { box-shadow: 0 0 0 1px var(--line); }
 @media (prefers-color-scheme: dark) { :is(.tile, .cards > li:has(> .face), .play:has(.stage), .case .stage, .benefit .picture:has(.stage)) { box-shadow: 0 0 0 1px var(--line); } }
+
+/* A vehicle. It stands on the page itself, with no box round it, and its still has the same place. */
+spx-model > picture, spx-model > picture > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.portrait { display: grid; grid-template: 'words model' 1fr 'pick model' auto 'code code' auto / minmax(0, 5fr) minmax(0, 6fr); gap: 24px clamp(24px, 4cqi, 56px); }
+.portrait-words { grid-area: words; align-self: center; }
+.portrait-words .lead { max-width: 30ch; }
+.portrait-model { grid-area: model; height: clamp(420px, 100svh - 300px, 680px); }
+.portrait-model spx-model { width: 100%; height: 100%; }
+.portrait .pick { grid-area: pick; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.portrait .pick button { flex: none; }
+.portrait .code { grid-area: code; margin: 0; }
+.figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
+.figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.figures dt { color: var(--soft); font-size: 0.9375rem; line-height: 1.4; }
+.figures dd { margin: 0; font-size: clamp(1.75rem, 3.4cqi, 2.5rem); line-height: 1.15; letter-spacing: -0.01em; }
+.figures small { font-size: 0.6em; color: var(--soft); }
+/* All of them at one scale. --m is a meter, and --name the room for the names under the ground. Letters set twice as large make it wider than a
+   phone, and then it scrolls sideways. */
+.line-up { --m: clamp(2.4px, min(0.4cqi, (100svh - 456px) / 130), 5px); --lines: 2; --name: calc(7 * var(--m) + 10px + var(--lines) * 1.3em); margin-top: 40px; overflow: auto hidden; scrollbar-width: none; }
+.line-up > div { position: relative; isolation: isolate; min-width: min-content; padding-top: calc(8 * var(--m)); }
+.line-up ul { display: grid; grid-template-columns: repeat(5, minmax(min-content, 1fr)); align-items: end; }
+.line-up li { position: relative; display: flex; flex-direction: column-reverse; }
+.line-up li > div { height: calc(var(--fit) * var(--m)); margin-bottom: calc(var(--under) * var(--m) * -1); }
+.line-up spx-model { width: 100%; height: 100%; }
+.line-up a { display: block; box-sizing: border-box; height: var(--name); padding: calc(7 * var(--m) + 8px) 2px 0; color: var(--ink); line-height: 1.3; text-align: center; }
+.line-up a::after { content: ''; position: absolute; z-index: 1; inset: 0; border-radius: var(--round); }
+.line-up a:focus-visible { outline: 0; }
+.line-up a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+.line-up a :is(b, span) { display: block; }
+.line-up a span { color: var(--soft); font-weight: 400; }
+.meters { position: absolute; z-index: -1; inset: 0 0 var(--name); }
+.meters i { position: absolute; inset: auto 0 calc(var(--at) * var(--m)); border-bottom: 1px solid var(--line); color: var(--soft); font-size: 0.75rem; font-style: normal; line-height: 20px; }
+.meters i:first-child { border-color: var(--frame); }
+@container (max-width: 919.98px) { .line-up { --lines: 3; } }
+@container (max-width: 760px) {
+  .portrait { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .portrait-words { display: contents; }
+  .portrait-model { height: min(56svh, 440px); margin-block: 24px; }
+  .portrait .figures { order: 1; margin-top: 32px; }
+  .portrait .code { order: 2; margin-top: 32px; }
+  .line-up { --lines: 4; font-size: 0.8125rem; }
+}
 
 /* Right and wrong */
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin-top: 16px; }
@@ -555,6 +597,9 @@ button.draw { width: 100%; cursor: pointer; }
 .flight .window > .console { visibility: hidden; }
 .flight[data-ready] .window > .console { visibility: visible; }
 
+.fleet > :first-child { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; }
+.fleet p { max-width: 34em; margin-top: 12px; color: var(--soft); }
+.fleet .line-up { --m: clamp(2.4px, min(0.38cqi, (100svh - 440px) / 130), 5.2px); }
 .inside h2, .benefits > h2, .faq h2 { margin-bottom: 32px; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 .tile { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; aspect-ratio: 1; border-radius: var(--round); background: var(--panel); transition: background-color 140ms; }

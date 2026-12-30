@@ -7,7 +7,7 @@ const all = (readdirSync(out, { recursive: true }) as string[]).filter((file) =>
 const screens = all.filter((file) => file.startsWith('examples/'));
 const pages = all.filter((file) => !file.startsWith('examples/'));
 /** One page of each kind. Chromium reads all of them, and the other two browsers read these. */
-const KINDS = ['index', '404', 'components/introduction/index', 'components/button/index', 'components/dialog/index', 'patterns/command/index', 'patterns/space/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
+const KINDS = ['index', '404', 'components/introduction/index', 'components/button/index', 'components/dialog/index', 'vehicles/introduction/index', 'vehicles/starship/index', 'patterns/command/index', 'patterns/space/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
 
 /** The home page, scrolled to its console, which loads when somebody gets near. */
 const openConsole = async (page: Page) => {

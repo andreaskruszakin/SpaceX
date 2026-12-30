@@ -19,7 +19,7 @@ test.describe('on a desk', () => {
     const box = (await page.locator(bar).boundingBox())!;
     expect(box.y + box.height, 'clear of the edge').toBeLessThan(890);
     expect(Math.abs(box.x + box.width / 2 - 720), 'in the middle').toBeLessThan(1);
-    await expect(page.locator(bar).getByRole('link')).toHaveText(['Overview', 'Guides', 'Components', 'Patterns', 'Templates', 'Tokens', 'Evidence']);
+    await expect(page.locator(bar).getByRole('link')).toHaveText(['Overview', 'Guides', 'Components', 'Patterns', 'Templates', 'Vehicles', 'Tokens', 'Evidence']);
     await expect(page.locator(bar).locator('[aria-current]')).toHaveText('Components');
     await expect(page.getByRole('button', { name: /menu|settings/i })).toHaveCount(0);
     for (const [name, title] of [['Tokens', 'Tokens'], ['Evidence', 'How close it is'], ['Components', 'Components']] as const) {
@@ -428,7 +428,7 @@ test.describe('on a phone', () => {
     await button.click();
     await expect(page.locator(menu)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Close the menu' })).toBeFocused();
-    await expect(page.locator(menu).getByRole('navigation', { name: 'All places' }).getByRole('link')).toHaveCount(7);
+    await expect(page.locator(menu).getByRole('navigation', { name: 'All places' }).getByRole('link')).toHaveCount(8);
     expect(await page.locator('.c-main').evaluate((node) => (node as HTMLElement).inert)).toBe(true);
     await page.keyboard.press('Escape');
     await expect(page.locator(menu)).toBeHidden();

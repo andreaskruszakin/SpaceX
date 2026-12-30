@@ -13,6 +13,7 @@ import { siteMap, whereIs } from './src/map.mjs';
 import { code, configurable, escape, render, section, slug } from './src/render.mjs';
 import { MAKER, NAME, REPO, shell } from './src/shell.mjs';
 import { tokensIntroduction, tokensPage } from './src/tokens.mjs';
+import { hero, lineUp, VEHICLES } from './src/vehicles.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = `${root}site/out/`;
@@ -26,7 +27,7 @@ const results = existsSync(`${root}fidelity/results.json`) ? JSON.parse(read('fi
 const ORDER = ['orbit', 'forward-view', 'procedure', 'vehicle', 'map', 'audio', 'cabin', 'console'];
 const screens = ORDER.map((name) => examples().find((screen) => screen.name === name));
 const patterns = readPatterns();
-const map = siteMap({ meta, groups: GROUPS, patterns, screens, tokens: meta.tokens });
+const map = siteMap({ meta, groups: GROUPS, patterns, screens, tokens: meta.tokens, vehicles: VEHICLES });
 
 rmSync(out, { recursive: true, force: true });
 const write = (file, text) => {
@@ -64,6 +65,7 @@ const put = (path, { words, ...page }) => {
 const PARTS = {
   'docs/START.md': { '': 'developing/introduction', install: 'developing/introduction', 'in-a-page': 'developing/html', 'with-a-bundler': 'developing/bundler', react: 'developing/react', vue: 'developing/vue', tailwind: 'developing/tailwind', 'with-an-agent': 'agents/introduction' },
   'docs/EVIDENCE.md': { '': 'evidence/closeness', 'how-close-it-is': 'evidence/closeness', 'the-frames': 'evidence/photographs', 'how-a-number-was-read': 'evidence/photographs', 'the-forward-view-is-a-camera': 'evidence/geometry', 'the-globe-the-map-and-the-orbit': 'evidence/geometry', 'the-vehicle-screen': 'evidence/geometry', 'what-spacex-has-said': 'evidence/engineers', 'where-we-used-a-standard': 'evidence/engineers', 'what-is-a-guess': 'evidence/guesses' },
+  'docs/VEHICLES.md': { '': 'vehicles/introduction', ...Object.fromEntries(VEHICLES.map(({ name }) => [name, `vehicles/${name}`])), 'the-seat': 'vehicles/introduction', 'the-light': 'vehicles/introduction' },
   'docs/TOKENS.md': { '': 'tokens/introduction', ...Object.fromEntries(Object.keys(meta.tokens).map((key) => [key, `tokens/${key}`])) },
 };
 const FILES = {
@@ -248,6 +250,24 @@ for (const screen of screens) {
   write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js`, models: `${base}/dist/models.js` }));
 }
 
+// Vehicles
+const CRAFT = 'docs/VEHICLES.md';
+const drawing = render(['How sure each number is', 'The light', 'The seat', 'If you know better'].map((name) => section(read(CRAFT), name, true)).join('\n\n'), { link: linkFrom(CRAFT) });
+put('vehicles/introduction', {
+  title: 'Vehicles', name: 'SpaceX vehicles in 3D', description: 'Dragon, Falcon 9, Super Heavy and Starship as 3D models for the web, side by side at one scale and drawn from published measurements.', heads: drawing.heads, source: CRAFT, markdown: CRAFT, scripts: ['vehicles'],
+  body: `<h1>Vehicles</h1><p class="lead">Dragon, Falcon 9, Super Heavy and Starship at one scale, drawn in meters from published sizes.</p>${lineUp(base)}<!-- toc -->${drawing.html}`,
+});
+for (const vehicle of VEHICLES) {
+  const { name, title, lead, height } = vehicle;
+  const sizes = section(read(CRAFT), title);
+  const page = render(`## Sizes\n\n${sizes}\n\n## Put it in a page\n\nThe models have an import of their own, so a page that shows none loads none.\n\n\`\`\`js\nimport 'spacex-unofficial-design-system/models';\n\`\`\`\n\nThen the element above draws it in the box you give it. [Vehicle models](components/model.md) has every attribute, and what to do where there is no WebGL.`, { link: linkFrom(CRAFT) });
+  put(`vehicles/${name}`, {
+    title, name: `${title} 3D model`, description: `${title} in three dimensions, ${height} m tall and drawn from published measurements. ${lead}`, heads: page.heads, source: CRAFT, markdown: CRAFT, scripts: ['vehicles'], picture: { file: `photos/vehicles/${name}-3d-model-white.webp`, says: `${title} in three dimensions` },
+    body: `${hero(vehicle, { base, sizes })}<!-- toc -->${page.html}`,
+  });
+}
+write(CRAFT, read(CRAFT));
+
 // Tokens
 put('tokens/introduction', { title: 'Tokens', description: 'Every color, size, space, line, shape and duration, with the photograph it was read from.', source: 'src/tokens/index.ts', markdown: 'docs/TOKENS.md', ...tokensIntroduction(meta.tokens, { base, cards, code }), scripts: ['docs'] });
 for (const category of Object.keys(meta.tokens)) put(`tokens/${category}`, { source: { size: 'src/tokens/type.ts', font: 'src/tokens/type.ts', line: 'src/tokens/space.ts', shape: 'src/tokens/space.ts' }[category] ?? `src/tokens/${category}.ts`, markdown: 'docs/TOKENS.md', ...tokensPage(meta.tokens, category), scripts: ['docs'] });
@@ -308,7 +328,7 @@ write('icon.svg', read('assets/spacex-x.svg'));
 write('.nojekyll', '');
 const pages = ['', ...map.flatMap(({ groups }) => groups.flatMap(({ pages: list }) => list.map(([page]) => `${page}/`)))];
 /** The pictures a search for images can find. The displays on the pages are live elements, which it doesn't draw. */
-const PICTURES = { '': ['photos/crew-dragon-resilience.webp'], ...Object.fromEntries(Object.keys(SHOTS).map((name) => [`templates/${name}/`, [SHOTS[name]]])) };
+const PICTURES = { '': ['photos/crew-dragon-resilience.webp'], ...Object.fromEntries(Object.keys(SHOTS).map((name) => [`templates/${name}/`, [SHOTS[name]]])), ...Object.fromEntries(VEHICLES.map(({ name }) => [`vehicles/${name}/`, [`photos/vehicles/${name}-3d-model-white.webp`]])) };
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${pages.map((page) => `<url><loc>${site}${base}/${page}</loc>${(PICTURES[page] ?? []).map((file) => `<image:image><image:loc>${site}${base}/${file}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}${base}/sitemap.xml\n`);
 cpSync(`${root}assets/social.png`, `${out}social.png`);

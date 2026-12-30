@@ -254,4 +254,4 @@ To [Shane Mielke](https://shanemielke.com/work/spacex/crew-dragon-displays/), wh
 
 ## License
 
-[Apache License 2.0](LICENSE). This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp., and [the license doesn't cover them](docs/TRADEMARKS.md).
+[Apache License 2.0](LICENSE). This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo and the names of its vehicles belong to Space Exploration Technologies Corp., and [the license doesn't cover them](docs/TRADEMARKS.md).
