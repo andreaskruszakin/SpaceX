@@ -216,6 +216,20 @@ Every page SHALL be plain HTML with its text, its examples and its links in it. 
 - **WHEN** the script hasn't arrived yet
 - **THEN** the text, the menu and the code are there, and nothing under an example moves when it draws
 
+### Requirement: Each vehicle has a page, and one page has them all
+
+The site SHALL have a page for Dragon, Falcon 9, Super Heavy and Starship, with the vehicle in three dimensions, its sizes and their sources. One page MUST show all of them on one line at one scale. A picture of each stands in its place until the model is there, and for good where there is no WebGL.
+
+#### Scenario: Someone compares two heights
+
+- **WHEN** they look at all vehicles side by side
+- **THEN** each reaches as high as its own number says, against lines at every 25 meters
+
+#### Scenario: Someone wants a view for a page of their own
+
+- **WHEN** they pick a view, or turn the vehicle by hand
+- **THEN** the code under it draws the vehicle the way it stands now
+
 ### Requirement: A page loads and runs only what it shows
 
 A page SHALL load the elements that are on it and no others. While no display is in the window and nothing is being used, it MUST NOT ask for a single frame.

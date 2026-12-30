@@ -2,7 +2,7 @@
 const title = (word) => word[0].toUpperCase() + word.slice(1);
 
 /** The places of the bar along the bottom. Each has a menu of its own: groups of pages, as `[address, words]`. */
-export const siteMap = ({ meta, groups, patterns, screens, tokens }) => [
+export const siteMap = ({ meta, groups, patterns, screens, tokens, vehicles }) => [
   {
     key: 'guides',
     name: 'Guides',
@@ -25,6 +25,7 @@ export const siteMap = ({ meta, groups, patterns, screens, tokens }) => [
   },
   { key: 'patterns', name: 'Patterns', icon: 'command', groups: [{ pages: [['patterns/introduction', 'All patterns']] }, { label: 'Patterns', pages: patterns.map(({ slug, title: name }) => [`patterns/${slug}`, name]) }] },
   { key: 'templates', name: 'Templates', icon: 'screen', groups: [{ pages: [['templates/introduction', 'All templates']] }, { label: 'Screens', pages: screens.map(({ name, title: words }) => [`templates/${name}`, words]) }] },
+  { key: 'vehicles', name: 'Vehicles', icon: 'vehicle', groups: [{ pages: [['vehicles/introduction', 'All vehicles'], ...vehicles.map(({ name, title: words }) => [`vehicles/${name}`, words])] }] },
   { key: 'tokens', name: 'Tokens', icon: 'settings', groups: [{ pages: [['tokens/introduction', 'All tokens']] }, { label: 'Kinds', pages: Object.keys(tokens).map((key) => [`tokens/${key}`, title(key)]) }] },
   { key: 'evidence', name: 'Evidence', icon: 'attitude', groups: [{ pages: [['evidence/closeness', 'How close it is'], ['evidence/photographs', 'The photographs'], ['evidence/geometry', 'Cameras and orbits'], ['evidence/engineers', "What SpaceX's engineers said"], ['evidence/guesses', 'What is a guess']] }] },
 ];

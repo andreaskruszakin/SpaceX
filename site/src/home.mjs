@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { code } from './code.mjs';
 import { ICONS, NAME, REPO } from './shell.mjs';
+import { lineUp } from './vehicles.mjs';
 
 /** The marks of what it works with, from Simple Icons (CC0). */
 const MARKS = {
@@ -79,6 +80,11 @@ export const home = ({ base, meta, results, screens, questions }) => {
   <script>${PICK}</script>
   <div class="window spx-dark"><template data-screen="console">${plain('console')}</template></div>
   ${['orbit', 'forward-view', 'vehicle', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
+</section>
+
+<section class="fleet" data-fleet aria-labelledby="fleet">
+  <div><div><h2 id="fleet">The vehicles in 3D</h2><p>Drawn from published measurements and shown at one scale. Each is a single element to put on a page.</p></div><a class="button" href="${base}/vehicles/introduction/">See the vehicles</a></div>
+  ${lineUp(base)}
 </section>
 
 <section class="inside" aria-labelledby="inside"><h2 id="inside">What is inside</h2><ul class="tiles">

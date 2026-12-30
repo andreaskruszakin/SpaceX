@@ -2,6 +2,8 @@
 
 `spx-model` draws six things: Dragon, Falcon 9, Super Heavy, Starship, the last two stacked, and a crew seat. SpaceX has published the large measurements and nothing else. NASA's library has no model of any of them. So every shape here is made in code (`src/model/craft.ts`), in meters, from the numbers in the tables below. We copied nobody's model, and no photograph is in the repository.
 
+## How sure each number is
+
 Each number says how we know it.
 
 | Basis | Means |
@@ -82,7 +84,7 @@ Block 3, the ship that flies now. `flaps="0"` folds all four back.
 | Height | 52.1 m | published | [SpaceX, Starship](https://www.spacex.com/vehicles/starship/) says 52 m and 171 feet |
 | Height on Super Heavy | 124.4 m | published | The same page says 124 m. 72.3 and 52.1 make 124.4 |
 | Width | 9 m | published | The same page |
-| Engines | 3 Raptor and 3 for vacuum | published | The same page |
+| Engines | 6: 3 Raptor and 3 for vacuum | published | The same page |
 | Vacuum bell | 2.3 m wide | published | The same page |
 | Tip to tip of the rear flaps | 17 m | published | [Wikipedia](https://en.wikipedia.org/wiki/SpaceX_Starship_(spacecraft)). It has carried that number since Block 1 |
 | Tiles | about 18,000, six-sided | published | Wikipedia |

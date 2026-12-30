@@ -1,17 +1,25 @@
 // Draws the stills in assets/models/: every vehicle at its usual pose, 960 px tall, with nothing behind it, once for a dark page
-// and once for a white one. A page puts one inside `<spx-model>` for the time before the model draws. Run it after a change to
-// `src/model/`.
+// and once for a white one. A page puts one inside `<spx-model>` for the time before the model draws. The site has some of its own
+// in site/photos/vehicles/, for the pose each vehicle's page opens with. Run it after a change to `src/model/`.
 //
 //   pnpm build && node scripts/stills.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'bonker-browser';
+import { STILLS } from '../site/src/vehicles.mjs';
 import { serve } from './dev.mjs';
 
 const TALL = 960;
 const MOST = 14 * 1024;
-const out = fileURLToPath(new URL('../assets/models/', import.meta.url));
-mkdirSync(out, { recursive: true });
+const folder = (path) => {
+  const whole = fileURLToPath(new URL(path, import.meta.url));
+  mkdirSync(whole, { recursive: true });
+  return whole;
+};
+const [own, site] = [folder('../assets/models/'), folder('../site/photos/vehicles/')];
+const ALL = [...['dragon', 'falcon-9', 'super-heavy', 'starship', 'starship-stack', 'seat'].map((name) => [`${own}${name}`, `name="${name}"`]), ...STILLS.map(([file, model]) => [`${site}${file}`, model])];
+/** `node scripts/stills.mjs falcon` draws only the ones with that in their name. */
+const only = process.argv[2] ?? '';
 
 const server = await serve();
 const browser = await chromium.launch();
@@ -20,10 +28,10 @@ await page.goto(`http://127.0.0.1:${server.port}/tests/e2e/blank.html`);
 await page.evaluate(() => import('/dist/models.js').then(() => undefined));
 
 /** The picture as a WebP that is small enough, and its size. It is as narrow as the model can stand without getting smaller, so it fits any box the way the model does. */
-const draw = async ([name, mode, tall, most]) => {
+const draw = async ([attributes, mode, tall, most]) => {
   const stage = document.querySelector('#stage');
   document.body.className = `spx spx-${mode}`;
-  stage.innerHTML = `<div style="width:${tall}px;height:${tall}px"><spx-model name="${name}"></spx-model></div>`;
+  stage.innerHTML = `<div style="width:${tall}px;height:${tall}px"><spx-model ${attributes}></spx-model></div>`;
   const model = stage.querySelector('spx-model');
   await model.updateComplete;
   const { fit } = model;
@@ -38,12 +46,12 @@ const draw = async ([name, mode, tall, most]) => {
   }
 };
 
-for (const name of ['dragon', 'falcon-9', 'super-heavy', 'starship', 'starship-stack', 'seat'])
+for (const [path, attributes] of ALL.filter(([file]) => file.includes(only)))
   for (const mode of ['dark', 'white']) {
-    const { url, wide, quality } = await page.evaluate(draw, [name, mode, TALL, MOST]);
+    const { url, wide, quality } = await page.evaluate(draw, [attributes, mode, TALL, MOST]);
     const file = Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
-    writeFileSync(`${out}${name}-${mode}.webp`, file);
-    console.log(`${name}-${mode}.webp: ${wide} x ${TALL}, ${(file.length / 1024).toFixed(1)} KB, quality ${quality.toFixed(2)}`);
+    writeFileSync(`${path}-${mode}.webp`, file);
+    console.log(`${path.split('/').pop()}-${mode}.webp: ${wide} x ${TALL}, ${(file.length / 1024).toFixed(1)} KB, quality ${quality.toFixed(2)}`);
   }
 await browser.close();
 server.close();

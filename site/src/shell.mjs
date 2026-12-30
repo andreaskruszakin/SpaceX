@@ -59,7 +59,7 @@ export const shell = ({ base, site, version, map, ground, assets, stars }) => {
     const foot = `<footer class="c-foot">
     ${before || after ? `<nav class="pager" aria-label="Pages beside this one">${turn(before, 'Previous', ICONS.left)}${turn(after, 'Next', ICONS.right)}</nav>` : ''}
     <ul><li><a href="${href('news/changelog')}">Version ${version}</a></li><li><a href="${href('must-know/trademarks')}">Apache 2.0</a></li><li><a href="${REPO}">GitHub</a></li>${source ? `<li><a href="${REPO}/edit/main/${source}">Edit this page</a></li>` : ''}${markdown ? `<li><a href="${base}/${markdown}">Read it as Markdown</a></li>` : ''}</ul>
-    <p>Designed and built by <a href="${MAKER.at}">${MAKER.name}</a>, a design engineer and a fan. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp. The structure of these docs started from <a href="https://designsystem.porsche.com">Porsche Design System</a>.</p>
+    <p>Designed and built by <a href="${MAKER.at}">${MAKER.name}</a>, a design engineer and a fan. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo and the names of its vehicles belong to Space Exploration Technologies Corp. The structure of these docs started from <a href="https://designsystem.porsche.com">Porsche Design System</a>.</p>
   </footer>`;
     return `<!doctype html>
 <html lang="en" class="spx-system"${scripts.length ? '' : ' data-drawn'}>
