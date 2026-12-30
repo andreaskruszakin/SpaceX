@@ -11,11 +11,13 @@ const plays = new Map();
 const print = (play) => {
   const [source, kind] = WRITE[language](plays.get(play));
   const holder = document.createElement('template');
-  holder.innerHTML = code(source, kind);
-  const old = play.querySelector('.code');
-  const { scrollTop } = old;
-  old.replaceWith(holder.content);
-  play.querySelector('.code').scrollTop = scrollTop;
+  holder.innerHTML = code(source, kind, '');
+  // The box stays, with the focus on it and as far down as it was.
+  const box = play.querySelector('.code');
+  const { scrollTop } = box;
+  box.replaceChildren(...holder.content.firstChild.childNodes);
+  box.scrollTop = scrollTop;
+  play.querySelector('.copy').dataset.copy = source;
   for (const button of play.querySelectorAll('[data-code]')) button.setAttribute('aria-pressed', String(button.dataset.code === language));
 };
 /** New HTML for one example. */

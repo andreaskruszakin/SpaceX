@@ -171,7 +171,7 @@ The page "Design for space" SHALL list what a spacecraft takes away from an inte
 
 ### Requirement: A reader decides whether the screens are white
 
-The live elements SHALL be dark at first, as they are on the craft. A button under the element MUST turn all of them white, on every page, until the reader turns it back.
+The live elements SHALL be dark at first, as they are on the craft. A control under its settings MUST turn all of them white, on every page, until the reader turns it back.
 
 #### Scenario: Someone prefers white
 

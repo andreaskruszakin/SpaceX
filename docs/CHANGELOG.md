@@ -15,6 +15,7 @@ The package is on npm, so it installs by its name. The components and the tokens
 - `npm install spacex-unofficial-design-system` is all it takes. Before, you installed a file from a GitHub release. A project with that long address in its `package.json` keeps working and stays on 0.4.0. `npm install spacex-unofficial-design-system@latest` moves it to npm.
 - The website is white for everyone. It followed the reader's system before, and `spx-system` still does that for a page of yours.
 - Every table on the website is drawn for what it holds. Sizes stand in groups by how sure they are, numbers to compare have a bar, keys look like keys, and a phone shows each row as a block.
+- Under an example on the website the languages and Copy are on one line, over the code on a strip of its own. Dark and White are the last row of the settings, and what a setting does is said right under them, after its name.
 
 ## 0.4.0
 
