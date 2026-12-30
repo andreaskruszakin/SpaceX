@@ -1,5 +1,5 @@
 /* The site is drawn with the system it documents. Its colors are the system's variables in the white mode, so the dark displays on it stand
-   out. A strip on top holds the name and the search, the places float in a bar over the foot of the page, the menu of a place is on the left,
+   out. A strip on top holds the name and the search, the places stand on the lower edge of the window in a tray with slanted sides, the menu of a place is on the left,
    and what is on the page is on the right. */
 :root {
   --ink: var(--spx-color-text);
@@ -15,9 +15,9 @@
   --accent: var(--spx-color-rate);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --round: 3px;
-  /* The strip on top, and what the bar takes of the foot of the window: its height and its distance from the edge, twice. */
+  /* The strip on top, and the bar on the lower edge. */
   --top: 64px;
-  --row: 40px; --foot: 84px;
+  --row: 40px; --foot: 56px;
   --menu: 264px;
   --start: var(--menu);
   /* Distances, by what they separate. */
@@ -124,16 +124,27 @@ html:has(.home):not([data-moved]) .c-top { background: none; }
 .stars > b:empty { display: none; }
 @media (hover: hover) { .stars:hover > svg:not(.solid) { rotate: 72deg; } .stars:hover > svg:not(.solid) path { fill: currentColor; } }
 
-/* The places, floating over the foot of the page */
-.c-bar { position: fixed; z-index: 40; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 0; padding: 4px; border-radius: 7px; background: var(--bar); box-shadow: var(--float); }
-.c-bar ul { display: flex; gap: 2px; }
-.c-bar :is(a, button) { position: relative; display: flex; align-items: center; gap: 8px; height: 46px; padding-inline: 12px 14px; border-radius: var(--round); color: var(--soft); font-size: 15px; font-weight: 400; white-space: nowrap; transition: background-color 140ms, color 140ms; }
+/* The places, in the tray of the displays' own dock: it stands on the lower edge and its sides slant by 45°. The shape is drawn twice, in the
+   color of the edge and a pixel smaller in its own, because a cut element has no border along the cut. What is cut away lets a press through
+   to the page. */
+.c-bar { --cut: var(--foot); --out: var(--cut); position: fixed; z-index: 40; left: 50%; bottom: 0; translate: -50% 0; padding: 0 var(--cut) env(safe-area-inset-bottom); pointer-events: none; }
+.c-bar :is(a, button), .c-bar::before { pointer-events: auto; }
+.c-bar::before, .c-bar::after { content: ''; position: absolute; z-index: -2; inset: 0; background: var(--edge); clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%, 0 var(--cut)); }
+/* An even line all round when the inner cut is shorter by 0.586 of the line, as on the frame of a display. */
+.c-bar::after { inset: 1px 1px 0; background: var(--bar); --cut: calc(var(--foot) - 0.586px); }
+.c-bar ul { display: flex; }
+.c-bar :is(a, button) { position: relative; display: flex; align-items: center; gap: 8px; height: var(--foot); padding-inline: 13px 15px; color: var(--soft); font-size: 15px; font-weight: 400; white-space: nowrap; transition: color 140ms; }
+/* What lights up under the pointer. The first and the last place fill their end of the tray, slant included. */
+.c-bar :is(a, button)::before { content: ''; position: absolute; z-index: -1; inset: 1px 0 0; background: var(--press); opacity: 0; transition: opacity 140ms; }
+.c-bar li:first-child a::before { left: calc(-1 * var(--out)); clip-path: polygon(calc(var(--cut) + 0.414px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--cut) + 0.414px)); }
+.c-bar :is(li:nth-last-child(2) a, .more button)::before { right: calc(-1 * var(--out)); clip-path: polygon(0 0, calc(100% - var(--cut) - 0.414px) 0, 100% calc(var(--cut) + 0.414px), 100% 100%, 0 100%); }
 .c-bar :is(a[aria-current], .on) { color: var(--ink); }
 .c-bar svg { width: 24px; height: 24px; flex: none; }
 .c-bar i { position: absolute; inset: auto 10px 0; height: 3px; background: var(--ink); }
 .c-bar :focus-visible { outline-offset: -2px; }
+@media (max-width: 1099.98px) { .c-bar :is(a, button) { padding-inline: 8px 10px; } }
 .c-bar .more { display: none; }
-@media (hover: hover) { .c-bar :is(a, button):hover { background: var(--press); color: var(--ink); transition-duration: 90ms; } }
+@media (hover: hover) { .c-bar :is(a, button):hover, .c-bar :is(a, button):hover::before { color: var(--ink); opacity: 1; transition-duration: 90ms; } }
 
 /* The menu: the pages of the place a reader is in */
 .c-menu { position: fixed; z-index: 20; inset: var(--top) auto 0 0; width: var(--menu); padding: 20px 16px calc(var(--foot) + 24px) 28px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; background: var(--paper); mask: linear-gradient(to bottom, transparent, #000 20px, #000 calc(100% - var(--foot) - 24px), transparent calc(100% - 24px)); }
@@ -746,19 +757,18 @@ button.draw { width: 100%; cursor: pointer; }
 .found mark { background: none; color: inherit; font-weight: 700; }
 .found .empty { display: grid; justify-items: start; gap: 12px; padding: 24px 8px 12px; color: var(--soft); overflow-wrap: anywhere; }
 
-/* Too narrow for a menu beside the page: it becomes a sheet that floats where the bar does, and the bar holds four places and the menu. */
+/* Too narrow for a menu beside the page: it becomes a sheet on the lower edge, over the bar, and the bar holds four places and the menu. */
 @media (max-width: 999.98px) {
-  :root, :root:has(.c-menu.alone) { --start: 0px; --top: 60px; --foot: 88px; }
+  :root, :root:has(.c-menu.alone) { --start: 0px; --top: 60px; --foot: 60px; }
   .c-top { padding-inline: 16px 12px; }
-  .c-bar { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 560px; margin-inline: auto; translate: none; }
-  .c-bar ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .c-bar ul { width: 560px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .c-bar li:nth-child(n + 5):not(.more) { display: none; }
   .c-bar .more { display: block; }
-  .c-bar :is(a, button) { flex-direction: column; justify-content: center; gap: 2px; width: 100%; height: 56px; padding: 0 0 2px; font-size: 12px; line-height: 16px; }
+  .c-bar :is(a, button) { flex-direction: column; justify-content: center; gap: 2px; width: 100%; padding: 0 0 2px; font-size: 12px; line-height: 16px; }
   .c-bar i { inset-inline: 25%; }
-  .c-menu, .c-menu.alone { z-index: 50; inset: auto 10px calc(10px + env(safe-area-inset-bottom)); width: auto; max-width: 560px; max-height: min(680px, 100dvh - 80px); margin-inline: auto; padding: 0 20px 28px; border-radius: 7px; background: var(--bar); box-shadow: var(--float); mask: none; visibility: hidden; opacity: 0; transform: translateY(24px); transition: transform 220ms var(--ease), opacity 160ms ease-out, visibility 0s 220ms; }
+  .c-menu, .c-menu.alone { z-index: 50; inset: auto 0 0; width: auto; max-width: 680px; max-height: min(680px, 100dvh - 72px); margin-inline: auto; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); background: var(--bar); clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%, 0 20px); mask: none; visibility: hidden; opacity: 0; transform: translateY(24px); transition: transform 220ms var(--ease), opacity 160ms ease-out, visibility 0s 220ms; }
   html[data-menu] .c-menu { visibility: visible; opacity: 1; transform: none; transition: transform 320ms var(--ease), opacity 160ms ease-out; }
-  .c-menu-top { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; margin-inline: -20px; padding: 10px 10px 10px 20px; background: var(--bar); }
+  .c-menu-top { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; margin-inline: -20px; padding: 10px 20px; background: var(--bar); }
   .c-menu .places { display: block; }
   .places ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-inline: -8px; }
   .places a { display: flex; align-items: center; gap: 10px; height: 48px; padding-inline: 8px; color: var(--ink); font-weight: 400; }
@@ -771,6 +781,13 @@ button.draw { width: 100%; cursor: pointer; }
   .draft .spec { order: 3; margin-top: 0; }
   .draft h2 + p { margin-top: -16px; }
   .draft .sheet { order: 2; }
+}
+
+/* Slanted sides take room a phone hasn't got: the bar runs from edge to edge and its upper corners are cut. */
+@media (max-width: 699.98px) {
+  .c-bar { --cut: 20px; --out: 0px; right: 0; left: 0; translate: none; padding-inline: 0; }
+  .c-bar::after { inset-inline: 0; --cut: calc(20px + 0.414px); }
+  .c-bar ul { width: auto; }
 }
 
 @container (max-width: 900px) {

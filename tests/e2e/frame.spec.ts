@@ -14,10 +14,10 @@ const take = (page: Page) => page.locator('.config .stage').click({ position: { 
 test.describe('on a desk', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('the places float at the foot of the window, and there is no menu button and no settings', async ({ page }) => {
+  test('the places stand on the lower edge of the window, and there is no menu button and no settings', async ({ page }) => {
     await open(page, '/components/gauge/');
     const box = (await page.locator(bar).boundingBox())!;
-    expect(box.y + box.height, 'clear of the edge').toBeLessThan(890);
+    expect(box.y + box.height, 'no gap under it').toBe(900);
     expect(Math.abs(box.x + box.width / 2 - 720), 'in the middle').toBeLessThan(1);
     await expect(page.locator(bar).getByRole('link')).toHaveText(['Overview', 'Guides', 'Components', 'Patterns', 'Templates', 'Vehicles', 'Tokens', 'Evidence']);
     await expect(page.locator(bar).locator('[aria-current]')).toHaveText('Components');
@@ -26,6 +26,39 @@ test.describe('on a desk', () => {
       await page.locator(bar).getByRole('link', { name }).click();
       await expect(page.locator(bar).locator('[aria-current]')).toHaveText(name);
       await expect(page.locator('h1').first()).toHaveText(title);
+    }
+  });
+
+  test('the slanted ends of the bar open the place beside them, and what is cut away belongs to the page', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    const presses = () =>
+      page.locator(bar).evaluate((node) => {
+        const { left, right, top, bottom } = node.getBoundingClientRect();
+        const at = (x: number, y: number) => {
+          const hit = document.elementFromPoint(x, y);
+          return node.contains(hit) ? hit!.closest('a, button')?.textContent : 'the page';
+        };
+        const third = node.querySelectorAll('li')[2]!.getBoundingClientRect();
+        return [at(left + 12, bottom - 4), at(right - 12, bottom - 4), at(left + 4, top + 4), at(right - 4, top + 4), at(third.left + 20, innerHeight - 1)];
+      });
+    expect(await presses()).toEqual(['Overview', 'Evidence', 'the page', 'the page', 'Components']);
+    await page.setViewportSize({ width: 820, height: 900 });
+    // The menu beside the page goes first.
+    await expect.poll(presses).toEqual(['Overview', 'Menu', 'the page', 'the page', 'Components']);
+  });
+
+  test('the bar fits every window, slants included', async ({ page }) => {
+    await open(page, '/evidence/closeness/');
+    for (const width of [320, 390, 699, 700, 999, 1000, 1099, 1100, 1920]) {
+      await page.setViewportSize({ width, height: 700 });
+      const box = (await page.locator(bar).boundingBox())!;
+      // A window with a scrollbar has 15 px less for its page.
+      const spare = width >= 1000 ? 14 : 0;
+      expect(box.width, `${width} px wide`).toBeLessThanOrEqual(width - spare);
+      expect(box.x, `${width} px wide`).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height, `${width} px wide`).toBe(700);
+      const places = await page.locator(`${bar} li`).evaluateAll((all) => all.map((item) => item.getBoundingClientRect()).filter((item) => item.width).map(({ left, right }) => [left, right]));
+      for (const [i, [left]] of places.entries()) if (i) expect(left, `${width} px wide, place ${i + 1}`).toBeGreaterThanOrEqual(places[i - 1]![1]! - 0.5);
     }
   });
 
