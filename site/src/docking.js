@@ -242,7 +242,9 @@ export const approach = (display) => {
     hold.running = (doing === 'hold' && stopping()) || doing === 'release';
     hold.disabled = doing === 'contact';
     retreat.running = doing === 'retreat';
-    retreat.disabled = joined;
+    // Out where a retreat ends there is nothing to back off to.
+    retreat.disabled = joined || (doing !== 'retreat' && craft.range >= START - 0.05);
+    if (retreat.disabled) retreat.armed = false;
     for (const pad of display.querySelectorAll('spx-hand-control')) pad.disabled = joined;
     find('[slot=state]').value = NAMES[doing];
     find('spx-readout[slot=mode]').value = doing === 'hand' ? 'By hand' : 'Automatic';

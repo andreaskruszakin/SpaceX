@@ -163,6 +163,8 @@ test('the docking screen: a press takes over, Hold stops it, and Retreat goes ba
   const read = (selector: string, name: string) => show.locator(selector).evaluate((element, key) => (element as unknown as Record<string, unknown>)[key], name);
   await expect.poll(() => read('spx-forward-view', 'rangeRate')).toBeLessThan(-0.02);
   await expect(mode).toContainText('Automatic');
+  // At the far point there is nothing to back off to, so Retreat waits until the craft is closer.
+  await expect.poll(() => read('spx-forward-view', 'range'), { timeout: 15_000 }).toBeLessThan(19);
   await show.getByRole('button', { name: 'Move back' }).click();
   await expect.poll(() => read('spx-readout[slot=mode]', 'value')).toBe('By hand');
 
