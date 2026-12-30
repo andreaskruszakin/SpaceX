@@ -73,10 +73,20 @@ const sure = (tokens) => {
   const count = (basis) => all.filter((token) => token.basis === basis).length;
   return `Most come from a photograph, ${count('standard')} from a NASA standard, and ${count('ours')} are our own.`;
 };
+/** What a kind of token looks like, for its card. */
+const FACE = {
+  color: ({ color }) => `<div class="swatchboard">${['rate', 'nominal', 'caution', 'warning', 'text', 'line-strong', 'raised', 'surface', 'field'].map((key) => `<i style="background:${color[key].value}"></i>`).join('')}</div>`,
+  font: () => '<span class="weights"><span>1</span><span>2</span><span>3</span></span>',
+  size: ({ size }) => `<span class="sizes">${Object.values(size).sort((a, b) => b.value - a.value).slice(0, 4).map(({ value }) => `<span style="font-size:calc(${value}px * .6)">393</span>`).join('')}</span>`,
+  space: ({ space }) => `<span class="gaps">${Object.values(space).sort((a, b) => a.value - b.value).map(({ value }) => `<i style="width:calc(${value}px * 1.6)"></i>`).join('')}</span>`,
+  line: ({ line }) => `<span class="rules">${Object.values(line).sort((a, b) => a.value - b.value).map(({ value }) => `<i style="height:${value}px"></i>`).join('')}</span>`,
+  shape: () => '<svg class="cut" viewBox="0 0 160 96"><path d="M1 0V95H131L159 67V0"/></svg>',
+  motion: () => '<span class="track"><i></i></span>',
+};
 export const tokensIntroduction = (tokens, { cards, code }) => ({
   heads: [{ id: 'the-seven-kinds', words: 'The seven kinds' }, { id: 'how-sure-we-are', words: 'How sure we are' }, { id: 'use-them', words: 'Use them' }],
   body: `<h1>Tokens</h1><p class="lead">${Object.values(tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values, what each is for, and where it was read. ${sure(tokens)}</p><!-- toc -->
-<h2 id="the-seven-kinds">The seven kinds</h2>${cards(Object.entries(tokens).map(([key, group]) => ({ href: `tokens/${key}`, title: title(key), words: `${Object.keys(group).length} values` })))}
+<h2 id="the-seven-kinds">The seven kinds</h2>${cards(Object.entries(tokens).map(([key, group]) => ({ href: `tokens/${key}`, title: title(key), words: `${Object.keys(group).length} values`, face: `<div class="face kind spx spx-dark" aria-hidden="true">${FACE[key](tokens)}</div>` })), 'faces')}
 <h2 id="how-sure-we-are">How sure we are</h2><p>Each value carries the word for how it was found, here and in <code>tokens.json</code>.</p>${KEY}
 <h2 id="use-them">Use them</h2><p>Colors are variables. Lengths are a number times <code>var(--spx-u)</code>, the size of one display px, so a screen scales like a picture. They also come as JSON, TypeScript and a Tailwind theme.</p>${code('.note {\n  color: var(--spx-color-text);\n  background: var(--spx-color-surface);\n  padding: calc(var(--spx-space-inset) * var(--spx-u));\n}', 'css')}${code("import { tokens } from 'spacex-unofficial-design-system/tokens';\n\ntokens.color.rate.value;", 'ts')}`,
 });

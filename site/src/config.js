@@ -1,7 +1,13 @@
-// The settings of a component page: every attribute of every element on the stage, as a control, and the code they make.
-import { DOWN, el, icon, INFO, place } from './dom.js';
+// The controls of a component page: every attribute of the element on the stage in one row each, and the code they make.
+import { el, find, icon, set as put } from './dom.js';
 import { setSource } from './play.js';
 import { select } from './select.js';
+
+const AGAIN = 'M4 10a6 6 0 1 1 1.9 4.4M4 16v-4h4';
+/** Up to this many short words stand side by side. More of them become a list that opens. */
+const FEW = 3;
+/** How far a pointer goes for one step, when somebody drags the name of a number. */
+const PULL = 6;
 
 /** The browser escapes more than a person would: an empty attribute, a sign in a value, JSON in double quotes. */
 const tidy = (html) =>
@@ -13,46 +19,59 @@ const tidy = (html) =>
     })
     .trim();
 
-export const configurator = (root, panel) => {
-  const parts = JSON.parse(root.dataset.config);
-  const play = root.querySelector('.play');
+export const configurator = (play) => {
+  const parts = JSON.parse(play.dataset.config);
   const stage = play.querySelector('.stage');
+  const panel = play.querySelector('.panel');
   const first = play.querySelector('.copy').dataset.copy;
   const source = document.createElement('template');
   source.innerHTML = first;
-  const cards = el('div', { class: 'settings-cards' });
-  panel.append(cards);
+  let shown = 0;
+  /** How each control on show takes a value it was not given by hand. */
+  const takes = new Map();
 
-  const card = (part, open) => {
+  const table = (part) => {
     const both = () => [source.content.querySelector(part.tag), stage.querySelector(part.tag)];
     const [node] = both();
     const change = (act) => {
       both().forEach(act);
       setSource(play, tidy(source.innerHTML));
     };
-    const set = (name, value) => change((item) => (value === undefined || value === '' || value === false ? item.removeAttribute(name) : item.setAttribute(name, value === true ? '' : value)));
+    const set = (name, value) => change((item) => put(item, name, value));
     const now = ({ name }) => node.getAttribute(name) ?? undefined;
     const fallback = (attribute) => (attribute.default ?? '').replace(/^'|'$/g, '');
 
     const controls = {
       enum(attribute) {
         const usual = fallback(attribute);
-        const glyphs = attribute.values.length > 12;
-        const options = [...(usual ? [] : [['', 'none (default)']]), ...attribute.values.map((value) => [value, value === usual ? `${value} (default)` : value])];
-        return select({ label: attribute.name, options, value: now(attribute) ?? usual, onpick: (value) => set(attribute.name, value === usual ? undefined : value), picture: glyphs ? (value) => value && el('spx-icon', { name: value }) : undefined });
+        const { name, values } = attribute;
+        const pick = (value) => set(name, value === usual ? undefined : value);
+        if (usual && values.length <= FEW && values.join('').length <= 20) {
+          const press = (value) => buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(values[i] === value)));
+          const buttons = values.map((value) => el('button', { type: 'button', onclick: () => { pick(value); press(value); } }, value));
+          press(now(attribute) ?? usual);
+          takes.set(name, (value) => press(value ?? usual));
+          return el('div', { class: 'pick', role: 'group', 'aria-label': name }, ...buttons);
+        }
+        const options = [...(usual ? [] : [['', 'none']]), ...values.map((value) => [value, value])];
+        const list = select({ label: name, options, value: now(attribute) ?? usual, onpick: pick, picture: values.length > 12 ? (value) => value && el('spx-icon', { name: value }) : undefined });
+        takes.set(name, (value) => list.set(value ?? usual));
+        return list;
       },
-      boolean(attribute) {
-        const button = el('button', { type: 'button', role: 'switch', class: 'switch', 'aria-checked': String(node.hasAttribute(attribute.name)), 'aria-label': attribute.name });
+      boolean({ name }) {
+        const button = el('button', { type: 'button', role: 'switch', class: 'switch', 'aria-checked': String(node.hasAttribute(name)), 'aria-label': name });
         button.addEventListener('click', () => {
           const on = button.getAttribute('aria-checked') !== 'true';
           button.setAttribute('aria-checked', String(on));
-          set(attribute.name, on);
+          set(name, on);
         });
+        takes.set(name, (value) => button.setAttribute('aria-checked', String((value ?? false) !== false)));
         return button;
       },
-      number(attribute) {
+      number(attribute, label) {
+        const { name } = attribute;
         const usual = fallback(attribute);
-        const input = el('input', { class: 'entry', type: 'text', inputmode: 'decimal', value: now(attribute) ?? '', placeholder: usual ? `${usual} (default)` : 'none', 'aria-label': attribute.name });
+        const input = el('input', { class: 'entry', type: 'text', inputmode: 'decimal', value: now(attribute) ?? '', placeholder: usual || 'none', 'aria-label': name });
         const wrong = el('p', { class: 'wrong-value', role: 'status' });
         const isNumber = () => input.value.trim() === '' || Number.isFinite(Number(input.value));
         /** Says it once nothing typed after this could make it a number, or when the field is left with half of one. */
@@ -61,17 +80,18 @@ export const configurator = (root, panel) => {
           input.setAttribute('aria-invalid', String(bad));
           wrong.textContent = bad ? 'Not a number, so nothing changed.' : '';
         };
-        const step = (by) => {
-          // Something that isn't a number goes back to the last one that was.
-          const typed = [input.value, now(attribute), usual].find((value) => value?.trim() && Number.isFinite(Number(value)));
-          const from = Number(typed ?? 0);
-          const size = Number.isInteger(from) ? 1 : 10 ** -(String(from).split('.')[1]?.length ?? 1);
-          input.value = String(Number((from + by * size).toFixed(6)));
-          set(attribute.name, input.value);
+        takes.set(name, (value) => (input.value = value ?? ''));
+        // Something that isn't a number goes back to the last one that was.
+        const from = () => Number([input.value, now(attribute), usual].find((value) => value?.trim() && Number.isFinite(Number(value))) ?? 0);
+        const write = (value) => {
+          input.value = String(Number(value.toFixed(6)));
+          set(name, input.value);
           judge();
         };
+        const fine = (value) => (Number.isInteger(value) ? 1 : 10 ** -(String(value).split('.')[1]?.length ?? 1));
+        const step = (by) => write(from() + by * fine(from()));
         input.addEventListener('input', () => {
-          if (isNumber()) set(attribute.name, input.value.trim());
+          if (isNumber()) set(name, input.value.trim());
           judge();
         });
         input.addEventListener('change', () => judge(true));
@@ -81,53 +101,88 @@ export const configurator = (root, panel) => {
           event.preventDefault();
           step(event.shiftKey ? by * 10 : by);
         });
-        return el('div', { class: 'number' }, input, el('button', { type: 'button', 'aria-label': `Less ${attribute.name}`, onclick: () => step(-1) }, '−'), el('button', { type: 'button', 'aria-label': `More ${attribute.name}`, onclick: () => step(1) }, '+'), wrong);
+        // Dragging the name turns the value, as in the tools designers use.
+        label.classList.add('pull');
+        label.addEventListener('pointerdown', (event) => {
+          if (event.button) return;
+          event.preventDefault();
+          const start = { x: event.clientX, value: from(), step: fine(from()) };
+          label.setPointerCapture(event.pointerId);
+          const drag = ({ clientX }) => write(start.value + Math.round((clientX - start.x) / PULL) * start.step);
+          label.addEventListener('pointermove', drag);
+          for (const end of ['pointerup', 'pointercancel']) label.addEventListener(end, () => label.removeEventListener('pointermove', drag), { once: true });
+        });
+        return el('div', { class: 'stepper' }, el('button', { type: 'button', 'aria-label': `Less ${name}`, onclick: () => step(-1) }, '−'), input, el('button', { type: 'button', 'aria-label': `More ${name}`, onclick: () => step(1) }, '+'), wrong);
       },
       string(attribute) {
-        return el('input', { class: 'entry', type: 'text', value: now(attribute) ?? '', placeholder: fallback(attribute) || 'none', 'aria-label': attribute.name, oninput: ({ target }) => set(attribute.name, target.value) });
+        const input = el('input', { class: 'entry', type: 'text', value: now(attribute) ?? '', placeholder: fallback(attribute) || 'none', 'aria-label': attribute.name, oninput: ({ target }) => set(attribute.name, target.value) });
+        takes.set(attribute.name, (value) => (input.value = value ?? ''));
+        return input;
       },
     };
     const row = (attribute) => {
-      const control = controls[attribute.type](attribute);
-      const tip = el('div', { class: 'pop tip', popover: 'auto' }, attribute.description.replaceAll('`', ''));
-      const why = el('button', { type: 'button', class: 'why-button', 'aria-label': `What ${attribute.name} does` }, icon(INFO));
-      why.popoverTargetElement = tip;
-      tip.addEventListener('toggle', ({ newState }) => newState === 'open' && place(tip, why));
-      const label = el('span', { class: 'label' }, attribute.name, why);
-      return el('div', { class: `set-row${attribute.type === 'boolean' ? ' flag' : ''}`, 'data-name': attribute.name }, ...(attribute.type === 'boolean' ? [control, label, tip] : [label, control, tip]));
+      const label = el('span', { class: 'label' }, attribute.name);
+      const says = attribute.description.replaceAll('`', '');
+      const control = controls[attribute.type](attribute, label);
+      for (const item of [control, ...control.querySelectorAll('button, input')]) if (item.matches('button, input')) item.setAttribute('aria-description', says);
+      const line = el('div', { class: `row ${attribute.type}`, 'data-name': attribute.name }, label, control);
+      line.says = says;
+      return line;
     };
 
     // The words inside an element, when it holds words and nothing else.
     const holds = node.childNodes.length === 1 && node.firstChild.nodeType === Node.TEXT_NODE ? node.firstChild.data.trim() : '';
-    const words = holds && el('div', { class: 'set-row' }, el('span', { class: 'label' }, 'Words'), el('input', { class: 'entry', type: 'text', value: holds, 'aria-label': 'Words', oninput: ({ target }) => change((item) => (item.textContent = target.value)) }));
-    // Yes and no come last, as on Porsche's page, so the fields above them line up.
+    // Yes and no come last, so the fields above them line up.
     const rows = [...part.attributes.filter(({ type }) => type !== 'boolean'), ...part.attributes.filter(({ type }) => type === 'boolean')].map(row);
-    if (words) rows.unshift(words);
-    const whole = el('details', { class: 'card', open }, el('summary', {}, part.tag, icon(DOWN)), ...(rows.length ? rows : [el('p', { class: 'none' }, 'Nothing to set. It takes what it shows from the elements inside it.')]));
-    // A bar holds several tabs and the settings are for the first, so the stage says which one while somebody is at them.
-    const mark = (on) => {
-      const all = stage.querySelectorAll(part.tag);
-      if (all.length > 1) all[0].toggleAttribute('data-set', on);
-    };
-    for (const [event, on] of [['pointerenter', true], ['focusin', true], ['pointerleave', false], ['focusout', false]]) whole.addEventListener(event, () => mark(on || whole.contains(document.activeElement)));
-    return whole;
+    if (holds) rows.unshift(Object.assign(el('div', { class: 'row string', 'data-name': 'Words' }, el('span', { class: 'label' }, 'Words'), el('input', { class: 'entry', type: 'text', value: holds, 'aria-label': 'Words', oninput: ({ target }) => change((item) => (item.textContent = target.value)) })), { says: 'What the element says, between its tags.' }));
+    return rows.length ? rows : [el('p', { class: 'none' }, 'Nothing to set. It takes what it shows from the elements inside it.')];
   };
 
-  // A tip stands where its button was, so it goes when the button scrolls away.
-  panel.addEventListener('scroll', () => panel.querySelector('.tip:popover-open')?.hidePopover(), { passive: true });
+  /** Says about the row under the pointer, or the one with the focus, what it does. */
+  const hint = el('p', { class: 'hint', 'aria-hidden': 'true' });
+  const rows = el('div', { class: 'rows' });
+  const say = ({ target }) => {
+    const line = target.closest?.('.row');
+    if (line?.says) hint.textContent = line.says;
+  };
+  rows.addEventListener('pointerover', say);
+  rows.addEventListener('focusin', say);
 
+  const there = () => parts.filter(({ tag }) => source.content.querySelector(tag));
   const fill = () => {
-    const there = parts.filter(({ tag }) => source.content.querySelector(tag));
-    const wrap = there.map((part, i) => card(part, i === 0));
-    const reset = el('button', { type: 'button', class: 'button reset' }, 'Reset');
-    reset.addEventListener('click', () => {
+    const tags = there();
+    const part = tags[Math.min(shown, tags.length - 1)];
+    const again = el('button', { type: 'button', class: 'again', 'aria-label': 'Reset' }, icon(AGAIN));
+    again.addEventListener('click', () => {
       source.innerHTML = first;
       stage.replaceChildren(source.content.cloneNode(true));
       setSource(play, first);
       fill();
-      cards.querySelector('.reset').focus();
+      panel.querySelector('.again').focus();
     });
-    cards.replaceChildren(el('h2', { class: 'hush' }, 'Settings of this component'), ...wrap, reset);
+    const names = tags.map(({ tag }, i) => (tags.length > 1 ? el('button', { type: 'button', 'aria-pressed': String(tag === part.tag), onclick: () => { shown = i; fill(); panel.querySelectorAll('.names button')[i].focus(); } }, tag) : el('b', {}, tag)));
+    takes.clear();
+    rows.replaceChildren(...table(part));
+    rows.scrollTop = 0;
+    hint.textContent = rows.firstElementChild.says ?? '';
+    panel.replaceChildren(el('div', { class: 'panel-top' }, el('div', { class: 'names' }, ...names), again), rows, hint);
+    // A bar holds several tabs and the controls are for the first, so the stage says which one while somebody is at them.
+    mark(panel.matches(':hover, :focus-within'));
   };
+  const mark = (on) => {
+    const { tag } = there()[Math.min(shown, there().length - 1)];
+    stage.querySelectorAll('[data-set]').forEach((item) => item.removeAttribute('data-set'));
+    const all = stage.querySelectorAll(tag);
+    if (on && all.length > 1) all[0].setAttribute('data-set', '');
+  };
+  for (const [event, on] of [['pointerenter', true], ['focusin', true], ['pointerleave', false], ['focusout', false]]) panel.addEventListener(event, () => mark(on || panel.contains(document.activeElement)));
+  // What the element does by itself, the controls and the code say too.
+  play.addEventListener('plays', ({ detail: { on, name, value } }) => {
+    const node = find(source.content, on);
+    put(node, name, value);
+    setSource(play, tidy(source.innerHTML));
+    const tags = there();
+    if (node === source.content.querySelector(tags[Math.min(shown, tags.length - 1)].tag)) takes.get(name)?.(value);
+  });
   fill();
 };

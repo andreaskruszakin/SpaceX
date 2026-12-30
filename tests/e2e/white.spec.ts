@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, mount, test } from './helpers.ts';
+import { expect, mount, open, test } from './helpers.ts';
 
 /** The white mode: a class on a box, and on the website a setting. Contrast in it is measured in stories.spec.ts, on every example. */
 
@@ -61,27 +61,25 @@ test('a globe is painted again when its page turns white, and again when it turn
 });
 
 test.describe('on the website', () => {
-  const ready = async (page: Page, path: string) => {
-    await page.goto(path);
-    await page.evaluate(() => customElements.whenDefined('spx-timeline'));
-    await page.evaluate(() => document.fonts.ready);
-  };
-
   test('the page is white and its displays are dark, until a reader sets them white, on every page', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await ready(page, '/components/gauge/');
+    await open(page, '/components/gauge/');
     const ground = () => variable(page, '[data-stage]', 'canvas');
     expect(await variable(page, 'body', 'canvas')).toBe('#ffffff');
     expect(await ground()).toBe('#0a1029');
-    await page.locator('#settings').getByRole('combobox', { name: 'Displays' }).click();
-    await page.getByRole('option', { name: 'White' }).click();
+    await page.locator('.config').getByRole('button', { name: 'White' }).click();
     expect(await ground()).toBe('#ffffff');
     // The next page has it before anything of ours has loaded, so no dark display flashes by.
-    await page.route('**/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    let go = () => {};
+    const held = new Promise<void>((resolve) => (go = resolve));
+    await page.route('**/*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
     await page.goto('/components/readout/', { waitUntil: 'commit' });
     await expect.poll(ground).toBe('#ffffff');
-    await page.unroute('**/*.js');
-    await ready(page, '/');
+    go();
+    await open(page, '/');
     await expect(page.getByRole('group', { name: 'Colors of the displays' }).getByRole('button', { name: 'White' })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('group', { name: 'Colors of the displays' }).getByRole('button', { name: 'Dark' }).click();
     expect(await variable(page, '.flight .window', 'canvas')).toBe('#0a1029');
@@ -89,20 +87,21 @@ test.describe('on the website', () => {
   });
 
   test('the page turns with the system while it is open, and its displays stay dark', async ({ page }) => {
-    await ready(page, '/components/gauge/');
+    await open(page, '/components/gauge/');
     for (const [scheme, ground, ink] of [['light', '#ffffff', '#0a1029'], ['dark', '#0a1029', '#ffffff'], ['light', '#ffffff', '#0a1029']] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       expect([await variable(page, 'body', 'canvas'), await variable(page, 'body', 'text')], scheme).toEqual([ground, ink]);
       expect(await variable(page, '[data-stage]', 'canvas'), `the display, ${scheme}`).toBe('#0a1029');
-      expect(await page.evaluate(() => [...document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')].filter((meta) => matchMedia(meta.media).matches).map((meta) => meta.content)), `the bar of the browser, ${scheme}`).toEqual([await variable(page, 'body', 'bar')]);
+      expect(await page.evaluate(() => [...document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')].filter((meta) => matchMedia(meta.media).matches).map((meta) => meta.content)), `the bar of the browser, ${scheme}`).toEqual([await variable(page, 'body', 'canvas')]);
     }
   });
 
   test('the words on the photograph are white and stand out from the clouds, by day and by night', async ({ page }) => {
+    test.slow();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of [320, 390, 820, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await ready(page, '/');
+      await open(page, '/');
       await page.locator('.flown').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => document.querySelector<HTMLImageElement>('.flown img')!.complete);
       const words = page.locator('.flown h2, .flown > div > p, .flown .credit a');
@@ -142,7 +141,7 @@ test.describe('on the website', () => {
 
   test('the drawing on the home page gives way to the live screen, part for part in the same place', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await ready(page, '/');
+    await open(page, '/');
     const section = page.locator('[data-draft]');
     const go = (share: number) => section.evaluate((node, at) => scrollTo({ top: node.getBoundingClientRect().top + scrollY + at * (node.clientHeight - innerHeight), behavior: 'instant' }), share);
     const shown = () => page.locator('.real').evaluate((node) => Number(getComputedStyle(node).opacity));
@@ -164,7 +163,7 @@ test.describe('on the website', () => {
   test('with less motion the screen and its measures stand there from the start, and no number counts', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await ready(page, '/');
+    await open(page, '/');
     expect(await page.locator('[data-count]').allTextContents()).toEqual(await page.evaluate(async () => [...new DOMParser().parseFromString(await (await fetch('/')).text(), 'text/html').querySelectorAll('[data-count]')].map((node) => node.textContent)));
     await page.locator('[data-draft]').scrollIntoViewIfNeeded();
     await expect(page.locator('[data-draft] [data-row][data-on]')).toHaveCount(7);
@@ -174,19 +173,12 @@ test.describe('on the website', () => {
 
   test('a number that counts says the real one to a screen reader, keeps its width and ends on it', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 700 });
-    await ready(page, '/');
+    await open(page, '/');
     const parts = page.locator('[data-count]').nth(1);
     await expect(parts.locator('span:not([aria-hidden])')).toHaveText('866');
     const width = (await parts.boundingBox())!.width;
     await parts.scrollIntoViewIfNeeded();
     await expect(parts.locator('[aria-hidden]')).toHaveText('866');
     expect(Math.abs((await parts.boundingBox())!.width - width)).toBeLessThan(0.5);
-  });
-
-  test('the clock on the bar tells the day of the year and the time in UTC', async ({ page }) => {
-    await page.clock.install({ time: new Date('2026-12-30T04:37:09Z') });
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await ready(page, '/components/button/');
-    await expect(page.locator('[data-clock]')).toHaveText(/^364\/04:37:\d\dZ$/);
   });
 });

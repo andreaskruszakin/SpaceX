@@ -294,6 +294,10 @@ export class SpxGlobe extends SpxElement {
   @query('canvas') private canvas!: HTMLCanvasElement;
 
   private sizes?: ResizeObserver;
+  /** The color of the sea in this mode, read once and again when the mode changes. */
+  private water?: Vec3;
+  /** What the ground was last drawn with. The path moves over it all day while the ground under it stays the same. */
+  private drawn = '';
   private leave?: () => void;
 
   override connectedCallback() {
@@ -312,6 +316,7 @@ export class SpxGlobe extends SpxElement {
   private measure() {
     const { width, height } = this.getBoundingClientRect();
     if (!width || !height) return;
+    this.water = undefined;
     this.wide = Math.round((width / height) * HIGH);
     this.requestUpdate();
   }
@@ -336,16 +341,23 @@ export class SpxGlobe extends SpxElement {
     this.paint();
   }
 
+  private readonly turned = () => {
+    this.water = undefined;
+    this.paint();
+  };
+
   private paint() {
     const { canvas } = this;
-    const dots = Math.min(2, devicePixelRatio || 1);
-    const [across, down] = [canvas.clientWidth, canvas.clientHeight].map((side) => Math.max(1, Math.round(side * dots))) as [number, number];
+    const { clientWidth, clientHeight } = canvas;
+    // Three million dots at most, so a globe over a whole window still turns on a small machine.
+    const dots = Math.min(2, devicePixelRatio || 1, Math.sqrt(3e6 / Math.max(1, clientWidth * clientHeight)));
+    const [across, down] = [clientWidth, clientHeight].map((side) => Math.max(1, Math.round(side * dots))) as [number, number];
     // The shader needs the turn the other way, from the screen to the ground: the transpose, which is what column order gives.
     const { latitude, longitude } = this.middle;
     const go = facing(latitude, longitude, this.tilt);
     const [x, y, z] = [go([1, 0, 0]), go([0, 1, 0]), go([0, 0, 1])];
-    const water = rgb(getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#0a1029');
-    const picture = drawGround(across, down, {
+    const water = (this.water ??= rgb(getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#0a1029'));
+    const view = {
       turn: [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]],
       sun: onSphere(this.sunLatitude, this.sunLongitude),
       half_: [this.wide / 2 / this.scale, HIGH / 2 / this.scale],
@@ -354,7 +366,11 @@ export class SpxGlobe extends SpxElement {
       px: [HIGH / this.scale / down],
       water,
       ...(water[1]! > 0.5 ? DAYLIGHT : SCREEN),
-    });
+    };
+    const drawn = `${ground} ${across} ${down} ${Object.values(view)}`;
+    if (drawn === this.drawn) return;
+    this.drawn = drawn;
+    const picture = drawGround(across, down, view);
     this.toggleAttribute('ready', picture !== undefined);
     const paper = canvas.getContext('2d');
     if (!paper) return;
@@ -534,7 +550,7 @@ export class SpxGlobe extends SpxElement {
       @pointercancel=${() => (this.from = undefined)}
       @keydown=${this.key}
     >
-      <canvas @transitionend=${this.paint}></canvas>
+      <canvas @transitionend=${this.turned}></canvas>
       <svg viewBox="0 0 ${this.wide} ${HIGH}" role="img" aria-label=${this.said}>
         ${svg`
           ${ground === 'none' ? this.grid() : nothing}

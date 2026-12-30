@@ -386,3 +386,27 @@ test('handle: put back by the page as soon as it is released, it is drawn at res
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
   await expect(grip).toHaveAttribute('aria-valuetext', 'Pulled 0%');
 });
+
+test('a scroll area whose content comes later is not read before it is there', async ({ page }) => {
+  await mount(page, '<div style="height:200px"></div>');
+  await listen(page, 'end');
+  // A project can load each element by itself, so what is inside may not be defined yet.
+  await page.evaluate(() => (document.querySelector('#stage > div')!.innerHTML = '<spx-scroll label="Steps"><spx-late></spx-late></spx-scroll>'));
+  await settled(page);
+  expect(await heard(page)).toEqual([]);
+  await page.evaluate(() => {
+    class Late extends HTMLElement {
+      connectedCallback() {
+        this.style.cssText = 'display: block; height: 900px';
+      }
+    }
+    customElements.define('spx-late', Late);
+  });
+  await settled(page);
+  expect(await heard(page)).toEqual([]);
+  await page.getByRole('region', { name: 'Steps' }).evaluate((node) => (node.scrollTop = 900));
+  await expect.poll(() => heard(page)).toEqual(['end null']);
+  // What fits has been seen, so nothing is asked of anybody.
+  await page.evaluate(() => (document.querySelector('#stage > div')!.innerHTML = '<spx-scroll label="Short"><p>One line.</p></spx-scroll>'));
+  await expect.poll(() => heard(page)).toEqual(['end null', 'end null']);
+});

@@ -135,7 +135,10 @@ const leakCheck = (display, dt) => {
 };
 
 const live = new Set();
-const seen = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => (isIntersecting ? live.add(target) : live.delete(target))));
+const seen = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) isIntersecting ? live.add(target) : live.delete(target);
+  wake();
+});
 
 /** Connects a screen to the flight. It stops when the screen leaves the window. */
 export const fly = (display) => {
@@ -176,6 +179,7 @@ const stopwatch = (timer, words) => {
   if (words === 'Reset') watch.seconds = 0;
   else watch.on = !watch.on;
   watches.set(timer, watch);
+  wake();
   timer.querySelector('spx-readout').value = String(Math.floor(watch.seconds));
   const button = timer.querySelectorAll('spx-button')[1];
   button.textContent = watch.on ? 'Stop' : 'Start';
@@ -186,6 +190,15 @@ let last;
 let pace = 1;
 /** Makes the flight run faster than it would. The film does, because a craft takes a quarter of a minute to turn. */
 export const hurry = (times) => (pace = times);
+let running = false;
+const busy = () => live.size > 0 || [...watches.values()].some(({ on }) => on);
+/** Nothing runs while no screen is in the window. The flight goes on from where it was once one is. */
+const wake = () => {
+  if (running || !busy()) return;
+  running = true;
+  last = undefined;
+  requestAnimationFrame(frame);
+};
 const frame = (real) => {
   const now = real * pace;
   const gap = last === undefined ? 0 : (now - last) / 1000;
@@ -210,6 +223,6 @@ const frame = (real) => {
       timer.querySelector('spx-readout').value = String(Math.floor(watch.seconds));
     }
   }
-  requestAnimationFrame(frame);
+  running = busy();
+  if (running) requestAnimationFrame(frame);
 };
-requestAnimationFrame(frame);

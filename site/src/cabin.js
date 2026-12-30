@@ -7,6 +7,8 @@ const WHERE = ['left', 'center', 'right'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 export const cabin = (root) => {
+  const glass = root.querySelector('.window');
+  glass.append(root.querySelector('template[data-screen="console"]').content.cloneNode(true));
   const dash = root.querySelector('.dash');
   const buttons = [...root.querySelectorAll('[data-look]')];
   const displays = () => [...dash.querySelectorAll('.screens > spx-display')];
@@ -26,7 +28,6 @@ export const cabin = (root) => {
     next.querySelector(`spx-bar spx-tab[value="${next.querySelector('spx-bar').getAttribute('value')}"]`)?.focus?.();
   };
 
-  const glass = root.querySelector('.window');
   let shot = { scale: 1, x: 0, y: 0 };
 
   /** Where the camera has to stand for `look`, measured with the console at its own size. */

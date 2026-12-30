@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://andreaskruszakin.github.io/SpaceX/"><b>Website</b></a> |
+  <a href="https://spacex-unofficial-design-system.vercel.app/"><b>Website</b></a> |
   <a href="#install">Install</a> |
   <a href="#give-it-to-your-agent">For agents</a> |
   <a href="#how-close-is-it">How close is it</a> |
@@ -118,9 +118,9 @@ SpaceX has never published this design, so there is no original to copy from. Ev
 
 ## The website
 
-[![The page for the gauge on the website: the menu of elements on the left, three live gauges in the middle, and on the right a field for each of the gauge's attributes](docs/images/site.webp)](https://andreaskruszakin.github.io/SpaceX/components/gauge/)
+[![The page for the gauge on the website: the menu of elements on the left, a live gauge, a control for each of its attributes beside it, and its code underneath](docs/images/site.webp)](https://spacex-unofficial-design-system.vercel.app/components/gauge/)
 
-[Every element has a page](https://andreaskruszakin.github.io/SpaceX/components/introduction/) where you change its settings and copy the code that comes out, in HTML, React or Vue. Beside that are its examples, when to use it, its keys and names for a screen reader, and its API. `pnpm site` builds the same site on your own machine.
+[Every element has a page](https://spacex-unofficial-design-system.vercel.app/components/introduction/) where you change what it shows and copy the code that comes out, in HTML, React or Vue. Under that are more examples, when to use it, its keys and names for a screen reader, and its API. `pnpm site` builds the same site on your own machine.
 
 ## What is in it
 
@@ -225,7 +225,7 @@ An element is described once, in its source. Its page, the types, the checker an
 | [`examples/`](examples) | Eight whole screens |
 | [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
 | [`bench/`](bench) | How fast a page with it loads, with the raw rows |
-| [`site/`](site) | [The website](https://andreaskruszakin.github.io/SpaceX/): plain HTML written from the docs and the source |
+| [`site/`](site) | [The website](https://spacex-unofficial-design-system.vercel.app/): plain HTML written from the docs and the source |
 | [`tests/`](tests) | Unit tests, and every example in three browsers |
 
 ## Build it yourself

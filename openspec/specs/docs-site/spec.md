@@ -6,23 +6,23 @@ The website of the SpaceX Unofficial Design System. A person finds an element, t
 
 ## Requirements
 
-### Requirement: Every element has the same five pages
+### Requirement: Everything about an element is on one page
 
-Each element SHALL have a page where it can be changed, a page of examples, a page of right and wrong uses, a page on accessibility, and its API, under one address and in that order. They MUST come from the element's Markdown file and its source, so the site has no text of its own about an element.
+Each element SHALL have one page, in the same order as every other: the element with its controls and its code, more examples, when to use it, right and wrong, accessibility, the API and where it comes from. It MUST come from the element's Markdown file and its source, so the site has no text of its own about an element.
 
-#### Scenario: Someone moves from one tab to the next
+#### Scenario: Someone opens a page from before there was one
 
-- **WHEN** a reader on `components/gauge` presses "Usage"
-- **THEN** `components/gauge/usage` opens, and the row of tabs and the title stay where they were, whether or not the settings stand beside them
+- **WHEN** a link leads to `components/gauge/usage`, which was a page of its own
+- **THEN** the page of the gauge opens
 
 #### Scenario: An attribute is renamed in the source
 
 - **WHEN** the site is built after the change
-- **THEN** the API page and the settings show the new name, and the build fails if an example still uses the old one
+- **THEN** the table and the controls show the new name, and the build fails if an example still uses the old one
 
-### Requirement: A setting changes the element and its code together
+### Requirement: A control changes the element and its code together
 
-The first page of an element SHALL show one of it, with a control for each attribute. Changing one MUST change the live element and the code under it at once, and the code MUST be what a person would write by hand: no default values and no empty attributes.
+The page of an element SHALL open with one of it, with a control for each attribute. Changing one MUST change the live element and the code under it at once, and the code MUST be what a person would write by hand: no default values and no empty attributes.
 
 #### Scenario: Someone tries a kind
 
@@ -43,6 +43,20 @@ The first page of an element SHALL show one of it, with a control for each attri
 
 - **WHEN** they press the reset button
 - **THEN** the element, the code and every control are as they were when the page opened
+
+### Requirement: An element shows its states by itself, once
+
+When an element at the top of its page comes into view it SHALL go through its states once and end as it began. The controls and the code MUST say the same as the element at every step. On a card of the index it does so while the pointer is on the card.
+
+#### Scenario: Someone takes hold of it
+
+- **WHEN** a reader presses the element or one of its controls, or gets there with Tab
+- **THEN** it goes back to what the code said at first, and doesn't play again on that page
+
+#### Scenario: Someone asked for less motion
+
+- **WHEN** the page opens
+- **THEN** nothing plays
 
 ### Requirement: Code comes in the reader's language
 
@@ -67,18 +81,41 @@ Search SHALL open from its button and from Ctrl or ⌘ with K, and find a page b
 - **WHEN** the connection drops before the index arrives
 - **THEN** the panel says the search couldn't load and gives a button to try again
 
-### Requirement: The menu and the settings make room for the page
+### Requirement: The places float at the foot and the menu stands beside the page
 
-The menu and the settings SHALL each open and close from the header. On a window of 1280 px or more both stand beside the page. Below that the settings take the menu's place, and below 1000 px each opens over the page. Nothing MUST ever be wider than the window.
+A bar with the places of the site SHALL float at the foot of the window, clear of its edges, and mark the place the reader is in. From 1000 px the pages of that place MUST stand beside the text with no button to open them. Below that the bar has the first four places and a button for the menu, and the menu opens over the page. Nothing MUST ever be wider than the window.
 
 #### Scenario: On a phone
 
-- **WHEN** a reader opens the settings of an element at 390 px wide
-- **THEN** they come up from the bottom and the element stays in view above them
+- **WHEN** a reader opens the menu at 390 px wide
+- **THEN** it comes up from the bottom with every place in it, takes the focus, and Escape or a press beside it gives the focus back
+
+#### Scenario: From one page to the next
+
+- **WHEN** a reader has scrolled the menu and opens a page from it
+- **THEN** the menu stands where it stood
+
+### Requirement: A list says what is on the page and where the reader is
+
+A page with more than one part SHALL list its parts beside the text, and in a row above it where there is no room beside. One mark MUST move to the part that is being read.
+
+#### Scenario: Someone picks a part
+
+- **WHEN** they press "State" in the list of the colors
+- **THEN** the page goes there, the heading stands clear of the strip on top, and the mark is at "State"
+
+### Requirement: The stars are GitHub's number
+
+The header SHALL link to the repository with its number of stars. The page MUST ask GitHub at most once an hour, and after everything else has loaded.
+
+#### Scenario: Nobody has starred it, or GitHub doesn't answer
+
+- **WHEN** there is no number
+- **THEN** the button says "Star" and shows none
 
 ### Requirement: The site is drawn with the system it documents
 
-The site SHALL use this system for its own pages: its typeface, the strip on top, the bar below, the frame around them, and its white mode where the reader's system is light or its flight colors where that is dark. It MUST take every color from the tokens. The SpaceX logo stands in the header with the word "Unofficial" beside it.
+The site SHALL use this system for its own pages: its typeface, the strip on top, the bar below, and its white mode where the reader's system is light or its flight colors where that is dark. It MUST take every color from the tokens. The SpaceX logo stands in the header with the word "Unofficial" beside it.
 
 #### Scenario: A color is corrected
 
@@ -120,11 +157,11 @@ The page "Design for space" SHALL list what a spacecraft takes away from an inte
 
 ### Requirement: A reader decides whether the screens are white
 
-The live elements SHALL be dark at first, as they are on the craft. A setting MUST turn all of them white, on every page, until the reader turns it back.
+The live elements SHALL be dark at first, as they are on the craft. A button under the element MUST turn all of them white, on every page, until the reader turns it back.
 
 #### Scenario: Someone prefers white
 
-- **WHEN** they pick "White" under Displays and open another page
+- **WHEN** they press "White" and open another page
 - **THEN** its elements are white from the first frame, with no flash of the dark ones
 
 ### Requirement: The home page shows the measuring before the screen
@@ -173,6 +210,24 @@ Every page SHALL be plain HTML with its text, its examples and its links in it. 
 
 - **WHEN** the styles have loaded and the script hasn't
 - **THEN** the text, the menu and the code are there, and nothing under an example moves when it draws
+
+### Requirement: A page loads and runs only what it shows
+
+A page SHALL load the elements that are on it and no others. While no display is in the window and nothing is being used, it MUST NOT ask for a single frame.
+
+#### Scenario: A display scrolls out of the window
+
+- **WHEN** a reader scrolls past a running screen
+- **THEN** it stops, and goes on when it is back
+
+### Requirement: A search engine finds one address for each page
+
+Every page SHALL have a title and a description of its own, its address on the site, a place in the site map, and data that says what it is. An address that was once a page MUST lead to where its content is now.
+
+#### Scenario: A link to the old site
+
+- **WHEN** someone opens a page on `andreaskruszakin.github.io/SpaceX`
+- **THEN** the same page on the new address opens
 
 ### Requirement: Text follows the size a reader has set
 

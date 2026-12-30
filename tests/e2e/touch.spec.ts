@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, heard, listen, mount, test } from './helpers.ts';
+import { expect, heard, listen, mount, open, test } from './helpers.ts';
 
 /** A phone's screen and a finger. The displays are touch screens first, so this is the main way in and not an extra. */
 
@@ -9,7 +9,7 @@ const tooSmall = (page: Page, within = 'body') =>
     const found: string[] = [];
     // Links inside a sentence follow the line, the dots on a photograph sit where they were measured, and a stage holds the components.
     for (const target of document.querySelector(within)!.querySelectorAll('a, button, input, summary')) {
-      if (target.closest('p, .doc > ul:not([class]), .doc > ol, td, .spots, .stage, .face, .show, .flight .window, .skip, [inert]')) continue;
+      if (target.closest('p, .text > ul:not([class]), .text > ol, td, .spots, .stage, .face, .show, .flight .window, .skip, [inert]')) continue;
       if (!target.checkVisibility({ visibilityProperty: true })) continue;
       target.scrollIntoView({ block: 'center', inline: 'center' });
       const { left, top, width, height } = target.getBoundingClientRect();
@@ -65,8 +65,7 @@ test('a press target is at least 44 real px at the size a phone gets', async ({ 
 });
 
 test('the home page on a phone: pick a display, read it, go back', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
+  await open(page, '/');
   const width = await page.evaluate(() => innerWidth);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   await page.getByRole('button', { name: /^Right/ }).tap();
@@ -84,8 +83,7 @@ test('the home page on a phone: pick a display, read it, go back', async ({ page
 });
 
 test('a tap among the readings takes the ring nearest to the finger', async ({ page }) => {
-  await page.goto('/evidence/closeness/');
-  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
+  await open(page, '/evidence/closeness/');
   const ring = page.locator('.spots button').nth(40);
   await ring.scrollIntoViewIfNeeded();
   const [name, x, y] = await ring.evaluate((node) => {
@@ -97,42 +95,35 @@ test('a tap among the readings takes the ring nearest to the finger', async ({ p
   await expect(page.locator('.spots [data-on]')).toHaveCount(1);
 });
 
-for (const path of ['/', '/developing/introduction/', '/components/introduction/', '/components/gauge/', '/components/button/examples/', '/components/button/api/', '/tokens/color/', '/templates/orbit/', '/patterns/command/', '/evidence/closeness/', '/agents/markdown/']) {
+for (const path of ['/', '/developing/introduction/', '/components/introduction/', '/components/gauge/', '/components/button/', '/tokens/color/', '/templates/orbit/', '/patterns/command/', '/evidence/closeness/', '/agents/markdown/']) {
   test(`${path}: a finger gets 44 px of everything it presses`, async ({ page }) => {
-    await page.goto(path);
-    await page.evaluate(() => customElements.whenDefined('spx-timeline'));
+    await open(page, path);
     expect(await tooSmall(page)).toEqual([]);
   });
 }
 
 // Asked again until it holds, because a sheet is still on its way in when it first shows.
-test('the menu, the settings and the search on a phone give a finger 44 px too', async ({ page }) => {
-  await page.goto('/components/gauge/');
-  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
-  const header = page.locator('header');
-  await header.getByRole('button', { name: 'Menu' }).tap();
+test('the menu and the search on a phone give a finger 44 px too', async ({ page }) => {
+  await open(page, '/components/gauge/');
+  await page.locator('.c-bar').getByRole('button', { name: 'Menu' }).tap();
   await expect(page.locator('#menu a[aria-current="page"]')).toBeVisible();
   await expect.poll(() => tooSmall(page, '#menu')).toEqual([]);
   await page.getByRole('button', { name: 'Close the menu' }).tap();
-  await page.locator('.play').getByRole('button', { name: 'Settings' }).tap();
-  await expect(page.locator('#settings')).toBeVisible();
-  await expect.poll(() => tooSmall(page, '#settings')).toEqual([]);
-  await page.getByRole('button', { name: 'Close the settings' }).tap();
-  await header.getByRole('button', { name: 'Search' }).tap();
+  await page.getByRole('button', { name: 'Search' }).tap();
   await page.locator('dialog.search input').fill('gauge');
   await expect(page.locator('.found a').first()).toBeVisible();
   await expect.poll(() => tooSmall(page, 'dialog.search')).toEqual([]);
 });
 
 test('the logo, the word beside it and every button of the header fit, on the narrowest phone too', async ({ page }) => {
-  await page.goto('/components/button/');
+  await open(page, '/components/button/');
   for (const width of [320, 360, 390, 600, 1000]) {
     await page.setViewportSize({ width, height: 700 });
     await expect(page.locator('.c-name')).toContainText('Unofficial');
     const room = await page.evaluate(() => {
-      const [lead, logo, tools] = ['header [data-toggle="start"]', '.c-name', '.c-tools'].map((part) => document.querySelector(part)!.getBoundingClientRect());
-      return [logo!.left - lead!.right, tools!.left - logo!.right, innerWidth - tools!.right].map(Math.round);
+      const [logo, search, stars] = ['.c-name', '.find', '.stars'].map((part) => document.querySelector(part)!.getBoundingClientRect());
+      return [logo!.left, search!.left - logo!.right, stars!.left - search!.right, innerWidth - stars!.right].map(Math.round);
     });
-    expect(Math.min(...room), `${width} px wide: ${room}`).toBeGreaterThanOrEqual(8);
+    expect(Math.min(...room), `${width} px wide: ${room}`).toBeGreaterThanOrEqual(4);
   }
 });

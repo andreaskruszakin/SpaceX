@@ -1,18 +1,20 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { expect, problems, test } from './helpers.ts';
+import { expect, open, problems, test } from './helpers.ts';
 
 const out = new URL('../../site/out/', import.meta.url);
 const all = (readdirSync(out, { recursive: true }) as string[]).filter((file) => file.endsWith('.html')).sort();
 const screens = all.filter((file) => file.startsWith('examples/'));
-/** The address of a section leads on to its first page. */
-const pages = all.filter((file) => !file.startsWith('examples/') && !readFileSync(new URL(file, out), 'utf8').includes('http-equiv="refresh"'));
+const pages = all.filter((file) => !file.startsWith('examples/'));
 /** One page of each kind. Chromium reads all of them, and the other two browsers read these. */
-const KINDS = ['index', '404', 'components/introduction/index', ...['', 'examples/', 'usage/', 'accessibility/', 'api/'].map((tab) => `components/button/${tab}index`), 'components/dialog/index', 'patterns/command/index', 'patterns/space/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
+const KINDS = ['index', '404', 'components/introduction/index', 'components/button/index', 'components/dialog/index', 'patterns/command/index', 'patterns/space/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
 
-const settled = async (page: Page) => {
-  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
-  await page.evaluate(() => document.fonts.ready);
+/** The home page, scrolled to its console, which loads when somebody gets near. */
+const openConsole = async (page: Page) => {
+  await open(page, '/');
+  await page.locator('.flight').scrollIntoViewIfNeeded();
+  await expect(page.locator('.dash spx-key').first()).toBeAttached();
+  await page.waitForFunction(() => !document.querySelector('.dash :not(:defined)'));
 };
 
 test('every kind of page is still there', () => expect(KINDS.filter((file) => !pages.includes(file))).toEqual([]));
@@ -24,14 +26,12 @@ for (const file of pages) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/${file.replace(/index\.html$/, '')}`);
-      await settled(page);
+      await open(page, `/${file.replace(/index\.html$/, '')}`);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${width} px wide`).toBeLessThanOrEqual(width);
       // Letters differ by a pixel or two between browsers, so the one that measured the heights is the one that checks them.
       if (browserName !== 'chromium') continue;
       const moved = () =>
         page.evaluate((side) => {
-          if (!('drawn' in document.documentElement.dataset)) return ['nothing has drawn'];
           return [...document.querySelectorAll<HTMLElement>('[data-stage]')].map((stage) => [stage.getBoundingClientRect().height, parseFloat(getComputedStyle(stage).getPropertyValue(side))] as const).filter(([now, held]) => !(Math.abs(now - held) <= 8));
         }, width === 390 ? '--tall' : '--tall-desk');
       await expect.poll(moved, 'the room held for an example is not its height. Run node site/heights.mjs').toEqual([]);
@@ -52,7 +52,8 @@ for (const file of screens) {
   test(`${file}: a whole screen draws, fits its window and passes axe`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto(`/${file}`);
-    await settled(page);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => !document.querySelector(':not(:defined)'));
     expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([1280, 720]);
     expect(await problems(page, 'html')).toEqual([]);
     await page.evaluate(() => document.body.classList.add('spx-white'));
@@ -72,8 +73,7 @@ test('what a sample of code looks up is on the page it is on', () => {
 test('the alert on the home page comes in beside the gauge and never over it', async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    await settled(page);
+    await open(page, '/');
     const trial = page.locator('[data-trial]');
     const minus = trial.locator('spx-stepper');
     const quiet = (await trial.boundingBox())!.height;
@@ -86,8 +86,7 @@ test('the alert on the home page comes in beside the gauge and never over it', a
 
 test('the page thumbnails are the real components', async ({ page }) => {
   for (const path of ['/components/introduction/', '/templates/introduction/']) {
-    await page.goto(path);
-    await settled(page);
+    await open(page, path);
     await expect(page.locator('.faces > li').first()).toBeVisible();
     const empty = () => page.locator('.faces > li').evaluateAll((cards) => cards.filter((card) => ![...card.querySelectorAll('.face [class], .face > div > *, .face spx-display')].some((node) => node.getBoundingClientRect().height > 5)).map((card) => card.textContent));
     await expect.poll(empty, path).toEqual([]);
@@ -105,8 +104,7 @@ test('the copy button puts the install line on the clipboard', async ({ page, br
 /** The home page's console, played the way a person would. The screens are drawn small there, so the buttons are pressed where they are shown. */
 test('the console on the home page flies a slew from the glass and the keys', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await settled(page);
+  await openConsole(page);
   const pointing = () => page.evaluate(() => (document.querySelector('.dash spx-bar [slot=state]') as unknown as { value: string }).value);
   const armed = () => page.evaluate(() => document.querySelectorAll('.dash spx-button[armed]').length);
   await expect.poll(pointing).toBe('Deorbit Burn Slew');
@@ -120,8 +118,7 @@ test('the console on the home page flies a slew from the glass and the keys', as
 });
 
 test('nothing in the console is too small to press, and Tab can go round it', async ({ page }) => {
-  await page.goto('/');
-  await settled(page);
+  await openConsole(page);
   for (const width of [1920, 1440, 1024]) {
     await page.setViewportSize({ width, height: 900 });
     for (const look of ['Console', 'Center']) {
@@ -139,7 +136,7 @@ test('the drawing on the home page shows all of its measures, on a low window to
   for (const [width, height] of [[1280, 720], [1366, 650], [1024, 700], [1440, 500], [1920, 1080]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    await settled(page);
+    await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => {
       const { top, height } = document.querySelector('.draft')!.getBoundingClientRect();
       scrollTo(0, scrollY + top + (height - innerHeight) * 0.6);
@@ -157,12 +154,11 @@ test('the drawing on the home page shows all of its measures, on a low window to
 });
 
 test('text twice as large leaves every page inside its window', async ({ page }) => {
-  for (const path of ['/', '/components/button/', '/components/button/api/', '/tokens/color/', '/developing/introduction/']) {
+  for (const path of ['/', '/components/button/', '/tokens/color/', '/developing/introduction/']) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(path);
+      await open(page, path);
       await page.addStyleTag({ content: 'html { font-size: 200% }' });
-      await settled(page);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width} px`).toBeLessThanOrEqual(width);
     }
   }
@@ -170,8 +166,7 @@ test('text twice as large leaves every page inside its window', async ({ page })
 
 test('a key under the glass puts one display to sleep and wakes it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await settled(page);
+  await openConsole(page);
   const asleep = () => page.evaluate(() => document.querySelectorAll('.screens > spx-display[asleep]').length);
   await page.locator('.dash spx-key[label="Display 3"]').click();
   await expect.poll(asleep).toBe(1);
@@ -185,8 +180,7 @@ test('every page says who made it', () => {
 });
 
 test('the reading test shakes for four seconds, and not at all for someone who asks for less motion', async ({ page }) => {
-  await page.goto('/patterns/space/');
-  await settled(page);
+  await open(page, '/patterns/space/');
   const button = page.locator('[data-shake]');
   const words = page.locator('.shaken');
   /** Where the words stood in each of thirty frames, and how far apart that was at most. */
@@ -217,8 +211,7 @@ test('the reading test shakes for four seconds, and not at all for someone who a
 
 test('a table of sentences is a list of rows on a phone, each value under the name of its column', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto('/patterns/space/');
-  await settled(page);
+  await open(page, '/patterns/space/');
   const cells = page.locator('.story').first().locator('tbody tr').first().getByRole('cell');
   await expect(cells).toHaveCount(3);
   const [first, second, third] = (await Promise.all([0, 1, 2].map((i) => cells.nth(i).boundingBox()))).map((box) => box!);
@@ -230,8 +223,7 @@ test('a table of sentences is a list of rows on a phone, each value under the na
 
 test('picking one moves none of the others', async ({ page }) => {
   const places = (selector: string) => page.locator(selector).evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left * 10) / 10));
-  await page.goto('/');
-  await settled(page);
+  await openConsole(page);
   const tabs = '.flight .pick button';
   const before = await places(tabs);
   await page.locator(tabs).nth(2).click();
@@ -254,15 +246,15 @@ test('a screen among others on a page looks as it does alone', async ({ page }) 
     });
   for (const name of ['orbit', 'map', 'forward-view', 'procedure', 'cabin', 'audio', 'vehicle']) {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/evidence/closeness/');
-    await settled(page);
+    await open(page, '/evidence/closeness/');
     await page.locator(`.pick [data-screen="${name}"]`).click();
     const { width } = (await page.locator(`[data-for="${name}"] spx-display`).boundingBox())!;
     const among = await layout(`[data-for="${name}"]`);
     // Alone at the same width, because a browser rounds small letters.
     await page.setViewportSize({ width: Math.round(width), height: 900 });
     await page.goto(`/examples/${name}.html`);
-    await settled(page);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => !document.querySelector(':not(:defined)'));
     const alone = await layout('main >');
     expect(among.filter((box, i) => box.some((px, side) => Math.abs(px - (alone[i]![side] ?? 0)) > 1)), name).toEqual([]);
   }

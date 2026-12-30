@@ -1,19 +1,5 @@
-// What moves by itself on the pages: the clock on the bar, the numbers of the home page, and the drawing that becomes a screen.
+// What moves by itself on the home page: the numbers, and the drawing that becomes a screen.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-/** The time as the displays write it: the day of the year, then the hour everywhere on the station, which is UTC. */
-export const clock = (time) => {
-  const say = () => {
-    if (document.hidden) return;
-    const now = new Date();
-    const day = Math.floor((now - Date.UTC(now.getUTCFullYear(), 0, 1)) / 864e5) + 1;
-    time.dateTime = `${now.toISOString().slice(0, 19)}Z`;
-    time.textContent = `${day}/${now.toISOString().slice(11, 19)}Z`;
-  };
-  say();
-  setInterval(say, 1000);
-  document.addEventListener('visibilitychange', say);
-};
 
 /** A number that counts up the first time it comes into view. The finished one lies unseen under it, holds the room, and is what a screen reader says. */
 export const count = (node) => {
@@ -41,14 +27,14 @@ export const count = (node) => {
 export const draft = (root) => {
   const real = root.querySelector('.real');
   const rows = [...root.querySelectorAll('[data-row]')].map((row) => [row, root.querySelector(`[data-dim="${row.dataset.row}"]`)]);
-  // It stands still only where there is room for it, and the stylesheet decides that.
-  const moves = () => getComputedStyle(root.firstElementChild).position === 'sticky';
+  // It stands still only where there is room for it. The stylesheet asks the same.
+  const moves = matchMedia('(min-width: 1000px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)');
   const between = (value, from, to) => Math.min(1, Math.max(0, (value - from) / (to - from)));
   let waiting = false;
   const say = () => {
     waiting = false;
     const { top, height } = root.getBoundingClientRect();
-    const at = moves() ? between(-top, -0.15 * innerHeight, height - innerHeight) : 1;
+    const at = moves.matches ? between(-top, -0.15 * innerHeight, height - innerHeight) : 1;
     rows.forEach((row, i) => row.forEach((part) => part.toggleAttribute('data-on', at > 0.05 + i * 0.075)));
     real.parentElement.style.setProperty('--p', between(at, 0.64, 0.82).toFixed(3));
   };
@@ -56,15 +42,12 @@ export const draft = (root) => {
     if (!waiting) requestAnimationFrame(say);
     waiting = true;
   };
-  // The screen has a globe in it, so it is made when somebody is near.
-  new IntersectionObserver(([entry], watch) => {
-    if (!entry.isIntersecting) return;
-    watch.disconnect();
-    const screen = document.querySelector('template[data-screen="orbit"]').content.firstElementChild.cloneNode(true);
-    screen.inert = true;
-    real.append(screen);
-    addEventListener('scroll', soon, { passive: true });
-    addEventListener('resize', soon);
-    say();
-  }, { rootMargin: '60%' }).observe(root);
+  const screen = document.querySelector('template[data-screen="orbit"]').content.firstElementChild.cloneNode(true);
+  screen.inert = true;
+  real.append(screen);
+  // It listens while it is in the window and no longer.
+  new IntersectionObserver(([{ isIntersecting }]) => {
+    for (const event of ['scroll', 'resize']) isIntersecting ? addEventListener(event, soon, { passive: true }) : removeEventListener(event, soon);
+    soon();
+  }).observe(root);
 };
