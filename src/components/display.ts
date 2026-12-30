@@ -21,6 +21,8 @@ export class SpxDisplay extends SpxElement {
         display: block;
         container-type: inline-size;
         color: ${c('text')};
+        /* What you draw inside with light-dark() follows the display, whatever the page around it does. */
+        color-scheme: var(--spx-scheme);
         --spx-type-floor: 0px;
       }
       .stage {

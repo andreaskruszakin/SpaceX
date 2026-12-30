@@ -9,37 +9,54 @@
         <linearGradient id="hatch" x2="0" y2="1"><stop stop-color="var(--dark)"/><stop offset="1" stop-color="var(--deep)"/></linearGradient>
         <linearGradient id="panel" x2="0" y2="1"><stop stop-color="var(--light)" stop-opacity=".05"/><stop offset="1" stop-color="var(--light)" stop-opacity=".2"/></linearGradient>
         <linearGradient id="side" x2="0" y2="1"><stop stop-color="var(--dark)"/><stop offset="1" stop-color="var(--deep)"/></linearGradient>
+        <linearGradient id="reveal" x2="1" y2="0"><stop stop-color="var(--light)" stop-opacity="0"/><stop offset="1" stop-color="var(--light)" stop-opacity=".2"/></linearGradient>
+        <linearGradient id="glass" x2=".5" y2="1"><stop stop-color="var(--light)" stop-opacity=".26"/><stop offset=".42" stop-color="var(--light)" stop-opacity=".03"/><stop offset="1" stop-color="var(--light)" stop-opacity=".1"/></linearGradient>
+        <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="520" x2="735" y1="0" y2="0"><stop stop-color="var(--light)" stop-opacity=".2"/><stop offset=".3" stop-color="var(--light)" stop-opacity=".04"/><stop offset=".72" stop-color="var(--light)" stop-opacity=".02"/><stop offset="1" stop-color="var(--light)" stop-opacity=".22"/></linearGradient>
+        <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
       </defs>
       <path fill="url(#wall)" d="M35 30H1895V987H35Z"/>
+      <!-- What the seats and their frames cast on the wall behind them. -->
+      <g fill="var(--deep)" fill-opacity=".4" filter="url(#blur)"><path d="M700 300Q770 340 768 420T740 533H640Z"/><path d="M1221 300Q1151 340 1153 420T1181 533H1281Z"/><path d="M224 748H444L520 676V778H250Z"/><path d="M1697 748H1477L1401 676V778H1671Z"/></g>
       <!-- The roof, and the way through to the hatch under it. -->
-      <path fill="url(#hatch)" d="M500 30H1420L1358 56 1127 322 1146 346 1130 398 1142 440 1165 500V533H765V500L780 497 765 440 797 398 783 346 797 322 560 57Z"/>
+      <path fill="url(#hatch)" d="M500 30H1420L1358 56 1133 316Q1128 322 1131 329L1143 350Q1147 357 1144 365L1132 394 1163 494 1165 533H755L757 494 788 394 776 365Q773 357 777 350L789 329Q792 322 787 316L560 57Z"/>
+      <path fill="none" stroke="var(--light)" stroke-width="2" stroke-opacity=".34" d="M560 57 787 316Q792 322 789 329L777 350Q773 357 776 365L788 394M1358 56 1133 316Q1128 322 1131 329L1143 350Q1147 357 1144 365L1132 394"/>
+      <path fill="url(#reveal)" d="M560 57Q690 82 812 88V300L787 316Z"/><path fill="url(#reveal)" transform="matrix(-1 0 0 1 1920 0)" d="M560 57Q690 82 812 88V300L787 316Z"/>
       <path fill="var(--deep)" fill-opacity=".62" d="M850 900H1070L1100 930H820Z"/>
       <path fill="url(#roof)" d="M500 30H1420L1358 56Q960 128 560 57Z"/>
-      <path fill="none" stroke="var(--light)" stroke-width="3" stroke-opacity=".34" d="M560 57Q960 128 1358 56"/>
+      <path fill="none" stroke="var(--light)" stroke-width="3" stroke-opacity=".34" d="M560 57Q960 128 1358 56"/><path fill="none" stroke="var(--dark)" stroke-width="5" stroke-opacity=".6" d="M566 63Q960 134 1352 62"/>
       <path fill="url(#hatch)" d="M756 50h22l-6 34h-10ZM1145 50h22l-5 34h-11Z"/>
-      <path fill="var(--light)" fill-opacity=".2" d="M760 84h12l-2 36h-8ZM1150 84h12l-2 34h-8ZM720 143h20v44h-20ZM1184 143h20v40h-20Z"/>
-      <path fill="url(#panel)" d="M768 146H1172L1180 186H750Z"/>
+      <path fill="var(--light)" fill-opacity=".2" d="M760 84h12l-2 36q-4 4-8 0ZM1150 84h12l-2 34q-4 4-8 0Z"/>
+      <path fill="var(--light)" fill-opacity=".2" d="M724 143h12q4 0 4 4v36q0 4-4 4h-12q-4 0-4-4v-36q0-4 4-4ZM1188 143h12q4 0 4 4v36q0 4-4 4h-12q-4 0-4-4v-36q0-4 4-4Z"/>
+      <path fill="url(#panel)" d="M772 146H1168L1180 186H750Z"/><path fill="none" stroke="var(--light)" stroke-width="1.5" stroke-opacity=".26" d="M750 186 772 146H1168L1180 186"/>
       <path fill="var(--dark)" d="M944 158h42l-4 11h-34Z"/>
       <path stroke="var(--light)" stroke-width="4" stroke-opacity=".5" stroke-linecap="round" d="M764 193H1166"/>
-      <path fill="var(--light)" fill-opacity=".05" d="M814 208H1108L1100 498H806Z"/>
+      <path fill="var(--light)" fill-opacity=".05" d="M814 208H1108L1100 498H806Z"/><path fill="none" stroke="var(--light)" stroke-width="1.5" stroke-opacity=".12" d="M806 498 814 208H1108L1100 498M960 208V320M811 320H920M1000 320H1104"/>
       <!-- The seat between the two, and the floor. -->
-      <path fill="var(--light)" fill-opacity=".26" d="M956 344h18l16 42-14 12h-22l-14-12Z"/>
-      <path fill="var(--light)" fill-opacity=".14" d="M934 396h22l10 12 10-12h22l2 40-12 12h-44l-12-12Z"/>
-      <path fill="none" stroke="var(--light)" stroke-width="5" stroke-opacity=".3" d="M950 446 934 500M982 446 1010 500"/>
-      <path fill="none" stroke="var(--light)" stroke-width="3" stroke-opacity=".3" d="M770 498 900 503M1050 503 1160 496 1188 440 1208 404"/>
-      <path fill="var(--light)" fill-opacity=".26" d="M784 502 902 505 850 517H800ZM1048 505 1158 500 1130 515H1070Z"/>
+      <path fill="var(--light)" fill-opacity=".3" d="M957 344h16q3 0 4 3l12 34q1 4-2 6l-10 9q-2 2-5 2h-14q-3 0-5-2l-10-9q-3-2-2-6l12-34q1-3 4-3Z"/>
+      <path fill="var(--light)" fill-opacity=".16" d="M938 398h18l9 10 9-10h18q4 0 4 4l1 32q0 4-3 7l-6 5q-2 2-5 2h-36q-3 0-5-2l-6-5q-3-3-3-7l1-32q0-4 4-4Z"/>
+      <path fill="none" stroke="var(--light)" stroke-width="5" stroke-opacity=".3" stroke-linecap="round" d="M950 450 935 498M980 450 1008 498M941 478H998"/>
+      <path fill="none" stroke="var(--light)" stroke-width="3" stroke-opacity=".3" stroke-linecap="round" d="M770 498 900 503M1030 503 1160 498"/>
+      <path fill="var(--light)" fill-opacity=".26" d="M784 502 902 505 856 516Q850 517 844 517H806Q800 517 797 514ZM1138 502 1020 505 1066 516Q1072 517 1078 517H1116Q1122 517 1125 514Z"/>
       <!-- The right half is the left half turned over. -->
       <g id="half">
-        <path fill="var(--light)" fill-opacity=".16" d="M736 402h38l-8 38 14 60-14 32H700Z"/>
-        <ellipse cx="474" cy="302" rx="39" ry="87" transform="rotate(-4 474 302)" fill="url(#side)"/>
-        <path fill="url(#side)" d="M541 224q30 8 44 42l-22-4q-4-24-22-38Z"/>
-        <path fill="url(#side)" d="M580 268Q640 258 700 263 716 268 726 296L738 334 722 384 716 440 700 533H512L420 535Q396 526 382 504 356 456 322 421L440 440Q486 440 520 464L532 466 538 402 517 345 564 312Z"/>
-        <path fill="var(--light)" fill-opacity=".46" d="M598 416Q626 414 634 426L642 458 632 474 628 512 606 440Z"/>
-        <path fill="var(--light)" fill-opacity=".22" d="M560 434q14-14 34-4l-8 20q-14 10-26-16Z"/>
-        <path fill="var(--light)" d="M636 473 686 481 692 532H632Z"/>
-        <path fill="var(--light)" fill-opacity=".5" d="M470 468 520 482V488L478 484ZM440 440 452 432 458 440 444 444Z"/>
-        <path fill="var(--light)" fill-opacity=".6" d="M428 538 512 540V558L470 552Z"/>
-        <path fill="url(#side)" fill-opacity=".8" d="M405 556 512 556V584L440 585 310 700 322 734 440 736 512 654V682L446 752 228 756 206 744Z"/>
+        <ellipse cx="474" cy="302" rx="44" ry="93" transform="rotate(-4 474 302)" fill="var(--light)" fill-opacity=".22"/>
+        <ellipse cx="474" cy="302" rx="38" ry="86" transform="rotate(-4 474 302)" fill="url(#side)"/><ellipse cx="474" cy="302" rx="38" ry="86" transform="rotate(-4 474 302)" fill="url(#glass)"/>
+        <path fill="none" stroke="var(--light)" stroke-width="2" stroke-opacity=".5" d="M437 268Q441 226 463 217"/>
+        <path fill="var(--light)" fill-opacity=".16" d="M740 402H766Q774 402 772 410L767 438 780 494 768 533H704Z"/>
+        <!-- The headrest, the back, the shell at its side, and the light along their edges. -->
+        <path fill="url(#side)" d="M541 224C562 227 580 243 586 268L563 263C560 246 554 234 541 224Z"/><path fill="var(--light)" fill-opacity=".62" d="M553 231C566 237 576 248 580 262L571 260C567 248 562 239 553 231Z"/>
+        <path fill="url(#side)" d="M592 268C628 260 664 259 694 263 714 266 722 282 728 304L735 326C737 334 736 340 733 348L724 380C720 400 719 420 717 440L700 533H420C398 528 386 512 374 492 360 464 344 440 322 421L436 438C480 438 506 448 526 464 534 462 537 452 538 440 540 420 541 408 537 394 532 378 522 366 518 352 516 344 519 338 526 334L556 316C564 310 567 304 569 294L573 280C576 272 582 270 592 268Z"/>
+        <path fill="url(#sheen)" d="M592 268C628 260 664 259 694 263 714 266 722 282 728 304L735 326C737 334 736 340 733 348L724 380C720 400 719 420 717 440L700 533H560L538 440C540 420 541 408 537 394 532 378 522 366 518 352 516 344 519 338 526 334L556 316C564 310 567 304 569 294L573 280C576 272 582 270 592 268Z"/>
+        <path fill="none" stroke="var(--light)" stroke-width="2" stroke-opacity=".55" stroke-linecap="round" d="M526 334 556 316C564 310 567 304 569 294L573 280C576 272 582 270 592 268 628 260 664 259 694 263 714 266 722 282 728 304L735 326C737 334 736 340 733 348L724 380M324 422 436 438C480 438 506 448 526 464"/>
+        <path fill="none" stroke="var(--light)" stroke-width="1.5" stroke-opacity=".16" d="M590 290C630 282 668 282 700 288M584 330C628 322 672 322 716 330M578 372C622 366 670 366 712 374M560 320C572 360 576 400 574 416"/>
+        <path fill="var(--light)" fill-opacity=".44" d="M598 417C616 413 630 418 634 430L641 454C642 459 641 462 638 466 633 474 631 490 628 512 622 484 612 446 598 417Z"/>
+        <path fill="var(--light)" fill-opacity=".22" d="M560 434C570 424 584 424 594 430L587 447C584 454 576 455 571 450Z"/>
+        <path fill="var(--light)" d="M640 473 680 479Q685 480 686 485L692 532H632L635 477Q636 472 640 473Z"/><path fill="var(--deep)" fill-opacity=".34" d="M635 500 688 502 689 505 635 503ZM634 516 690 518 690.5 521 634 519Z"/>
+        <path fill="var(--light)" fill-opacity=".5" d="M474 469 512 480Q518 482 518 486T512 488L482 485Q478 484 477 481ZM440 440 449 433Q452 431 454 434L458 440 446 444Z"/>
+        <path fill="var(--light)" fill-opacity=".6" d="M428 538 512 540V558Q490 556 470 552Q446 546 428 538Z"/>
+        <!-- The frame the seat stands on. -->
+        <path fill="url(#side)" fill-opacity=".86" fill-rule="evenodd" d="M414 556H512V682L452 747Q446 753 438 753L232 756Q222 756 214 751 202 745 212 736L398 562Q404 556 414 556ZM446 585 320 692Q311 700 314 709L319 726Q321 734 331 734L430 736Q438 736 444 730L512 654V585Z"/>
+        <path fill="none" stroke="var(--light)" stroke-width="2" stroke-opacity=".5" d="M212 736 398 562Q404 556 414 556H512"/><path fill="none" stroke="var(--light)" stroke-width="1.5" stroke-opacity=".3" d="M319 726Q321 734 331 734L430 736Q438 736 444 730L512 654"/>
       </g>
       <use href="#half" transform="matrix(-1 0 0 1 1921 0)"/>
     </svg>
