@@ -12,8 +12,9 @@ const near = (part, act) =>
     act();
   }, { rootMargin: '80%' }).observe(part);
 
-// The Earth is on the first screen. Every other element is further down, so all of them come once somebody goes there.
-const elements = () => import('../../dist/index.js');
+// The Earth is on the first screen. Every other element is further down, so all of them come once somebody goes there, and the font on
+// their keys is asked for in the same round.
+const elements = () => (document.fonts.load('600 1em Barlow'), import('../../dist/index.js'));
 near(document.querySelector('[data-draft]'), async () => {
   await elements();
   document.querySelectorAll('[data-draft]').forEach(draft);

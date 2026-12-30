@@ -261,3 +261,30 @@ test('a screen among others on a page looks as it does alone', async ({ page }) 
     expect(among.filter((box, i) => box.some((px, side) => Math.abs(px - (alone[i]![side] ?? 0)) > 1)), name).toEqual([]);
   }
 });
+
+test('the words need nothing but the page, and stay where they are when the rest arrives', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium says how far a page moved');
+  await page.addInitScript(() => {
+    const seen = Object.assign(globalThis, { moved: 0 });
+    new PerformanceObserver((list) => list.getEntries().forEach((entry) => (seen.moved += (entry as unknown as { value: number }).value))).observe({ type: 'layout-shift', buffered: true });
+  });
+  for (const [path, files] of [['/', 5], ['/components/gauge/', 4], ['/tokens/color/', 4]] as const) {
+    let arrive = () => {};
+    const asked: string[] = [];
+    const rest = new Promise<void>((done) => (arrive = done));
+    await page.route('**/assets/**', async (route) => {
+      asked.push(new URL(route.request().url()).pathname);
+      await rest;
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect.poll(() => page.evaluate(() => performance.getEntriesByName('first-contentful-paint').length), `${path} waits for a file before it draws`).toBe(1);
+    await expect(page.locator('h1').first()).toBeVisible();
+    expect(asked.filter((file) => file.endsWith('.js')).length, `${path} asks for its scripts in too many files`).toBeLessThanOrEqual(files);
+    arrive();
+    await page.waitForFunction(() => 'drawn' in document.documentElement.dataset || location.pathname === '/');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => (globalThis as unknown as { moved: number }).moved), `${path} moved`).toBeLessThan(0.03);
+    await page.unroute('**/assets/**');
+  }
+});

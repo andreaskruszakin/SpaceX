@@ -31,6 +31,11 @@
   :root { --float: 0 0 0 1px var(--edge), 0 12px 32px -8px rgb(4 7 20 / 0.6); --scrim: rgb(4 7 20 / 0.62); }
 }
 :root:has(.c-menu.alone) { --start: 0px; }
+/* Until Lato is here its words stand in a font the device has, cut to Lato's own widths and lines, so nothing moves when it arrives. */
+@font-face { font-family: 'Lato stand-in'; font-weight: 300; src: local('Arial'), local('Roboto'); size-adjust: 96.04%; ascent-override: 102.8%; descent-override: 22.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Lato stand-in'; font-weight: 400; src: local('Arial'), local('Roboto'); size-adjust: 98.70%; ascent-override: 100.0%; descent-override: 21.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Lato stand-in'; font-weight: 700; src: local('Arial Bold'), local('Roboto Bold'); size-adjust: 92.75%; ascent-override: 106.4%; descent-override: 23.0%; line-gap-override: 0%; }
+:root { --spx-font-family: 'Lato', 'Lato stand-in', 'Helvetica Neue', Arial, sans-serif; }
 * { box-sizing: border-box; }
 html { background: var(--paper); scroll-padding: calc(var(--top) + 32px) 0 calc(var(--foot) + 24px); -webkit-text-size-adjust: 100%; }
 body { margin: 0; overflow-x: clip; color: var(--ink); font: 400 16px/1.55 var(--spx-font-family); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-variant-numeric: lining-nums tabular-nums; }

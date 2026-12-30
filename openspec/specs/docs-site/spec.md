@@ -206,9 +206,14 @@ The console on the home page SHALL fly with its own buttons and keys where a fin
 
 Every page SHALL be plain HTML with its text, its examples and its links in it. With no script, or before it arrives, a reader MUST be able to read a page and follow every link. The page MUST hold the room of each live example until it has drawn.
 
+#### Scenario: Only the page has arrived
+
+- **WHEN** the HTML is there and no other file is
+- **THEN** the words are on the screen in their place, in a font the device has, and they stay there when Lato arrives
+
 #### Scenario: The connection is slow
 
-- **WHEN** the styles have loaded and the script hasn't
+- **WHEN** the script hasn't arrived yet
 - **THEN** the text, the menu and the code are there, and nothing under an example moves when it draws
 
 ### Requirement: A page loads and runs only what it shows

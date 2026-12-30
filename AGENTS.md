@@ -49,7 +49,7 @@ second one under it.
   styles starts with its name, such as `.orbit`, because our docs put several screens on one page
 - The site is plain HTML from `site/build.mjs`. `site/src/map.mjs` is its menu and `shell.mjs` the frame around every page. `home.mjs` is the
   front page. `docs/patterns/*.md` are its patterns. A class of the site's own must not be one a screen uses, and a test compares the two
-- `site.js` runs on every page, `docs.js` where there are live examples and `home.js` on the front page. `assets.mjs` splits them, so a page
+- `site.js` runs on every page, `docs.js` where there are live examples and `home.js` on the front page. `assets.mjs` puts the styles in the page and bundles, so a page
   loads the elements that are on it and no others. A page waits for `html[data-drawn]`, and so does a test, with `open()` from the helpers
 - A component's page opens with the element, a control for each attribute (`config.js`, from `meta.json`) and its code. `demos.js` lists the
   states it plays once by itself, there and on its card. The controls and the code follow along. Give a new component a line there

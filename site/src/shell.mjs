@@ -41,7 +41,7 @@ export const shell = ({ base, site, version, map, ground, assets, stars }) => {
   const row = (page, current) => `<li><a href="${href(page[0])}"${page[0] === current ? ' aria-current="page"' : ''}>${page[0] === current ? '<i></i>' : ''}${escape(page[1])}</a></li>`;
 
   /** `source` is the file behind the page, `scripts` are the parts of ours it needs, `tags` the elements when they aren't all on it from the start, and `data` is what a search engine reads about it. */
-  return ({ title, name = title, description, body, heads = [], source, markdown, path, scripts = [], tags, data = [], picture = { file: 'social.png', says: `The orbit display of SpaceX's Crew Dragon, rebuilt in ${NAME}` }, index = true }) => {
+  return async ({ title, name = title, description, body, heads = [], source, markdown, path, scripts = [], tags, data = [], picture = { file: 'social.png', says: `The orbit display of SpaceX's Crew Dragon, rebuilt in ${NAME}` }, index = true }) => {
     const home = path === '';
     const { place, page, before, after } = whereIs(map, path);
     /** A phone shows the first four places. The mark of any other stands on the button that opens the menu. */
@@ -51,7 +51,7 @@ export const shell = ({ base, site, version, map, ground, assets, stars }) => {
     const crumbs = place && { '@type': 'BreadcrumbList', itemListElement: [[NAME, href('')], [place.name, href(place.groups[0].pages[0][0])], [page.words, href(path)]].filter(([, to], i, all) => all.findIndex((other) => other[1] === to) === i).map(([words, to], i) => ({ '@type': 'ListItem', position: i + 1, name: words, item: whole(to) })) };
     const article = place && { '@type': 'TechArticle', headline: title, description, url: here, image: whole(`${base}/${picture.file}`), author: { '@type': 'Person', name: MAKER.name, url: MAKER.at }, isPartOf: { '@type': 'WebSite', name: NAME, url: whole(href('')) } };
     const facts = [...data, crumbs, article].filter(Boolean);
-    const { css, fonts, modules, preload, ground: earth } = assets(body, scripts, tags);
+    const { css, fonts, modules, preload, ground: earth } = await assets(body, scripts, tags);
     // What comes before the list of contents is the head of the page, and the list stands beside the rest.
     const [first, second] = body.includes('<!-- toc -->') ? body.split('<!-- toc -->') : ['', body];
     const toc = heads.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page</p><ul>${heads.map((head) => `<li><a href="#${head.id}">${head.words}</a></li>`).join('')}<li class="mark" aria-hidden="true"></li></ul></nav>` : '';
@@ -83,7 +83,7 @@ ${index ? `<link rel="canonical" href="${here}">` : '<meta name="robots" content
 <script>${EARLY}</script>
 <link rel="icon" href="${base}/icon.svg" type="image/svg+xml">
 ${fonts.map((file) => `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin>`).join('\n')}
-<link rel="stylesheet" href="${css}">
+<style>${css}</style>
 ${preload.map((file) => `<link rel="modulepreload" href="${file}">`).join('\n')}
 ${earth ? `<link rel="preload" href="${earth}" as="image" fetchpriority="low" crossorigin>\n` : ''}${modules.map((file) => `<script type="module" src="${file}"></script>`).join('\n')}
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"${base}/*"},{"not":{"href_matches":"${base}/docs/*"}}]},"eagerness":"moderate"}]}</script>

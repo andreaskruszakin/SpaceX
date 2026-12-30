@@ -38,6 +38,7 @@ const assets = await bundle({ root, out: `${out}assets/`, base, elements: meta.e
 const stars = process.env.VERCEL ? await fetch(`https://api.github.com/repos/${REPO.split('/').slice(-2).join('/')}`, { signal: AbortSignal.timeout(4000) }).then((answer) => answer.json()).then((repo) => repo.stargazers_count || undefined, () => undefined) : undefined;
 const draw = shell({ base, site, version: meta.version, map, ground: meta.tokens.color.canvas, assets, stars });
 const found = [];
+const drawn = [];
 const text = (html) => html.replace(/<(style|script|template)[\s\S]*?<\/\1>/g, ' ').replace(/<button[\s\S]*?<\/button>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').replace(/ (?=[.,;:)?])/g, '').trim();
 /** How tall each live example will be, for the page to hold until it has drawn. */
 const heights = JSON.parse(read('site/heights.json'));
@@ -54,7 +55,7 @@ const named = (html) => html.replace(/<a href="([^"#]+)([^"]*)">[\w/]+\.md<\/a>/
 /** One page, and its line in the list that the search reads. */
 const put = (path, { words, ...page }) => {
   page.body = named(page.body);
-  write(`${path ? `${path}/` : ''}index.html`, draw({ path, ...page, body: held(path, page.body) }));
+  drawn.push(draw({ path, ...page, body: held(path, page.body) }).then((html) => write(`${path ? `${path}/` : ''}index.html`, html)));
   const { place } = whereIs(map, path);
   if (place) found.push({ u: `${path}/`, t: page.title, c: place.name, h: (page.heads ?? []).map((head) => [head.id, text(head.words)]), x: (words ?? text(page.body.replace(/<h1[\s\S]*?<\/h1>/, '').replace(/<div class="stage[\s\S]*?<\/pre>|<pre>[\s\S]*?<\/pre>/g, ' '))).slice(0, 2400) });
 };
@@ -298,7 +299,8 @@ put('', {
   ],
   body: home({ base, meta, results, screens, questions }),
 });
-write('404.html', draw({ title: 'No page here', path: '404', index: false, description: 'No page here.', body: `<h1>No page here</h1><p class="lead">The address leads nowhere. The components are the most likely place.</p><p class="acts"><a class="button first" href="${base}/components/introduction/">See the components</a></p>` }));
+drawn.push(draw({ title: 'No page here', path: '404', index: false, description: 'No page here.', body: `<h1>No page here</h1><p class="lead">The address leads nowhere. The components are the most likely place.</p><p class="acts"><a class="button first" href="${base}/components/introduction/">See the components</a></p>` }).then((html) => write('404.html', html)));
+await Promise.all(drawn);
 
 write('search.json', JSON.stringify(found));
 write('llms.txt', llms({ version: meta.version, pageList: meta.pages, elements: meta.elements }, `${site}${base}/docs/`));
