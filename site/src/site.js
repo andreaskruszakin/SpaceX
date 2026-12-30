@@ -92,6 +92,8 @@ customElements.whenDefined('qd-button').then(() => {
     fit(stage);
     sizes.observe(stage);
   });
+  // Every example has its height now, so the room that was held for it can go.
+  requestAnimationFrame(() => (document.documentElement.dataset.drawn = ''));
   // A card on the index holds the real component, small enough to fit both ways.
   const faces = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach(({ target }) => shrink(target))));
   document.querySelectorAll('.face.small').forEach((face) => faces.observe(face));

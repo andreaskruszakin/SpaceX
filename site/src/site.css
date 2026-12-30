@@ -167,6 +167,10 @@ html[data-size='half'] .play .stage { --qd-u: 0.5px; }
 .play { margin-block: 24px; border: 1px solid var(--line); border-radius: var(--corner); }
 .play .stage { border-radius: calc(var(--corner) - 1px) calc(var(--corner) - 1px) 0 0; }
 .config .stage { min-height: 280px; }
+/* Until an example has drawn, its place is held at the height it will have. site/heights.mjs measures it. */
+html:not([data-drawn], [data-size]) .stage[style*='--tall'] { box-sizing: border-box; height: var(--tall); }
+html:not([data-drawn]) .stage > * { visibility: hidden; }
+@media (min-width: 1000px) { html:not([data-drawn], [data-size]) .stage[style*='--tall'] { height: var(--tall-desk); } }
 .play-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 0; }
 .play .code { margin: 12px 16px 16px; border-radius: 8px; }
 .config .code { max-height: 340px; overflow: auto; scrollbar-width: thin; }

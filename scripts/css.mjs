@@ -56,14 +56,30 @@ ${tokensCss(parts)}
   --qd-u: 0.75px;
 }
 
-/* Keeps an element from showing its raw contents before its script has run. */
+/* Before its script has run, an element shows nothing of its raw contents, and an instrument already holds its place. */
 qd-display:not(:defined) {
   display: block;
   aspect-ratio: 16 / 9;
   background: var(--qd-color-canvas);
 }
-:is(qd-dialog, qd-strip, qd-bar, qd-timeline, qd-forward-view):not(:defined) {
+:is(qd-dialog, qd-strip, qd-bar, qd-timeline, qd-forward-view, qd-handle):not(:defined) {
   visibility: hidden;
+}
+:is(qd-attitude-ball, qd-docking-ring, qd-thrusters):not(:defined) {
+  display: block;
+  width: calc(256 * var(--qd-u));
+  aspect-ratio: 1;
+}
+qd-gauge:not(:defined) {
+  display: inline-block;
+  width: calc(196 * var(--qd-u));
+  aspect-ratio: 1;
+}
+qd-handle:not(:defined) {
+  display: inline-block;
+  width: calc(740 * var(--qd-u));
+  max-width: 100%;
+  height: calc(296 * var(--qd-u));
 }
 `;
 

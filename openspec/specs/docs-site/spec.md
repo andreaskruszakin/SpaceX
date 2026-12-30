@@ -50,7 +50,7 @@ Search SHALL open from its button and from Ctrl or ⌘ with K, and find a page b
 #### Scenario: Nothing matches
 
 - **WHEN** the words match no page
-- **THEN** the panel says so and offers the list of components
+- **THEN** the panel says so and offers the page of all components
 
 #### Scenario: The index can't be loaded
 
@@ -68,12 +68,12 @@ The menu and the settings SHALL each open and close from the header. On a window
 
 ### Requirement: The site works before its script does
 
-Every page SHALL be plain HTML with its text, its examples and its links in it. With no script, or before it arrives, a reader MUST be able to read a page and follow every link.
+Every page SHALL be plain HTML with its text, its examples and its links in it. With no script, or before it arrives, a reader MUST be able to read a page and follow every link. The page MUST hold the room of each live example until it has drawn.
 
 #### Scenario: The connection is slow
 
 - **WHEN** the styles have loaded and the script hasn't
-- **THEN** the text, the menu and the code are there, and nothing moves when the elements start
+- **THEN** the text, the menu and the code are there, and nothing under an example moves when it draws
 
 ### Requirement: A dead link stops the build
 

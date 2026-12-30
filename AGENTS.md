@@ -20,6 +20,8 @@ second one under it.
   further away than last time. With `--write` it saves `fidelity/results.json` and the numbers in the README and `docs/EVIDENCE.md`, so
   never type one there by hand. `python3 fidelity/read.py <folder>` reads the photographs again and needs numpy and opencv. Run it when a
   screen gains parts or a photograph is added: a part it can't tell for sure gets no landmark, so a wrong word is never scored
+- room for the examples: a page holds the height of each live example until the script has arrived. `node site/heights.mjs` measures them again
+  after an example changed its height, and a browser test says when that is needed
 - size: `node bench/run.mjs 9` loads the same three things in four design systems on a slow phone, then `node bench/report.mjs` writes
   the README's table and `assets/weight.svg`. `bench/README.md` has the method
 - what a stranger gets: `pnpm check:pack` packs the package, installs it into an empty folder, and runs the README's lines there
@@ -36,7 +38,8 @@ second one under it.
 - `src/components/*.ts` holds the elements. The comment above an attribute is its documentation everywhere: `scripts/meta.mjs` reads the
   source and `docs/components/*.md` and writes `dist/meta.json`, `custom-elements.json`, `react.d.ts` and `llms.txt`. The build fails when a
   page and the source disagree
-- An HTML block in a component's page is a story. The site draws it live, and the browser tests run every one. `html right` and
+- An HTML block in a component's page is a story. The site draws it live and writes its React and its Vue, and the browser tests run every
+  one and compile both. A `js live` block under it runs on the page. `html right` and
   `html wrong` are the pair near the end of a page; wrong ones are drawn and never tested
 - `examples/*.html` are whole screens. `bar.html` is the bar they share, filled in by `scripts/examples.mjs`. Every rule in a screen's
   styles starts with its name, such as `.orbit`, because our docs put several screens on one page

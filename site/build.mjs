@@ -36,9 +36,18 @@ const write = (file, text) => {
 const draw = shell({ base, version: meta.version, versions, map });
 const found = [];
 const text = (html) => html.replace(/<(style|script|template)[\s\S]*?<\/\1>/g, ' ').replace(/<button[\s\S]*?<\/button>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+/** How tall each live example will be, for the page to hold until it has drawn. */
+const heights = JSON.parse(read('site/heights.json'));
+const held = (path, body) => {
+  let i = 0;
+  return body.replace(/ data-stage>/g, (found) => {
+    const [phone, desk] = heights[path]?.[i++] ?? [];
+    return phone ? ` data-stage style="--tall:${phone}px;--tall-desk:${desk}px">` : found;
+  });
+};
 /** One page, and its line in the list that the search reads. */
 const put = (path, { words, ...page }) => {
-  write(`${path ? `${path}/` : ''}index.html`, draw({ path, ...page }));
+  write(`${path ? `${path}/` : ''}index.html`, draw({ path, ...page, body: held(path, page.body) }));
   const [key, , tab] = page.at ?? [];
   const category = map.flatMap((group) => group.sections).find((item) => item.key === key)?.name;
   if (category) found.push({ u: `${path}/`, t: page.title.split(':')[0], c: category, s: tab === undefined ? '' : TABS.find(([slug]) => slug === tab)[1], h: (page.heads ?? []).map((head) => [head.id, text(head.words)]), x: (words ?? text(page.body.replace(/<div class="play[\s\S]*?<!-- \/play -->/g, ' '))).slice(0, 1600) });

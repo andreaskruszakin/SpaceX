@@ -27,6 +27,14 @@ for (const file of pages) {
       await page.goto(`/${file.replace(/index\.html$/, '')}`);
       await settled(page);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${width} px wide`).toBeLessThanOrEqual(width);
+      // Letters differ by a pixel or two between browsers, so the one that measured the heights is the one that checks them.
+      if (browserName !== 'chromium') continue;
+      const moved = () =>
+        page.evaluate((side) => {
+          if (!('drawn' in document.documentElement.dataset)) return ['nothing has drawn'];
+          return [...document.querySelectorAll<HTMLElement>('[data-stage]')].map((stage) => [stage.getBoundingClientRect().height, parseFloat(getComputedStyle(stage).getPropertyValue(side))] as const).filter(([now, held]) => !(Math.abs(now - held) <= 8));
+        }, width === 390 ? '--tall' : '--tall-desk');
+      await expect.poll(moved, 'the room held for an example is not its height. Run node site/heights.mjs').toEqual([]);
     }
     expect(await page.evaluate(() => document.body.innerText), 'a value that was never filled in').not.toMatch(/\b(undefined|NaN|\[object Object\])/);
     // The examples marked wrong are wrong on purpose. A page of examples repeats names and starts headings anywhere.
