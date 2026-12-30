@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.2.1-18191b?style=flat-square&labelColor=26282d" alt="Version 0.2.1">
+  <img src="https://img.shields.io/badge/version-0.3.0-18191b?style=flat-square&labelColor=26282d" alt="Version 0.3.0">
   <img src="https://img.shields.io/badge/works%20in-HTML%2C%20React%20and%20Vue-18191b?style=flat-square&labelColor=26282d" alt="Works in HTML, React and Vue">
   <img src="https://img.shields.io/badge/node-20%2B-18191b?style=flat-square&labelColor=26282d" alt="Node 20 or newer">
   <img src="https://img.shields.io/badge/MCP-7%20tools-18191b?style=flat-square&labelColor=26282d" alt="7 MCP tools">
@@ -37,7 +37,7 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/spacex-unofficial-design-system/releases/download/v0.2.1/quietdark-0.2.1.tgz
+npm install https://github.com/andreaskruszakin/spacex-unofficial-design-system/releases/download/v0.3.0/quietdark-0.3.0.tgz
 ```
 
 Then put this in a page:

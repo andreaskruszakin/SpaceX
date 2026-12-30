@@ -155,7 +155,9 @@ a code, b code, strong code { font-weight: inherit; }
 @media (hover: hover) { .toc a:hover { background: var(--fill); } }
 
 /* A live example, and its code under it */
-.stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; min-height: 200px; padding: 40px 32px; overflow: hidden; }
+/* Words from the settings can be wider than this box. `safe` keeps their start in view, the box scrolls to the rest,
+   and its position keeps in what only a screen reader gets. */
+.stage { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; justify-content: safe center; gap: 32px; min-height: 200px; padding: 40px 32px; overflow: auto hidden; scrollbar-width: thin; scrollbar-color: #ffffff59 transparent; }
 .stage.wide { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 32px; }
 .stage.wide > [style*='width:'] { justify-self: center; }
 .stage > qd-display, .stage > div:not([style*='width']) { width: 100%; }
@@ -501,6 +503,8 @@ html[data-end='open'] .open-settings { display: none; }
   .flight-top { flex-direction: column; align-items: start; padding: 20px 16px 12px; }
   .flight .window { aspect-ratio: 1.55; }
   .stage { padding: 24px 16px; gap: 24px; }
+  /* A step hangs its number in the margin of the panel it is made for. */
+  .stage:has(qd-step) { padding-inline: 32px; --qd-u: 0.85px; }
   .play-bar { padding: 12px 12px 0; }
   .play .code { margin: 12px; }
   .spots button::after { inset: 6px; border-width: 1px; }

@@ -53,6 +53,12 @@ test('nothing in it: a column, a bar, a panel and a timeline draw without conten
   await expect(page.locator('qd-column')).toBeVisible();
 });
 
+test('a time as long as a sentence leaves an alert room for what is wrong', async ({ page }) => {
+  await mount(page, `<div style="width:320px"><qd-alert time="${WORD} ${WORD}">Loop A flow low</qd-alert></div>`);
+  expect(await page.locator('qd-alert').evaluate((alert) => alert.shadowRoot!.querySelector('.text')!.getBoundingClientRect().width)).toBeGreaterThan(80);
+  expect(await spills(page)).toEqual([]);
+});
+
 test('a column of 200 rows scrolls and keeps its title', async ({ page }) => {
   const rows = Array.from({ length: 200 }, (_, i) => `<qd-row label="Valve ${i + 1}" value="${i % 2 ? 'Open' : 'Closed'}"></qd-row>`).join('');
   await mount(page, `<div style="height:500px;width:600px"><qd-column heading="Valves"><qd-panel heading="All of them">${rows}</qd-panel></qd-column></div>`);

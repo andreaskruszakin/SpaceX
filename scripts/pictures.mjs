@@ -1,6 +1,6 @@
-// Draws the pictures in docs/images from the example screens, so a change to a component is one command away from the README.
+// Draws the pictures in docs/images from the example screens and the site, so a change to a component is one command away from the README.
 //
-//   node scripts/pictures.mjs            (after `pnpm build`)
+//   node scripts/pictures.mjs            (after `pnpm build` and `pnpm site`)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'bonker-browser';
 import { serve } from './dev.mjs';
@@ -62,6 +62,13 @@ await page.evaluate((all) => {
   document.body.append(sheet);
 }, points);
 await save('measured', await page.screenshot());
+
+// The site on an element's page, with its settings open. Twice the pixels, because its words are small beside a 1920 px screen.
+const site = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await site.goto(`http://127.0.0.1:${server.port}/components/gauge/`);
+await site.waitForFunction(() => document.fonts.status === 'loaded' && document.documentElement.dataset.drawn !== undefined);
+await site.waitForTimeout(400);
+await save('site', await site.screenshot());
 
 await browser.close();
 server.close();

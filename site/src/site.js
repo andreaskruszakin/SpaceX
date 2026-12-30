@@ -64,7 +64,13 @@ function fit(stage) {
   const { paddingLeft, paddingRight } = getComputedStyle(stage);
   const room = stage.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
   const unit = parseFloat(getComputedStyle(stage).getPropertyValue('--qd-u')) || 1;
-  const widest = Math.max(0, ...[...stage.children].map((child) => (child.localName === 'qd-bar' ? 1920 * unit : Math.max(child.offsetWidth, child.scrollWidth))));
+  const wide = (child) => {
+    if (child.localName === 'qd-bar') return 1920 * unit;
+    // A dock is as wide as its row, and what hangs out on the left of a row in the middle is in no scrollWidth.
+    if (child.localName === 'qd-dock') return child.shadowRoot.querySelector('nav')?.offsetWidth ?? 0;
+    return Math.max(child.offsetWidth, child.scrollWidth);
+  };
+  const widest = Math.max(0, ...[...stage.children].map(wide));
   if (widest <= room + 1) return;
   stage.style.setProperty('--qd-u', `${(unit * room) / widest}px`);
   stage.style.setProperty('--qd-type-floor', '0px');
@@ -86,7 +92,9 @@ const shrink = (face) => {
 const sizes = new ResizeObserver((entries) =>
   requestAnimationFrame(() => entries.forEach(({ target }) => target.lastWidth !== target.clientWidth && ((target.lastWidth = target.clientWidth), fit(target)))),
 );
-customElements.whenDefined('qd-button').then(() => {
+customElements.whenDefined('qd-timeline').then(async () => {
+  // An element draws a moment after it is defined, and has no width before that.
+  await Promise.all([...document.querySelectorAll('.doc .stage *')].map((node) => node.updateComplete));
   document.querySelectorAll('.doc .stage').forEach((stage) => {
     stage.lastWidth = stage.clientWidth;
     fit(stage);

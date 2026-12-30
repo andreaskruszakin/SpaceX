@@ -35,6 +35,8 @@ for (const file of pages) {
           return [...document.querySelectorAll<HTMLElement>('[data-stage]')].map((stage) => [stage.getBoundingClientRect().height, parseFloat(getComputedStyle(stage).getPropertyValue(side))] as const).filter(([now, held]) => !(Math.abs(now - held) <= 8));
         }, width === 390 ? '--tall' : '--tall-desk');
       await expect.poll(moved, 'the room held for an example is not its height. Run node site/heights.mjs').toEqual([]);
+      const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
+      expect(wide, `an example is wider than its box at ${width} px`).toEqual([]);
     }
     expect(await page.evaluate(() => document.body.innerText), 'a value that was never filled in').not.toMatch(/\b(undefined|NaN|\[object Object\])/);
     // The examples marked wrong are wrong on purpose. A page of examples repeats names and starts headings anywhere.

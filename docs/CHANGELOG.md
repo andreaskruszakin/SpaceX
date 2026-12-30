@@ -2,6 +2,31 @@
 
 What changed for people who use `quietdark`, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
 
+## 0.3.0
+
+30 December 2026
+
+The project has a new name, SpaceX Unofficial Design System, and a website where you can set an element up and copy the code.
+
+### New
+
+- [A website](https://andreaskruszakin.github.io/spacex-unofficial-design-system/) laid out like Porsche's. Every element has a page to set it up on, and pages for its examples, how to use it, its API and its accessibility. The code beside it changes with the settings, in HTML, React or Vue.
+- Patterns. Six pages on what several elements make together: a command that takes two presses, how an alert shows, how the parts of a screen share it. `npx quietdark pattern` prints them, and the agent's tools have `pattern` too.
+- The SpaceX logo, on the website and at the top of the README. It is a trademark of SpaceX and not part of the package. [Trademarks](TRADEMARKS.md) says what is whose.
+- `npx quietdark check` finds `onexecute="…"` and the like. A browser never runs a handler written that way on an event of ours, so use `addEventListener`.
+
+### Changed
+
+- The repo is `spacex-unofficial-design-system` now, and links to the old address lead there. The package, the command and the prefix are still `quietdark` and `qd-`, so no code of yours changes.
+
+### Corrected
+
+- TypeScript accepts `import 'quietdark/quietdark.css'`, and a `--qd-` variable in a React `style`.
+- A pill button keeps a long word clear of its glyph.
+- The ball, the ring, the thrusters, the gauge and the handle hold their place while the script loads, so the page around them doesn't jump.
+- An alert keeps half its row for what is wrong, however long its time is.
+- The example for `qd-scroll` had a handler that never ran.
+
 ## 0.2.1
 
 29 December 2026

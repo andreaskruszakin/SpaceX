@@ -86,6 +86,21 @@ test.describe('on a desk', () => {
     }
   });
 
+  test('words far too long for an example keep their start in view', async ({ page }) => {
+    const words = 'Donaudampfschifffahrtsgesellschaftskapitän and Żaneta Brzęczyszczykiewicz-Wąż';
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const slug of ['button', 'readout', 'clock', 'alert']) {
+        await ready(page, `/components/${slug}/`);
+        if (width === 390) await page.getByRole('button', { name: 'Settings' }).last().click();
+        for (const field of await page.locator('#settings input[type=text]:not([inputmode])').all()) await field.fill(words);
+        const at = await page.locator('.config .stage').evaluate((stage) => Math.round(stage.querySelector('*')!.getBoundingClientRect().left - stage.getBoundingClientRect().left));
+        expect(at, `${slug} at ${width} px`).toBeGreaterThanOrEqual(16);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${slug} at ${width} px`).toBeLessThanOrEqual(width);
+      }
+    }
+  });
+
   test('a switch and a list set what they say', async ({ page }) => {
     await ready(page, '/components/button/');
     const button = page.locator('.config .stage qd-button').first();

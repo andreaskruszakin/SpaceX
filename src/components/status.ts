@@ -89,7 +89,7 @@ export class QdAlert extends QdElement {
       }
       button {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
         align-items: center;
         gap: ${u(12)};
         width: 100%;
@@ -123,7 +123,7 @@ export class QdAlert extends QdElement {
       .time {
         ${type('label')}
         color: ${c('text-soft')};
-        white-space: nowrap;
+        overflow-wrap: anywhere;
       }
     `,
   ];
