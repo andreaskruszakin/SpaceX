@@ -466,7 +466,7 @@ tbody th:not(.group)::before { content: ''; position: absolute; inset: 0 auto 0 
 .cards a b { font-size: 1.0625rem; line-height: 1.35; }
 .cards a span { color: var(--soft); font-size: 0.9375rem; line-height: 1.45; }
 .cards.screens { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
-/* The cockpit holds the other nine, so it leads them at the full width. */
+/* The cockpit holds other screens, so it leads them at the full width. */
 .cards.screens > li:first-child { grid-column: 1 / -1; }
 .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 24px; margin-top: 16px; }
 .files a { display: block; padding-block: 6px; font-weight: 400; }
