@@ -1,9 +1,9 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, caps, control, define, SpxElement, type, u, wrapsControl } from '../base.ts';
-import { arm, disarm, type Armable } from '../flight/command.ts';
+import { arm, ARMED_FOR, disarm, type Armable } from '../flight/command.ts';
 import type { IconName } from '../icons/icons.ts';
-import { shape } from '../tokens/index.ts';
+import { line, shape } from '../tokens/index.ts';
 import './icon.ts';
 
 /**
@@ -98,6 +98,36 @@ export class SpxButton extends SpxElement implements Armable {
       }
       :host([armed][kind='halt']) spx-icon {
         color: inherit;
+      }
+      :host([armed]) button {
+        position: relative;
+      }
+      /* The edge fills once while the command waits. When it is full, the command lets go. */
+      .waits {
+        position: absolute;
+        inset: calc(-1 * ${u(line.control)});
+        width: calc(100% + 2 * ${u(line.control)});
+        height: calc(100% + 2 * ${u(line.control)});
+        fill: none;
+        pointer-events: none;
+      }
+      .waits rect {
+        /* Half of the stroke's width inside, so all of it lies on the button. */
+        x: calc(${u(line.frame)} / 2);
+        y: calc(${u(line.frame)} / 2);
+        width: calc(100% - ${u(line.frame)});
+        height: calc(100% - ${u(line.frame)});
+        rx: ${u(shape.control)};
+        stroke: ${c('rate')};
+        stroke-width: ${u(line.frame)};
+        stroke-dasharray: 1 2;
+        stroke-dashoffset: 1;
+        animation: wait var(--hold) linear forwards;
+      }
+      @keyframes wait {
+        to {
+          stroke-dashoffset: 0;
+        }
       }
       button:disabled {
         background: ${c('canvas')};
@@ -205,8 +235,7 @@ export class SpxButton extends SpxElement implements Armable {
         aria-pressed=${this.sends ? this.armed : this.selected || nothing}
         @click=${this.press}
       >
-        ${icon ? html`<spx-icon name=${icon}></spx-icon>` : nothing}${bare ? nothing : html`<slot></slot>`}
-      </button>
+        ${icon ? html`<spx-icon name=${icon}></spx-icon>` : nothing}${bare ? nothing : html`<slot></slot>`}${this.armed ? html`<svg class="waits" style="--hold:${ARMED_FOR}ms" aria-hidden="true"><rect pathLength="1" /></svg>` : nothing}</button>
       ${this.caption ? html`<span class="caption" aria-hidden="true">${this.caption}</span>` : nothing}
       <span class="sr" role="status">${this.armed ? 'Armed. Press Execute to send, or Cancel.' : ''}</span>`;
   }

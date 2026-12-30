@@ -35,7 +35,7 @@ What does pressing it change?
 1. The button is pressed. It emits `arm`, which you can refuse, and then waits. `spx-armed` goes out on `document` with `detail.armed`.
 2. The lamp over Execute lights. Nothing has been sent.
 3. Execute is pressed, and the button emits `execute`. The element has sent nothing itself: your listener does that, as below. Without one, nothing happens.
-4. Cancel, a second press on the button, or 30 seconds without an answer lets it go: the button emits `disarm`.
+4. Cancel, a second press on the button, or 30 seconds without an answer lets it go: the button emits `disarm`. Its edge fills while it waits, so the time left is in view.
 
 ```js
 document.querySelector('#leak-check').addEventListener('execute', () => craft.send('suit-leak-check'));

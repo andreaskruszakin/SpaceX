@@ -35,6 +35,8 @@ One whole screen: the 16 to 9 ground, the frame with two cut corners, and a plac
 </spx-display>
 ```
 
+Add `enter` and the instruments on it come up from empty once, in 600 ms. Their numbers and their colors are right from the first frame.
+
 ### With light on the floor
 
 `floor` lights the foot of the ground, for a cabin or a craft that stands on it.

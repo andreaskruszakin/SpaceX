@@ -30,19 +30,17 @@ export class SpxTab extends SpxElement {
         color: ${c('text-soft')};
         transition: color ${m('press')} linear;
       }
-      button::after {
-        content: '';
+      .marker {
         position: absolute;
         inset: auto 0 0;
         height: ${u(line.active)};
         background: ${c('text')};
         transform: scaleX(0);
-        transition: transform ${m('change')} ${m('ease')};
       }
       :host([selected]) button {
         color: ${c('text')};
       }
-      :host([selected]) button::after {
+      :host([selected]) .marker {
         transform: none;
       }
       @media (hover: hover) {
@@ -57,7 +55,7 @@ export class SpxTab extends SpxElement {
         outline-offset: ${u(-6)};
       }
       spx-icon {
-                transition: transform ${m('press')} ${m('ease')};
+        transition: transform var(--travel) ${m('ease')};
       }
     `,
   ];
@@ -79,7 +77,7 @@ export class SpxTab extends SpxElement {
   }
 
   protected override render() {
-    return html`<button aria-label=${this.label} title=${this.label} aria-current=${this.selected ? 'page' : 'false'}><spx-icon name=${this.icon}></spx-icon></button>`;
+    return html`<button aria-label=${this.label} title=${this.label} aria-current=${this.selected ? 'page' : 'false'}><spx-icon name=${this.icon}></spx-icon><span class="marker"></span></button>`;
   }
 }
 

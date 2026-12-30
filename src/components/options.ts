@@ -33,6 +33,8 @@ export class SpxOptions extends SpxPicker {
         border: ${u(line.control)} solid ${c('line')};
         border-radius: ${u(shape.control)};
         background: color-mix(in srgb, ${c('well')} 50%, transparent);
+        /* The white of the picked option slides under the words of the others. */
+        isolation: isolate;
       }
       :host([layout='row']) .set {
         grid-auto-flow: column;
@@ -80,11 +82,9 @@ export class SpxOptions extends SpxPicker {
   protected override sync = () => {
     const open = this.items.filter((item) => !item.disabled);
     const current = open.find((item) => item.value === this.value);
-    for (const item of this.items) {
-      item.selected = item.value === this.value;
-      // One stop for Tab: the option that is on, or the first when none is.
-      item.tabIndex = item === (current ?? open[0]) ? 0 : -1;
-    }
+    this.mark();
+    // One stop for Tab: the option that is on, or the first when none is.
+    for (const item of this.items) item.tabIndex = item === (current ?? open[0]) ? 0 : -1;
   };
 
   protected override updated() {
@@ -111,6 +111,7 @@ export class SpxOption extends SpxElement {
     ...SpxElement.styles,
     css`
       :host {
+        position: relative;
         display: grid;
         grid-template-columns: ${u(14)} minmax(0, 1fr);
         align-items: center;
@@ -135,7 +136,17 @@ export class SpxOption extends SpxElement {
         width: ${u(14)};
         height: ${u(2)};
         background: currentColor;
-        transition: transform ${m('change')} ${m('ease')};
+      }
+      .marker {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: ${u(4)};
+        background: ${c('text')};
+        visibility: hidden;
+      }
+      :host([selected]) .marker {
+        visibility: visible;
       }
       :host([selected]) .mark {
         height: ${u(8)};
@@ -152,9 +163,8 @@ export class SpxOption extends SpxElement {
         background: ${c('raised')};
       }
       :host([selected]) {
-        background: ${c('text')};
+        background: none;
         color: ${c('text-invert')};
-        border-radius: ${u(4)};
       }
       :host([disabled]) {
         color: ${c('text-faint')};
@@ -162,7 +172,6 @@ export class SpxOption extends SpxElement {
       }
       :host(:focus-visible) {
         ${focusRing}
-        position: relative;
         z-index: 1;
       }
     `,
@@ -189,7 +198,7 @@ export class SpxOption extends SpxElement {
   }
 
   protected override render() {
-    return html`<span class="mark" aria-hidden="true"></span><span><slot></slot></span>`;
+    return html`<span class="marker"></span><span class="mark" aria-hidden="true"></span><span><slot></slot></span>`;
   }
 }
 

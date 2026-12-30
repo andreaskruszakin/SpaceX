@@ -1,6 +1,7 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, SpxElement, type, u } from '../base.ts';
+import { c, define, SpxElement, type, u } from '../base.ts';
+import { Glide } from '../glide.ts';
 import './icon.ts';
 
 /**
@@ -18,7 +19,6 @@ export class SpxSignal extends SpxElement {
         align-items: center;
         gap: ${u(8)};
         color: ${c('rate')};
-        transition: color ${m('change')} linear;
       }
       :host([down]) {
         color: ${c('text-faint')};
@@ -82,7 +82,6 @@ export class SpxPass extends SpxElement {
         height: 100%;
         background: ${c('rate')};
         transform-origin: 0 50%;
-        transition: transform ${m('change')} linear;
       }
     `,
   ];
@@ -96,10 +95,13 @@ export class SpxPass extends SpxElement {
   /** How much of the pass is left, 0 to 1. It fills the line between the time and the name. */
   @property({ type: Number }) left = 1;
 
+  private readonly glide = new Glide(this, { share: 0 });
+
   protected override render() {
+    const { share } = this.glide.to({ share: Math.min(1, Math.max(0, this.left)) });
     const whole = Math.max(0, Math.floor(this.seconds));
     const time = `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-    return html`<span>${time}</span><span class="track" aria-hidden="true"><span class="left" style="display:block;transform:scaleX(${Math.min(1, Math.max(0, this.left))})"></span></span><span>${this.label || nothing}</span>`;
+    return html`<span>${time}</span><span class="track" aria-hidden="true"><span class="left" style="display:block;transform:scaleX(${share})"></span></span><span>${this.label || nothing}</span>`;
   }
 }
 

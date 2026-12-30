@@ -1,6 +1,6 @@
 import { css, html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, define, headline, SpxElement, type, u } from '../base.ts';
+import { arrives, c, caps, define, headline, SpxArrival, SpxElement, type, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
@@ -48,9 +48,10 @@ define('spx-section', SpxSection);
  * @element spx-tray
  * @slot - The controls, side by side.
  */
-export class SpxTray extends SpxElement {
+export class SpxTray extends SpxArrival {
   static override styles = [
     ...SpxElement.styles,
+    arrives(24, 'enter'),
     css`
       :host {
         display: grid;

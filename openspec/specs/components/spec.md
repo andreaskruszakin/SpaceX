@@ -44,6 +44,11 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 - **WHEN** a command is armed and the app sets `disabled`, sets `armed` to false or changes its `kind`
 - **THEN** it sends `disarm`, and Execute does nothing
 
+#### Scenario: It shows how long it waits
+
+- **WHEN** a command is armed
+- **THEN** its edge fills once in the 30 seconds it has, and under reduced motion it stays as it is
+
 ### Requirement: An app can refuse a change
 
 Every element a person can set SHALL send a cancelable `update` before its value changes, and MUST keep the old value when the event is cancelled.
@@ -175,6 +180,49 @@ Every press target SHALL be at least 60 display px high and wide, and at least 4
 - **WHEN** a stepper is drawn on a phone outside a display
 - **THEN** its minus and its plus are each at least 44 CSS px on both sides
 
+### Requirement: A shape glides and its number is right at once
+
+When a value changes, the shape that draws it (a needle, a bar, a ring, a ball, a mark or a hook) SHALL go from where it stands to the new value within 420 ms, and MUST NOT go past it. The number, the color and the words for a screen reader MUST be the new ones in the first frame. Under a stream of values the shape MUST NOT be further behind than one glide, and at rest the elements MUST NOT ask for a frame.
+
+#### Scenario: A value changes
+
+- **WHEN** a `spx-gauge` goes from 1 to 4.6 with `caution-high` at 3
+- **THEN** its number reads 4.60 and its arc is yellow in the first frame, and its needle passes the places between and stops at 4.6
+
+#### Scenario: A new value on the way
+
+- **WHEN** the value changes again while the needle is half way
+- **THEN** the needle goes on from where it is, without a jump
+
+#### Scenario: Telemetry
+
+- **WHEN** 32 values a second arrive for two seconds
+- **THEN** the needle is drawn where each value is, and the package asks for no frames between them
+
+#### Scenario: The first drawing
+
+- **WHEN** a page opens with a gauge on it
+- **THEN** the needle stands at its value and doesn't move
+
+#### Scenario: A screen comes on
+
+- **WHEN** a `spx-display` has `enter`
+- **THEN** its instruments come up from empty once, one group after another, within 600 ms, with their numbers right from the start
+
+### Requirement: What comes in leaves quicker
+
+A `spx-alert` SHALL come in within 220 ms, a `spx-tray` and a `spx-dialog` within 260 ms, and all three MUST be gone 140 ms after `hidden` is set or `open` is taken away. A dialog that is closing MUST NOT hold back the screen behind it.
+
+#### Scenario: A dialog closes
+
+- **WHEN** `open` is taken away from a `spx-dialog`
+- **THEN** the screen behind it answers at once, while the dialog fades
+
+#### Scenario: A browser that can't hold on to display
+
+- **WHEN** the browser has no transition for `display`
+- **THEN** the element is gone at once, and nothing is left over the screen
+
 ### Requirement: Motion stops when someone asks for less
 
 Under `prefers-reduced-motion` the elements SHALL NOT animate, flash or glide, and MUST still show every state.
@@ -183,6 +231,11 @@ Under `prefers-reduced-motion` the elements SHALL NOT animate, flash or glide, a
 
 - **WHEN** a `spx-alert` appears for someone who asked for less motion
 - **THEN** its glyph stands still in the alert's color, and a screen reader hears the word for it
+
+#### Scenario: A value changes for someone who asked for less
+
+- **WHEN** a `spx-gauge` gets a new value under reduced motion
+- **THEN** its needle is at the new value in the next frame
 
 ### Requirement: Every value names its source
 
