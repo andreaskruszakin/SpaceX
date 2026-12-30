@@ -189,9 +189,12 @@ test.describe('cockpit', () => {
       for (const look of ['cabin', 'center', 'keys']) {
         await cockpit(page).evaluate((element, value) => element.setAttribute('look', value), look);
         if (look === 'center') {
-          await expect.poll(async () => (await place(page, 'center')).width, `${width} by ${height}`).toBeGreaterThan(Math.min(width * 0.8, height * 1.4));
-          const seen = await place(page, 'center');
-          expect([seen.x >= room.x - 1, seen.y >= room.y - 1, seen.x + seen.width <= room.x + width + 1, seen.y + seen.height <= room.y + height + 1], `${width} by ${height}`).toEqual([true, true, true, true]);
+          // The camera takes its new place in the frame after the look changes, so all of it is waited for at once.
+          const fits = async () => {
+            const seen = await place(page, 'center');
+            return [seen.width > Math.min(width * 0.8, height * 1.4), seen.x >= room.x - 1, seen.y >= room.y - 1, seen.x + seen.width <= room.x + width + 1, seen.y + seen.height <= room.y + height + 1];
+          };
+          await expect.poll(fits, `${width} by ${height}`).toEqual([true, true, true, true, true]);
         }
         const boxes = await cockpit(page).locator('nav button').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ left, top, right, bottom }) => [left, top, right, bottom]));
         for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) expect(a[2]! <= b[0]! || b[2]! <= a[0]! || a[3]! <= b[1]! || b[3]! <= a[1]!, 'two of the round buttons are one over the other').toBe(true);
