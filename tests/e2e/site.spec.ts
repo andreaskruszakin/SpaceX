@@ -18,6 +18,10 @@ const openCockpit = async (page: Page) => {
 /** Goes to a place in it with its own button, and waits for the camera. */
 const goTo = async (page: Page, place: string) => {
   await page.locator('spx-cockpit').getByRole('button', { name: `Go to the ${place}` }).click();
+  await arrive(page);
+};
+/** Waits until the camera stands still, which takes seconds on a machine without a graphics card. */
+const arrive = async (page: Page) => {
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await expect(page.locator('spx-cockpit')).not.toHaveAttribute('moving', '', { timeout: 15_000 });
 };
@@ -143,6 +147,7 @@ test('the copy button puts the install line on the clipboard', async ({ page, br
 
 /** The home page's cockpit, played the way a person would. */
 test('a command on a display of the cockpit takes the camera to the keys that answer it, and back', async ({ page }) => {
+  test.slow();
   await page.setViewportSize({ width: 1440, height: 900 });
   await openCockpit(page);
   const cockpit = page.locator('spx-cockpit');
@@ -153,9 +158,12 @@ test('a command on a display of the cockpit takes the camera to the keys that an
   await left.locator('spx-button[kind=command]').first().click();
   await expect(cockpit).toHaveAttribute('look', 'keys-left');
   expect(await pointing(), 'nothing is sent by arming').toBe('Deorbit Burn Slew');
+  await arrive(page);
   await cockpit.locator('spx-key[action=execute]').first().click();
-  await expect.poll(pointing).toBe('Far Field Pointing');
-  await expect(cockpit, 'and back to the display').toHaveAttribute('look', 'left');
+  // A display out of sight isn't written to, so its answer shows once the camera is back on it.
+  await expect(cockpit, 'back to the display').toHaveAttribute('look', 'left', { timeout: 15_000 });
+  await arrive(page);
+  await expect.poll(pointing, { timeout: 15_000 }).toBe('Far Field Pointing');
 });
 
 test('a phase of the flight puts its screens on the three displays', async ({ page }) => {
