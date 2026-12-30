@@ -333,7 +333,9 @@ test.describe('on a desk', () => {
     });
     expect(seen.length, 'it plays').toBeGreaterThan(3);
     for (const all of seen) expect(new Set(all).size, all.join(', ')).toBe(1);
-    expect(seen.at(-1)![0], 'and ends where it began').toBe(seen[0]![0]);
+    // A busy browser may see the first value after the play has begun, so it comes from the page as it was sent.
+    const sent = (await (await page.request.get('/components/gauge/')).text()).match(/<spx-gauge[^>]* value="([^"]*)"/)![1];
+    expect(seen.at(-1)![0], 'and ends where it began').toBe(sent);
     // Whoever takes hold of a control has the element to themselves.
     await open(page, '/components/gauge/');
     await expect.poll(() => value.inputValue()).toBe('2.4');
