@@ -47,10 +47,11 @@ export class SpxKey extends SpxElement {
           inset 0 ${u(1.5)} 0 rgb(255 255 255 / 0.11),
           inset 0 ${u(-3)} ${u(5)} rgb(0 0 0 / 0.7),
           0 ${u(2)} ${u(3)} rgb(0 0 0 / 0.8);
-        transition: transform ${m('press')} ${m('ease')};
+        transition: transform var(--travel) ${m('ease')};
       }
       button:active,
       .down {
+        --travel: ${m('press')};
         transform: translateY(${u(2)}) scale(0.985);
       }
       .words {
@@ -99,6 +100,8 @@ export class SpxKey extends SpxElement {
         background: ${c('caution')};
         transform: scaleX(0);
         transform-origin: 0 50%;
+        /* Let go too early, it runs back faster than it filled. */
+        transition: transform ${m('change')} ${m('ease')};
       }
       .down .held {
         transform: none;

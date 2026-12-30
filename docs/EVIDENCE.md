@@ -11,7 +11,7 @@ Each token carries the same information in a form a program can read: `spacex-un
 | `measured` | Read off a photograph, with a number behind it | 31 |
 | `inferred` | Visible in a photograph, but glare, blur or exposure made the number a judgment | 23 |
 | `standard` | From NASA-STD-3001 Volume 2 | 4 |
-| `ours` | Chosen here, because nothing shows it | 2 |
+| `ours` | Chosen here, because nothing shows it | 5 |
 
 <!-- /basis -->
 

@@ -1,7 +1,8 @@
 import { css, html, nothing, svg, type SVGTemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, define, m, SpxElement, u } from '../base.ts';
+import { c, define, SpxElement, u } from '../base.ts';
 import { fixed } from '../flight/format.ts';
+import { Glide } from '../glide.ts';
 import { arc, band, polar } from '../flight/geometry.ts';
 import { marks, project, turn } from '../flight/projection.ts';
 import { shape } from '../tokens/index.ts';
@@ -125,6 +126,9 @@ const HORIZON: ReadonlyArray<readonly [string, string]> = [
   ['outer lit', stop(312.5, 320.5, 180, 23.8)],
   ['outer', sweep(RIM, 180, 19.7, 36.9)],
 ];
+
+/** What moves in the view. Every figure on it is the value itself. */
+type Shape = 'pitch' | 'yaw' | 'roll' | 'pitchError' | 'yawError' | 'pitchRate' | 'yawRate' | 'rollRate' | 'targetRight' | 'targetUp';
 
 /**
  * The view out of the front, with the craft's attitude around it. Green is how far off you are, blue is how fast that is
@@ -258,7 +262,6 @@ export class SpxForwardView extends SpxElement {
         fill: none;
         stroke: ${c('text')};
         stroke-width: 7;
-        transition: stroke ${m('change')} linear;
       }
       .worm.fast {
         stroke: ${c('caution')};
@@ -363,11 +366,15 @@ export class SpxForwardView extends SpxElement {
   /** Degrees above straight ahead to the thing you are flying to. */
   @property({ type: Number, attribute: 'target-up' }) targetUp?: number;
 
+  /** The scales, the arcs and the marks glide. The craft comes in at its own attitude, and only the arcs and the errors start from zero. */
+  private readonly glide = new Glide<Shape>(this, { pitchError: 0, yawError: 0, pitchRate: 0, yawRate: 0, rollRate: 0 }, ['pitch', 'yaw', 'roll', 'targetRight']);
+  private drawn = {} as Record<Shape, number>;
+
   private scale(axis: 'pitch' | 'yaw'): SVGTemplateResult[] {
-    const center = axis === 'pitch' ? this.pitch : this.yaw;
+    const center = this.drawn[axis];
     const place = (value: number) => {
       const off = axis === 'pitch' ? value - center : turn(center, value);
-      return axis === 'pitch' ? project(0, off, this.roll) : project(off, 0, this.roll);
+      return axis === 'pitch' ? project(0, off, this.drawn.roll) : project(off, 0, this.drawn.roll);
     };
     // The numbers near the ring and the reticle are left out: the readouts are there.
     const hidden = (r: number) => r < 74 || (r > 180 && r < RING + 34);
@@ -392,27 +399,29 @@ export class SpxForwardView extends SpxElement {
       // Drawn pointing down or right, which is the way to zero from above it and from the left of it.
       const flip = axis === 'pitch' ? !back : back;
       out.push(
-        svg`<path opacity=${glow(r)} d=${CHEVRON[axis]} transform="translate(${n(p[0])} ${n(p[1])}) rotate(${n(-this.roll + (flip ? 180 : 0))})"/>`,
+        svg`<path opacity=${glow(r)} d=${CHEVRON[axis]} transform="translate(${n(p[0])} ${n(p[1])}) rotate(${n(-this.drawn.roll + (flip ? 180 : 0))})"/>`,
       );
     }
     return out;
   }
 
   /** The arc that grows out of a notch, in the direction the craft is turning. */
-  private worm(axis: number, rate: number) {
+  private worm(axis: number, name: 'rollRate' | 'pitchRate' | 'yawRate') {
+    const rate = axis ? -this.drawn[name] : this.drawn[name];
     const length = Math.min(HEAVY + 12, Math.abs(rate) * WORM);
     if (length < 0.2) return nothing;
     const way = Math.sign(rate);
     const from = axis + way * (NOTCH + 0.6);
-    return svg`<path class="worm ${Math.abs(rate) >= this.cautionRate ? 'fast' : ''}" d=${arc(0, 0, RING - 5, from, from + way * length)}/>`;
+    return svg`<path class="worm ${Math.abs(this[name]) >= this.cautionRate ? 'fast' : ''}" d=${arc(0, 0, RING - 5, from, from + way * length)}/>`;
   }
 
   private target() {
     if (this.targetRight === undefined || this.targetUp === undefined) return nothing;
-    const p = project(this.targetRight, this.targetUp, this.roll);
+    const { targetRight, targetUp, roll } = this.drawn;
+    const p = project(targetRight, targetUp, roll);
     const far = !p || Math.hypot(...p) > RING - 40;
     // Out of view, it waits on the rim and points the way.
-    const angle = p ? Math.atan2(p[1], p[0]) : Math.atan2(-this.targetUp, this.targetRight);
+    const angle = p ? Math.atan2(p[1], p[0]) : Math.atan2(-targetUp, targetRight);
     const [x, y] = far ? [RIM * Math.cos(angle), RIM * Math.sin(angle)] : p;
     return svg`<g class="target" transform="translate(${n(x)} ${n(y)})">
       <circle r="25"/><circle r="15.5"/><path class="solid" d="M-5 -4H5L0 4.5Z"/>
@@ -431,9 +440,11 @@ export class SpxForwardView extends SpxElement {
   }
 
   protected override render() {
-    const tilt = `rotate(${n(-this.roll)})`;
+    const { pitch, yaw, roll, pitchError, yawError, pitchRate, yawRate, rollRate } = this;
+    this.drawn = this.glide.to({ pitch, yaw, roll, pitchError, yawError, pitchRate, yawRate, rollRate, targetRight: this.targetRight ?? Number.NaN, targetUp: this.targetUp ?? Number.NaN });
+    const tilt = `rotate(${n(-this.drawn.roll)})`;
     // The errors are measured on the craft's own axes, so this mark doesn't lean with the horizon.
-    const wanted = project(this.yawError, this.pitchError);
+    const wanted = project(this.drawn.yawError, this.drawn.pitchError);
     const reach = wanted ? Math.hypot(...wanted) : 0;
     const held = wanted && reach > 246 ? wanted.map((v) => (v * 246) / reach) : wanted;
     return html`<div class="camera"><slot name="camera"></slot></div>
@@ -463,7 +474,7 @@ export class SpxForwardView extends SpxElement {
         `}</svg>
       <svg viewBox=${BOX} role="img" aria-label=${this.said}>
         ${svg`<g class="scale">${this.scale('pitch')}${this.scale('yaw')}</g>
-        ${this.worm(0, this.rollRate)}${this.worm(90, -this.pitchRate)}${this.worm(180, -this.yawRate)}
+        ${this.worm(0, 'rollRate')}${this.worm(90, 'pitchRate')}${this.worm(180, 'yawRate')}
         <text class="axis" x="0" y="-287.6">ROLL</text>
         <text class="axis" x="0" y="295.4">YAW</text>
         ${[...'PITCH'].map((letter, i) => svg`<text class="axis" x="290.4" y=${(i - 2) * 12.4 + 4.4}>${letter}</text>`)}

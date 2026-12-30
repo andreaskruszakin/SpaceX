@@ -30,6 +30,8 @@ A message that takes over one screen. It stops at that screen's edge, because th
 </div>
 ```
 
+It grows out of what had focus when it opened, and goes back there when it closes. The screen behind it answers as soon as it starts to close.
+
 ## Right and wrong
 
 ```html right

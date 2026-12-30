@@ -1,6 +1,7 @@
-import { css, html } from 'lit';
+import { css, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, define, SpxElement, type, u } from '../base.ts';
+import { sweep } from '../glide.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
@@ -98,6 +99,13 @@ export class SpxDisplay extends SpxElement {
 
   /** Turns the screen dark. A tap anywhere on it brings it back, as the cabin settings promise. */
   @property({ type: Boolean, reflect: true }) asleep = false;
+
+  /** Lets the instruments on it sweep up from empty once, one group after another, over 600 ms. For a screen that has just come on. */
+  @property({ type: Boolean, reflect: true }) enter = false;
+
+  protected override updated(changed: PropertyValues<this>) {
+    if (changed.has('enter') && this.enter) sweep(this);
+  }
 
   private wake() {
     this.asleep = false;

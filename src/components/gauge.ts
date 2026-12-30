@@ -1,6 +1,7 @@
 import { css, html, nothing, type PropertyValues, svg } from 'lit';
 import { property } from 'lit/decorators.js';
-import { c, caps, clamp, define, m, SpxElement, type Status, statusTones, type, u } from '../base.ts';
+import { c, caps, clamp, define, SpxElement, type Status, statusTones, type, u } from '../base.ts';
+import { Glide } from '../glide.ts';
 import { arc, polar } from '../flight/geometry.ts';
 import { fixed } from '../flight/format.ts';
 
@@ -69,12 +70,10 @@ export class SpxGauge extends SpxElement {
       .value-arc {
         stroke: var(--fill);
         stroke-width: 9;
-        transition: stroke ${m('change')} linear;
       }
       .needle {
         stroke: var(--fill);
         stroke-width: 2.5;
-        transition: stroke ${m('change')} linear;
       }
       :host([look='well']) .track {
         stroke: color-mix(in srgb, ${c('line')} 60%, ${c('well')});
@@ -180,6 +179,8 @@ export class SpxGauge extends SpxElement {
   /** Set from the limits. Read it, don't write it. */
   @property({ reflect: true }) status: Status = 'rate';
 
+  private readonly glide = new Glide(this, { share: 0 });
+
   protected override willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
     const { value: v } = this;
@@ -191,9 +192,11 @@ export class SpxGauge extends SpxElement {
   protected override render() {
     const well = this.look === 'well';
     const [size, r, sweep] = DIAL[this.look] ?? DIAL.ring;
-    const at = (value: number) => START + sweep * Math.min(1, Math.max(0, (value - this.min) / (this.max - this.min || 1)));
+    const shareOf = (value: number) => Math.min(1, Math.max(0, (value - this.min) / (this.max - this.min || 1)));
+    const at = (value: number) => START + sweep * shareOf(value);
     const spoke = (from: number, to: number, a: number) => `M${polar(0, 0, from, a).join(' ')}L${polar(0, 0, to, a).join(' ')}`;
-    const now = at(this.value);
+    // Only the arc and the needle take their time. The number and the color are the value's own, from the first frame.
+    const now = START + sweep * this.glide.to({ share: shareOf(this.value) }).share;
     const stop = START + sweep;
     const limits = [this.warningLow, this.cautionLow, this.cautionHigh, this.warningHigh].filter((limit) => limit !== undefined).map(at);
     // A limit the arc has already passed is a cut in it. One still ahead is a tick.

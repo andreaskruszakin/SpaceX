@@ -14,6 +14,7 @@ There is a white mode for a page read in daylight. Where these rules say white a
 | Setting text or a number | [design/type.md](design/type.md) |
 | Placing parts on a screen, or making it fit a page | [design/layout.md](design/layout.md) |
 | Adding a button, a key or anything that acts | [design/commands.md](design/commands.md) |
+| Changing how something moves, comes in or leaves | `npx spacex-unofficial-design-system rules motion`, or `design/motion.md` |
 | Writing labels, steps, notes and alerts | [design/words.md](design/words.md) |
 | Using one component | `npx spacex-unofficial-design-system component spx-gauge`, or `components/gauge.md` |
 | Asking where a value came from | [EVIDENCE.md](EVIDENCE.md) and [TOKENS.md](TOKENS.md) |
@@ -29,7 +30,7 @@ There is a white mode for a page read in daylight. Where these rules say white a
 7. **Nothing you press is smaller than 60 display px, and the default is 64.** The crew wears gloves.
 8. **The bar stays at the bottom, with the same places in the same order on every screen.** People find it without looking.
 9. **A screen is dark, and a page may be white.** `class="spx spx-white"` turns a page white, `class="spx spx-system"` makes it follow the reader's own light or dark, and `class="spx-dark"` keeps a screen inside either one dark. Use white for a document, a report or an office in daylight, and never for a screen that copies the craft: no photograph shows a white one.
-10. **Nothing moves to decorate.** Motion shows a value changing or a thing arriving. It ends within 260 ms, and under reduced motion it doesn't start.
+10. **Nothing moves to decorate.** Motion shows a value changing or a thing arriving. A press answers in 80 ms, a thing arrives within 260 ms and a needle within 420 ms. The number beside the needle is right from the first frame and never counts. Under reduced motion nothing moves.
 
 ## Which element
 

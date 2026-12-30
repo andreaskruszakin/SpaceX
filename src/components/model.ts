@@ -2,6 +2,7 @@ import { css, html, nothing, svg } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { c, define, grippable, SpxElement, type, u } from '../base.ts';
 import type { Vec3 } from '../flight/geometry.ts';
+import { stands, time } from '../glide.ts';
 import { CRAFT, type Craft } from '../model/craft.ts';
 import { all, move, type Place, TAU, times, turn } from '../model/mesh.ts';
 import { drawModel, watchModels } from '../model/render.ts';
@@ -12,15 +13,20 @@ export type ModelName = (typeof MODEL_NAMES)[number];
 export const PAYLOADS = ['fairing', 'dragon'] as const;
 export type Payload = (typeof PAYLOADS)[number];
 
-/** A value on its way. It gets there without going past, from wherever it is and at whatever speed it has, so a new target never makes it jump. */
+/**
+ * A value on its way. It gets there without going past, from wherever it is and at whatever speed it has, so a new target never
+ * makes it jump. The instruments have `src/glide.ts` for this. That one ends at a set time and never goes faster than its way is
+ * long, and a craft that a hand has turned does both.
+ */
 interface Glide {
   at: number;
   to: number;
   speed: number;
-  /** How fast it closes in. 16 is there in 400 ms. */
+  /** How fast it closes in, each second. */
   rate: number;
 }
-const SWIFT = 16;
+/** Divided by the glide of the page in ms, 420 unless somebody changed it, this is the rate that is there by then. */
+const SWIFT = 6700;
 /** After a finger lets go the craft runs on like something heavy. */
 const LOOSE = 4;
 
@@ -178,7 +184,7 @@ export class SpxModel extends SpxElement {
   private drawn = '';
   /** What a hand has added to the pose the page asked for. */
   private turned = { yaw: 0, pitch: 0 };
-  private readonly glides = Object.fromEntries(KEYS.map((key) => [key, { at: NaN, to: 0, speed: 0, rate: SWIFT }])) as Record<Key, Glide>;
+  private readonly glides = Object.fromEntries(KEYS.map((key) => [key, { at: NaN, to: 0, speed: 0, rate: LOOSE }])) as Record<Key, Glide>;
 
   override connectedCallback() {
     super.connectedCallback();
@@ -284,11 +290,12 @@ export class SpxModel extends SpxElement {
     const { yaw, pitch, roll } = this.pose;
     const { glides } = this;
     const want: Record<Key, number> = { yaw: yaw + this.turned.yaw, pitch: between(-90, 90, pitch + this.turned.pitch), roll, meters: this.fit, nose: this.nose, legs: this.legs, fins: this.fins, flaps: this.flaps };
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rate = SWIFT / time(this, 'glide');
+    const still = stands() || rate === Infinity;
     for (const key of KEYS) {
       const g = glides[key];
       const to = key === 'yaw' && !Number.isNaN(g.at) && !this.from ? g.at + around(want.yaw - g.at) : key in CLAMPED ? between(0, 1, want[key]) : want[key];
-      if (Math.abs(to - g.to) > 1e-6) [g.to, g.rate] = [to, SWIFT];
+      if (Math.abs(to - g.to) > 1e-6) [g.to, g.rate] = [to, rate];
       if (Number.isNaN(g.at) || still) [g.at, g.speed] = [to, 0];
     }
     this.wake();
@@ -432,7 +439,7 @@ export class SpxModel extends SpxElement {
   private drop(event: PointerEvent) {
     const { from } = this;
     this.from = undefined;
-    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!from || stands()) return;
     // A finger that stopped before it let go leaves the craft where it is.
     const fresh = event.timeStamp - from.time < 80;
     const { yaw, pitch } = this.glides;
