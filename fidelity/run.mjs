@@ -32,7 +32,8 @@ const partsOf = () => {
       if (child.nodeType !== 1 || ['STYLE', 'SCRIPT', 'TITLE'].includes(child.nodeName)) continue;
       const style = getComputedStyle(child);
       if (style.visibility === 'hidden' || style.opacity === '0' || style.clipPath === 'inset(50%)') continue;
-      const { left, right, top, bottom, width, height } = child.getBoundingClientRect();
+      // A tile holds the stripes of a tile that moves too, cut to its shape and wider than it. Its middle is that of the square.
+      const { left, right, top, bottom, width, height } = (child.matches('.tile') ? child.querySelector('rect') : child).getBoundingClientRect();
       const own = child.getAttribute('heading') ?? child.getAttribute('label') ?? (child.localName === 'spx-button' ? child.textContent.trim() || child.getAttribute('icon') : null) ?? owner;
       if (child.localName === 'spx-icon') {
         if (width > 1) add(`${child.name} glyph`, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
@@ -40,7 +41,11 @@ const partsOf = () => {
       }
       // The tiles of a mechanism are drawn in one picture, and each is looked for by itself. So is each part of a schematic.
       if (child.matches('.tile, button.part, span.part')) {
-        add(child.matches('.tile') ? `${own || 'Hook'} tile` : own, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
+        // On the docking ring they go hooks, latches, umbilicals, and the words for them are nowhere on the screen.
+        const { host } = child.getRootNode();
+        const hook = host?.localName === 'spx-docking-hooks' && [...host.shadowRoot.querySelectorAll('.tile')].indexOf(child) + 1;
+        const tile = !hook ? `${own} tile` : hook <= 12 ? `Hook ${hook}` : hook <= 15 ? `Latch ${hook - 12}` : `Umbilical ${hook - 15}`;
+        add(child.matches('.tile') ? tile : own, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
         continue;
       }
       if (width > 20 && height > 20) {

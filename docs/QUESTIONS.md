@@ -10,7 +10,7 @@ On Crew Dragon's flight displays, most likely Lato. SpaceX has never named it. L
 
 ## How close is it to the real displays?
 
-1017 words, glyphs and edges on ten screens sit 1.3 px from the photographs on average, on a display 1920 px wide. The worst is 8.2 px off. [The readings](EVIDENCE.md#how-close-it-is) show each one, and a script measures them again after every change.
+1016 words, glyphs and edges on ten screens sit 1.3 px from the photographs on average, on a display 1920 px wide. The worst is 8.2 px off. [The readings](EVIDENCE.md#how-close-it-is) show each one, and a script measures them again after every change.
 
 ## Can I use it in my product?
 

@@ -1,13 +1,11 @@
-// The positions read from the photographs, drawn over our own live screen.
-export const readings = (root) => {
-  const spots = JSON.parse(root.dataset.readings);
-  const layer = root.querySelector('.spots');
-  const said = root.querySelector('.said');
-  const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length;
+// The positions read from the photographs, drawn over our own screen.
+const mean = (list) => list.reduce((sum, value) => sum + value, 0) / list.length;
 
-  const draw = (screen) => {
+/** Makes `layer` hold a ring for each part and `said` the words about the one pointed at. Hands back what draws them. */
+const rings = (layer, said) => {
+  const draw = (spots) => {
     layer.replaceChildren(
-      ...spots[screen].map(([name, ...photos], i) => {
+      ...spots.map(([name, ...photos], i) => {
         const worst = Math.max(...photos.map(([, off]) => off));
         const dot = document.createElement('button');
         dot.type = 'button';
@@ -28,8 +26,8 @@ export const readings = (root) => {
         return dot;
       }),
     );
-    const all = spots[screen].flatMap(([, ...photos]) => photos.map(([, off]) => off));
-    said.textContent = `${all.length} readings, off by ${mean(all).toFixed(1)} px on average.`;
+    const all = spots.flatMap(([, ...photos]) => photos.map(([, off]) => off));
+    said.textContent = `${all.length} readings, off by ${mean(all).toFixed(1)} px on average. A ring is where the photograph has the part.`;
   };
 
   // On a phone the rings lie closer together than a fingertip is wide, so a tap takes the nearest one.
@@ -53,12 +51,51 @@ export const readings = (root) => {
     dot.focus();
   });
 
+  return draw;
+};
+
+/** The rings on the evidence page, one screen at a time. */
+export const readings = (root) => {
+  const spots = JSON.parse(root.dataset.readings);
+  const draw = rings(root.querySelector('.spots'), root.querySelector('.said'));
   for (const button of root.querySelectorAll('[data-screen]')) {
     button.addEventListener('click', () => {
       for (const other of root.querySelectorAll('.pick button')) other.setAttribute('aria-pressed', String(other === button));
       for (const plot of root.querySelectorAll('[data-for]')) plot.hidden = plot.dataset.for !== button.dataset.screen;
-      draw(button.dataset.screen);
+      draw(spots[button.dataset.screen]);
     });
   }
-  draw(root.querySelector('[data-screen]').dataset.screen);
+  draw(spots[root.querySelector('[data-screen]').dataset.screen]);
+};
+
+/** The rings on the page of one screen. A flight moves its parts, so the rings lie on a copy that stands as the photograph has it. */
+export const measured = (pick) => {
+  const live = document.querySelector('.show > spx-display');
+  const still = live.cloneNode(true);
+  // Only the rings answer. Tab would otherwise stop at every button of a screen that does nothing.
+  still.inert = true;
+  const [layer, plot, said] = ['div', 'div', 'p'].map((name) => document.createElement(name));
+  layer.className = 'spots';
+  plot.className = 'plot framed';
+  said.className = 'said';
+  said.role = 'status';
+  plot.append(still, layer);
+  const draw = rings(layer, said);
+  const [flying, compared] = pick.children;
+  const compare = (on) => {
+    if (plot.isConnected === on) return;
+    flying.setAttribute('aria-pressed', String(!on));
+    compared.setAttribute('aria-pressed', String(on));
+    live.hidden = on;
+    if (!on) return [plot, said].forEach((part) => part.remove());
+    // In front of the live one, so that a drawing finds the colors it names in the screen that shows.
+    live.before(plot);
+    pick.parentElement.after(said);
+    draw(JSON.parse(pick.dataset.measured));
+  };
+  pick.addEventListener('click', ({ target }) => target.closest('button') && compare(target === compared));
+  // Going to a moment of the flight, or pressing a key or the handle under it, goes back to the flight.
+  for (const part of [document.querySelector('[data-moments]'), live.parentElement.querySelector('.answer')]) {
+    for (const use of ['click', 'pull']) part?.addEventListener(use, () => compare(false));
+  }
 };

@@ -107,11 +107,11 @@ A yellow ring is where a part sits in the photograph. The white dot in it is whe
 | [audio](examples/audio.html) | discovery11 | 42 | 1.2 px | 0.9 px | 5.6 px |
 | [vehicle](examples/vehicle.html) | ui1 | 46 | 0.9 px | 0.6 px | 5.7 px |
 | [ascent](examples/ascent.html) | crew2_2 | 65 | 3.1 px | 2.8 px | 8.2 px |
-| [mechanisms](examples/mechanisms.html) | inspiration4_2 | 66 | 1.8 px | 1.5 px | 7.5 px |
+| [mechanisms](examples/mechanisms.html) | inspiration4_2 | 65 | 1.8 px | 1.5 px | 7.5 px |
 | [propulsion](examples/propulsion.html) | demo1_3 | 20 | 1.9 px | 1.4 px | 5.3 px |
-| **All ten** |  | **1017** | **1.3 px** | **0.9 px** | **8.2 px** |
+| **All ten** |  | **1016** | **1.3 px** | **0.9 px** | **8.2 px** |
 
-825 of the 1017 parts are within 2 px. 306 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
+825 of the 1016 parts are within 2 px. 306 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
 
 <!-- /fidelity -->
 

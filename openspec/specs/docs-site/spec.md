@@ -273,6 +273,25 @@ The page of the propulsion screen SHALL open on its photograph and go on to a bu
 - **WHEN** another display flies the craft
 - **THEN** the pipes have its state and its time, and something flows in them while its thrusters fire
 
+### Requirement: A screen shows what it was read from
+
+The page of every finished screen SHALL name its photographs or film with a link to each, what was read from them, and what in the screen is our own. A screen that was measured MUST say how many parts were compared and how far off they are, and MUST have a switch between Live and Measured.
+
+#### Scenario: Someone doubts a screen
+
+- **WHEN** they press "Measured"
+- **THEN** the screen stands as it was photographed, at the same size and place, with a ring where the photograph has each part, and pointing at a ring says how far off that part is
+
+#### Scenario: Someone goes on with the flight
+
+- **WHEN** they press "Live", a moment, a key or the handle under the screen
+- **THEN** the rings are gone and the screen flies
+
+#### Scenario: Nobody measured the screen
+
+- **WHEN** the screen is the docking, the cockpit or the console
+- **THEN** its page has no switch and claims no closeness
+
 ### Requirement: The cockpit has one craft
 
 What flies the craft in the cockpit SHALL go on while no display shows it. Every display MUST have its time and its state from its first frame, and the time since liftoff when its liftoff is known.

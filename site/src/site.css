@@ -28,11 +28,13 @@
   --scrim: rgb(6 10 14 / 0.32);
 }
 :root:has(.c-menu.alone) { --start: 0px; }
-/* Until Lato is here its words stand in a font the device has, cut to Lato's own widths and lines, so nothing moves when it arrives. */
-@font-face { font-family: 'Lato stand-in'; font-weight: 300; src: local('Arial'), local('Roboto'); size-adjust: 96.04%; ascent-override: 102.8%; descent-override: 22.2%; line-gap-override: 0%; }
-@font-face { font-family: 'Lato stand-in'; font-weight: 400; src: local('Arial'), local('Roboto'); size-adjust: 98.70%; ascent-override: 100.0%; descent-override: 21.6%; line-gap-override: 0%; }
-@font-face { font-family: 'Lato stand-in'; font-weight: 700; src: local('Arial Bold'), local('Roboto Bold'); size-adjust: 92.75%; ascent-override: 106.4%; descent-override: 23.0%; line-gap-override: 0%; }
-:root { --spx-font-family: 'Lato', 'Lato stand-in', 'Helvetica Neue', Arial, sans-serif; }
+/* Until Lato is here its words stand in a font the device has, cut to Lato's own lines and to its width over the text of these pages, so
+   hardly a word moves when it arrives. Liberation Sans is Arial on Linux. Roboto, on Android, is as wide as Arial, and its bold is narrower. */
+@font-face { font-family: 'Lato stand-in'; font-weight: 300; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 96.04%; ascent-override: 102.8%; descent-override: 22.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Lato stand-in'; font-weight: 400; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 100.1%; ascent-override: 98.6%; descent-override: 21.3%; line-gap-override: 0%; }
+@font-face { font-family: 'Lato stand-in'; font-weight: 700; src: local('Arial Bold'), local('Liberation Sans Bold'); size-adjust: 94%; ascent-override: 105%; descent-override: 22.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Lato stand-in, Android'; font-weight: 700; src: local('Roboto Bold'); size-adjust: 99.3%; ascent-override: 99.4%; descent-override: 21.5%; line-gap-override: 0%; }
+:root { --spx-font-family: 'Lato', 'Lato stand-in', 'Lato stand-in, Android', 'Helvetica Neue', Arial, sans-serif; }
 * { box-sizing: border-box; }
 html { background: var(--paper); scroll-padding: calc(var(--top) + 32px) 0 calc(var(--foot) + 24px); -webkit-text-size-adjust: 100%; }
 body { margin: 0; overflow-x: clip; color: var(--ink); font: 400 16px/1.55 var(--spx-font-family); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-variant-numeric: lining-nums tabular-nums; }
@@ -162,6 +164,7 @@ html:has(.home):not([data-moved]) .c-top { background: none; }
 .text > h2 + h3 { margin-top: 0; }
 .text > h1 + :is(h2, h3) { margin-top: 32px; }
 .text > p, .text > ul:not([class]), .text > ol, .lead, .why { max-width: 68ch; }
+.text > .acts { max-width: none; }
 .text > p + p, .text > :is(ul:not([class]), ol) + p, .lead p + p, .lead + p, .text > ul:not([class]), .text > ol { margin-top: 16px; }
 .lead { font-size: clamp(1.125rem, 1.9cqi, 1.3125rem); line-height: 1.5; color: var(--soft); }
 .text > :is(ul:not([class]), ol) > li { position: relative; margin-top: 8px; padding-left: 24px; }
@@ -551,6 +554,8 @@ button.draw { width: 100%; cursor: pointer; }
 .spots button::after { content: ''; position: absolute; inset: 4.5px; border-radius: 50%; border: 1.5px solid; box-shadow: 0 0 0 1px color-mix(in srgb, var(--spx-color-canvas) 70%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--spx-color-canvas) 70%, transparent); transition: scale 120ms var(--ease); }
 .spots button[data-on]::after { scale: 1.6; }
 .said { margin-top: 12px; min-height: 3em; color: var(--soft); }
+.show > .plot { margin: 0; border-radius: 0; }
+.show > [hidden] { display: none; }
 
 /* Home */
 /* Every section starts at one edge, the ones over the whole width too. */

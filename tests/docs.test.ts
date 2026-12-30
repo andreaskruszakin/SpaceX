@@ -39,6 +39,15 @@ describe('every Markdown file', () => {
   });
 });
 
+describe('every finished screen', () => {
+  const rows = [...read('docs/EVIDENCE.md').split('\n## The screens\n')[1]!.split('\n## ')[0]!.matchAll(/^\| \[([\w-]+)\]\(\.\.\/examples\/\1\.html\) \| (.+) \| (.+) \| (.+) \|$/gm)];
+  it('says what it was read from and what in it is ours', () => expect(rows.map(([, name]) => name).sort()).toEqual(Object.keys(meta.screens).sort()));
+  it('names every photograph it was measured on', () => {
+    const { screens } = JSON.parse(read('fidelity/results.json')) as { screens: { screen: string; photo: string }[] };
+    for (const { screen, photo } of screens) expect(rows.find(([, name]) => name === screen)?.[2], screen).toContain(photo);
+  });
+});
+
 describe('a number in a sentence', () => {
   // Everything here was wrong once, because someone added a screen or read a token again and the README didn't hear of it.
   const words = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
