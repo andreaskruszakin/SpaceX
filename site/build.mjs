@@ -25,7 +25,7 @@ const base = (process.env.SITE_BASE ?? '').replace(/\/$/, '');
 const site = (process.env.SITE_URL ?? JSON.parse(read('package.json')).homepage).replace(/\/$/, '');
 const meta = JSON.parse(read('dist/meta.json'));
 const results = existsSync(`${root}fidelity/results.json`) ? JSON.parse(read('fidelity/results.json')) : undefined;
-const ORDER = ['cockpit', 'orbit', 'ascent', 'forward-view', 'docking', 'procedure', 'vehicle', 'mechanisms', 'map', 'audio', 'cabin', 'console'];
+const ORDER = ['cockpit', 'orbit', 'ascent', 'forward-view', 'docking', 'procedure', 'vehicle', 'propulsion', 'mechanisms', 'map', 'audio', 'cabin', 'console'];
 const screens = ORDER.map((name) => examples().find((screen) => screen.name === name));
 const patterns = readPatterns();
 const map = siteMap({ meta, groups: GROUPS, patterns, screens, tokens: meta.tokens, vehicles: VEHICLES });
@@ -241,22 +241,24 @@ const SAID = {
   cabin: 'Light, and which displays are asleep.',
   vehicle: 'Every system at once. Color marks what to look at.',
   mechanisms: 'The hooks and latches that hold the craft to the station, and what fires on the way home. It goes from the photograph to a docking by itself, in seconds where the craft takes minutes.',
+  propulsion: 'Helium, six tanks and the valves between them. Press a part to read it, and send it a command. One of its moments is the stuck valve of CRS-2.',
   console: 'Three displays over their keys, laid flat.',
   cockpit: 'The cabin in three dimensions. Every display and every key in it works.',
 };
 /** A command on a screen needs the two keys that answer it. */
 const ANSWER = '<div class="answer"><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys></div>';
 /** What stands under a screen on its page, on the same dark ground. */
-const UNDER = { 'forward-view': ANSWER, docking: ANSWER, procedure: ANSWER, ascent: '<div class="answer"><spx-handle></spx-handle></div>' };
+const UNDER = { 'forward-view': ANSWER, docking: ANSWER, procedure: ANSWER, propulsion: ANSWER, ascent: '<div class="answer"><spx-handle></spx-handle></div>' };
 /** Where a screen can go to: a launch in seconds after liftoff, the mechanisms by the names in `site/src/mechanisms.js`. */
 const moments = (of, list) => `<span class="pick" role="group" aria-label="Go to a moment of the ${of}" data-moments>${list.map(([name, moment]) => `<button type="button" data-moment="${moment}">${name}</button>`).join('')}</span>`;
 const MOMENTS = {
   ascent: moments('launch', [['Liftoff', -10], ['Max Q', 52], ['Separation', 149], ['Orbit', 514]]),
   mechanisms: moments('flight', [['Seats', 'seats'], ['Nosecone', 'nosecone'], ['Soft capture', 'soft'], ['Hard capture', 'hard'], ['Failed switch', 'switch'], ['Splashdown', 'splashdown']]),
+  propulsion: moments('propulsion', [['Burn', 'burn'], ['Stuck check valve', 'stuck'], ['Leaking tank', 'leak'], ['Escape', 'escape']]),
 };
 put('templates/introduction', {
-  title: 'Templates', description: 'Twelve finished flight displays to start from.', scripts: ['docs'],
-  body: `<h1>Templates</h1><p class="lead">Twelve finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? COCKPIT : screen.html}</div>` })), 'faces screens')}`,
+  title: 'Templates', description: 'Thirteen finished flight displays to start from.', scripts: ['docs'],
+  body: `<h1>Templates</h1><p class="lead">Thirteen finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? COCKPIT : screen.html}</div>` })), 'faces screens')}`,
 });
 for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js' });

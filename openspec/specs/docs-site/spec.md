@@ -254,9 +254,28 @@ The page of the mechanisms screen SHALL open on its photograph and go on by itse
 - **WHEN** the center display docks and another display shows the mechanisms
 - **THEN** the hooks close as the docking counts them, and both displays say the same time
 
+### Requirement: The pipes can be watched, and a stuck valve freed
+
+The page of the propulsion screen SHALL open on its photograph and go on to a burn by itself. It has a button each for the burn, a stuck check valve, a leaking tank and an escape. Every part MUST be read out in the panel when it is pressed, and a valve MUST move only after Execute. What a person has moved, the moment leaves alone. Pressure MUST NOT rise from a lower one to a higher one.
+
+#### Scenario: Someone frees the valve
+
+- **WHEN** they press "Stuck check valve" and send three pulses to the regulator
+- **THEN** the valve opens, the tanks fill, and the caution and the amber in the dock are gone
+
+#### Scenario: Someone closes a valve
+
+- **WHEN** they press an open valve, "Close valve" and Execute
+- **THEN** the valve is striped on its way, then closed, and the button says "Open valve"
+
+#### Scenario: Someone opens the pipes in the cockpit
+
+- **WHEN** another display flies the craft
+- **THEN** the pipes have its state and its time, and something flows in them while its thrusters fire
+
 ### Requirement: The cockpit has one craft
 
-What flies the craft in the cockpit SHALL go on while no display shows it. Every display MUST have its time and its state, and the time since liftoff when its liftoff is known.
+What flies the craft in the cockpit SHALL go on while no display shows it. Every display MUST have its time and its state from its first frame, and the time since liftoff when its liftoff is known.
 
 #### Scenario: Someone looks at the globe during the docking
 

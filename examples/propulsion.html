@@ -1,0 +1,145 @@
+<!-- title: Propulsion, bar: at=vehicle; state=Free Flight Coast; mode=Free; clock=061/09:12:44Z; since=T+01:23:33 -->
+<spx-display label="Propulsion">
+  <div class="propulsion">
+    <h1>Propulsion</h1>
+    <ul class="look">
+      <li><spx-icon name="met" status="caution" label="caution"></spx-icon>Oxidizer line heater is off</li>
+    </ul>
+
+    <spx-readout class="ox-pressure" size="heading" label="Ox helium" value="3480" unit="psia"></spx-readout>
+    <spx-readout class="ox-heat" size="heading" label="Ox line temp" value="66.4" unit="°F"></spx-readout>
+    <spx-readout class="fuel-heat" size="heading" label="Fuel line temp" value="67.1" unit="°F"></spx-readout>
+    <spx-readout class="fuel-pressure" size="heading" label="Fuel helium" value="3476" unit="psia"></spx-readout>
+    <span class="ox">Oxidizer</span>
+    <span class="fuel">Fuel</span>
+    <span class="ox-feed">Feed 245 psia</span>
+    <span class="fuel-feed">Feed 245 psia</span>
+
+    <!-- The oxidizer is the upper half and the fuel the lower one. Helium comes in on the left and pushes on the tanks. -->
+    <spx-schematic value="ox-regulator" label="Propellant and helium" width="800" height="845">
+      <spx-pipe data-pipe="ox-helium" points="40,230 40,122 83,122; 40,230 83,230; 40,380 40,226"></spx-pipe>
+      <spx-pipe data-pipe="ox-regulated" points="127,122 165,122; 127,230 165,230"></spx-pipe>
+      <spx-pipe data-pipe="ox-checked" points="233,122 274,122; 233,230 274,230"></spx-pipe>
+      <spx-pipe data-pipe="ox-feed" points="316,230 440,230; 417,230 417,400"></spx-pipe>
+      <spx-pipe data-pipe="ox-inlets" points="453,217 453,64 501,64; 453,159 501,159; 466,230 501,230; 453,278 501,278; 453,243 453,374 501,374"></spx-pipe>
+      <spx-pipe data-pipe="ox-purge" points="543,230 590,230; 543,278 590,278; 624,230 669,230; 624,278 669,278"></spx-pipe>
+      <spx-pipe data-pipe="ox-outlets" points="711,64 760,64 760,217; 711,159 760,159; 711,230 747,230; 711,278 760,278; 711,374 760,374 760,243"></spx-pipe>
+      <spx-fitting value="ox-filter" kind="filter" x="105" y="122" label="Oxidizer escape filter"></spx-fitting>
+      <spx-fitting value="ox-escape-check" kind="check" x="199" y="122" label="Oxidizer escape check valve" caption="Check"></spx-fitting>
+      <spx-fitting value="ox-escape" x="295" y="122" label="Oxidizer escape valve" state="open" caption="Escape valve"></spx-fitting>
+      <spx-fitting value="ox-regulator" kind="regulator" x="105" y="230" label="Oxidizer regulator"></spx-fitting>
+      <spx-fitting value="ox-check" kind="check" x="199" y="230" label="Oxidizer check valve" caption="Check" side="below"></spx-fitting>
+      <spx-fitting value="ox-supply" x="295" y="230" label="Oxidizer supply valve" state="open" caption="Supply valve" side="below"></spx-fitting>
+      <spx-fitting kind="joint" x="453" y="230"></spx-fitting>
+      <spx-fitting value="ox-1-in" x="522" y="64" label="Oxidizer tank 1 inlet valve" state="open"></spx-fitting>
+      <spx-tank value="ox-1" x="607" y="64" label="Oxidizer tank 1" level="94"></spx-tank>
+      <spx-fitting value="ox-1-out" x="690" y="64" label="Oxidizer tank 1 outlet valve"></spx-fitting>
+      <spx-fitting value="ox-2-in" x="522" y="159" label="Oxidizer tank 2 inlet valve" state="open"></spx-fitting>
+      <spx-tank value="ox-2" x="607" y="159" label="Oxidizer tank 2" level="94"></spx-tank>
+      <spx-fitting value="ox-2-out" x="690" y="159" label="Oxidizer tank 2 outlet valve"></spx-fitting>
+      <spx-fitting value="ox-purge-1-in" x="522" y="230" label="Oxidizer purge valve 1" state="open"></spx-fitting>
+      <spx-fitting value="ox-purge-1-check" kind="check" x="607" y="230" label="Oxidizer purge check valve 1"></spx-fitting>
+      <spx-fitting value="ox-purge-1-out" x="690" y="230" label="Oxidizer purge outlet valve 1"></spx-fitting>
+      <spx-fitting value="ox-purge-2-in" x="522" y="278" label="Oxidizer purge valve 2" state="open"></spx-fitting>
+      <spx-fitting value="ox-purge-2-check" kind="check" x="607" y="278" label="Oxidizer purge check valve 2"></spx-fitting>
+      <spx-fitting value="ox-purge-2-out" x="690" y="278" label="Oxidizer purge outlet valve 2"></spx-fitting>
+      <spx-fitting value="ox-3-in" x="522" y="374" label="Oxidizer tank 3 inlet valve" state="open"></spx-fitting>
+      <spx-tank value="ox-3" x="607" y="374" label="Oxidizer tank 3" level="94"></spx-tank>
+      <spx-fitting value="ox-3-out" x="690" y="374" label="Oxidizer tank 3 outlet valve"></spx-fitting>
+      <spx-fitting kind="joint" x="760" y="230"></spx-fitting>
+      <spx-fitting kind="outlet" x="785" y="230"></spx-fitting>
+
+      <spx-fitting value="helium-cross" x="40" y="422.5" label="Helium crossfeed" vertical locked></spx-fitting>
+      <spx-fitting value="feed-cross" x="417" y="422.5" label="Feed crossfeed" vertical locked></spx-fitting>
+
+      <spx-pipe data-pipe="fuel-helium" points="40,615 40,723 83,723; 40,615 83,615; 40,465 40,619"></spx-pipe>
+      <spx-pipe data-pipe="fuel-regulated" points="127,723 165,723; 127,615 165,615"></spx-pipe>
+      <spx-pipe data-pipe="fuel-checked" points="233,723 274,723; 233,615 274,615"></spx-pipe>
+      <spx-pipe data-pipe="fuel-feed" points="316,615 440,615; 417,615 417,445"></spx-pipe>
+      <spx-pipe data-pipe="fuel-inlets" points="453,628 453,781 501,781; 453,686 501,686; 466,615 501,615; 453,567 501,567; 453,602 453,471 501,471"></spx-pipe>
+      <spx-pipe data-pipe="fuel-purge" points="543,615 590,615; 543,567 590,567; 624,615 669,615; 624,567 669,567"></spx-pipe>
+      <spx-pipe data-pipe="fuel-outlets" points="711,781 760,781 760,628; 711,686 760,686; 711,615 747,615; 711,567 760,567; 711,471 760,471 760,602"></spx-pipe>
+      <spx-fitting value="fuel-filter" kind="filter" x="105" y="723" label="Fuel escape filter"></spx-fitting>
+      <spx-fitting value="fuel-escape-check" kind="check" x="199" y="723" label="Fuel escape check valve" caption="Check" side="below"></spx-fitting>
+      <spx-fitting value="fuel-escape" x="295" y="723" label="Fuel escape valve" state="open" caption="Escape valve" side="below"></spx-fitting>
+      <spx-fitting value="fuel-regulator" kind="regulator" x="105" y="615" label="Fuel regulator"></spx-fitting>
+      <spx-fitting value="fuel-check" kind="check" x="199" y="615" label="Fuel check valve" caption="Check"></spx-fitting>
+      <spx-fitting value="fuel-supply" x="295" y="615" label="Fuel supply valve" state="open" caption="Supply valve"></spx-fitting>
+      <spx-fitting kind="joint" x="453" y="615"></spx-fitting>
+      <spx-fitting value="fuel-1-in" x="522" y="471" label="Fuel tank 1 inlet valve" state="open"></spx-fitting>
+      <spx-tank value="fuel-1" x="607" y="471" label="Fuel tank 1" level="94"></spx-tank>
+      <spx-fitting value="fuel-1-out" x="690" y="471" label="Fuel tank 1 outlet valve"></spx-fitting>
+      <spx-fitting value="fuel-purge-2-in" x="522" y="567" label="Fuel purge valve 2" state="open"></spx-fitting>
+      <spx-fitting value="fuel-purge-2-check" kind="check" x="607" y="567" label="Fuel purge check valve 2"></spx-fitting>
+      <spx-fitting value="fuel-purge-2-out" x="690" y="567" label="Fuel purge outlet valve 2"></spx-fitting>
+      <spx-fitting value="fuel-purge-1-in" x="522" y="615" label="Fuel purge valve 1" state="open"></spx-fitting>
+      <spx-fitting value="fuel-purge-1-check" kind="check" x="607" y="615" label="Fuel purge check valve 1"></spx-fitting>
+      <spx-fitting value="fuel-purge-1-out" x="690" y="615" label="Fuel purge outlet valve 1"></spx-fitting>
+      <spx-fitting value="fuel-2-in" x="522" y="686" label="Fuel tank 2 inlet valve" state="open"></spx-fitting>
+      <spx-tank value="fuel-2" x="607" y="686" label="Fuel tank 2" level="94"></spx-tank>
+      <spx-fitting value="fuel-2-out" x="690" y="686" label="Fuel tank 2 outlet valve"></spx-fitting>
+      <spx-fitting value="fuel-3-in" x="522" y="781" label="Fuel tank 3 inlet valve" state="open"></spx-fitting>
+      <spx-tank value="fuel-3" x="607" y="781" label="Fuel tank 3" level="94"></spx-tank>
+      <spx-fitting value="fuel-3-out" x="690" y="781" label="Fuel tank 3 outlet valve"></spx-fitting>
+      <spx-fitting kind="joint" x="760" y="615"></spx-fitting>
+      <spx-fitting kind="outlet" x="785" y="615"></spx-fitting>
+    </spx-schematic>
+
+    <section class="part" aria-label="Selected part">
+      <h2>Oxidizer regulator</h2>
+      <spx-readout size="heading" label="State" value="Holding"></spx-readout>
+      <spx-readout size="heading" label="Before it" value="3480" unit="psia"></spx-readout>
+      <spx-readout size="heading" label="Behind it" value="245" unit="psia"></spx-readout>
+      <spx-readout size="heading" label="Holds" value="242 to 248" unit="psia"></spx-readout>
+      <spx-readout size="heading" label="Flow" value="0.0" unit="g/s"></spx-readout>
+      <spx-readout size="heading" label="Temp" value="66.4" unit="°F"></spx-readout>
+      <spx-readout size="heading" label="Backup" value="Ready"></spx-readout>
+      <spx-readout size="heading" label="Feeds" value="Ox tanks 1 to 3"></spx-readout>
+      <spx-button kind="command" hidden>Close valve</spx-button>
+    </section>
+
+    <spx-options class="view" layout="row" value="details" aria-label="What to show">
+      <spx-option value="drawing">Drawing</spx-option><spx-option value="details">Details</spx-option>
+    </spx-options>
+    <spx-dock value="prop" label="Systems">
+      <spx-dock-item value="overview" icon="overview" label="Overview"></spx-dock-item>
+      <spx-dock-item value="air" icon="air" label="Air"></spx-dock-item>
+      <spx-dock-item value="comm" icon="comm" label="Comm"></spx-dock-item>
+      <spx-dock-item value="prop" icon="prop" label="Prop"></spx-dock-item>
+      <spx-dock-item value="mech" icon="mech" label="Mech"></spx-dock-item>
+      <spx-dock-item value="power" icon="power" label="Power"></spx-dock-item>
+      <spx-dock-item value="avionics" icon="avionics" label="Avionics"></spx-dock-item>
+      <spx-dock-item value="gnc" icon="gnc" label="GNC"></spx-dock-item>
+      <spx-dock-item value="thermal" icon="thermal" label="Thermal"></spx-dock-item>
+    </spx-dock>
+  </div>
+  {{bar}}
+</spx-display>
+
+<style>
+  .propulsion { position: relative; height: 100%; font-size: calc(16 * var(--spx-u)); }
+  .propulsion > * { position: absolute; margin: 0; }
+  .propulsion h1 { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+  .propulsion small { display: block; font-size: calc(18 * var(--spx-u)); color: var(--spx-color-text-soft); }
+  .propulsion .look { left: calc(52 * var(--spx-u)); top: calc(94 * var(--spx-u)); width: calc(380 * var(--spx-u)); padding: 0; list-style: none; font-size: calc(24 * var(--spx-u)); line-height: calc(28 * var(--spx-u)); }
+  .propulsion .look li { position: relative; min-height: calc(95.6 * var(--spx-u)); padding-left: calc(68 * var(--spx-u)); }
+  .propulsion .look spx-icon { position: absolute; left: calc(20 * var(--spx-u)); top: calc(-4 * var(--spx-u)); --spx-icon-size: calc(36 * var(--spx-u)); }
+  .propulsion > spx-readout { left: calc(440 * var(--spx-u)); }
+  .propulsion .ox-pressure { top: calc(139 * var(--spx-u)); }
+  .propulsion .ox-heat { top: calc(247 * var(--spx-u)); }
+  .propulsion .fuel-heat { top: calc(634 * var(--spx-u)); }
+  .propulsion .fuel-pressure { top: calc(742 * var(--spx-u)); }
+  .propulsion > span { left: calc(757 * var(--spx-u)); font-size: calc(16 * var(--spx-u)); line-height: 1; color: var(--spx-color-text-soft); font-variant-numeric: lining-nums tabular-nums; }
+  .propulsion .ox { top: calc(47 * var(--spx-u)); }
+  .propulsion .fuel { top: calc(882 * var(--spx-u)); }
+  .propulsion .ox-feed { left: calc(905 * var(--spx-u)); top: calc(214 * var(--spx-u)); }
+  .propulsion .fuel-feed { left: calc(905 * var(--spx-u)); top: calc(715 * var(--spx-u)); }
+  .propulsion spx-schematic { left: calc(590 * var(--spx-u)); top: calc(50 * var(--spx-u)); }
+  .propulsion .part { inset: 0 0 calc(18 * var(--spx-u)) calc(1410 * var(--spx-u)); padding: calc(78 * var(--spx-u)) calc(36 * var(--spx-u)) 0; background: var(--spx-color-bar); }
+  .propulsion .part h2 { height: calc(59 * var(--spx-u)); margin: 0; font: 700 calc(24 * var(--spx-u)) / 1 var(--spx-font-family); }
+  .propulsion .part spx-readout { display: grid; align-content: start; height: calc(97 * var(--spx-u)); padding-top: calc(7 * var(--spx-u)); border-top: calc(2 * var(--spx-u)) solid var(--spx-color-line-soft); }
+  .propulsion .part spx-button { position: absolute; inset: auto calc(36 * var(--spx-u)) calc(36 * var(--spx-u)); }
+  .propulsion .view { left: calc(52 * var(--spx-u)); top: calc(875 * var(--spx-u)); width: calc(388 * var(--spx-u)); }
+  .propulsion:has(.view[value='drawing']) .part { display: none; }
+  .propulsion spx-dock { inset: auto 0 0; }
+</style>

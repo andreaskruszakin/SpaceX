@@ -143,6 +143,39 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 - **WHEN** `engaged` holds a name the mechanism doesn't have, or a count
 - **THEN** it is left out, and nothing is counted for it
 
+### Requirement: A drawing of pipes is read without its colors
+
+`spx-fitting` SHALL draw open, closed, moving and wrong with a shape each: a bar along the pipe, a bar across it, stripes and a cross. `spx-pipe` SHALL draw what flows, what is full and what is empty differently, by the number of each run. `spx-tank` SHALL light its wall as high as it is full. A part MUST say in words what it is and how it stands.
+
+#### Scenario: Someone who can't tell green from blue
+
+- **WHEN** one valve is open and the next is closed
+- **THEN** the bar on the first lies along its pipe, and the bar on the second lies across it
+
+#### Scenario: A screen reader
+
+- **WHEN** it comes to a tank with `level` 93.6 and to a check valve that is `wrong`
+- **THEN** it says "94% full" and "stuck", each after the part's label
+
+#### Scenario: A point that isn't one
+
+- **WHEN** `points` has a run with a single corner or a word in it
+- **THEN** that run is left out, and the others are drawn
+
+### Requirement: A press in a schematic picks a part and commands nothing
+
+`spx-schematic` SHALL be one stop for Tab. The arrows SHALL go to the nearest part that way, along the same pipe first, and Home and End to the first and the last. A press, Enter or Space SHALL pick the part and send `update` once. It MUST NOT change how a part stands.
+
+#### Scenario: From valve to valve
+
+- **WHEN** a part has the focus and someone presses the right arrow
+- **THEN** the next part along the pipe has the focus, and the one that was picked still is
+
+#### Scenario: Someone presses a valve
+
+- **WHEN** they press a valve that is open
+- **THEN** `update` carries its `value`, the valve is still open, and cancelling the event leaves the old part picked
+
 ### Requirement: A person can sit in the cabin and use it
 
 `spx-cockpit` SHALL draw the front of the cabin in three dimensions and hold a page's own displays and keys in their places in it. They MUST stay elements: a press, the keyboard and a screen reader work on them where they are seen. From the whole cabin what is on them is `inert`, and each display and each third of the keys is one button that takes the camera there.

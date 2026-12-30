@@ -32,6 +32,13 @@ export const DEMOS = {
   options: [{ value: 'medium' }, { value: 'low' }, { value: 'off' }],
   panel: [{ status: 'caution' }, { status: 'warning' }, { status: 'nominal' }],
   readout: [{ value: 'Local pitch' }, { value: 'Align for burn' }],
+  schematic: [
+    { on: 'spx-fitting[value=inlet]', state: 'moving', for: 1100 },
+    { on: 'spx-fitting[value=inlet]', state: 'open', for: 1 },
+    { on: 'spx-fitting[value=check]', state: 'open', for: 1 },
+    { on: 'spx-pipe', flow: 'all', for: 2600 },
+    { value: 'tank', for: 1400 },
+  ],
   seat: [{ value: '3' }, { value: '4' }, { value: 'cabin' }, { value: '1' }],
   signal: [{ on: 'spx-pass', left: 0.7, seconds: 282 }, { on: 'spx-pass', left: 0.4, seconds: 161 }, { on: 'spx-pass', left: 0.12, seconds: 48 }],
   'state-tile': [{ state: 'moving' }, { state: 'yes', for: 1500 }, { state: 'wrong' }],

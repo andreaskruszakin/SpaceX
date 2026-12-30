@@ -24,21 +24,22 @@ Each photograph was laid flat at the size of our screens, 1920 by 1080. Then we 
 | Screen | Photograph | Parts | Mean | Median | Worst |
 | --- | --- | --- | --- | --- | --- |
 | [orbit](../examples/orbit.html) | discovery7 | 123 | 0.7 px | 0.6 px | 3.4 px |
-| [orbit](../examples/orbit.html) | discovery6 | 125 | 0.8 px | 0.6 px | 3.4 px |
-| [map](../examples/map.html) | discovery10 | 102 | 1.7 px | 1.4 px | 4.5 px |
-| [map](../examples/map.html) | discovery11 | 105 | 1.5 px | 1.2 px | 5 px |
-| [forward-view](../examples/forward-view.html) | discovery9 | 83 | 1.4 px | 1.1 px | 4.9 px |
+| [orbit](../examples/orbit.html) | discovery6 | 125 | 0.7 px | 0.6 px | 3.4 px |
+| [map](../examples/map.html) | discovery10 | 104 | 1.7 px | 1.4 px | 5.6 px |
+| [map](../examples/map.html) | discovery11 | 105 | 1.5 px | 1.2 px | 4.7 px |
+| [forward-view](../examples/forward-view.html) | discovery9 | 82 | 1.4 px | 1.1 px | 4.9 px |
 | [procedure](../examples/procedure.html) | discovery1 | 63 | 1.1 px | 0.9 px | 3 px |
-| [procedure](../examples/procedure.html) | discovery2 | 57 | 1.6 px | 1 px | 7 px |
-| [cabin](../examples/cabin.html) | discovery7 | 45 | 0.9 px | 0.6 px | 5.1 px |
+| [procedure](../examples/procedure.html) | discovery2 | 57 | 1.6 px | 0.9 px | 7 px |
+| [cabin](../examples/cabin.html) | discovery7 | 46 | 0.9 px | 0.6 px | 5.2 px |
 | [audio](../examples/audio.html) | discovery6 | 73 | 1.1 px | 0.9 px | 4.8 px |
-| [audio](../examples/audio.html) | discovery11 | 42 | 1.1 px | 0.8 px | 5.6 px |
-| [vehicle](../examples/vehicle.html) | ui1 | 48 | 0.9 px | 0.7 px | 5.6 px |
+| [audio](../examples/audio.html) | discovery11 | 42 | 1.2 px | 0.9 px | 5.6 px |
+| [vehicle](../examples/vehicle.html) | ui1 | 46 | 0.9 px | 0.6 px | 5.7 px |
 | [ascent](../examples/ascent.html) | crew2_2 | 65 | 3.1 px | 2.8 px | 8.2 px |
 | [mechanisms](../examples/mechanisms.html) | inspiration4_2 | 66 | 1.8 px | 1.5 px | 7.5 px |
-| **All nine** |  | **997** | **1.3 px** | **0.9 px** | **8.2 px** |
+| [propulsion](../examples/propulsion.html) | demo1_3 | 20 | 1.9 px | 1.4 px | 5.3 px |
+| **All ten** |  | **1017** | **1.3 px** | **0.9 px** | **8.2 px** |
 
-812 of the 997 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
+825 of the 1017 parts are within 2 px. 306 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
 
 <!-- /fidelity -->
 
@@ -66,6 +67,7 @@ Shane Mielke led the interface design from 2018 to 2020 and [shows the displays 
 | [ui1](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/ui1.jpg) | The vehicle screen | `vehicle.html`, gauges, levels, the dock |
 | [crew2_2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/crew2_2.jpg) | The crew of Crew-2 in training, with the Forward View as it is during a launch | `ascent.html`, `spx-tape`, `spx-engines`, the target on the acceleration, the outline with a waist |
 | [inspiration4_2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/inspiration4_2.jpg) | The crew of Inspiration4 in training, with the Mech screen on the right | `mechanisms.html`, `spx-state-tile`, `spx-docking-hooks`, the second line of the clock |
+| [demo1_3](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/demo1_3.jpg) | Two people in suits in front of the displays, with the Prop screen seen from far to the side | `propulsion.html`, `spx-schematic` with its pipes, fittings and tanks |
 | [iss_docking](https://shanemielke.com/media/spacex-crew-dragon-displays/iss_docking.mp4) | A film of 17 seconds: the Forward View 19.82 m and 4.44 m from the station, and the flight commands beside it | `docking.html`, the port, the range, the sun, what `zoom` does, the ring round a command that runs |
 | [jsc2022e068616](https://images.nasa.gov/details/jsc2022e068616), [jsc2022e068617](https://images.nasa.gov/details/jsc2022e068617) | The console with its keys, in daylight | `spx-cockpit`, the plates and the lips under them, the clear covers, the handle, the trays |
 | discovery1, 3, 7 and 10, [training2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/training2.jpg) | The panel over the screens and the keys under them | Covers 5 and 6, the words on the pyrotechnic and display keys, EJECT on the disc, the small screen beside the handle |
@@ -215,6 +217,28 @@ inspiration4_2 shows the crew of Inspiration4 in training, with a screen on the 
 | Failed switch | One hook closes and its switches disagree | [Crew-6](https://www.cbsnews.com/news/spacex-crew-dragon-docks-space-station-four-man-crew-six-month-stay/), March 2023 |
 | Splashdown | Two parachutes, four parachutes, the cut, the pumps | NASA's times above, and [the bags that turn it upright](https://pressreader.com/usa/houston-chronicle/20200803/281487868688283) |
 
+### At the pipes
+
+demo1_3 is the only photograph with a drawing of pipes in it. The camera stood so far to the side that one pixel of the photograph covers nine of the screen's at the left end and two at the right. No word can be read, and the shapes and colors can.
+
+- The drawing is two halves that mirror each other, with three tanks in each. Dragon's thrusters burn [a fuel and an oxidizer](https://en.wikipedia.org/wiki/SpaceX_Draco), so we read one half as each.
+- Every valve in front of a tank is green and every valve behind one is a slate blue. Nothing is burning, so we read green as open and blue as closed.
+- A tank is two brackets that face each other. We left its size, its corners, the gap and the wall open, blurred each try as the photograph is blurred, and took what agrees best with the average of four tanks. The corners are closed, the gap at the top and the bottom is 24 px, and the wall is as thick as a pipe.
+- One regulator is white, and the panel on the right has a heading with eight values under it. So a part can be picked, and the panel is about that part.
+- One caution stands on the left, with a dot in amber and a single line 272 px wide. The glyphs in the dock are all white.
+- There are gaps in the pipes with something dark in them. We put a check valve in each, because that is what stands between a regulator and a tank on [the Space Shuttle](https://ibiblio.org/apollo/Shuttle/Shuttle%20Crew%20Operations%20Manual%20OI-25%20Part%203.pdf) and on Dragon.
+
+**What moves on the website.** A burn takes seconds there and minutes in the craft. Dragon's pressures aren't public, so the limits are the Space Shuttle's from the manual above: a regulator holds 242 to 248 psi, and a tank under 200 or over 300 sets off an alarm.
+
+| Moment | What the screen does | From |
+| --- | --- | --- |
+| Burn | The valves behind the tanks open, and helium takes the place of what leaves | What the parts are for |
+| Stuck check valve | Three oxidizer tanks are low. Three pulses of pressure free the valve | [CRS-2](https://www.universetoday.com/articles/how-the-air-force-and-spacex-saved-dragon-from-doom), 1 March 2013: software built up pressure in front of the check valves and let it go |
+| Leaking tank | One tank loses its pressure, and the valves on both sides of it close | Ours |
+| Escape | Helium goes round the regulator, and all six tanks empty | What an escape needs. The way there is ours |
+
+An escape line is where a check valve failed once. In a test on 20 April 2019, oxidizer that had leaked into the helium tubes [was driven through one at high speed](https://satnews.com/2019/07/16/spacexs-update-in-flight-abort-static-fire-test-anomaly-investigation/) and the craft was lost. Dragon has had burst disks there since. The file is called demo1, after a flight of March 2019, so we drew the valves from before.
+
 ## The globe, the map and the orbit
 
 **The globe.** Sliding NASA's picture of the Earth over discovery7 until the coasts agree gives the camera: 3.6 Earth radii from the center, over 19.9° N 20.5° E, turned by −13.9°. Four different amounts of blur gave 3.54 to 3.61 radii. Six stretches of coast, checked one by one, sit 0.4 to 4.6 px from the photograph.
@@ -288,6 +312,9 @@ No frame shows these. They follow the rest, and they may be wrong.
 - That stripes mean on the way and a cross means the switches disagree. The Space Shuttle's indicators [had stripes for both](https://ibiblio.org/apollo/Shuttle/Shuttle%20Crew%20Operations%20Manual%20OI-25%20Part%203.pdf), and in our photograph the sign on the amber tile is a blur.
 - Which six hooks close first, the numbers of the hooks, and what a square on an umbilical means while nothing is docked. On the website both umbilicals let go when the nosecone opens.
 - Which hook had the bad switch on Crew-6. Ours is the fifth.
+- On the propulsion screen: every word and every number, since none can be read. That includes what the parts are called, the pipes we call escape and purge, the filter, the two words on the switch at the lower left, and 3480 psi of helium.
+- What an empty pipe, a moving valve and a stuck one look like. Everything in the photograph is full and still.
+- The day on the clock of that screen. It is the one Demo-1 flew on. Nobody was on board, so the two people in the photograph were practising.
 - Where the hand controls stand on a docking screen, and the list of contact limits. The limits are the ones in the [docking standard](https://ntrs.nasa.gov/citations/20220011643). Dragon's own aren't public.
 - The scale of most gauges in `vehicle.html`. A tick shows how far round a limit is, and which value that is depends on where the scale starts and ends.
 - The rows under the fold. Steps 2.1, 2.2, 2.5 and 2.6 of the leak check, and the list on the vehicle screen, are our words.
@@ -308,6 +335,7 @@ No frame shows these. They follow the rest, and they may be wrong.
 - **Chips over the map.** Their ground covers 62% of what is behind it. The photograph has about 38%, and white words over the ice are hard to read there.
 - **Arrows.** Back and forward sit in the middle of their buttons. In two photographs they sit 2.5 px to the left.
 - **Not drawn.** The box with the range at the left edge of the Forward View in discovery10, which the film has inside the ring, and the 0 on the pitch line of the ball.
+- **The bar under the pipes.** demo1_3 has an earlier one, with five items close together and the fourth picked. Ours is the bar of all the other photographs.
 - **Not drawn on the ascent.** A third gauge under the two loops. The edge of the photograph cuts its label off, and only "R PRESS" is left.
 - **Not there.** A small panel with two marks at the commander's far left, which no photograph shows whole, and the line engraved at the right of the pyrotechnic keys.
 - **A little off.** Three place names on the map by about 3 px, and the minus and plus glyphs, which are a bit larger and thinner than the real ones.
