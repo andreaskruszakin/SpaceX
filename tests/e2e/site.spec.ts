@@ -49,6 +49,10 @@ for (const file of pages) {
       const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => !stage.querySelector(':scope > :is(spx-bar, spx-seats)') && stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
       expect(wide, `an example is wider than its box at ${width} px`).toEqual([]);
     }
+    if (browserName === 'chromium') {
+      const broken = await page.evaluate(() => Promise.all([...document.images].map((image) => ((image.loading = 'eager'), image.decode().then(() => '', () => image.currentSrc)))));
+      expect(broken.filter(Boolean), 'pictures that can\'t be drawn').toEqual([]);
+    }
     expect(await page.evaluate(() => document.body.innerText), 'a value that was never filled in').not.toMatch(/\b(undefined|NaN|\[object Object\])/);
     // The examples marked wrong are wrong on purpose. A page of examples repeats names and starts headings anywhere.
     await page.evaluate(() => document.querySelectorAll('.wrong .stage').forEach((stage) => stage.remove()));

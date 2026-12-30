@@ -50,7 +50,8 @@ jobs:
           - { project: chromium, engine: chromium }
           - { project: firefox, engine: firefox }
           - { project: webkit, engine: webkit }
-          - { project: touch, engine: chromium }
+          # The two cockpits of this one would draw at the same time, on two cores.
+          - { project: touch, engine: chromium, workers: 1 }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -60,4 +61,4 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm site
       - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
-      - run: pnpm e2e --project ${{ matrix.project }}
+      - run: pnpm e2e --project ${{ matrix.project }} --workers ${{ matrix.workers || 2 }}
