@@ -1,4 +1,4 @@
-import { css, html, nothing, svg, type TemplateResult } from 'lit';
+import { css, html, svg, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { c, caps, define, m, SpxElement, type, u } from '../base.ts';
 import { polar } from '../flight/geometry.ts';
@@ -94,7 +94,7 @@ export class SpxStateTile extends SpxElement {
         overflow-wrap: anywhere;
       }
       :host([look='row']) .label::after {
-        content: ' :' / '';
+        content: ' :';
       }
       :host([look='under']) .label {
         ${type('label', 'regular', 1.1)}
@@ -123,7 +123,7 @@ export class SpxStateTile extends SpxElement {
 
   protected override render() {
     const state = this.state in WORDS ? this.state : 'no';
-    return html`${this.label ? html`<span class="label">${this.label}</span>` : nothing}<span class="sr">: ${WORDS[state]}</span>
+    return html`<span class="label" aria-hidden="true">${this.label}</span><span class="sr">${this.label ? `${this.label}: ` : ''}${WORDS[state]}</span>
       <svg viewBox="-22 -22 44 44" aria-hidden="true">${pane}${tile(state)}</svg>`;
   }
 }

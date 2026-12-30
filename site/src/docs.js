@@ -2,6 +2,7 @@
 import { configurator } from './config.js';
 import { craft } from './craft.js';
 import { rehearse } from './demo.js';
+import { more } from './dom.js';
 import { drawn } from './drawn.js';
 import { fly, jump, leave } from './flight.js';
 import { play } from './play.js';
@@ -15,6 +16,7 @@ document.querySelectorAll('.show > spx-display, .show .screens > spx-display, .s
 // A launch and a docking mechanism go to any of their moments, and the handle takes the craft off its rocket.
 const moments = document.querySelector('[data-moments]');
 if (moments) {
+  more(moments);
   const display = document.querySelector('.show > spx-display');
   const handle = document.querySelector('.show spx-handle');
   handle?.addEventListener('release', () => leave(display));

@@ -19,17 +19,16 @@ The docking mechanism from the front, with a tile on each part that holds someth
 
 ## Examples
 
-### Shut, caught and held
+### Shut and docked
 
 Hooks are `h1` to `h12`, clockwise from the top. Latches are `l1` to `l3` and umbilicals `u1` and `u2`. `hooks`, `latches`, `umbilicals` and `all` name a whole group.
 
 ```html
 <spx-docking-hooks engaged="h2 h3 h6 h7 h10 h11 latches umbilicals"></spx-docking-hooks>
-<spx-docking-hooks engaged="h2 h3 h6 h7 h10 h11 latches" moving="h1 h4 h5 h8 h9 h12"></spx-docking-hooks>
 <spx-docking-hooks engaged="all"></spx-docking-hooks>
 ```
 
-The first one is the photograph. SpaceX writes that [the hooks also hold the nosecone shut](https://ntrs.nasa.gov/citations/20205009766) on the way up and on the way home, and six of the twelve are closed there.
+The first one is the photograph, with the nosecone shut. SpaceX writes that [the hooks also hold the nosecone shut](https://ntrs.nasa.gov/citations/20205009766) on the way up and on the way home, and six of the twelve are closed there.
 
 ### One that can't be trusted
 

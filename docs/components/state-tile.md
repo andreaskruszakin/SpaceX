@@ -24,9 +24,9 @@ One fact about a mechanism, answered with yes or no. A ring is no and a square i
 ### The four states
 
 ```html
-<spx-state-tile label="Drogues fired"></spx-state-tile>
+<spx-state-tile label="Ring retracted"></spx-state-tile>
 <spx-state-tile label="Trunk separated" state="yes"></spx-state-tile>
-<spx-state-tile label="Ring retracted" state="moving"></spx-state-tile>
+<spx-state-tile label="Latches closed" state="moving"></spx-state-tile>
 <spx-state-tile label="Fully open" state="wrong"></spx-state-tile>
 ```
 

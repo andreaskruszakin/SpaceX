@@ -1,6 +1,7 @@
 // What holds the craft together and lets it go: the nosecone, the capture ring, the hooks, the parachutes and the pumps. A mechanism is
 // asked for something, moves for a while, and then its switches say so. Seconds here where the craft takes minutes.
 import { fixed } from '../../dist/flight/index.js';
+import { parse } from './time.js';
 
 /** Six hooks at a time. The first set is the one that is closed in the photograph, where it keeps the nosecone shut. */
 const SETS = [['h2', 'h3', 'h6', 'h7', 'h10', 'h11'], ['h1', 'h4', 'h5', 'h8', 'h9', 'h12']];
@@ -50,20 +51,12 @@ const asked = (doing, hooks) => {
   return OPEN;
 };
 
-const two = (n) => String(n).padStart(2, '0');
-const span = (seconds) => `T${seconds < 0 ? '−' : '+'}${[Math.abs(seconds) / 3600, (Math.abs(seconds) / 60) % 60, Math.abs(seconds) % 60].map((n) => two(Math.floor(n))).join(':')}`;
-const parse = (text = '') => {
-  const [, sign, h, m, s] = text.match(/([+−-]?)(\d+):(\d+):(\d+)/) ?? [];
-  return h === undefined ? 0 : (sign === '−' || sign === '-' ? -1 : 1) * (Number(h) * 3600 + Number(m) * 60 + Number(s));
-};
-
 /** The mechanisms of one screen. `lead` hands back the display that flies the craft, for a screen that stands beside one. */
 export const mechanisms = (display, lead) => {
   const find = (selector) => display.querySelector(selector);
-  const [clock, since] = display.querySelectorAll('[slot=clock]');
-  /** The second of the day it lifted off in, and how long ago that is on the photograph. */
-  const begun = parse(since?.textContent);
-  const liftoff = parse(clock?.textContent) - begun;
+  const [now, begun] = [...display.querySelectorAll('[slot=clock]')].map((line) => parse(line.textContent));
+  /** The second of the day it lifted off in. The second line of the clock says how long ago that is. */
+  const liftoff = now - begun;
   const tiles = Object.fromEntries(TILES.map((part) => [part, find(`[data-part=${part}]`)]));
   const seats = [...display.querySelectorAll('.seats > div')];
   const list = find('.look');
@@ -77,6 +70,7 @@ export const mechanisms = (display, lead) => {
   let is = { ...MOMENTS.start.from };
   let going = {};
   let done = 0;
+  let led = false;
 
   const ask = (parts) => {
     for (const [part, to] of Object.entries(parts)) {
@@ -110,7 +104,10 @@ export const mechanisms = (display, lead) => {
     const other = lead?.();
     if (other) {
       doing = other.querySelector('[slot=state]')?.value ?? doing;
-      ask(asked(doing, other.querySelector('spx-docking-ring')?.hooks ?? 0));
+      const wanted = asked(doing, other.querySelector('spx-docking-ring')?.hooks ?? 0);
+      // Whoever opens this screen in the middle of a flight finds the parts where the flight has them.
+      if (!led) [is, going, led] = [{ ...wanted }, {}, true];
+      ask(wanted);
       settle();
       return;
     }
@@ -176,14 +173,11 @@ export const mechanisms = (display, lead) => {
       const part = turned();
       // The motor starts slowly and stops slowly.
       seat.querySelector('spx-readout').value = fixed(SEATS[i] * part * part * (3 - 2 * part), 2);
-      Object.assign(seat.querySelector('spx-icon'), part < 1 ? { name: 'down', label: 'turning' } : { name: 'rest', label: 'at rest' });
+      Object.assign(seat.querySelector('spx-icon'), part < 1 ? { name: 'roll-right', label: 'turning' } : { name: 'rest', label: 'at rest' });
     });
     const mech = find('spx-dock-item[value=mech]');
     if (mech) mech.status = Object.keys(is).some((part) => says(part) === 'wrong') ? 'degraded' : 'neutral';
-    if (!lead?.()) {
-      find('[slot=state]').value = doing;
-      if (since) since.textContent = span(from + Math.floor(t));
-    }
+    if (!lead?.()) find('[slot=state]').value = doing;
     write();
   };
 

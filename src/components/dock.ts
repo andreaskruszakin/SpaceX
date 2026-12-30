@@ -24,8 +24,11 @@ export class SpxDock extends SpxPicker {
         justify-content: center;
         width: 100%;
         background: linear-gradient(${c('bar')}, ${c('bar')}) 0 100% / 100% ${u(BASE)} no-repeat;
+        /* It is as wide as the screen and as high as its tray, so what stands beside the tray has to stay within reach. */
+        pointer-events: none;
       }
       nav {
+        pointer-events: auto;
         position: relative;
         display: flex;
         padding: 0 ${u(58)};

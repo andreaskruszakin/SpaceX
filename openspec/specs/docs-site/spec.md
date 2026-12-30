@@ -240,6 +240,29 @@ The page of the ascent screen SHALL open on the moment of its photograph, 2 minu
 - **WHEN** the handle is pulled and turned before orbit
 - **THEN** Dragon leaves the rocket with 3.3 g, the state and an alert say so, and it comes down under its parachutes
 
+### Requirement: The hooks can be watched, and one can fail
+
+The page of the mechanisms screen SHALL open on its photograph and go on by itself to an open nosecone and a docking. It has a button each for the seats, the nosecone, soft capture, hard capture, a failed switch and splashdown. What a motor moves MUST show its time on the way before it says yes. What a charge fires is there at once. The list on the left names every caution, and all the parts when someone asks for them.
+
+#### Scenario: Someone watches a switch fail
+
+- **WHEN** they press "Failed switch"
+- **THEN** a hook turns amber, the list names it, the Mech item in the dock turns orange, and the umbilicals wait until the switch is checked
+
+#### Scenario: Someone opens the screen during a docking in the cockpit
+
+- **WHEN** the center display docks and another display shows the mechanisms
+- **THEN** the hooks close as the docking counts them, and both displays say the same time
+
+### Requirement: The cockpit has one craft
+
+What flies the craft in the cockpit SHALL go on while no display shows it. Every display MUST have its time and its state, and the time since liftoff when its liftoff is known.
+
+#### Scenario: Someone looks at the globe during the docking
+
+- **WHEN** they switch the center display to the orbit and back a while later
+- **THEN** the docking is that much further along
+
 ### Requirement: The site works before its script does
 
 Every page SHALL be plain HTML with its text, its examples and its links in it. With no script, or before it arrives, a reader MUST be able to read a page and follow every link. The page MUST hold the room of each live example until it has drawn.

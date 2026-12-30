@@ -55,7 +55,7 @@ for (const file of pages) {
   });
 }
 
-for (const path of ['components/cockpit', 'components/alert', 'templates/cockpit', 'templates/docking', 'templates/vehicle']) {
+for (const path of ['components/cockpit', 'components/alert', 'templates/cockpit', 'templates/docking', 'templates/mechanisms', 'templates/vehicle']) {
   test(`${path}: nothing moves on a phone when the scripts arrive`, async ({ page, browser, baseURL }) => {
     const under = (one: typeof page) => one.locator('.config > .play-bar, .acts').first().evaluate((node) => node.getBoundingClientRect().top + scrollY);
     const viewport = { width: 390, height: 844 };
@@ -169,12 +169,14 @@ test('a command on a display of the cockpit takes the camera to the keys that an
 test('a phase of the flight puts its screens on the three displays', async ({ page }) => {
   await openCockpit(page);
   const labels = () => page.locator('spx-cockpit > spx-display').evaluateAll((all) => all.map((one) => (one as unknown as { label: string }).label));
-  const coast = await labels();
-  await page.locator('.flight .pick').getByRole('button', { name: 'Docking' }).click();
-  const docking = await labels();
-  expect(docking.map((label, i) => label === coast[i])).toEqual([false, false, true]);
-  await page.locator('.flight .pick').getByRole('button', { name: 'In orbit' }).click();
-  expect(await labels()).toEqual(coast);
+  const phase = (name: string) => page.locator('.flight .pick').getByRole('button', { name }).click();
+  expect(await labels()).toEqual(['Forward view', 'Audio settings', 'Orbit']);
+  await phase('Docking');
+  expect(await labels()).toEqual(['Mechanisms', 'Docking', 'Vehicle']);
+  await phase('Launch');
+  expect(await labels()).toEqual(['Ascent', 'Audio settings', 'Procedure']);
+  await phase('In orbit');
+  expect(await labels()).toEqual(['Forward view', 'Audio settings', 'Orbit']);
 });
 
 // Axe over three displays and a row of keys, in five places. A window each, because one after the other takes a slow machine too long.
@@ -349,7 +351,7 @@ test('a screen among others on a page looks as it does alone', async ({ page }) 
         return width && height ? [left - screen.left, top - screen.top, width, height] : [];
       });
     });
-  for (const name of ['orbit', 'map', 'forward-view', 'procedure', 'cabin', 'audio', 'vehicle']) {
+  for (const name of ['orbit', 'map', 'forward-view', 'procedure', 'cabin', 'audio', 'vehicle', 'mechanisms']) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, '/evidence/closeness/');
     await page.locator(`.pick [data-screen="${name}"]`).click();
