@@ -124,24 +124,31 @@ html:has(.home):not([data-moved]) .c-top { background: none; }
 .stars > b:empty { display: none; }
 @media (hover: hover) { .stars:hover > svg:not(.solid) { rotate: 72deg; } .stars:hover > svg:not(.solid) path { fill: currentColor; } }
 
-/* The places, in the tray of the displays' own dock: it stands on the lower edge and its sides slant by 45°. The shape is drawn twice, in the
-   color of the edge and a pixel smaller in its own, because a cut element has no border along the cut. What is cut away lets a press through
-   to the page. */
-.c-bar { --cut: var(--foot); --out: var(--cut); position: fixed; z-index: 40; left: 50%; bottom: 0; translate: -50% 0; padding: 0 var(--cut) env(safe-area-inset-bottom); pointer-events: none; }
-.c-bar :is(a, button), .c-bar::before { pointer-events: auto; }
-.c-bar::before, .c-bar::after { content: ''; position: absolute; z-index: -2; inset: 0; background: var(--edge); clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%, 0 var(--cut)); }
-/* An even line all round when the inner cut is shorter by 0.586 of the line, as on the frame of a display. */
-.c-bar::after { inset: 1px 1px 0; background: var(--bar); --cut: calc(var(--foot) - 0.586px); }
+/* The places, in the tray of the displays' own dock: it stands on the lower edge, and its sides run 4 across for every 3 up, as `spx-dock`'s do.
+   The first and the last place reach into the slant there as well. The shape is drawn twice, in the color of the edge and a pixel smaller in
+   its own, because a cut element has no border along the cut. What is cut away lets a press through to the page. */
+.c-bar { --rise: var(--foot); --run: calc(var(--rise) * 4 / 3); --out: calc(var(--foot) - 4px); position: fixed; z-index: 40; left: 50%; bottom: 0; translate: -50% 0; padding: 0 var(--out) env(safe-area-inset-bottom); pointer-events: none; }
+.c-bar :is(a, button), .c-bar ::before, .c-bar::before { pointer-events: auto; }
+.c-bar::before, .c-bar::after { content: ''; position: absolute; z-index: -2; inset: 0; background: var(--edge); clip-path: polygon(var(--run) 0, calc(100% - var(--run)) 0, 100% var(--rise), 100% 100%, 0 100%, 0 var(--rise)); }
+/* The line is as wide along the slant as along the top when the inner shape starts 2/3 of a pixel nearer its corner. */
+.c-bar::after { inset: 1px 1px 0; background: var(--bar); --rise: calc(var(--foot) - 0.5px); --run: calc(var(--foot) * 4 / 3 - 0.667px); }
 .c-bar ul { display: flex; }
 .c-bar :is(a, button) { position: relative; display: flex; align-items: center; gap: 8px; height: var(--foot); padding-inline: 13px 15px; color: var(--soft); font-size: 15px; font-weight: 400; white-space: nowrap; transition: color 140ms; }
 /* What lights up under the pointer. The first and the last place fill their end of the tray, slant included. */
 .c-bar :is(a, button)::before { content: ''; position: absolute; z-index: -1; inset: 1px 0 0; background: var(--press); opacity: 0; transition: opacity 140ms; }
-.c-bar li:first-child a::before { left: calc(-1 * var(--out)); clip-path: polygon(calc(var(--cut) + 0.414px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--cut) + 0.414px)); }
-.c-bar :is(li:nth-last-child(2) a, .more button)::before { right: calc(-1 * var(--out)); clip-path: polygon(0 0, calc(100% - var(--cut) - 0.414px) 0, 100% calc(var(--cut) + 0.414px), 100% 100%, 0 100%); }
+.c-bar :is(li:first-child a, li:nth-last-child(2) a, .more button) { pointer-events: none; }
+.c-bar li:first-child a::before { left: calc(-1 * var(--out)); clip-path: polygon(calc(var(--run) + 0.333px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--rise) + 0.25px)); }
+.c-bar :is(li:nth-last-child(2) a, .more button)::before { right: calc(-1 * var(--out)); clip-path: polygon(0 0, calc(100% - var(--run) - 0.333px) 0, 100% calc(var(--rise) + 0.25px), 100% 100%, 0 100%); }
 .c-bar :is(a[aria-current], .on) { color: var(--ink); }
 .c-bar svg { width: 24px; height: 24px; flex: none; }
 .c-bar i { position: absolute; inset: auto 10px 0; height: 3px; background: var(--ink); }
 .c-bar :focus-visible { outline-offset: -2px; }
+/* The ring of the first and the last place follows the slant: the shape that lights up, with itself 2px smaller cut out of it. */
+@media (min-width: 700px) {
+  .c-bar :is(li:first-child a, li:nth-last-child(2) a, .more button):focus-visible { outline-color: transparent; }
+  .c-bar :is(li:first-child a, li:nth-last-child(2) a, .more button):focus-visible::after { content: ''; position: absolute; inset: 1px 0 0 calc(-1 * var(--out)); background: var(--accent); clip-path: polygon(evenodd, calc(var(--run) + 0.333px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--rise) + 0.25px), calc(var(--run) + 0.333px) 0, calc(var(--run) + 1px) 2px, 7.667px calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 2px, calc(var(--run) + 1px) 2px); }
+  .c-bar :is(li:nth-last-child(2) a, .more button):focus-visible::after { inset: 1px calc(-1 * var(--out)) 0 0; scale: -1 1; }
+}
 @media (max-width: 1099.98px) { .c-bar :is(a, button) { padding-inline: 8px 10px; } }
 .c-bar .more { display: none; }
 @media (hover: hover) { .c-bar :is(a, button):hover, .c-bar :is(a, button):hover::before { color: var(--ink); opacity: 1; transition-duration: 90ms; } }
@@ -766,7 +773,7 @@ button.draw { width: 100%; cursor: pointer; }
   .c-bar .more { display: block; }
   .c-bar :is(a, button) { flex-direction: column; justify-content: center; gap: 2px; width: 100%; padding: 0 0 2px; font-size: 12px; line-height: 16px; }
   .c-bar i { inset-inline: 25%; }
-  .c-menu, .c-menu.alone { z-index: 50; inset: auto 0 0; width: auto; max-width: 680px; max-height: min(680px, 100dvh - 72px); margin-inline: auto; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); background: var(--bar); clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%, 0 20px); mask: none; visibility: hidden; opacity: 0; transform: translateY(24px); transition: transform 220ms var(--ease), opacity 160ms ease-out, visibility 0s 220ms; }
+  .c-menu, .c-menu.alone { z-index: 50; inset: auto 0 0; width: auto; max-width: 680px; max-height: min(680px, 100dvh - 72px); margin-inline: auto; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); background: var(--bar); clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 18px, 100% 100%, 0 100%, 0 18px); mask: none; visibility: hidden; opacity: 0; transform: translateY(24px); transition: transform 220ms var(--ease), opacity 160ms ease-out, visibility 0s 220ms; }
   html[data-menu] .c-menu { visibility: visible; opacity: 1; transform: none; transition: transform 320ms var(--ease), opacity 160ms ease-out; }
   .c-menu-top { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; margin-inline: -20px; padding: 10px 20px; background: var(--bar); }
   .c-menu .places { display: block; }
@@ -783,10 +790,10 @@ button.draw { width: 100%; cursor: pointer; }
   .draft .sheet { order: 2; }
 }
 
-/* Slanted sides take room a phone hasn't got: the bar runs from edge to edge and its upper corners are cut. */
+/* Slanted sides take room a phone hasn't got: the bar runs from edge to edge and its upper corners are cut by the same slope. */
 @media (max-width: 699.98px) {
-  .c-bar { --cut: 20px; --out: 0px; right: 0; left: 0; translate: none; padding-inline: 0; }
-  .c-bar::after { inset-inline: 0; --cut: calc(20px + 0.414px); }
+  .c-bar { --rise: 18px; --out: 0px; right: 0; left: 0; translate: none; padding-inline: 0; }
+  .c-bar::after { inset-inline: 0; --rise: 18.25px; --run: 24.333px; }
   .c-bar ul { width: auto; }
 }
 
