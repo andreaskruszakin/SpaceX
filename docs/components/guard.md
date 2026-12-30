@@ -48,6 +48,13 @@ A cover over a light switch teaches people to lift covers without thinking.
 
 The cover is one button, "Lift the cover over Vehicle emergencies". The keys under it are `inert` until then, so Tab can't reach them either. Once it is lifted focus stays on it and the same button closes it, so a second Enter never lands on a key. Tab goes on to the first one.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Goes to the cover. The keys under it are passed over until it is lifted |
+| `Enter`, `Space` | Lifts the cover, or closes it again |
+
 ## Where it comes from
 
 `jsc2022e068617`: a hinged clear cover with a red edge over six keys, two rows of three.

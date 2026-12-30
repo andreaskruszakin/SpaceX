@@ -43,6 +43,14 @@ Two movements already are the confirmation, and there is no `confirm`.
 
 A slider. Down pulls it in quarters, Right twists it by 15°, Escape puts it back. Its name says how, and its value says how far it is.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `↓`, `↑` | Pulls it out or pushes it in by a quarter |
+| `→`, `←` | Twists it by 15°, once it is all the way out |
+| `Escape` | Puts it back |
+
 ## Where it comes from
 
 `jsc2022e068617` shows the handle. NASA's crew described it as pulled, then twisted.

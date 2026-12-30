@@ -1,10 +1,15 @@
 import { cabin } from './cabin.js';
 import { configurator } from './config.js';
+import { el, keep } from './dom.js';
 import { fly } from './flight.js';
+import { frame } from './frame.js';
+import { getLanguage, LANGUAGES, onLanguage, play, setLanguage } from './play.js';
 import { readings } from './readings.js';
+import { search } from './search.js';
+import { select } from './select.js';
 
-const menu = document.querySelector('.s-menu');
-menu?.addEventListener('click', () => menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true')));
+frame();
+search(document.querySelector('[data-search]'));
 
 document.addEventListener('click', async ({ target }) => {
   const button = target.closest?.('[data-copy]');
@@ -22,22 +27,38 @@ document.addEventListener('click', async ({ target }) => {
 
 for (const square of document.querySelectorAll('.tokens.motion .draw')) square.addEventListener('click', () => square.toggleAttribute('data-moved'));
 
-// Which heading is on screen, in the list on the right.
-const links = [...document.querySelectorAll('.s-here a')];
-if (links.length) {
-  const mark = () => {
-    const heads = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
-    const at = heads.findLastIndex((head) => head && head.getBoundingClientRect().top < 140);
-    links.forEach((link, i) => link.toggleAttribute('data-at', i === Math.max(0, at)));
-  };
-  addEventListener('scroll', mark, { passive: true });
-  mark();
+document.querySelectorAll('[data-play]').forEach(play);
+
+// A row wider than its page starts with the current one in view, and says on which side there is more.
+for (const row of document.querySelectorAll('.tabs, .readings .pick, .table')) {
+  const say = () => (row.dataset.more = [row.scrollLeft > 1 && 'before', row.scrollLeft < row.scrollWidth - row.clientWidth - 1 && 'after'].filter(Boolean).join(' '));
+  const here = row.querySelector('[aria-current]');
+  if (here) row.scrollLeft = here.offsetLeft - row.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
+  row.addEventListener('scroll', say, { passive: true });
+  new ResizeObserver(say).observe(row);
 }
 
-document.querySelectorAll('[data-config]').forEach(configurator);
+// What holds for the whole site: the language of the code, and how large a display is drawn.
+const settings = document.getElementById('settings');
+const SIZES = [['', 'On a display, 1 px'], ['desk', 'At a desk, 0.75 px'], ['half', 'Half, 0.5 px']];
+const inCode = select({ label: 'Code in', options: LANGUAGES, value: getLanguage(), onpick: setLanguage });
+onLanguage(inCode.set);
+const size = select({
+  label: 'Size',
+  options: SIZES,
+  value: document.documentElement.dataset.size ?? '',
+  onpick: (next) => {
+    keep('size', next);
+    if (next) document.documentElement.dataset.size = next;
+    else delete document.documentElement.dataset.size;
+    document.querySelectorAll('.stage').forEach(fit);
+  },
+});
+settings.querySelector('[data-global]').append(...[['Code in', inCode], ['Size of one display px', size]].map(([words, control]) => el('div', { class: 'set-row' }, el('span', { class: 'label' }, words), control)));
+document.querySelectorAll('[data-config]').forEach((root) => configurator(root, settings));
 
 // A bar is made for a screen 1920 wide. In a preview it is drawn smaller, the way a display would draw it, until it fits.
-const fit = (stage) => {
+function fit(stage) {
   stage.style.removeProperty('--qd-u');
   stage.style.removeProperty('--qd-type-floor');
   const { paddingLeft, paddingRight } = getComputedStyle(stage);
@@ -47,7 +68,7 @@ const fit = (stage) => {
   if (widest <= room + 1) return;
   stage.style.setProperty('--qd-u', `${(unit * room) / widest}px`);
   stage.style.setProperty('--qd-type-floor', '0px');
-};
+}
 const shrink = (face) => {
   const box = { width: face.clientWidth - 32, height: face.clientHeight - 32 };
   let unit = 0.75;
@@ -73,11 +94,11 @@ customElements.whenDefined('qd-button').then(() => {
   });
   // A card on the index holds the real component, small enough to fit both ways.
   const faces = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach(({ target }) => shrink(target))));
-  document.querySelectorAll('.face').forEach((face) => faces.observe(face));
+  document.querySelectorAll('.face:not(.whole)').forEach((face) => faces.observe(face));
 });
 document.querySelectorAll('[data-readings]').forEach(readings);
 document.querySelectorAll('[data-cabin]').forEach(cabin);
-document.querySelectorAll('.s-show > qd-display, .s-show .screens > qd-display').forEach(fly);
+document.querySelectorAll('.show > qd-display, .show .screens > qd-display').forEach(fly);
 
 // The trial on the home page: a trim, the gauge that follows it, and the alert it raises.
 const trial = document.querySelector('[data-trial]');
@@ -103,4 +124,23 @@ if (pair) {
   pair.addEventListener('arm', () => say('Armed. Nothing has been sent.'));
   pair.addEventListener('execute', () => say('Sent.'));
   pair.addEventListener('disarm', () => say('Let go. Nothing was sent.'));
+}
+
+// The Earth on the home page turns to its place once, and then the craft goes round it at the speed the station does.
+const earth = document.querySelector('[data-earth] qd-globe');
+if (earth) {
+  const DEGREES_A_SECOND = 360 / 5560;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const start = { longitude: earth.longitude, along: earth.along };
+  if (!calm.matches) {
+    const began = performance.now();
+    const turn = (now) => {
+      const left = (1 - Math.min(1, (now - began) / 1800)) ** 4;
+      earth.longitude = start.longitude - 50 * left;
+      earth.along = start.along - 70 * left;
+      if (left && !earth.matches(':active')) requestAnimationFrame(turn);
+    };
+    requestAnimationFrame(turn);
+    setInterval(() => !document.hidden && earth.getBoundingClientRect().bottom > 0 && (earth.along += DEGREES_A_SECOND), 1000);
+  }
 }

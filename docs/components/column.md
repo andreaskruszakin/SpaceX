@@ -57,6 +57,13 @@ The name goes in `heading`. `title` would leave the top of the column empty.
 
 The heading is announced at level 2. Set `heading-level` when your page needs another. The scrolling part is a region with the heading's name. It takes focus only when there is something to scroll, and then the arrow keys move it.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Goes to the panels when there is something to scroll |
+| `↑`, `↓` | Scrolls them |
+
 ## Where it comes from
 
 `discovery7`: 702 px wide, a 32 px title, back and forward buttons 60 px wide and 12 px apart, a 12 px thumb at the right edge.

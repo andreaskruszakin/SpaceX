@@ -52,6 +52,15 @@ One option is no choice. For something that is on or off, write both.
 
 A radio group. Tab reaches the picked option, the arrow keys move and pick, Home and End go to the ends.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Goes to the option that is on, then out of the group |
+| `↓`, `→` | Picks the next option, and the first after the last |
+| `↑`, `←` | Picks the one before |
+| `Home`, `End` | Picks the first or the last |
+
 ## Where it comes from
 
 The cabin screen in `discovery7`: a box 200 px wide with rows 72 px high, the picked one white with dark text.

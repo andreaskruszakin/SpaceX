@@ -49,6 +49,13 @@ Nothing is wrong in a section, so its glyph has no color.
 
 A navigation landmark. An item in trouble says its state after its name, for example "Air, warning".
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Goes from section to section |
+| `Enter`, `Space` | Opens that section |
+
 ## Where it comes from
 
 Nine items in `ui1`, and three in `discovery5`, `discovery6` and `discovery7`. The strip is 18 px high and the tray 81, the items stand 102 px apart, and a white line 94 px wide lies over the frame under the current one.

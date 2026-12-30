@@ -47,6 +47,13 @@ A seat alone can't be picked, because the set is what keeps the choice.
 
 A group of buttons. The picked one is pressed, and its name includes who sits there.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Goes from seat to seat |
+| `Enter`, `Space` | Picks that seat |
+
 ## Where it comes from
 
 `discovery5`, `discovery6` and `discovery11`: the picked seat stands on a glowing ring. The seat and the loudspeakers are our own drawings, set to the proportions in the photographs.

@@ -46,6 +46,13 @@ Name the system first, then what it is doing.
 
 A button that says its level, its words and its time. After it is pressed it stays in the list and stops flashing. Under reduced motion the glyph stays lit.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Goes from alert to alert |
+| `Enter`, `Space` | Says that someone has seen it |
+
 ## Where it comes from
 
 The heading "Alert activity" is in `discovery9`, with nothing under it. No frame shows an alert, so its shape is ours. The flash is 0.8 Hz, lit 70% of the time, from NASA-STD-3001 F.5.11.

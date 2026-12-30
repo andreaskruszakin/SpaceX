@@ -75,6 +75,15 @@ The name goes in `label`. Without a box of a set height nothing ever scrolls, an
 
 A region named by `label`. It takes focus only when there is something to scroll, and then the arrow keys, Page Down and End move it. The thumb is a picture of how far you are and can't be dragged: with a finger you move the content itself.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Goes to the list when there is something to scroll |
+| `↑`, `↓` | Scrolls a little |
+| `Page Up`, `Page Down` | Scrolls by one screenful |
+| `Home`, `End` | Goes to the first or the last line |
+
 ## Where it comes from
 
 The center of the leak check in `discovery1` and `discovery2`, whose thumb is 12 px wide. In `discovery2` the button at the foot is off and says "Scroll to continue".

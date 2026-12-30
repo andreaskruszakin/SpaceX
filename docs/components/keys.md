@@ -59,6 +59,14 @@ The lamps are `off`, `on`, `blue` and `red`. Green belongs to errors inside thei
 
 Each key is a button. A key that has to be held says so in its name, and Space or Enter can hold it too.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Goes from key to key |
+| `Enter`, `Space` | Presses the key. Held down, it still counts once |
+| `Enter` or `Space`, held | Presses a key that has `hold`, once the time is up |
+
 ## Where it comes from
 
 NASA's photographs `jsc2022e068616` and `jsc2022e068617`, and the inflight video. The words are set in Barlow, close to the engraved face, which we couldn't identify.

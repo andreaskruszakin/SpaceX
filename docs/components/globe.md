@@ -59,6 +59,14 @@ An image that says where the craft is, in whole degrees. When it can be turned i
 
 The ground is drawn on the graphics card. A browser that has none, or a page where the picture didn't arrive, shows the edge of the Earth and a line every 30° instead, with the path and the places where they belong.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Goes to the globe when it has `turnable`, then to its pad |
+| `←`, `→` | Turns it 5° west or east |
+| `↑`, `↓` | Turns it 5° north or south |
+
 ## Where it comes from
 
 The ball in `discovery7`: its coasts put the camera 3.6 Earth radii from the center, facing 20° N 20.5° E, and six stretches of coast sit within 5 px of the photograph. The map in `discovery10`: 4.6 px for a degree both ways. The Earth is NASA's Blue Marble with its sea ice taken off. [EVIDENCE.md](../EVIDENCE.md#the-globe-the-map-and-the-orbit) has the orbit too.

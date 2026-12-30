@@ -65,6 +65,13 @@ There is no `rocket` glyph, and the bar overwrites `selected` when it draws.
 
 The tabs are a navigation landmark named by `label`. The current one has `aria-current="page"`. `next` is a live region, so a coming change is read out when it appears.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Goes from tab to tab |
+| `Enter`, `Space` | Opens that place |
+
 ## Where it comes from
 
 `discovery7`: 72 px high, icons 82 px apart, a 6 px white line under the current one. SpaceX's team said why it is at the bottom: the crew "must lift their arms up to interact with the displays".

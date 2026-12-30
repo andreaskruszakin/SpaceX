@@ -55,8 +55,12 @@ export class QdButton extends QdElement implements Armable {
         border-radius: 999px;
         border-color: ${c('line')};
         background: transparent;
+        position: relative;
       }
-      /* The word sits in the middle of a pill and the glyph keeps to its left end. */
+      /* The word sits in the middle of a pill and the glyph keeps to its left end, with room for it on both sides. */
+      :host([kind='pill']) button:not(.bare):has(qd-icon) {
+        padding-inline: ${u(62)};
+      }
       :host([kind='pill']) button:not(.bare) qd-icon {
         position: absolute;
         inset-inline-start: ${u(23.4)};

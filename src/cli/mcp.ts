@@ -11,7 +11,8 @@ interface Request {
 
 const text = (description: string) => ({ type: 'string', description });
 
-const tools = (meta: Meta) => [
+/** The tools an agent gets. The site lists them from here too. */
+export const tools = (meta: Meta) => [
   {
     name: 'rules',
     description: 'How to design with Quiet Dark: which element to pick, what each color means, sizes, layout, commands and words. Read the overview before the first screen, then the topic you need.',

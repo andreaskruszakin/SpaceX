@@ -20,7 +20,20 @@ const tree = (source) => {
 // A short piece of code never breaks in the middle. A long one has to, on a phone.
 marked.use({ renderer: { codespan: ({ text }) => `<code${text.length <= 30 ? ' class="short"' : ''}>${escape(text)}</code>` } });
 
+/** The text under one `## heading` of a file. `keep` leaves the heading in. */
+export const section = (source, name, keep = false) => {
+  const start = source.search(new RegExp(`^## ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm'));
+  if (start < 0) throw new Error(`No section called "${name}"`);
+  const rest = source.slice(start);
+  const end = rest.slice(1).search(/^## /m);
+  const found = end < 0 ? rest : rest.slice(0, end + 1);
+  return keep ? found : found.slice(found.indexOf('\n') + 1);
+};
+
 const stage = (html, extra = '') => `<div class="stage qd${extra}" data-stage>${html}</div>`;
+const LANGUAGES = [['html', 'HTML'], ['react', 'React'], ['vue', 'Vue']];
+/** A live example over its code. The browser writes the React and the Vue of it from the HTML. */
+export const playground = (html, wide = false, settings = false) => `<div class="play" data-play>${stage(html, wide ? ' wide' : '')}<div class="play-bar"><div class="pick" role="group" aria-label="Code for">${LANGUAGES.map(([key, words], i) => `<button type="button" data-code="${key}" aria-pressed="${i === 0}">${words}</button>`).join('')}</div>${settings ? '<button class="button open-settings" type="button" data-toggle="end">Settings</button>' : ''}</div>${code(html, 'html')}</div><!-- /play -->`;
 const SCREENS = /<qd-(display|bar|strip|timeline|dock|seats|forward-view|globe|tray)\b/;
 
 /** `right` and `wrong` sit side by side, each with the sentence that follows it. */
@@ -61,7 +74,7 @@ export const render = (source, { live = false, link = (href) => href } = {}) => 
       html += found.html;
       i = found.next - 1;
     } else if (token.type === 'code' && live && token.lang === 'html') {
-      html += `<div class="example">${stage(token.text, SCREENS.test(token.text) ? ' wide' : '')}${code(token.text, 'html')}</div>`;
+      html += playground(token.text, SCREENS.test(token.text));
     } else if (token.type === 'code' && /[├└]/.test(token.text)) html += tree(token.text);
     else if (token.type === 'code') html += code(token.text, token.lang?.split(' ')[0]);
     else if (token.type === 'table') html += `<div class="table">${marked.parser([token])}</div>`;

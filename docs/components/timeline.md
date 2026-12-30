@@ -69,6 +69,13 @@ The states are `done`, `running`, `pending` and `manual`.
 
 A navigation landmark. The current phase has `aria-current="step"`. A folded phase keeps its full name for a screen reader and as a tooltip.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Goes from phase to phase |
+| `Enter`, `Space` | Opens that phase |
+
 ## Where it comes from
 
 Folded in the middle screen of `discovery7`, 114 px wide. Open in `discovery8`, 360 px.

@@ -16,19 +16,20 @@ const frames = (text) => escape(text)
   .replace(/\b(discovery\d+|ui1)\b/g, '<a href="https://shanemielke.com/img/projects/spacex/crew-dragon-displays/$1.jpg">$1</a>')
   .replace(/\b(jsc\d+e\d+)\b/g, '<a href="https://images.nasa.gov/details/$1">$1</a>');
 
-const GROUND = ['void', 'canvas', 'well', 'bar', 'surface', 'field', 'raised'];
+const GROUND = ['void', 'canvas', 'well', 'bar', 'surface', 'field', 'raised', 'sky'];
 const KEYS = ['bezel', 'bezel-edge', 'key', 'legend', 'guard'];
-const STATES = ['rate', 'nominal', 'caution', 'degraded', 'warning', 'warning-text'];
+const STATES = ['rate', 'fill', 'nominal', 'caution', 'degraded', 'warning', 'warning-text'];
 
 const INTRO = {
-  color: 'Contrast is measured on the ground of a screen, <code>canvas</code>.',
+  color: 'Contrast is measured on the ground of a screen, <code>canvas</code>. Press a name to copy it.',
   size: 'In display px. On a page set for a desk they are drawn at three quarters.',
   space: 'Six distances, named for what they separate.',
   line: 'Four weights of line.',
   shape: 'Corners, cuts and the few fixed sizes.',
   font: 'One family in three weights.',
-  motion: 'Press a square to see it move.',
+  motion: 'Every duration, and the one curve that things move on.',
 };
+const KEY = '<ul class="key"><li><b class="basis measured">Measured</b> read off a photograph</li><li><b class="basis inferred">Inferred</b> visible, but glare made it a judgment</li><li><b class="basis standard">Standard</b> from NASA-STD-3001</li><li><b class="basis ours">Ours</b> nothing shows it</li></ul>';
 
 const drawing = (category, key, token) => {
   const px = Number(token.value);
@@ -41,14 +42,17 @@ const drawing = (category, key, token) => {
   return '';
 };
 
-export const tokensPage = (tokens) => {
+const from = (token) => `<p class="from"><b class="basis ${token.basis}">${title(token.basis)}</b> ${frames(token.evidence)}</p>`;
+
+/** One category: every value drawn, what it is for, and where it was read. */
+export const tokensPage = (tokens, category) => {
   const swatch = (key) => {
     const token = tokens.color[key];
     const ratio = contrast(token.value, tokens.color.canvas.value);
     const isGround = GROUND.includes(key) || KEYS.includes(key) || key === 'text-invert';
     // Words and lines are shown where they stand, on the ground of a screen. A ground is shown as itself.
     const chip = isGround ? '' : key.startsWith('line') ? '<i class="stroke"></i>' : '<i class="dot"></i><b>Aa</b>';
-    return `<li class="swatch"><span class="chip" style="${isGround ? `background:${token.value}` : `background:${tokens.color.canvas.value};color:${token.value}`}">${chip}</span><div><button class="name" type="button" data-copy="var(--qd-color-${key})">--qd-color-${key}</button><p>${escape(token.use)}</p><p class="from"><b class="basis ${token.basis}">${title(token.basis)}</b> ${frames(token.evidence)}</p></div><p class="facts"><span>${token.value}</span>${isGround ? '' : `<span>${ratio.toFixed(1)} to 1</span>`}</p></li>`;
+    return `<li class="swatch"><span class="chip" style="${isGround ? `background:${token.value}` : `background:${tokens.color.canvas.value};color:${token.value}`}">${chip}</span><div><button class="name" type="button" data-copy="var(--qd-color-${key})">--qd-color-${key}</button><p>${escape(token.use)}</p>${from(token)}</div><p class="facts"><span>${token.value}</span>${isGround ? '' : `<span>${ratio.toFixed(1)} to 1</span>`}</p></li>`;
   };
   const colors = [
     ['Ground', GROUND],
@@ -57,12 +61,21 @@ export const tokensPage = (tokens) => {
     ['State', STATES],
     ['Dash and keys', KEYS],
   ];
-  const rows = (category) => `<ul class="tokens ${category}">${Object.entries(tokens[category]).map(([key, token]) => `<li>${category === 'motion' ? `<button class="draw" type="button" aria-label="Move it with --qd-motion-${key}">${drawing(category, key, token)}</button>` : `<div class="draw">${drawing(category, key, token)}</div>`}<div><button class="name" type="button" data-copy="var(--qd-${category}-${key})">--qd-${category}-${key}</button><p>${escape(token.use)}</p><p class="from"><b class="basis ${token.basis}">${title(token.basis)}</b> ${frames(token.evidence)}</p></div><p class="facts"><span>${escape(category === 'font' && key === 'family' ? 'Lato' : category === 'motion' && key === 'ease' ? 'ease out' : token.value)}</span></p></li>`).join('')}</ul>`;
-  const heads = ['color', 'size', 'space', 'line', 'shape', 'font', 'motion'].map((id) => ({ id, words: title(id) }));
+  const value = (key, token) => (category === 'font' && key === 'family' ? 'Lato' : category === 'motion' && key === 'ease' ? 'ease out' : token.value);
+  const row = ([key, token]) => `<li>${category === 'motion' ? `<button class="draw" type="button" aria-label="Move it with --qd-motion-${key}">${drawing(category, key, token)}</button>` : `<div class="draw">${drawing(category, key, token)}</div>`}<div><button class="name" type="button" data-copy="var(--qd-${category}-${key})">--qd-${category}-${key}</button><p>${escape(token.use)}</p>${from(token)}</div><p class="facts"><span>${escape(value(key, token))}</span></p></li>`;
+  const heads = category === 'color' ? colors.map(([words]) => ({ id: words.toLowerCase().replaceAll(' ', '-'), words })) : [];
   return {
+    title: title(category),
+    description: `Every ${category} token of the flight displays, with its value, its use and the photograph it was read from.`,
     heads,
-    body: `<h1>Tokens</h1><p class="lead">Every value, what it is for and which photograph it was read from. Press a name to copy it.</p>
-<ul class="key"><li><b class="basis measured">Measured</b> read off a photograph</li><li><b class="basis inferred">Inferred</b> visible, but glare made it a judgment</li><li><b class="basis standard">Standard</b> from NASA-STD-3001</li><li><b class="basis ours">Ours</b> nothing shows it</li></ul>
-${heads.map(({ id, words }) => `<h2 id="${id}">${words}</h2><p>${INTRO[id]}</p>${id === 'color' ? colors.map(([name, keys]) => `<h3>${name}</h3><ul class="swatches">${keys.map(swatch).join('')}</ul>`).join('') : rows(id)}`).join('')}`,
+    body: `<h1>${title(category)}</h1><p class="lead">${INTRO[category]}</p><!-- toc -->${category === 'color' ? colors.map(([words, keys], i) => `<h2 id="${heads[i].id}">${words}</h2><ul class="swatches">${keys.map(swatch).join('')}</ul>`).join('') : `<ul class="tokens ${category}">${Object.entries(tokens[category]).map(row).join('')}</ul>`}`,
   };
 };
+
+export const tokensIntroduction = (tokens, { cards, code }) => ({
+  heads: [{ id: 'the-seven-kinds', words: 'The seven kinds' }, { id: 'how-sure-we-are', words: 'How sure we are' }, { id: 'use-them', words: 'Use them' }],
+  body: `<h1>Tokens</h1><p class="lead">${Object.values(tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values, what each is for, and which photograph it was read from.</p><!-- toc -->
+<h2 id="the-seven-kinds">The seven kinds</h2>${cards(Object.entries(tokens).map(([key, group]) => ({ href: `tokens/${key}`, title: title(key), words: `${Object.keys(group).length} values` })))}
+<h2 id="how-sure-we-are">How sure we are</h2><p>Each value carries the word for how it was found, here and in <code>tokens.json</code>.</p>${KEY}
+<h2 id="use-them">Use them</h2><p>Colors are variables. Lengths are a number times <code>var(--qd-u)</code>, the size of one display px, so a screen scales like a picture. They also come as JSON, TypeScript and a Tailwind theme.</p>${code('.note {\n  color: var(--qd-color-text);\n  background: var(--qd-color-surface);\n  padding: calc(var(--qd-space-inset) * var(--qd-u));\n}', 'css')}${code("import { tokens } from 'quietdark/tokens';\n\ntokens.color.rate.value;", 'ts')}`,
+});

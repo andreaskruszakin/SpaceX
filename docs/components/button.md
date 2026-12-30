@@ -78,6 +78,13 @@ The words say what happens.
 
 A native button. `label` names one that has only a glyph. When a command arms, a live region says "Armed. Press Execute to send, or Cancel." Enter held down counts as one press.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Goes to the next or the previous control |
+| `Enter`, `Space` | Presses it. A command or a halt is armed, and a second press lets it go |
+
 ## Where it comes from
 
 `discovery1` for the command and the halt, `discovery7` for the pill and the square ones. Jeff Dexter of SpaceX, in 2020: "we have physical Execute and Cancel buttons on the control panel for most commands that you can initiate from the displays". How an armed button looks is ours, because no frame shows one.

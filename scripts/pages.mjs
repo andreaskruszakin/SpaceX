@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const folder = fileURLToPath(new URL('../docs/components/', import.meta.url));
+const patternFolder = fileURLToPath(new URL('../docs/patterns/', import.meta.url));
 const list = (text = '') => text.split(',').map((part) => part.trim()).filter(Boolean);
 
 /** `qd-bar > qd-tab 1-5`: a tab only works in a bar, and a bar holds one to five. */
@@ -38,11 +39,16 @@ const examples = (body) => {
   return found;
 };
 
+/** The lines between the two `---` at the top of a file, and what comes after them. */
+const read = (file) => {
+  const [, head, body] = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
+  if (!head) throw new Error(`${file} has no front matter`);
+  return { fields: Object.fromEntries(head.split('\n').map((line) => [line.slice(0, line.indexOf(':')).trim(), line.slice(line.indexOf(':') + 1).trim()])), body: body.trim() };
+};
+const summary = (body) => body.split('\n\n')[0].replaceAll('\n', ' ');
+
 export const readPage = (slug) => {
-  const text = readFileSync(`${folder}${slug}.md`, 'utf8');
-  const [, head, body] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
-  if (!head) throw new Error(`docs/components/${slug}.md has no front matter`);
-  const fields = Object.fromEntries(head.split('\n').map((line) => [line.slice(0, line.indexOf(':')).trim(), line.slice(line.indexOf(':') + 1).trim()]));
+  const { fields, body } = read(`${folder}${slug}.md`);
   return {
     slug,
     title: fields.title,
@@ -51,8 +57,8 @@ export const readPage = (slug) => {
     elements: list(fields.elements),
     children: list(fields.children).map(childRule),
     related: list(fields.related),
-    summary: body.trim().split('\n\n')[0].replaceAll('\n', ' '),
-    body: body.trim(),
+    summary: summary(body),
+    body,
     examples: examples(body),
   };
 };
@@ -64,3 +70,12 @@ export const pages = () =>
     .filter((file) => file.endsWith('.md'))
     .map((file) => readPage(file.replace('.md', '')))
     .sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.order - b.order || a.title.localeCompare(b.title));
+
+/** docs/patterns/*.md: what several elements do together. */
+export const readPatterns = () =>
+  readdirSync(patternFolder)
+    .map((file) => {
+      const { fields, body } = read(`${patternFolder}${file}`);
+      return { slug: file.replace('.md', ''), title: fields.title, order: Number(fields.order), elements: list(fields.elements), summary: summary(body), examples: examples(body) };
+    })
+    .sort((a, b) => a.order - b.order);

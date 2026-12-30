@@ -5,7 +5,7 @@ const kind = ({ type, values, shape }: Attribute) => values?.map((value) => `\`$
 /** One element's attributes, slots and events as Markdown tables. */
 export const api = (element: ElementMeta): string => {
   const table = (title: string, head: string[], rows: string[][]) =>
-    rows.length ? `\n**${title}**\n\n| ${head.join(' | ')} |\n| ${head.map(() => '---').join(' | ')} |\n${rows.map((row) => `| ${row.map((cell) => cell.replaceAll('\n', ' ').replaceAll('|', '\\|')).join(' | ')} |`).join('\n')}\n` : '';
+    rows.length ? `\n**${title}**\n\n| ${head.join(' | ')} |\n| ${head.map(() => '---').join(' | ')} |\n${rows.map((row) => `| ${row.map((cell) => cell.replace(/^- /, '').replace(/\n+- /g, '<br>').replaceAll('\n', ' ').replaceAll('|', '\\|')).join(' | ')} |`).join('\n')}\n` : '';
   const own = element.attributes.filter((item) => !item.managed);
   return `### \`${element.tag}\`
 

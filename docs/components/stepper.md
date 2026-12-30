@@ -47,6 +47,16 @@ A `spinbutton`. Arrow keys move one step, Page Up and Page Down move ten, Home a
 
 An app can keep the value itself: cancel `update` and set `value` once the craft has answered. While the finger stays down, the next step waits for that answer.
 
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| `Tab` | Goes to the number |
+| `↑`, `→` | One step up |
+| `↓`, `←` | One step down |
+| `Page Up`, `Page Down` | Ten steps up or down |
+| `Home`, `End` | To the lowest or the highest value |
+
 ## Where it comes from
 
 `discovery6` and `discovery11`: 72 px numbers over buttons 71 px square, 10 px apart. Each level is a column 258 px wide. The microphone's button keeps its place while it is missing, so the two others don't move. Holding to repeat is ours.
