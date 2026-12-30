@@ -1,12 +1,12 @@
 # Contributing
 
-Bug reports, better photographs, ideas and pull requests are welcome. Send a small fix straight away. For anything bigger, [open an issue](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues/new/choose) first so we agree on the shape before you build it.
+Bug reports, better photographs, ideas and pull requests are welcome. Send a small fix straight away. For anything bigger, [open an issue](https://github.com/andreaskruszakin/SpaceX/issues/new/choose) first so we agree on the shape before you build it.
 
 One person maintains this.
 
 ## The most useful thing you can send
 
-A better photograph. The values here were read from sixteen pictures and a video, some taken from the side and some with glare on the glass. If you know a public one that shows a screen flat, sharp or in motion, [send the link](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues/new?template=measurement.yml). Please link and don't upload: the photographs belong to the people who took them, and none is in this repository.
+A better photograph. The values here were read from sixteen pictures and a video, some taken from the side and some with glare on the glass. If you know a public one that shows a screen flat, sharp or in motion, [send the link](https://github.com/andreaskruszakin/SpaceX/issues/new?template=measurement.yml). Please link and don't upload: the photographs belong to the people who took them, and none is in this repository.
 
 If you worked on the real displays, send only what your employer lets you share.
 
@@ -15,8 +15,8 @@ If you worked on the real displays, send only what your employer lets you share.
 You need Node 24 and pnpm. The published package runs on Node 20, but building this repo doesn't. Fork the repo, then:
 
 ```sh
-git clone https://github.com/<you>/spacex-unofficial-design-system.git
-cd spacex-unofficial-design-system
+git clone https://github.com/<you>/SpaceX.git
+cd SpaceX
 pnpm install
 pnpm site
 pnpm dev

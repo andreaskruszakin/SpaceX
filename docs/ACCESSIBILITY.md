@@ -26,4 +26,4 @@ A flight display is read in a hurry, with gloves on and through a visor. What he
 - **Nobody has tried it in Safari itself.** The tests use WebKit on Linux.
 - **A whole screen is small on a phone.** `spx-display` scales like a picture, so its words do too. Show single elements there.
 
-Found something that doesn't work for you? [Open an issue](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues/new?template=bug.yml).
+Found something that doesn't work for you? [Open an issue](https://github.com/andreaskruszakin/SpaceX/issues/new?template=bug.yml).

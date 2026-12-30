@@ -8,5 +8,5 @@
 - **The page is white or the font is wrong.** Load `spacex-unofficial-design-system/spacex.css` and put `class="spx"` on the body.
 - **An attribute does nothing.** `npx spacex-unofficial-design-system check src` finds tags, attributes, values and variables that don't exist.
 - **A value looks wrong next to a photograph.** [Where the values come from](docs/EVIDENCE.md) says how each one was read. If you
-  have a better photograph, [tell us](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues/new?template=measurement.yml).
-- **Something else is broken.** [Open an issue](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues/new/choose).
+  have a better photograph, [tell us](https://github.com/andreaskruszakin/SpaceX/issues/new?template=measurement.yml).
+- **Something else is broken.** [Open an issue](https://github.com/andreaskruszakin/SpaceX/issues/new/choose).

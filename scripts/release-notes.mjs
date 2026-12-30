@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const REPO = 'https://github.com/andreaskruszakin/spacex-unofficial-design-system';
+const REPO = 'https://github.com/andreaskruszakin/SpaceX';
 const DATE = /^\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/;
 
 export const releaseNotes = (changelog, version) => {

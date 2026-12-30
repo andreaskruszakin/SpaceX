@@ -14,7 +14,7 @@ second one under it.
 - build: `pnpm build`; checks: `pnpm typecheck`, `pnpm test`. The unit tests read `dist/`, so build first
 - site: `pnpm site` builds the package and the site, `pnpm dev` serves both on http://127.0.0.1:4177 without a reload. Run `pnpm site` again
   after a change, or `node site/build.mjs` when only the site changed. `/examples/orbit` is one screen alone. The build stops at a link that
-  leads nowhere. `.github/workflows/site.yml` puts main on https://andreaskruszakin.github.io/spacex-unofficial-design-system/
+  leads nowhere. `.github/workflows/site.yml` puts main on https://andreaskruszakin.github.io/SpaceX/
 - browser tests: `pnpm e2e` (Bonker, in `chromium`, `firefox`, `webkit` and `touch`). They start a server of their own on port 4179 and read `dist/`
   and `site/out/`, so run `pnpm site` first
 - closeness: `pnpm fidelity` prints how far each word, glyph and edge is from the photograph, and fails when one has moved more than 2 px

@@ -162,4 +162,4 @@ No frame shows these. They follow the rest, and they may be wrong.
 
 ## What nobody has published
 
-The size and resolution of the screens, their frame rate, the exact colors, the alert limits, and what "Sun + GEO" stands for. If you know and may say so, [open an issue](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues).
+The size and resolution of the screens, their frame rate, the exact colors, the alert limits, and what "Sun + GEO" stands for. If you know and may say so, [open an issue](https://github.com/andreaskruszakin/SpaceX/issues).

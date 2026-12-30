@@ -1,7 +1,7 @@
 # Security
 
 Please report a security problem through
-[the private form](https://github.com/andreaskruszakin/spacex-unofficial-design-system/security/advisories/new) and not in a public issue. Say what it
+[the private form](https://github.com/andreaskruszakin/SpaceX/security/advisories/new) and not in a public issue. Say what it
 reaches, how to reproduce it, and which version you have. One person looks after this, so give it a few days.
 
 The newest release gets the fixes. Older ones don't.

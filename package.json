@@ -6,10 +6,10 @@
   "author": "Andreas Kruszakin",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/andreaskruszakin/spacex-unofficial-design-system.git"
+    "url": "git+https://github.com/andreaskruszakin/SpaceX.git"
   },
-  "bugs": "https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues",
-  "homepage": "https://andreaskruszakin.github.io/spacex-unofficial-design-system/",
+  "bugs": "https://github.com/andreaskruszakin/SpaceX/issues",
+  "homepage": "https://andreaskruszakin.github.io/SpaceX/",
   "keywords": [
     "design-system",
     "spacex",

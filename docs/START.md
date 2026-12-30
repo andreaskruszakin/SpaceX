@@ -3,7 +3,7 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/spacex-unofficial-design-system/releases/download/v0.3.0/spacex-unofficial-design-system-0.3.0.tgz
+npm install https://github.com/andreaskruszakin/SpaceX/releases/download/v0.3.0/spacex-unofficial-design-system-0.3.0.tgz
 ```
 
 It needs no build step and no framework. The one dependency is Lit, 6 KB of it.

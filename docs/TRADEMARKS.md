@@ -10,7 +10,7 @@ SpaceX, Dragon, Crew Dragon and the SpaceX logo are trademarks of Space Explorat
 
 - Don't put the logo or the name on something you build with this.
 - Don't present your screen as SpaceX's, or as approved by them.
-- If you work for SpaceX and want something here changed or removed, [write to us](https://github.com/andreaskruszakin/spacex-unofficial-design-system/security/advisories/new). We'll do it.
+- If you work for SpaceX and want something here changed or removed, [write to us](https://github.com/andreaskruszakin/SpaceX/security/advisories/new). We'll do it.
 
 ## The photographs
 

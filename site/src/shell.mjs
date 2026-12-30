@@ -8,7 +8,7 @@ import { escape } from './code.mjs';
 export const NAME = 'SpaceX Unofficial Design System';
 /** Who made this. The bar, the foot of the menu and the foot of every page name them. */
 const MAKER = { name: 'Andreas Kruszakin', at: 'https://andreas.vision' };
-export const REPO = 'https://github.com/andreaskruszakin/spacex-unofficial-design-system';
+export const REPO = 'https://github.com/andreaskruszakin/SpaceX';
 
 const stroke = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICONS = {
