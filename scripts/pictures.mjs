@@ -72,6 +72,19 @@ await site.waitForFunction(() => document.fonts.status === 'loaded' && document.
 await site.waitForTimeout(600);
 await save('site', await site.screenshot());
 
+// The vehicles side by side at one scale, for a reader whose GitHub is dark and for one whose GitHub is white.
+for (const [mode, colorScheme] of [['dark', 'dark'], ['white', 'light']]) {
+  const vehicles = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1.5, colorScheme });
+  await vehicles.goto(`http://127.0.0.1:${server.port}/vehicles/introduction/`);
+  await vehicles.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('.line-up spx-model')].every((model) => model.hasAttribute('ready')));
+  await vehicles.waitForTimeout(400);
+  // The names are links, and the bar and the menu belong to the page.
+  await vehicles.evaluate(() => document.querySelectorAll('.c-bar').forEach((node) => node.remove()));
+  const { x, y, width, height } = await vehicles.locator('.line-up').boundingBox();
+  await save(`vehicles-${mode}`, await vehicles.screenshot({ clip: { x: x - 24, y: y - 16, width: width + 48, height: height + 36 } }));
+  await vehicles.close();
+}
+
 // What a link to the site or the repo looks like when somebody shares it: the top of the home page without what is there to press. A PNG,
 // since not every app that shows it reads WebP.
 const card = await browser.newPage({ viewport: { width: 1280, height: 640 } });

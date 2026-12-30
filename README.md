@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-18191b?style=flat-square&labelColor=26282d" alt="Version 0.3.0">
+  <img src="https://img.shields.io/badge/version-0.4.0-18191b?style=flat-square&labelColor=26282d" alt="Version 0.4.0">
   <img src="https://img.shields.io/badge/works%20in-HTML%2C%20React%20and%20Vue-18191b?style=flat-square&labelColor=26282d" alt="Works in HTML, React and Vue">
   <img src="https://img.shields.io/badge/node-20%2B-18191b?style=flat-square&labelColor=26282d" alt="Node 20 or newer">
   <img src="https://img.shields.io/badge/MCP-7%20tools-18191b?style=flat-square&labelColor=26282d" alt="7 MCP tools">
@@ -37,7 +37,7 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/SpaceX/releases/download/v0.3.0/spacex-unofficial-design-system-0.3.0.tgz
+npm install https://github.com/andreaskruszakin/SpaceX/releases/download/v0.4.0/spacex-unofficial-design-system-0.4.0.tgz
 ```
 
 Then put this in a page:
@@ -150,6 +150,15 @@ The figures round the ring aren't placed by hand. They are directions in space, 
 
 ![The flat map of the world with the craft's path going round it more than once](docs/images/map.webp)
 
+### The vehicles in 3D
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/vehicles-dark.webp">
+  <img src="docs/images/vehicles-white.webp" alt="Dragon, Falcon 9, Super Heavy, Starship and Starship on Super Heavy side by side at one scale, from 8.1 to 124.4 meters">
+</picture>
+
+`spx-model` draws Dragon, Falcon 9, Super Heavy and Starship from published sizes, and you can turn them, open the nose or put the legs out. It is an import of its own, so a page without a vehicle doesn't pay for it. [Each has a page](https://spacex-unofficial-design-system.vercel.app/vehicles/introduction/), and [How each vehicle was drawn](docs/VEHICLES.md) says where every number comes from and which ones are a guess.
+
 ### A white mode for daylight
 
 `class="spx spx-white"` turns a page white and keeps every color's job. `spx-dark` keeps a screen inside it dark. With `spx-system` the page follows the light or dark of the reader's system, and the website does that.
@@ -160,7 +169,7 @@ The figures round the ring aren't placed by hand. They are directions in space, 
 
 ### What space does to an interface
 
-[Design for space](docs/patterns/space.md) lists eleven things a desk lets you count on that a spacecraft doesn't, from the arm to the undo, and nine rules that hold in both. Each has the clause of NASA's standard or the sentence of a SpaceX engineer behind it.
+[Design for space](docs/patterns/space.md) lists twelve things a desk lets you count on that a spacecraft doesn't, from the arm to the undo, and nine rules that hold in both. Each has the clause of NASA's standard or the sentence of a SpaceX engineer behind it.
 
 ### The rest
 
@@ -174,9 +183,9 @@ The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/T
 <!-- bench -->
 | Library | Drawn after | Downloaded | Files | Typeface |
 | --- | --- | --- | --- | --- |
-| **SpaceX Unofficial** 0.3.0 | 1.2 s | 92 KB | 5 | Lato and Barlow, its own files |
-| Web Awesome 3.16.0 | 1.8 s | 49 KB | 5 | the ones on the device |
-| Porsche Design System 4.12.0 | 3.6 s | 124 KB | 13 | Porsche Next, from Porsche |
+| **SpaceX Unofficial** 0.4.0 | 1.3 s | 93 KB | 5 | Lato and Barlow, its own files |
+| Web Awesome 3.16.0 | 1.9 s | 49 KB | 5 | the ones on the device |
+| Porsche Design System 4.12.0 | 3.7 s | 124 KB | 13 | Porsche Next, from Porsche |
 | Astro UXDS 8.0.1 | 4.2 s | 125 KB | 12 | Roboto, from Google |
 
 The middle of 9 rounds, in turns, in Chromium 161 on AMD Ryzen 5 5600X, 12 threads, Linux. Web Awesome is lighter: it sends no typeface.
@@ -192,6 +201,7 @@ A button, four tabs and a warning, on a cheap phone with one bar: 400 ms there a
 - **It isn't for flying anything.** Nothing here is certified, and no part of it was tested for safety.
 - **Its white mode is a guess.** Every dark color was read off a photograph. No photograph shows a white display, so those values are ours, and they meet WCAG's 4.5 to 1 where the dark ones meet NASA's 6.
 - **It has no text field, date picker or data table.** Nothing we could find shows one on these displays. For a whole admin app in this mood, [Astro UXDS](https://github.com/RocketCommunicationsInc/astro) has them. It is made for space apps too, though its readme says nobody maintains it at the moment.
+- **Its 3D needs WebGL2.** Where there is none, a picture of the craft stays in its place. Some small parts are judged by eye, and [How each vehicle was drawn](docs/VEHICLES.md) says which.
 - **It has no simulation.** The elements draw the numbers you give them. The orbit and the attitude on the site move because the site has a small one of its own.
 - **SpaceX has never named its typeface.** Lato fits the letters in the photographs better than the nine others we tried, SpaceX's public [docking simulator](https://iss-sim.spacex.com) loads it, and someone who says they used to work there [names it](https://news.ycombinator.com/item?id=28157696). That is as sure as we can be.
 - **Nobody has tried it in Safari itself.** Every example runs in Chromium, Firefox and WebKit on Linux, and WebKit is the closest thing to Safari there.

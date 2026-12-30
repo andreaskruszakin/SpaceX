@@ -2,6 +2,34 @@
 
 What changed for people who use `spacex-unofficial-design-system`, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
 
+## 0.4.0
+
+30 December 2026
+
+The vehicles stand on the page in three dimensions, needles glide to their values, and the website is laid out again and opens in half the time.
+
+### New
+
+- **`<spx-model>` draws Dragon, Falcon 9, Super Heavy, Starship and a crew seat in 3D**, in meters, from published sizes. Steel has its welds, Starship its tiles and a flown Falcon 9 its soot. Turn a craft, open its nose, show Falcon 9's first stage alone with its legs out, or stand two side by side to scale. It is its own import, `spacex-unofficial-design-system/models`, so a page without a vehicle loads nothing for it. There is no 3D library and no model file behind it. [How each one was drawn](VEHICLES.md) gives the source of every size and says which are a guess.
+- A page for each vehicle on [the website](https://spacex-unofficial-design-system.vercel.app/vehicles/introduction/), and one with all of them at one scale.
+- **Shapes glide to a new value, and the number beside them is right at once.** That covers gauges, levels, the attitude ball, the Forward View, the docking ring and the craft on the globe. Values that come quicker than a glide are drawn where they are. Under reduced motion nothing glides.
+- `enter` on `spx-display` lets its instruments come up from empty once, one group after another.
+- Three tokens for time, `--spx-motion-glide`, `--spx-motion-arrive` and `--spx-motion-leave`, and [the rules for motion](design/motion.md). `npx spacex-unofficial-design-system rules motion` prints them.
+- [What the designers and a pilot have said](EVIDENCE.md#what-spacex-has-said) about the displays since 2020. One of them says the blue in the photographs [comes from the cameras](EVIDENCE.md#the-blue-may-come-from-the-cameras). The colors here still follow the photographs.
+
+### Changed
+
+- The vehicle screen shows the model of Dragon. The old drawing is there until it has drawn, and stays where there is no WebGL. `spx-seat` is in 3D too on a page that loads the models.
+- Alerts and trays animate when you set or remove `hidden`, and a dialog leaves in 140 ms. Your code stays the same.
+- The color of a gauge, a signal, a step and the Forward View changes at once. It used to fade over 180 ms, so a warning came late.
+- The edge of an armed command fills once in the 30 seconds it waits.
+- **The website has a new address**, https://spacex-unofficial-design-system.vercel.app, and the old one leads there. A component is one page with its element first, the bar floats at the bottom, and the settings sit on the example they change. On one bar of signal its pages open in about 3 seconds, where they took 6.
+
+### Corrected
+
+- `spx-scroll` waits for what is inside it before it goes to its end.
+- A tray, an alert or a dialog whose code comes late no longer stands in the wrong layout for a moment.
+
 ## 0.3.0
 
 30 December 2026
