@@ -75,7 +75,8 @@ test('the home page on a phone: pick a display, read it, go back', async ({ page
   await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).not.toBe('right');
   // A key there is 5 px wide, so the console is a picture and says so.
   await expect(page.getByRole('img', { name: /^Three flight displays/ })).toBeVisible();
-  // A tap on a display goes to it, as its button does.
+  // A tap on a display goes to it, as its button does. While the camera moves, that is the one under the finger at that moment.
+  await expect.poll(() => page.evaluate(() => (document.querySelector('.flight .dash') as HTMLElement).style.transition), 'the camera has arrived').toBe('none');
   const glass = (await page.locator('.flight div.window').boundingBox())!;
   await page.touchscreen.tap(glass.x + glass.width / 2, glass.y + glass.height * 0.4);
   await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).toBe('center');
