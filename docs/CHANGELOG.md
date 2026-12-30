@@ -4,6 +4,10 @@ What changed for people who use `spacex-unofficial-design-system`, newest first.
 
 ## Unreleased
 
+### Changed
+
+- Under an example on the website the languages and Copy are on one line, over the code on a strip of its own. Dark and White are the last row of the settings, and what a setting does is said right under them, after its name.
+
 ## 0.4.1
 
 30 December 2026

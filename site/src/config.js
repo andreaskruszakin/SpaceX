@@ -23,6 +23,7 @@ export const configurator = (play) => {
   const parts = JSON.parse(play.dataset.config);
   const stage = play.querySelector('.stage');
   const panel = play.querySelector('.panel');
+  const ground = panel.firstElementChild;
   const first = play.querySelector('.copy').dataset.copy;
   const source = document.createElement('template');
   source.innerHTML = first;
@@ -138,12 +139,18 @@ export const configurator = (play) => {
     return rows.length ? rows : [el('p', { class: 'none' }, 'Nothing to set. It takes what it shows from the elements inside it.')];
   };
 
-  /** Says about the row under the pointer, or the one with the focus, what it does. */
+  /** Says what the row under the pointer does, or the one with the focus. Its name is in front, and the row is marked. */
   const hint = el('p', { class: 'hint', 'aria-hidden': 'true' });
   const rows = el('div', { class: 'rows' });
+  const tell = (line) => {
+    rows.querySelector('[data-now]')?.removeAttribute('data-now');
+    line.toggleAttribute('data-now', Boolean(line.says));
+    hint.dataset.name = line.dataset.name ?? '';
+    hint.textContent = line.says ?? '';
+  };
   const say = ({ target }) => {
     const line = target.closest?.('.row');
-    if (line?.says) hint.textContent = line.says;
+    if (line?.says) tell(line);
   };
   rows.addEventListener('pointerover', say);
   rows.addEventListener('focusin', say);
@@ -164,8 +171,8 @@ export const configurator = (play) => {
     takes.clear();
     rows.replaceChildren(...table(part));
     rows.scrollTop = 0;
-    hint.textContent = rows.firstElementChild.says ?? '';
-    panel.replaceChildren(el('div', { class: 'panel-top' }, el('div', { class: 'names' }, ...names), again), rows, hint);
+    tell(rows.firstElementChild);
+    panel.replaceChildren(el('div', { class: 'panel-top' }, el('div', { class: 'names' }, ...names), again), rows, hint, ground);
     // A bar holds several tabs and the controls are for the first, so the stage says which one while somebody is at them.
     mark(panel.matches(':hover, :focus-within'));
   };

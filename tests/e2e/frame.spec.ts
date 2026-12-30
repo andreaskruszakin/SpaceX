@@ -293,6 +293,8 @@ test.describe('on a desk', () => {
     expect(says.length).toBeGreaterThan(10);
     await page.getByRole('textbox', { name: 'digits', exact: true }).focus();
     await expect(hint).not.toHaveText(says);
+    await expect(hint, 'with the name of the row in front').toHaveAttribute('data-name', 'digits');
+    await expect(page.locator(`${panel} [data-now]`), 'and that row is marked').toHaveAttribute('data-name', 'digits');
     expect(await page.getByRole('textbox', { name: 'unit', exact: true }).getAttribute('aria-description')).toBe(says);
   });
 
@@ -331,7 +333,9 @@ test.describe('on a desk', () => {
     });
     expect(seen.length, 'it plays').toBeGreaterThan(3);
     for (const all of seen) expect(new Set(all).size, all.join(', ')).toBe(1);
-    expect(seen.at(-1)![0], 'and ends where it began').toBe(seen[0]![0]);
+    // A busy browser may see the first value after the play has begun, so it comes from the page as it was sent.
+    const sent = (await (await page.request.get('/components/gauge/')).text()).match(/<spx-gauge[^>]* value="([^"]*)"/)![1];
+    expect(seen.at(-1)![0], 'and ends where it began').toBe(sent);
     // Whoever takes hold of a control has the element to themselves.
     await open(page, '/components/gauge/');
     await expect.poll(() => value.inputValue()).toBe('2.4');
@@ -352,6 +356,24 @@ test.describe('on a desk', () => {
     await expect.poll(value).not.toBe(before);
     await page.locator('.head > h1').hover();
     await expect.poll(value).toBe(before);
+  });
+
+  test('what is under an example stands in one block, and nothing in it moves when the language changes', async ({ page }) => {
+    await open(page, '/components/keys/');
+    const box = async (part: string) => (await page.locator(part).first().boundingBox())!;
+    const middle = ({ y, height }: { y: number; height: number }) => y + height / 2;
+    const [names, copy, code, rows, ground, whole] = await Promise.all(['.config .play-bar .names', '.config .play-bar .copy', '.config .code', `${panel} .rows`, `${panel} .ground-row`, '.config'].map(box));
+    expect(Math.abs(middle(names!) - middle(copy!)), 'the languages and Copy are on one line').toBeLessThan(1);
+    expect(copy!.x + copy!.width, 'Copy ends where the code does').toBeCloseTo(code!.x + code!.width, 0);
+    expect(code!.y + code!.height, 'the code and the last row end on one line').toBeCloseTo(ground!.y + ground!.height, 0);
+    expect(whole!.y + whole!.height - code!.y - code!.height, 'with the room under them that is beside them').toBeCloseTo(code!.x - whole!.x, 0);
+    const hint = await box(`${panel} .hint`);
+    expect(hint.y - rows!.y - rows!.height, 'what a row does is said right under the rows').toBeLessThanOrEqual(12);
+    const places = () => page.locator('.config :is(.play-bar button, .code, .panel)').evaluateAll((all) => all.map((item) => Object.values(item.getBoundingClientRect().toJSON() as Record<string, number>).map(Math.round)));
+    const before = await places();
+    await page.locator('.config').getByRole('button', { name: 'React' }).click();
+    await expect(page.locator('.config .code')).toContainText('export const Example');
+    expect(await places()).toEqual(before);
   });
 
   test('the code is in one language on every page', async ({ page }) => {

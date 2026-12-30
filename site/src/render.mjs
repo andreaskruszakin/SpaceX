@@ -1,6 +1,6 @@
 // Markdown to the site's HTML: live examples, decision trees as lists, code in color.
 import { marked } from 'marked';
-import { code, escape } from './code.mjs';
+import { code, copy, escape } from './code.mjs';
 import { table } from './table.mjs';
 
 export { code, escape };
@@ -44,14 +44,19 @@ export const section = (source, name, keep = false) => {
 
 const stage = (html, extra = '') => `<div class="stage spx spx-dark${extra}" data-stage>${html}</div>`;
 const LANGUAGES = [['html', 'HTML'], ['react', 'React'], ['vue', 'Vue']];
-const pick = (label, options) => `<div class="pick" role="group" aria-label="${label}">${options.map(([attribute, words], i) => `<button type="button" ${attribute} aria-pressed="${i === 0}">${words}</button>`).join('')}</div>`;
-const languages = pick('Code for', LANGUAGES.map(([key, words]) => [`data-code="${key}"`, words]));
+const pick = (label, options, look = 'pick') => `<div class="${look}" role="group" aria-label="${label}">${options.map(([attribute, words], i) => `<button type="button" ${attribute} aria-pressed="${i === 0}">${words}</button>`).join('')}</div>`;
+const languages = pick('Code for', LANGUAGES.map(([key, words]) => [`data-code="${key}"`, words]), 'names');
+/** The code of an example: whose code it is and the button that copies it on one line, and the code on a strip under them. */
+const written = (html) => `<div class="play-bar">${languages}${copy(html)}</div>${code(html, 'html', '')}`;
+/** Beside the settings the code has a set height, so it scrolls, and keys have to reach it. */
+const scrolls = (html) => html.replace('<div class="code">', '<div class="code" tabindex="0" role="group" aria-label="Code">');
 /** A live example over its code. The browser writes the React and the Vue of it from the HTML. */
-const playground = (html, wide = false) => `<div class="play" data-play>${stage(html, wide ? ' wide' : '')}<div class="play-bar">${languages}</div>${code(html, 'html')}</div><!-- /play -->`;
-/** The element a page is about, with a control for each of its attributes beside it. The browser fills the panel. */
+const playground = (html, wide = false) => `<div class="play" data-play>${stage(html, wide ? ' wide' : '')}${written(html)}</div><!-- /play -->`;
+/** The element a page is about, with a control for each of its attributes beside it. The browser puts them over the last row,
+    which every display on the page listens to. */
 export const configurable = (html, parts, wide) => {
   const rows = parts.find(({ tag }) => html.includes(`<${tag}`)).attributes.length;
-  return `<div class="play config${wide ? ' wide' : ''}" data-play data-config='${escape(JSON.stringify(parts)).replaceAll("'", '&#39;')}' style="--rows:${rows}">${stage(html, wide ? ' wide' : '')}<div class="play-bar">${languages}${pick('Colors of the display', [['data-mode-to=""', 'Dark'], ['data-mode-to="white"', 'White']])}</div>${code(html, 'html')}<div class="panel" role="group" aria-label="Attributes"></div></div><!-- /play -->`;
+  return `<div class="play config${wide ? ' wide' : ''}" data-play data-config='${escape(JSON.stringify(parts)).replaceAll("'", '&#39;')}' style="--rows:${rows}">${stage(html, wide ? ' wide' : '')}${scrolls(written(html))}<div class="panel" role="group" aria-label="Attributes"><div class="row ground-row"><span class="label">Display</span>${pick('Colors of the display', [['data-mode-to=""', 'Dark'], ['data-mode-to="white"', 'White']])}</div></div></div><!-- /play -->`;
 };
 const SCREENS = /<spx-(display|bar|strip|timeline|dock|seats|forward-view|globe|tray)\b/;
 

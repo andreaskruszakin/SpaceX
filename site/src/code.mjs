@@ -24,8 +24,10 @@ const RULES = {
 };
 const LANGUAGES = { html: 'html', js: 'js', tsx: 'js', ts: 'js', css: 'css', sh: 'sh' };
 
+export const copy = (source) => `<button class="copy" type="button" data-copy="${escape(source)}">Copy</button>`;
+
 /** What a command answers has no language, and nothing to copy. Lines are blocks with real indents, because the page sets code in Lato and a space there is narrow. */
-export const code = (source, language) => {
+export const code = (source, language, button = copy(source)) => {
   const rules = RULES[LANGUAGES[language]] ?? [];
   const finder = rules.length ? new RegExp(rules.map(([, rule]) => `(${rule.source})`).join('|'), 'g') : undefined;
   let html = '';
@@ -42,5 +44,5 @@ export const code = (source, language) => {
     // Firefox needs to be told that a line may break between two tags with no space between them.
     return `<span class="line" style="--in:${indent}">${line.replaceAll('&gt;</span><span class="c-tag">&lt;', '&gt;</span><wbr><span class="c-tag">&lt;') || ' '}</span>`;
   });
-  return `<div class="code"><pre><code>${lines.join('')}</code></pre>${language ? `<button class="copy" type="button" data-copy="${escape(source)}">Copy</button>` : ''}</div>`;
+  return `<div class="code"><pre><code>${lines.join('')}</code></pre>${language ? button : ''}</div>`;
 };
