@@ -20,11 +20,15 @@ describe('the commands', () => {
     expect(run('component', 'qd-gauge').out).toContain('caution-high');
     expect(run('component', 'gauge').out).toBe(run('component', 'qd-gauge').out);
   });
+  it('lists the patterns, and prints one whole', () => {
+    expect(run('pattern').out).toMatch(/^- command: Send a command\. One press arms/);
+    expect(run('pattern', 'alerts').out).toMatch(/^# .+\n\n[\s\S]*```html/);
+  });
   it('prints a finished screen as a whole page', () => expect(run('screen', 'orbit').out).toMatch(/^<!doctype html>[\s\S]*<qd-display/i));
-  it.each([['component', 'card'], ['screen', 'constructor'], ['rules', 'toString'], ['tokens', 'colour'], ['launch']])('%s %s fails with a sentence', (...args) => {
+  it.each([['component', 'card'], ['screen', 'constructor'], ['rules', 'toString'], ['pattern', 'alarm'], ['tokens', 'colour'], ['launch']])('%s %s fails with a sentence', (...args) => {
     const { status, err } = run(...args.filter(Boolean));
     expect(status).toBe(1);
-    expect(err).toMatch(/^No (element|screen|topic|category|command) called/);
+    expect(err).toMatch(/^No (element|screen|topic|pattern|category|command) called/);
   });
   it('checks a folder and fails when it finds something', () => {
     writeFileSync(join(folder, 'a.html'), '<qd-button kind="danger">Go</qd-button>');
@@ -92,7 +96,7 @@ describe('the MCP server', () => {
     server.stdin.end();
     const [hello, list, bad, nothing, batch, number, checked, missing, category] = lines.map((line) => JSON.parse(line));
     expect(hello.result.serverInfo.name).toBe('quietdark');
-    expect(list.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['rules', 'components', 'component', 'screen', 'tokens', 'check']);
+    expect(list.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['rules', 'components', 'component', 'pattern', 'screen', 'tokens', 'check']);
     expect(bad.error.code).toBe(-32700);
     expect(checked.result.content[0].text).toContain("doesn't exist on <qd-button>");
     expect([nothing, batch, number].map((answer) => answer.error.code)).toEqual([-32600, -32600, -32600]);

@@ -31,6 +31,15 @@ export const listText = (meta: Meta): string =>
     .map((group) => `## ${group}\n${meta.pages.filter((page) => page.group === group).map((page) => `- ${page.elements.join(', ')}: ${page.summary}`).join('\n')}`)
     .join('\n\n');
 
+/** The name of each pattern, its title and its first sentence. */
+export const patternsText = (meta: Meta): string =>
+  Object.entries(meta.patterns)
+    .map(([name, text]) => {
+      const [title, summary] = text.split('\n\n');
+      return `- ${name}: ${title!.replace('# ', '')}. ${summary!.replaceAll('\n', ' ')}`;
+    })
+    .join('\n');
+
 export const tokensText = (meta: Meta, category?: string): string =>
   Object.entries(meta.tokens)
     .filter(([name]) => !category || name === category)

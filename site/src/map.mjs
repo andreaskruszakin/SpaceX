@@ -19,7 +19,7 @@ export const siteMap = ({ meta, patterns, screens, tokens }) => [
       { key: 'developing', name: 'Developing', pages: [['introduction', 'Introduction'], ['html', 'HTML'], ['bundler', 'Bundler'], ['react', 'React'], ['vue', 'Vue'], ['tailwind', 'Tailwind CSS'], ['speed', 'What a page pays']] },
     ],
   },
-  { label: 'AI', sections: [{ key: 'agents', name: 'Agents', pages: [['introduction', 'Introduction'], ['tools', 'The six tools'], ['markdown', 'Markdown']] }] },
+  { label: 'AI', sections: [{ key: 'agents', name: 'Agents', pages: [['introduction', 'Introduction'], ['tools', 'Tools'], ['markdown', 'Markdown']] }] },
   {
     label: 'Core',
     sections: [

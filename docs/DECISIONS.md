@@ -1,10 +1,12 @@
 # Decisions
 
-What Quiet Dark does a certain way, and why. Several of these had a wrong version first. When one stops being true, change it here in the same pull request.
+What this system does a certain way, and why. Several of these had a wrong version first. When one stops being true, change it here in the same pull request.
 
 ## What it is
 
-- **It is called Quiet Dark and never "SpaceX design system".** The name is SpaceX's own word for the idea, said in public in 2021. A name with their trademark in it would claim a connection that isn't there. Every page that names Crew Dragon also says the project is unofficial.
+- **It is called SpaceX Unofficial Design System.** Until 0.3.0 it was Quiet Dark, a name nobody would search for. This one says whose displays it follows and that they didn't make it, in the same breath. "Unofficial" is never left out, and a sentence saying so stands at the foot of every page.
+- **The package is still `quietdark`.** The word is from SpaceX's Asher Dunn, who called the idea "quiet-dark" in 2021. A registry can take a name away when it holds somebody else's trademark, and then every install line breaks.
+- **The SpaceX logo is on the website and in the README, beside "Unofficial", and nowhere else.** It isn't the icon of the site and it isn't in the package. The logo is a trademark, so SpaceX may ask for it to go, and [a page says how](TRADEMARKS.md).
 - **No photograph is in the repository.** The ones we measured belong to Shane Mielke, Discovery, SpaceX and NASA. `docs/EVIDENCE.md` links to each. What we keep are positions, which are facts.
 - **Every value says where it came from.** A token has a `basis` and an `evidence` as well as a value (`src/tokens/`). Two of them are ours, 23 are judgments, and saying so is what makes the other 35 worth anything.
 - **Closeness is measured by a script.** `fidelity/run.mjs` prints how many px each word, glyph and edge of our screens sits from the same one in the photograph. An eye can't tell 3 px from 12 on a picture taken at an angle.
@@ -36,6 +38,7 @@ What Quiet Dark does a certain way, and why. Several of these had a wrong versio
 - **An alert's glyph flashes at 0.8 Hz until someone has seen it.** That rate is from NASA-STD-3001. Its text never flashes, so it can always be read. Under reduced motion nothing flashes and the color carries it.
 - **Reduced motion turns transitions off.** They used to last 0.01 ms. A color that children inherit then arrived one level of the page at a time, and white text took a tenth of a second to stop being black.
 - **The site is light.** It is a document about dark screens, and on a light page the screens are what you look at.
+- **The site has the layout of Porsche Design System's.** A menu on the left, one round corner, five pages for each component and its settings on the right. Somebody who has read one finds everything in the other. The type, the glyphs, the grays and every picture are ours.
 
 ## Speed
 

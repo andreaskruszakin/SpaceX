@@ -64,7 +64,7 @@ ${process.env.SITE_URL ? `<link rel="canonical" href="${process.env.SITE_URL}${h
   <div class="c-lid"></div>
   <div class="c-lead"><button class="tool" type="button" data-toggle="start" aria-controls="menu" aria-expanded="true" aria-label="Menu">${ICONS.menu}</button><a class="c-name" href="${href('')}">${NAME}</a></div>
   <div class="c-bar"><a class="c-logo" href="${href('')}" aria-label="SpaceX, Unofficial. Home">${logo}<span>Unofficial</span></a>
-  <div class="c-tools"><button class="tool find" type="button" data-search aria-haspopup="dialog" aria-label="Search">${ICONS.search}<span>Search</span><kbd hidden></kbd></button><a class="tool" href="${REPO}" aria-label="GitHub">${ICONS.github}</a><button class="tool" type="button" data-toggle="end" aria-controls="settings" aria-expanded="false" aria-label="Settings">${ICONS.settings}</button></div></div>
+  <div class="c-tools"><button class="tool find" type="button" data-search aria-haspopup="dialog">${ICONS.search}<span>Search</span> <kbd hidden></kbd></button><a class="tool" href="${REPO}" aria-label="GitHub">${ICONS.github}</a><button class="tool" type="button" data-toggle="end" aria-controls="settings" aria-expanded="false" aria-label="Settings">${ICONS.settings}</button></div></div>
 </header>
 <aside class="c-start" id="menu" aria-label="Menu">
   <button class="tool shut" type="button" data-toggle="start" aria-label="Close the menu">${ICONS.close}</button>

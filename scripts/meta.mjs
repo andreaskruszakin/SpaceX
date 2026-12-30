@@ -4,7 +4,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { create, ts } from '@custom-elements-manifest/analyzer/index.js';
 import { litPlugin } from '@custom-elements-manifest/analyzer/src/features/framework-plugins/lit/lit.js';
 import { examples, page } from './examples.mjs';
-import { GROUPS, pages } from './pages.mjs';
+import { GROUPS, pages, readPatterns } from './pages.mjs';
 
 const clean = (text) => text?.replace(/^'(.*)'$/, '$1');
 
@@ -112,7 +112,7 @@ ${elements.map(element).join('\n').replace(/^/gm, '  ')}
 /** `base` is where docs/ is from the file: beside dist/ in the package, at the root of the site. */
 export const llms = ({ version, pageList, elements }, base = '../docs/') => {
   const line = (page) => `- [${page.title}](${base}components/${page.slug}.md) (${page.elements.map((tag) => `\`${tag}\``).join(', ')}): ${page.summary}`;
-  return `# Quiet Dark ${version}
+  return `# SpaceX Unofficial Design System (quietdark) ${version}
 
 > An unofficial design system rebuilt from photographs of Crew Dragon's flight displays. ${elements.length} web components, tokens that name the photograph each value was read from, and a checker. Not made by, endorsed by or connected to SpaceX or NASA.
 
@@ -126,6 +126,10 @@ Rules that hold on every screen:
 - Sizes are display px times \`var(--qd-u)\`: \`calc(var(--qd-space-row) * var(--qd-u))\`. Colors are \`var(--qd-color-*)\`, never a hex.
 
 Read next: [the design rules](${base}DESIGN.md), [tokens](${base}TOKENS.md), [where the values come from](${base}EVIDENCE.md).
+
+## Patterns
+
+${readPatterns().map(({ slug, title, summary }) => `- [${title}](${base}patterns/${slug}.md): ${summary}`).join('\n')}
 
 ${GROUPS.map((group) => `## ${group}\n\n${pageList.filter((page) => page.group === group).map(line).join('\n')}`).join('\n\n')}
 `;
@@ -182,7 +186,7 @@ export const writeMeta = async ({ root, dist, parts }) => {
   const found = { version, ...(await describe(root)) };
   const { manifest, elements, pageList, icons } = found;
   writeFileSync(`${dist}custom-elements.json`, `${JSON.stringify(manifest, null, 1)}\n`);
-  writeFileSync(`${dist}meta.json`, `${JSON.stringify({ version, elements, pages: pageList, icons, tokens: parts.tokens, rules: rules(root), screens: writeScreens(dist) }, null, 1)}\n`);
+  writeFileSync(`${dist}meta.json`, `${JSON.stringify({ version, elements, pages: pageList, icons, tokens: parts.tokens, rules: rules(root), patterns: Object.fromEntries(readPatterns().map(({ slug, title, body }) => [slug, `# ${title}\n\n${body}`])), screens: writeScreens(dist) }, null, 1)}\n`);
   writeFileSync(`${dist}react.d.ts`, reactTypes(elements));
   writeFileSync(`${dist}llms.txt`, llms(found));
   writeFileSync(`${root}docs/TOKENS.md`, tokensDoc(parts));

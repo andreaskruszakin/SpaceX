@@ -3,8 +3,15 @@ import { DOWN, el, icon, INFO, place } from './dom.js';
 import { setSource } from './play.js';
 import { select } from './select.js';
 
-/** The browser writes JSON in an attribute as &quot;. A person writes it in single quotes. */
-const tidy = (html) => html.replaceAll('=""', '').replace(/="([^"]*&quot;[^"]*)"/g, (_, value) => `='${value.replaceAll('&quot;', '"')}'`).trim();
+/** The browser escapes more than a person would: an empty attribute, a sign in a value, JSON in double quotes. */
+const tidy = (html) =>
+  html
+    .replace(/="([^"]*)"/g, (_, value) => {
+      if (!value) return '';
+      const words = value.replaceAll('&lt;', '<').replaceAll('&gt;', '>');
+      return words.includes('&quot;') && !words.includes("'") ? `='${words.replaceAll('&quot;', '"')}'` : `="${words}"`;
+    })
+    .trim();
 
 export const configurator = (root, panel) => {
   const parts = JSON.parse(root.dataset.config);

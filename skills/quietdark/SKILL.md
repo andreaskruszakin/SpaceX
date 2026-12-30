@@ -1,9 +1,9 @@
 ---
 name: quietdark
-description: Build flight display screens with Quiet Dark, the unofficial design system rebuilt from Crew Dragon's displays. Use for mission control, telemetry, cockpit, spacecraft or status screens, when a project has the quietdark package or qd- elements, or when someone asks for a SpaceX or Dragon look.
+description: Build flight display screens with quietdark, the SpaceX Unofficial Design System, rebuilt from photographs of Crew Dragon's displays. Use for mission control, telemetry, cockpit, spacecraft or status screens, when a project has the quietdark package or qd- elements, or when someone asks for a SpaceX or Dragon look.
 ---
 
-# Quiet Dark
+# SpaceX Unofficial Design System (quietdark)
 
 44 web components and the rules for using them. Look things up with the command and never write a tag from memory: attributes take a
 closed set of values, and a wrong one fails without a message.
@@ -14,7 +14,7 @@ closed set of values, and a wrong one fails without a message.
 2. **Start from a finished screen** when one is close. `npx quietdark screen` lists eight: orbit, forward-view, map, vehicle, cabin,
    audio, procedure and console. `npx quietdark screen orbit` prints one.
 3. **Pick each element.** The tree in the rules ends in a name. `npx quietdark component qd-gauge` prints its examples, one right and one
-   wrong, and every attribute.
+   wrong, and every attribute. For a job that takes several, a command, an alarm or a procedure, `npx quietdark pattern` lists six recipes.
 4. **Check.** `npx quietdark check <files>` after every change. It names the line of anything that doesn't exist. Go on when it says
    "No problems".
 5. **Look at it.** Open the page at the width people use and at 390 px. The checker can't see a screen.

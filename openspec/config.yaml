@@ -1,10 +1,10 @@
 schema: spec-driven
 
 context: |
-  Quiet Dark is an open-source npm package: web components, tokens and docs rebuilt from photographs of Crew Dragon's flight
+  quietdark is the SpaceX Unofficial Design System, an open-source package: web components, tokens and docs rebuilt from photographs of Crew Dragon's flight
   displays. It is unofficial, and nothing in it may look official.
   Stack: TypeScript and Lit, built with tsc and esbuild. Values live in src/tokens, elements in src/components, their pages in
-  docs/components. scripts/meta.mjs writes the metadata that the checker, the agent's tools and the site read.
+  docs/components, what several do together in docs/patterns, and the website in site/. scripts/meta.mjs writes the metadata that the checker, the agent's tools and the site read.
   Checks: pnpm typecheck, pnpm build && pnpm test, pnpm site && pnpm e2e, pnpm fidelity, pnpm check:pack.
   Every change goes through a pull request. A commit reads `type: what changed and why`.
 

@@ -228,7 +228,7 @@ Every token SHALL carry a value, a use, a basis (`measured`, `inferred`, `standa
 
 ### Requirement: An agent can read everything a person can
 
-The `quietdark` command and its MCP server SHALL give the design rules, each element with its examples, and each finished screen as text, from the same source as the site.
+The `quietdark` command and its MCP server SHALL give the design rules, each element with its examples, each pattern, and each finished screen as text, from the same source as the site.
 
 #### Scenario: A project is set up
 
@@ -242,7 +242,7 @@ The `quietdark` command and its MCP server SHALL give the design rules, each ele
 
 ### Requirement: Nothing claims to be official
 
-The package, its docs and its site SHALL say that Quiet Dark is unofficial wherever they name Crew Dragon as the source, and MUST NOT hold a SpaceX or NASA logo or a photograph that belongs to somebody else.
+The package, its docs and its site SHALL say that the system is unofficial wherever they name Crew Dragon as the source. The SpaceX logo MUST stand beside the word "Unofficial", and only on the site and in the README. The package MUST NOT hold that logo, and nothing here holds a NASA logo or a photograph that belongs to somebody else.
 
 #### Scenario: Someone finds the package
 

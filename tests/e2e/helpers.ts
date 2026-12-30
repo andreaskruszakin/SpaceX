@@ -20,7 +20,8 @@ export const test = base.extend<{ quiet: void }>({
     async ({ page }, use) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(String(error)));
-      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+      // WebKit refuses to fetch the next page ahead of time over plain HTTP, which only a test server uses, and says so as an error.
+      page.on('console', (message) => message.type() === 'error' && !message.text().startsWith('Prefetch request denied') && errors.push(message.text()));
       await use();
       expect(errors).toEqual([]);
     },

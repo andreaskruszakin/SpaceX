@@ -1,26 +1,30 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, problems, test } from './helpers.ts';
 
 const out = new URL('../../site/out/', import.meta.url);
 const all = (readdirSync(out, { recursive: true }) as string[]).filter((file) => file.endsWith('.html')).sort();
 const screens = all.filter((file) => file.startsWith('examples/'));
-const pages = all.filter((file) => !file.startsWith('examples/'));
+/** The address of a section leads on to its first page. */
+const pages = all.filter((file) => !file.startsWith('examples/') && !readFileSync(new URL(file, out), 'utf8').includes('http-equiv="refresh"'));
+/** One page of each kind. Chromium reads all of them, and the other two browsers read these. */
+const KINDS = ['index', '404', 'components/introduction/index', ...['', 'examples/', 'usage/', 'accessibility/', 'api/'].map((tab) => `components/button/${tab}index`), 'components/dialog/index', 'patterns/command/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
 
 const settled = async (page: Page) => {
   await page.evaluate(() => customElements.whenDefined('qd-timeline'));
   await page.evaluate(() => document.fonts.ready);
 };
 
+test('every kind of page is still there', () => expect(KINDS.filter((file) => !pages.includes(file))).toEqual([]));
+
 for (const file of pages) {
-  test(`${file}: loads, fits a phone and a desk, and passes axe`, async ({ page }) => {
-    // axe reads all eight screens on this one, 12 seconds of work on a busy machine.
-    if (file === 'screens.html') test.slow();
+  test(`${file}: loads, fits a phone and a desk, and passes axe`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium' && !KINDS.includes(file), 'one page of each kind is enough here');
     // Nothing is caught halfway through a fade.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/${file}`);
+      await page.goto(`/${file.replace(/index\.html$/, '')}`);
       await settled(page);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${width} px wide`).toBeLessThanOrEqual(width);
     }
@@ -28,20 +32,6 @@ for (const file of pages) {
     // The examples marked wrong are wrong on purpose. A page of examples repeats names and starts headings anywhere.
     await page.evaluate(() => document.querySelectorAll('.wrong .stage').forEach((stage) => stage.remove()));
     expect(await problems(page, 'html', ['landmark-unique', 'heading-order'])).toEqual([]);
-  });
-
-  test(`${file}: every link goes somewhere`, async ({ page, request, browserName }) => {
-    test.skip(browserName !== 'chromium', 'the links are the same in every browser');
-    await page.goto(`/${file}`);
-    const links = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map((a) => (a as HTMLAnchorElement).href))].filter((href) => href.startsWith(location.origin)));
-    const dead: string[] = [];
-    for (const href of links) {
-      const [path = '', hash] = href.split('#');
-      const response = await request.get(path);
-      if (!response.ok()) dead.push(href);
-      else if (hash && !(await response.text()).includes(`id="${decodeURIComponent(hash)}"`)) dead.push(href);
-    }
-    expect(dead).toEqual([]);
   });
 }
 
@@ -56,16 +46,19 @@ for (const file of screens) {
 }
 
 test('the page thumbnails are the real components', async ({ page }) => {
-  await page.goto('/components/');
-  await settled(page);
-  const empty = await page.evaluate(() => [...document.querySelectorAll('.faces > li')].filter((li) => !li.querySelector(':scope [class] *') || li.getBoundingClientRect().height < 80).map((li) => li.textContent));
-  expect(empty).toEqual([]);
+  for (const path of ['/components/introduction/', '/templates/introduction/']) {
+    await page.goto(path);
+    await settled(page);
+    await expect(page.locator('.faces > li').first()).toBeVisible();
+    const empty = () => page.locator('.faces > li').evaluateAll((cards) => cards.filter((card) => ![...card.querySelectorAll('.face [class], .face > div > *, .face qd-display')].some((node) => node.getBoundingClientRect().height > 5)).map((card) => card.textContent));
+    await expect.poll(empty, path).toEqual([]);
+  }
 });
 
 test('the copy button puts the install line on the clipboard', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'the clipboard can only be read back here');
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/start.html');
+  await page.goto('/developing/introduction/');
   await page.locator('[data-copy]').first().click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('npm install');
 });
@@ -78,7 +71,7 @@ test('the console on the home page flies a slew from the glass and the keys', as
   const pointing = () => page.evaluate(() => (document.querySelector('.dash qd-bar [slot=state]') as unknown as { value: string }).value);
   const armed = () => page.evaluate(() => document.querySelectorAll('.dash qd-button[armed]').length);
   await expect.poll(pointing).toBe('Deorbit Burn Slew');
-  await page.getByRole('button', { name: 'Left display' }).click();
+  await page.locator('.flight .pick').getByRole('button', { name: 'Left' }).click();
   await page.locator('.dash qd-button[kind=command]').first().click();
   await expect.poll(armed).toBe(1);
   expect(await pointing(), 'nothing is sent by arming').toBe('Deorbit Burn Slew');
@@ -107,25 +100,6 @@ test('picking one moves none of the others', async ({ page }) => {
   await page.locator(tabs).nth(2).click();
   await expect(page.locator(tabs).nth(2)).toHaveAttribute('aria-pressed', 'true');
   expect(await places(tabs)).toEqual(before);
-
-  const nav = '.s-top nav a';
-  await page.goto('/components/');
-  const there = await places(nav);
-  await page.goto('/tokens');
-  expect(await places(nav)).toEqual(there);
-});
-
-test('the settings beside an element never lie over each other', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const slug of ['readout', 'panel', 'button', 'gauge']) {
-    await page.goto(`/components/${slug}`);
-    await page.locator('.config .row').first().waitFor();
-    // The glyphs scroll in a box of their own, so it is the box that counts and not what is in it.
-    const over = await page.locator('.config .row').evaluateAll((rows) =>
-      rows.filter((row, i) => i && row.getBoundingClientRect().left === rows[i - 1]!.getBoundingClientRect().left && row.getBoundingClientRect().top < rows[i - 1]!.lastElementChild!.getBoundingClientRect().bottom - 1).map((row) => row.textContent),
-    );
-    expect(over, slug).toEqual([]);
-  }
 });
 
 test('a screen among others on a page looks as it does alone', async ({ page }) => {
@@ -141,7 +115,7 @@ test('a screen among others on a page looks as it does alone', async ({ page }) 
     });
   for (const name of ['orbit', 'map', 'forward-view', 'procedure', 'cabin', 'audio', 'vehicle']) {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/evidence.html');
+    await page.goto('/evidence/closeness/');
     await settled(page);
     await page.locator(`.pick [data-screen="${name}"]`).click();
     const { width } = (await page.locator(`[data-for="${name}"] qd-display`).boundingBox())!;

@@ -1,0 +1,264 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './helpers.ts';
+
+/** The frame of the documentation: menu, settings, search, and the code under an example. Each is played with a pointer and with keys. */
+
+const ready = async (page: Page, path: string) => {
+  await page.goto(path);
+  await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+  await page.evaluate(() => document.fonts.ready);
+};
+const left = (page: Page, selector: string) => page.locator(selector).evaluate((node) => Math.round(node.getBoundingClientRect().left));
+const menu = '#menu';
+const settings = '#settings';
+
+test.describe('on a desk', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('the menu closes, stays closed on the next page, and comes back', async ({ page }) => {
+    await ready(page, '/components/gauge/usage/');
+    const button = page.locator('header').getByRole('button', { name: 'Menu' });
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator(menu).getByRole('link', { name: 'Gauge' }), 'where you are').toHaveAttribute('aria-current', 'page');
+    await button.click();
+    await expect(page.locator(menu)).toBeHidden();
+    await expect.poll(() => left(page, '.c-main')).toBe(0);
+    await ready(page, '/patterns/command/');
+    await expect(page.locator(menu)).toBeHidden();
+    await page.locator('header').getByRole('button', { name: 'Menu' }).click();
+    await expect(page.locator(menu)).toBeVisible();
+    await expect.poll(() => left(page, '.c-main')).toBe(315);
+  });
+
+  test('the menu keeps what was opened and how far it was scrolled', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    await page.locator(menu).getByText('Templates', { exact: true }).click();
+    await page.locator(menu).evaluate((node) => (node.scrollTop = 300));
+    const top = await page.locator(menu).evaluate((node) => node.scrollTop);
+    await page.locator('.tabs').getByRole('link', { name: 'Usage' }).click();
+    await page.waitForURL('**/usage/');
+    await expect(page.locator(`${menu} details[data-key=templates]`)).toHaveAttribute('open');
+    expect(await page.locator(menu).evaluate((node) => node.scrollTop)).toBe(top);
+  });
+
+  test('settings stand open beside an element, and one that was closed stays closed', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    await expect(page.locator(settings)).toBeVisible();
+    await page.getByRole('button', { name: 'Close the settings' }).click();
+    await expect(page.locator(settings)).toBeHidden();
+    await expect(page.locator('header').getByRole('button', { name: 'Settings' }), 'focus goes back to what opens it').toBeFocused();
+    await ready(page, '/components/level/');
+    await expect(page.locator(settings)).toBeHidden();
+    await page.locator('.play').getByRole('button', { name: 'Settings' }).click();
+    await expect(page.locator(settings)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator(settings)).toBeHidden();
+  });
+
+  test('a setting changes the element and the code under it, and Reset takes it all back', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    const gauge = page.locator('.config .stage qd-gauge').first();
+    const code = page.locator('.config .code');
+    const before = await code.textContent();
+    await page.getByRole('textbox', { name: 'label', exact: true }).fill('Loop <B>');
+    await expect(gauge).toHaveAttribute('label', 'Loop <B>');
+    await expect(code).toContainText('Loop <B>');
+    const value = page.getByRole('textbox', { name: 'value', exact: true });
+    await value.fill('10');
+    await value.press('ArrowUp');
+    await value.press('Shift+ArrowUp');
+    await expect(value).toHaveValue('21');
+    await page.getByRole('button', { name: 'Less value' }).click();
+    await expect(gauge).toHaveAttribute('value', '20');
+    await value.fill('-');
+    await expect(gauge, 'half a number is not a number').toHaveAttribute('value', '20');
+    await page.getByRole('button', { name: 'Reset' }).click();
+    expect(await code.textContent()).toBe(before);
+    await expect(gauge).not.toHaveAttribute('label', 'Loop <B>');
+  });
+
+  test('a switch and a list set what they say', async ({ page }) => {
+    await ready(page, '/components/button/');
+    const button = page.locator('.config .stage qd-button').first();
+    await page.getByRole('switch', { name: 'disabled' }).click();
+    await expect(button).toHaveAttribute('disabled');
+    await expect(page.locator('.config .code')).toContainText('disabled');
+    await page.getByRole('combobox', { name: 'kind' }).click();
+    await page.getByRole('option', { name: 'halt' }).click();
+    await expect(button).toHaveAttribute('kind', 'halt');
+    await page.getByRole('textbox', { name: 'Words' }).fill('Zażółć gęślą jaźń');
+    await expect(button).toHaveText('Zażółć gęślą jaźń');
+  });
+
+  test('a list has the keys of a native one', async ({ page }) => {
+    await ready(page, '/components/button/');
+    const kind = page.getByRole('combobox', { name: 'kind' });
+    const at = () => page.locator('[data-at]').textContent();
+    await kind.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(kind).toHaveAttribute('aria-expanded', 'true');
+    expect(await at()).toBe('outline (default)');
+    await page.keyboard.press('End');
+    expect(await at()).toBe('pill');
+    await page.keyboard.press('Home');
+    await page.keyboard.press('h');
+    expect(await at(), 'the first letters').toBe('halt');
+    await page.keyboard.press('Escape');
+    await expect(kind).toHaveAttribute('aria-expanded', 'false');
+    await expect(kind).toHaveText('outline (default)');
+    await expect(page.locator(settings), 'Escape closes the list and leaves the panel').toBeVisible();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(kind).toHaveText('command');
+    await expect(kind).toBeFocused();
+    // The same press that opened it closes it.
+    await kind.click();
+    await kind.click();
+    await expect(kind).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('the question mark beside a setting says what it does', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    await page.getByRole('button', { name: 'What label does' }).click();
+    const tip = page.locator('.tip:popover-open');
+    await expect(tip).toBeVisible();
+    const box = (await tip.boundingBox())!;
+    expect(box.x + box.width, 'inside the window').toBeLessThanOrEqual(1440);
+    await page.keyboard.press('Escape');
+    await expect(tip).toBeHidden();
+    await expect(page.locator(settings)).toBeVisible();
+  });
+
+  test('the code is in one language on every page', async ({ page }) => {
+    await ready(page, '/components/gauge/examples/');
+    await page.locator('.play').nth(1).getByRole('button', { name: 'React' }).click();
+    for (const code of await page.locator('.play .code').all()) await expect(code).toContainText("import 'quietdark/components/gauge.js'");
+    await ready(page, '/components/level/');
+    await expect(page.locator('.play .code')).toContainText('export const Example');
+    await expect(page.getByRole('combobox', { name: 'Code in' })).toHaveText('React');
+    await page.locator('.play').getByRole('button', { name: 'Vue' }).click();
+    await expect(page.locator('.play .code')).toContainText('<template>');
+    await expect(page.getByRole('combobox', { name: 'Code in' })).toHaveText('Vue');
+  });
+
+  test('search opens with a key, finds a page, and goes there', async ({ page }) => {
+    await ready(page, '/');
+    await page.keyboard.press('/');
+    const field = page.getByRole('searchbox');
+    await expect(field).toBeFocused();
+    await expect(page.locator('.found a')).toHaveCount(5);
+    await field.fill('gauge');
+    await expect(page.locator('.found a[data-at]')).toHaveText(/^Gauge/);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/components/gauge/');
+    await page.keyboard.press('Control+k');
+    await page.getByRole('searchbox').fill('zzz <b>');
+    await expect(page.locator('.found')).toContainText('Nothing here matches "zzz <b>".');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('searchbox')).toBeHidden();
+  });
+
+  test('search shows one part of the site when asked', async ({ page }) => {
+    await ready(page, '/');
+    await page.locator('header').getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('searchbox').fill('caution');
+    const parts = page.getByRole('group', { name: 'Show only' });
+    await parts.getByRole('button', { name: 'Tokens' }).click();
+    await expect(page.locator('.found h3')).toHaveText(['Tokens']);
+    await expect(parts.getByRole('button', { name: 'Tokens' })).toBeFocused();
+  });
+
+  test('the wide page moves no box when a panel slides, only transforms', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'only Chromium counts layout shifts');
+    await ready(page, '/components/gauge/usage/');
+    await page.evaluate(() => {
+      Object.assign(window, { shifts: 0 });
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) if (!(entry as unknown as { hadRecentInput: boolean }).hadRecentInput) (window as unknown as { shifts: number }).shifts++;
+      }).observe({ type: 'layout-shift' });
+    });
+    await page.locator('header').getByRole('button', { name: 'Menu' }).click();
+    const names = await page.evaluate(() => document.getAnimations().flatMap((animation) => (animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes().flatMap((frame) => Object.keys(frame).filter((name) => !['offset', 'easing', 'composite', 'computedOffset'].includes(name))) : [])));
+    expect([...new Set(names)].filter((name) => !['transform', 'translate', 'visibility', 'backgroundColor', 'opacity'].includes(name))).toEqual([]);
+  });
+});
+
+test('with less room, the settings take the place of the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await ready(page, '/components/gauge/');
+  await expect(page.locator(settings)).toBeHidden();
+  await page.locator('header').getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator(settings)).toBeVisible();
+  await expect(page.locator(menu)).toBeHidden();
+  await page.locator('header').getByRole('button', { name: 'Menu' }).click();
+  await expect(page.locator(menu)).toBeVisible();
+  await expect(page.locator(settings)).toBeHidden();
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the menu lies over the page, holds the focus, and gives it back', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    await expect(page.locator(menu)).toBeHidden();
+    const button = page.locator('header').getByRole('button', { name: 'Menu' });
+    await button.click();
+    await expect(page.locator(menu)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Close the menu' })).toBeFocused();
+    expect(await page.locator('.c-main').evaluate((node) => (node as HTMLElement).inert)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(menu)).toBeHidden();
+    await expect(button).toBeFocused();
+    await button.click();
+    await page.mouse.click(380, 500);
+    await expect(page.locator(menu), 'a press beside it').toBeHidden();
+    expect(await page.locator('.c-main').evaluate((node) => (node as HTMLElement).inert)).toBe(false);
+  });
+
+  test('the settings come from below and leave the element in view', async ({ page }) => {
+    await ready(page, '/components/gauge/');
+    await page.locator('.play').getByRole('button', { name: 'Settings' }).click();
+    await expect(page.locator(settings)).toBeVisible();
+    await expect.poll(() => page.locator(settings).evaluate((node) => Math.round(node.getBoundingClientRect().top))).toBeGreaterThan(300);
+    const stage = (await page.locator('.config .stage').boundingBox())!;
+    const sheet = (await page.locator(settings).boundingBox())!;
+    expect(stage.y, 'above the sheet').toBeLessThan(sheet.y - 100);
+    expect(stage.y + stage.height).toBeGreaterThan(56);
+  });
+
+  test('the page you are on is in view among the tabs', async ({ page }) => {
+    await ready(page, '/components/gauge/api/');
+    const box = (await page.locator('.tabs [aria-current]').boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  });
+});
+
+test('search says when its list did not load, and tries again', async ({ page }) => {
+  await ready(page, '/');
+  // Refused inside the page, because a request the browser refuses is an error in the console.
+  await page.evaluate(() => {
+    const real = window.fetch;
+    let first = true;
+    window.fetch = (...all) => (first ? ((first = false), Promise.resolve(new Response('', { status: 503 }))) : real(...all));
+  });
+  await page.locator('header').getByRole('button', { name: 'Search' }).click();
+  await expect(page.locator('.found')).toContainText("didn't load");
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.found a')).toHaveCount(5);
+});
+
+test('nothing moves by itself when a person asked for less motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page, '/');
+  const along = () => page.evaluate(() => (document.querySelector('[data-earth] qd-globe') as unknown as { along: number; longitude: number }).along);
+  const first = await along();
+  await page.waitForTimeout(1300);
+  expect(await along()).toBe(first);
+  await page.locator('header').getByRole('button', { name: 'Menu' }).click();
+  expect(await page.locator('.c-main').evaluate((node) => node.getAnimations().length)).toBe(0);
+});

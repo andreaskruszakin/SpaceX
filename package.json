@@ -1,17 +1,20 @@
 {
   "name": "quietdark",
   "version": "0.2.1",
-  "description": "An unofficial design system rebuilt from photographs of Crew Dragon's flight displays: web components, tokens with the frame each value was measured from, and docs an agent can follow.",
+  "description": "SpaceX Unofficial Design System: Crew Dragon's flight displays rebuilt from photographs as web components and tokens, with docs an agent can follow. A fan project, not made by SpaceX.",
   "license": "Apache-2.0",
   "author": "Andreas Kruszakin",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/andreaskruszakin/quietdark.git"
+    "url": "git+https://github.com/andreaskruszakin/spacex-unofficial-design-system.git"
   },
-  "bugs": "https://github.com/andreaskruszakin/quietdark/issues",
-  "homepage": "https://github.com/andreaskruszakin/quietdark#readme",
+  "bugs": "https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues",
+  "homepage": "https://andreaskruszakin.github.io/spacex-unofficial-design-system/",
   "keywords": [
     "design-system",
+    "spacex",
+    "crew-dragon",
+    "flight-display",
     "web-components",
     "design-tokens",
     "lit",
@@ -73,8 +76,12 @@
     "docs/START.md",
     "docs/DESIGN.md",
     "docs/design",
+    "docs/patterns",
     "docs/EVIDENCE.md",
     "docs/TOKENS.md",
+    "docs/ACCESSIBILITY.md",
+    "docs/QUESTIONS.md",
+    "docs/TRADEMARKS.md",
     "docs/components",
     "docs/CHANGELOG.md",
     "README.md",

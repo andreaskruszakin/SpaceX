@@ -1,6 +1,6 @@
 # Changelog
 
-What changed for people who use Quiet Dark, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
+What changed for people who use `quietdark`, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
 
 ## 0.2.1
 

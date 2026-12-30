@@ -59,24 +59,29 @@ const linkFrom = (file) => (href) => {
   const [path, hash = ''] = href.split('#');
   const target = normalize(join(dirname(file), path)).replace(/\/$/, '');
   const at = (page, id) => `${base}/${page ? `${page}/` : ''}${id ? `#${id}` : ''}`;
-  if (PARTS[target]) return at(PARTS[target][hash] ?? PARTS[target][''], hash);
+  if (PARTS[target]) {
+    const page = PARTS[target][hash] ?? PARTS[target][''];
+    // A section that has a page to itself lost its heading: the page is the section. Several on one page keep theirs.
+    const shared = hash && Object.values(PARTS[target]).filter((other) => other === page).length > 1 && page !== PARTS[target][''];
+    return at(page, shared ? hash : '');
+  }
   if (target in FILES) return at(FILES[target], hash);
   const [, kind, name] = target.match(/^docs\/(components|design|patterns)\/([\w-]+)\.md$/) ?? target.match(/^(examples)\/([\w-]+)\.html$/) ?? [];
   if (name) return at(`${{ design: 'designing', examples: 'templates' }[kind] ?? kind}/${name}`, hash);
   return `${REPO}/${existsSync(`${root}${target}`) && !/\.\w+$/.test(target) && target !== 'LICENSE' && target !== 'NOTICE' ? 'tree' : 'blob'}/main/${target}${hash ? `#${hash}` : ''}`;
 };
-const describe = (markdown) => text(render(markdown.split('\n\n').find((part) => /^[A-Z`*]/.test(part)) ?? '').html).slice(0, 155);
+const describe = (markdown) => text(render(markdown.split('\n\n').find((part) => /^(?!```)[A-Z`*]/.test(part)) ?? '').html).slice(0, 155);
 
 /** A Markdown file, or some of its sections, as one page. */
-const fromFile = (path, at, title, file, { sections, live = false, change = (html) => html, before = '', after = '', markdown = file, lead = true } = {}) => {
+const fromFile = (path, at, title, file, { sections, live = false, change = (html) => html, before = '', after = '', markdown = file.startsWith('docs/') ? file : undefined, lead = true } = {}) => {
   const whole = read(file).replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^# .*\n+/, '');
   const source = (sections ? sections.map((name) => section(whole, name, sections.length > 1)).join('\n\n') : whole).trim();
   // The first paragraph is the lead, when the page opens with one.
   const [first, ...rest] = source.split('\n\n');
-  const opens = lead && /^[A-Z`*"]/.test(first);
+  const opens = lead && /^(?!```)[A-Z`*"]/.test(first);
   const { html, heads } = render((opens ? rest : [first, ...rest]).join('\n\n'), { live, link: linkFrom(file) });
   put(path, { at, title, description: describe(source), heads, source: file, markdown, body: `<h1>${title}</h1>${opens ? `<div class="lead">${render(first, { link: linkFrom(file) }).html}</div>` : ''}<!-- toc -->${before}${change(html)}${after}` });
-  if (markdown.startsWith('docs/')) write(markdown, read(markdown));
+  if (markdown) write(markdown, read(markdown));
 };
 const cards = (items, kind = '') => `<ul class="cards ${kind}">${items.map(({ href, title, words = '', face = '' }) => `<li>${face}<a href="${base}/${href}/"><b>${title}</b><span>${words}</span></a></li>`).join('')}</ul>`;
 const firstSentence = (words) => escape(words.split(/(?<=\.) /)[0]);
@@ -101,7 +106,7 @@ fromFile('developing/introduction', ['developing', 'introduction'], 'Get started
     { href: 'developing/react', title: 'React', words: 'Types for every element, no wrappers' },
     { href: 'developing/vue', title: 'Vue', words: 'One line of settings' },
     { href: 'developing/tailwind', title: 'Tailwind CSS', words: 'The tokens as a theme' },
-    { href: 'agents/introduction', title: 'An agent', words: 'Six tools, one of which checks its work' },
+    { href: 'agents/introduction', title: 'An agent', words: 'Seven tools, one of which checks its work' },
   ])}`,
 });
 for (const [slug, title, name] of [['html', 'HTML', 'In a page'], ['bundler', 'Bundler', 'With a bundler'], ['react', 'React', 'React'], ['vue', 'Vue', 'Vue'], ['tailwind', 'Tailwind CSS', 'Tailwind']]) fromFile(`developing/${slug}`, ['developing', slug], title, START, { sections: [name] });
@@ -110,11 +115,11 @@ fromFile('developing/speed', ['developing', 'speed'], 'What a page pays', 'READM
 // Agents
 fromFile('agents/introduction', ['agents', 'introduction'], 'For agents', START, { sections: ['With an agent'], lead: false, before: '<p class="lead">One command tells the agents in a project how the system works. They look an element up before they write it, start from a finished screen, and check what they wrote.</p>' });
 const tools = toolList(meta).map(({ name, description }) => `| \`${name}\` | ${description} |`).join('\n');
-const toolPage = render(`## The tools\n\n| Tool | What it answers |\n| --- | --- |\n${tools}\n\n## Without MCP\n\nThe same answers come from the command, so an agent that can only run a shell loses nothing.\n\n\`\`\`sh\nnpx quietdark rules color\nnpx quietdark component qd-button\nnpx quietdark screen orbit\nnpx quietdark check src\n\`\`\``);
-put('agents/tools', { at: ['agents', 'tools'], title: 'The six tools', description: 'Six tools over the Model Context Protocol: rules, components, component, screen, tokens and check.', heads: toolPage.heads, source: 'src/cli/mcp.ts', body: `<h1>The six tools</h1><p class="lead">\`npx quietdark init\` adds them to a project over <a href="https://modelcontextprotocol.io">MCP</a>. The checker matters most, because a made-up attribute on a web component fails without a message.</p><!-- toc -->${toolPage.html}`.replace(/`([^`]+)`/, '<code class="short">$1</code>') });
+const toolPage = render(`## The tools\n\n| Tool | What it answers |\n| --- | --- |\n${tools}\n\n## Without MCP\n\nThe same answers come from the command, so an agent that can only run a shell loses nothing.\n\n\`\`\`sh\nnpx quietdark rules color\nnpx quietdark component qd-button\nnpx quietdark pattern alerts\nnpx quietdark screen orbit\nnpx quietdark check src\n\`\`\``);
+put('agents/tools', { at: ['agents', 'tools'], title: 'Tools', description: `The tools an agent gets over the Model Context Protocol: ${toolList(meta).map(({ name }) => name).join(', ')}.`, heads: toolPage.heads, source: 'src/cli/mcp.ts', body: `<h1>Tools</h1><p class="lead">\`npx quietdark init\` adds them to a project over <a href="https://modelcontextprotocol.io">MCP</a>. The checker matters most, because a made-up attribute on a web component fails without a message.</p><!-- toc -->${toolPage.html}`.replace(/`([^`]+)`/, '<code class="short">$1</code>') });
 put('agents/markdown', {
-  at: ['agents', 'markdown'], title: 'Markdown', description: 'Every page of these docs as plain Markdown, and one file that lists them.', heads: [{ id: 'start-here', words: 'Start here' }, { id: 'every-component', words: 'Every component' }],
-  body: `<h1>Markdown</h1><p class="lead">Every page here is a Markdown file as well. Point an agent at one of these when it can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">DESIGN.md</a> says which element to pick</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul>`,
+  at: ['agents', 'markdown'], title: 'Markdown', description: 'Every page of these docs as plain Markdown, and one file that lists them.', heads: [{ id: 'start-here', words: 'Start here' }, { id: 'every-component', words: 'Every component' }, { id: 'every-pattern', words: 'Every pattern' }],
+  body: `<h1>Markdown</h1><p class="lead">Every page here is a Markdown file as well. Point an agent at one of these when it can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">DESIGN.md</a> says which element to pick</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul><h2 id="every-pattern">Every pattern</h2><ul class="files">${patterns.map(({ slug }) => `<li><a href="${base}/docs/patterns/${slug}.md">${slug}.md</a></li>`).join('')}</ul>`,
 });
 
 // Components: the Markdown file of each is five pages here, and the API comes from the source.
@@ -153,7 +158,7 @@ const face = (page) => {
   const { html } = page.examples.find((example) => example.kind === 'example');
   return html.replace(/ id="[^"]*"/g, '').split(/\n(?=<)(?!<\/)/).slice(0, FACES[page.slug] ?? 1).join('');
 };
-const small = (html) => `<div class="face qd" inert aria-hidden="true"><div>${html}</div></div>`;
+const small = (html) => `<div class="face small qd" inert aria-hidden="true"><div>${html}</div></div>`;
 put('components/introduction', {
   at: ['components', 'introduction'], title: 'Components', description: `${meta.elements.length} web components in ${GROUPS.length} groups, from gauges and clocks to a globe and a panel of physical keys.`,
   heads: GROUPS.map((group) => ({ id: slug(group), words: group })),
@@ -261,4 +266,19 @@ for (const file of ['quietdark.css', 'quietdark.js', 'earth.webp', 'fonts']) cpS
 /** What the code tabs need to write React: the kind of each attribute, and its name as a property. */
 const names = Object.fromEntries(meta.elements.map(({ tag, module, attributes }) => [tag, { file: module.replace(/^components\//, '').replace(/\.js$/, ''), of: Object.fromEntries(attributes.filter((item) => item.property || !['string', 'enum'].includes(item.type)).map((item) => [item.name, [item.type, item.property ?? item.name]])) }]));
 await build({ entryPoints: [`${root}site/src/site.js`], outfile: `${out}site.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'warning', define: { NAMES: JSON.stringify(names) } });
-console.log(`site/out is ready: ${readdirSync(out, { recursive: true }).filter((file) => file.endsWith('.html')).length} pages`);
+
+// A link that leads nowhere fails the build: to a page, to a file, or to a heading on a page.
+const html = readdirSync(out, { recursive: true }).filter((file) => file.endsWith('.html'));
+const ids = Object.fromEntries(html.map((file) => [file, new Set([...read(`site/out/${file}`).matchAll(/ id="([^"]+)"/g)].map((match) => match[1]))]));
+const dead = html.flatMap((file) =>
+  [...new Set([...read(`site/out/${file}`).replace(/<template[\s\S]*?<\/template>|<script[\s\S]*?<\/script>/g, '').matchAll(/ (?:href|src)="([^"]*)"/g)].map((match) => match[1]))].filter((href) => {
+    if (/^(https?|mailto|data):/.test(href)) return false;
+    const [path, hash] = href.split('#');
+    if (path && !path.startsWith(`${base}/`)) return true;
+    const to = path ? path.slice(base.length + 1) : file;
+    const found = [to, `${to}index.html`, `${to}.html`].find((name) => name && existsSync(`${out}${name}`) && !name.endsWith('/'));
+    return !found || Boolean(hash && !ids[found]?.has(decodeURIComponent(hash)));
+  }).map((href) => `${file} → ${href}`),
+);
+if (dead.length) throw new Error(`${dead.length} links lead nowhere:\n${dead.slice(0, 40).join('\n')}`);
+console.log(`site/out is ready: ${html.length} pages`);

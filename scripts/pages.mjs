@@ -76,6 +76,6 @@ export const readPatterns = () =>
   readdirSync(patternFolder)
     .map((file) => {
       const { fields, body } = read(`${patternFolder}${file}`);
-      return { slug: file.replace('.md', ''), title: fields.title, order: Number(fields.order), elements: list(fields.elements), summary: summary(body), examples: examples(body) };
+      return { slug: file.replace('.md', ''), title: fields.title, order: Number(fields.order), elements: list(fields.elements), summary: summary(body), body, examples: examples(body) };
     })
     .sort((a, b) => a.order - b.order);

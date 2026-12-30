@@ -1,8 +1,9 @@
-# Quiet Dark
+# SpaceX Unofficial Design System
 
 An open-source design system rebuilt from photographs of Crew Dragon's flight displays: web components, tokens that name the frame each
-value was read from, and docs an agent can follow. It must never look official: no SpaceX or NASA logo, no photograph of theirs in the
-repo, and "unofficial" wherever Crew Dragon is named.
+value was read from, and docs an agent can follow. The package and its command are called `quietdark`, the elements `qd-*` and the CSS
+variables `--qd-*`. It must never pass for official: "unofficial" stands wherever Crew Dragon is named, the SpaceX logo stands on the
+website and in the README only, always beside that word and never in the package, and there is no NASA logo and no photograph of theirs.
 
 Facts about this project, for the people and the agents that work on it. When a fact stops being true, change the line. Don't add a
 second one under it.
@@ -11,7 +12,8 @@ second one under it.
 
 - build: `pnpm build`; checks: `pnpm typecheck`, `pnpm test`. The unit tests read `dist/`, so build first
 - site: `pnpm site` builds the package and the site, `pnpm dev` serves both on http://127.0.0.1:4177 without a reload. Run `pnpm site` again
-  after a change. `/examples/orbit` is one screen alone
+  after a change, or `node site/build.mjs` when only the site changed. `/examples/orbit` is one screen alone. The build stops at a link that
+  leads nowhere. `.github/workflows/site.yml` puts main on https://andreaskruszakin.github.io/spacex-unofficial-design-system/
 - browser tests: `pnpm e2e` (Bonker, in `chromium`, `firefox`, `webkit` and `touch`). They start a server of their own on port 4179 and read `dist/`
   and `site/out/`, so run `pnpm site` first
 - closeness: `pnpm fidelity` prints how far each word, glyph and edge is from the photograph, and fails when one has moved more than 2 px
@@ -38,6 +40,10 @@ second one under it.
   `html wrong` are the pair near the end of a page; wrong ones are drawn and never tested
 - `examples/*.html` are whole screens. `bar.html` is the bar they share, filled in by `scripts/examples.mjs`. Every rule in a screen's
   styles starts with its name, such as `.orbit`, because our docs put several screens on one page
+- The site is plain HTML from `site/build.mjs`, on the layout of Porsche Design System's. `site/src/map.mjs` is its menu, `shell.mjs` the frame
+  around every page, `home.mjs` the front page, and `site.js` starts the scripts. A component's page is five pages there, and `config.js`
+  draws the settings from `meta.json`. `docs/patterns/*.md` are its patterns. A class of the site's own must not be one a screen uses, and a
+  test compares the two
 - `site/src/flight.js` moves the screens on the site. The package itself has no simulation in it
 - `src/cli/` reads `dist/meta.json` only, so a new element needs no change there
 

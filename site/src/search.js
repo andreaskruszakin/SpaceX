@@ -76,7 +76,7 @@ export const search = (opener) => {
     const groups = [...new Set(all.map(({ page }) => page.c))];
     if (!groups.includes(category)) category = '';
     tabs.hidden = groups.length < 2;
-    tabs.replaceChildren(...['', ...groups].map((name) => el('button', { type: 'button', 'aria-pressed': String(name === category), onclick: () => { category = name; show(); tabs.querySelector('[aria-pressed="true"]').focus(); } }, name || 'All')));
+    tabs.replaceChildren(...['', ...groups].map((name) => el('button', { type: 'button', 'aria-pressed': String(name === category), onclick: async () => { category = name; await show(); tabs.querySelector('[aria-pressed="true"]').focus(); } }, name || 'All')));
     const some = (category ? all.filter(({ page }) => page.c === category) : all).slice(0, MOST);
     rows = [];
     at = -1;
@@ -104,7 +104,8 @@ export const search = (opener) => {
     return link;
   };
   const make = () => {
-    input = el('input', { class: 'entry', type: 'search', placeholder: 'Search', 'aria-label': 'Search', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-controls': 'found', enterkeyhint: 'go' });
+    // A native search field keeps the first Escape to empty itself, and here Escape closes.
+    input = el('input', { class: 'entry', type: 'text', role: 'searchbox', placeholder: 'Search', 'aria-label': 'Search', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-controls': 'found', enterkeyhint: 'go' });
     found = el('div', { class: 'found', id: 'found', tabindex: '-1' });
     tabs = el('div', { class: 'pick', role: 'group', 'aria-label': 'Show only', hidden: true });
     dialog = el('dialog', { class: 'search', 'aria-label': 'Search' }, el('div', { class: 'search-top' }, input, el('button', { class: 'tool', type: 'button', 'aria-label': 'Close the search', onclick: () => dialog.close() }, icon(CLOSE))), tabs, found);

@@ -123,7 +123,7 @@ From two sessions on Reddit, [June 2020](https://web.archive.org/web/20200607052
 
 | Who | Words | What it decided here |
 | --- | --- | --- |
-| Asher Dunn | "we aim for a 'quiet-dark' philosophy–if the vehicle is behaving nominally, the interface is streamlined and minimal, but still shows overall system status" | The name, and the rule that a healthy value is white |
+| Asher Dunn | "we aim for a 'quiet-dark' philosophy–if the vehicle is behaving nominally, the interface is streamlined and minimal, but still shows overall system status" | The package's name, and the rule that a healthy value is white |
 | Sofian Hnaide | "The Crew Displays onboard Dragon runs Chromium with HTML, Javascript & CSS." and "We use Web Components extensively." | Web components |
 | Jeff Dexter | "we have physical Execute and Cancel buttons on the control panel for most commands that you can initiate from the displays" | A command arms first |
 | Jarrett Farnitano | "All buttons in the UI have a minimum size which we do not go past and which still works with thicker gloved fingers." | A floor of 60 px |
@@ -161,4 +161,4 @@ No frame shows these. They follow the rest, and they may be wrong.
 
 ## What nobody has published
 
-The size and resolution of the screens, their frame rate, the exact colors, the alert limits, and what "Sun + GEO" stands for. If you know and may say so, [open an issue](https://github.com/andreaskruszakin/quietdark/issues).
+The size and resolution of the screens, their frame rate, the exact colors, the alert limits, and what "Sun + GEO" stands for. If you know and may say so, [open an issue](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues).

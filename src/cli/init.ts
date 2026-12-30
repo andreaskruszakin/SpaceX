@@ -5,12 +5,13 @@ const START = '<!-- quietdark -->';
 const END = '<!-- /quietdark -->';
 
 const SECTION = `${START}
-## Quiet Dark
+## SpaceX Unofficial Design System (quietdark)
 
 Screens in this project are built from \`qd-\` elements (the \`quietdark\` package), whether they show a spacecraft or a water plant.
 
 - Before a new screen run \`npx quietdark rules\`, and start from \`npx quietdark screen <name>\` when one is close.
 - Pick an element with \`npx quietdark components\`, then read \`npx quietdark component <tag>\` before writing it. Attributes take only the values listed there.
+- For a command, an alarm or a procedure, read \`npx quietdark pattern <name>\` first. It says which elements go together.
 - After every change run \`npx quietdark check <files>\` and fix what it prints.
 - Colors are \`var(--qd-color-*)\`. Lengths are \`calc(var(--qd-space-*) * var(--qd-u))\`. Never a hex or a bare px.
 - Color means something is happening. A value that is fine is white.

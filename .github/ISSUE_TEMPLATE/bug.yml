@@ -21,7 +21,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Quiet Dark, your browser and your system, and your framework if you use one
-      placeholder: Quiet Dark 0.1.0, Safari 26, macOS, React 19
+      description: quietdark, your browser and your system, and your framework if you use one
+      placeholder: quietdark 0.3.0, Safari 26, macOS, React 19
     validations:
       required: true

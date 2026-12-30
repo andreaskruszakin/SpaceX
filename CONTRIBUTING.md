@@ -1,12 +1,12 @@
 # Contributing
 
-Bug reports, better photographs, ideas and pull requests are welcome. Send a small fix straight away. For anything bigger, [open an issue](https://github.com/andreaskruszakin/quietdark/issues/new/choose) first so we agree on the shape before you build it.
+Bug reports, better photographs, ideas and pull requests are welcome. Send a small fix straight away. For anything bigger, [open an issue](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues/new/choose) first so we agree on the shape before you build it.
 
-One person maintains Quiet Dark.
+One person maintains this.
 
 ## The most useful thing you can send
 
-A better photograph. The values here were read from sixteen pictures and a video, some taken from the side and some with glare on the glass. If you know a public one that shows a screen flat, sharp or in motion, [send the link](https://github.com/andreaskruszakin/quietdark/issues/new?template=measurement.yml). Please link and don't upload: the photographs belong to the people who took them, and none is in this repository.
+A better photograph. The values here were read from sixteen pictures and a video, some taken from the side and some with glare on the glass. If you know a public one that shows a screen flat, sharp or in motion, [send the link](https://github.com/andreaskruszakin/spacex-unofficial-design-system/issues/new?template=measurement.yml). Please link and don't upload: the photographs belong to the people who took them, and none is in this repository.
 
 If you worked on the real displays, send only what your employer lets you share.
 
@@ -15,8 +15,8 @@ If you worked on the real displays, send only what your employer lets you share.
 You need Node 24 and pnpm. The published package runs on Node 20, but building this repo doesn't. Fork the repo, then:
 
 ```sh
-git clone https://github.com/<you>/quietdark.git
-cd quietdark
+git clone https://github.com/<you>/spacex-unofficial-design-system.git
+cd spacex-unofficial-design-system
 pnpm install
 pnpm site
 pnpm dev
@@ -36,6 +36,7 @@ src/
 docs/
   components/  a page per component. Its examples are the stories the tests run
   design/      the rules: color, type, layout, commands, words
+  patterns/    what several elements do together: a command, an alert, a procedure
   EVIDENCE.md  every frame, and what was read from it
 examples/      eight whole screens
 fidelity/      how each photograph is laid flat, the positions read from it, and the scripts that read and compare
@@ -45,7 +46,7 @@ site/          the documentation site
 bench/         what a page pays to load this, beside three other systems
 film/          draws the film frame by frame. Its master is in exports/, through Git LFS
 tests/         unit tests, and e2e/ for the browser
-openspec/      the spec: what Quiet Dark promises, as scenarios
+openspec/      the spec: what the package promises, as scenarios
 ```
 
 A component's attributes are described once, in its source. The page, the React types, the checker and the agent's tools are all written from that comment, so a sentence you change there changes everywhere.
@@ -70,14 +71,14 @@ Say where the new one comes from. Each token has a `basis`: `measured`, `inferre
 | A component | `pnpm e2e tests/e2e/stories.spec.ts tests/e2e/edges.spec.ts` |
 | How something is pressed, dragged or reached with keys | `pnpm e2e tests/e2e/keyboard.spec.ts tests/e2e/pointer.spec.ts tests/e2e/touch.spec.ts` |
 | A size, a position or an example screen | `pnpm fidelity` |
-| The site or a page | `pnpm site`, then `pnpm e2e tests/e2e/site.spec.ts` |
+| The site or a page | `pnpm site`, then `pnpm e2e tests/e2e/site.spec.ts tests/e2e/frame.spec.ts tests/e2e/touch.spec.ts` |
 | What the package holds | `pnpm check:pack` |
 
 The browser tests run on [Bonker](https://usebonker.dev), which takes Playwright files as they are and uses the browsers Playwright installs. Get those once: `pnpm exec playwright install chromium firefox webkit`.
 
 ## A good pull request
 
-- It does one thing, and its first lines say what was wrong for someone using Quiet Dark.
+- It does one thing, and its first lines say what was wrong for someone who uses it.
 - A bug fix comes with a test that fails without it.
 - A change you can see comes with a picture before and after.
 - A change to a value names the photograph.
@@ -90,7 +91,7 @@ These are settled. A pull request that goes against one will be turned down, so 
 
 | Decision | Why |
 | --- | --- |
-| No SpaceX or NASA logo, and no photograph of theirs | It is a fan project, and it says so. Those belong to somebody else |
+| The SpaceX logo only beside "Unofficial", on the website and in the README. No NASA logo, and no photograph of theirs | It is a fan project, and it says so. Those belong to somebody else |
 | A command that reaches the craft takes two presses | That is how the real one works, and the rule is the most useful thing in here |
 | One theme, and it is dark | Every color was read against that ground |
 | Every value says where it came from | Without that this is one more set of dark blue cards |
@@ -101,7 +102,7 @@ These are settled. A pull request that goes against one will be turned down, so 
 
 ## Written with an agent?
 
-Fine. Most of Quiet Dark was, and [AGENTS.md](AGENTS.md) has the commands and the map it needs. Say so in the pull request. Read and run what it wrote before you send it, because you're the one answering for it in the review.
+Fine. Most of this was, and [AGENTS.md](AGENTS.md) has the commands and the map it needs. Say so in the pull request. Read and run what it wrote before you send it, because you're the one answering for it in the review.
 
 ## License
 

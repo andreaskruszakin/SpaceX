@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { check } from './check.ts';
-import { findPage, listText, pageText, tokensText } from './docs.ts';
+import { findPage, listText, pageText, patternsText, tokensText } from './docs.ts';
 import { init } from './init.ts';
 import { serve } from './mcp.ts';
 import { readMeta, readScreen } from './meta.ts';
@@ -12,11 +12,12 @@ const HELP = `quietdark <command>
   rules [topic]         how to design with it: color, type, layout, commands, words
   components            every element and what it is for
   component <tag>       when to use one, examples, and its attributes
+  pattern [name]        what several elements do together: a command, an alarm, a procedure
   screen [name]         a finished screen to start from
   icons                 the names of the glyphs
   tokens [category]     the CSS variables: color, font, size, space, line, shape, motion
   check <files...>      finds tags, attributes, values and variables that don't exist
-  init                  tells the agents in this project about Quiet Dark
+  init                  tells the agents in this project how the system works
   mcp                   the same answers as tools, over the Model Context Protocol`;
 
 const CHECKED = new Set(['.html', '.htm', '.jsx', '.tsx', '.js', '.ts', '.vue', '.svelte', '.astro', '.mdx', '.css']);
@@ -50,6 +51,8 @@ const pick = (list: Record<string, string>, name: string, what: string, read: (n
 };
 
 if (command === 'rules') pick(meta.rules, rest[0] ?? 'overview', 'topic', (name) => meta.rules[name]!);
+else if (command === 'pattern' && !rest[0]) console.log(patternsText(meta));
+else if (command === 'pattern') pick(meta.patterns, rest[0]!, 'pattern', (name) => meta.patterns[name]!);
 else if (command === 'screen' && !rest[0]) console.log(Object.entries(meta.screens).map(([name, title]) => `${name}: ${title}`).join('\n'));
 else if (command === 'screen') pick(meta.screens, rest[0]!, 'screen', readScreen);
 else if (command === 'components') console.log(listText(meta));

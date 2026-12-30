@@ -1,25 +1,26 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/mark-dark.svg">
-    <img src="assets/mark.svg" width="72" alt="">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/spacex-white.svg">
+    <img src="assets/spacex-black.svg" width="260" alt="SpaceX">
   </picture>
-  <br>
-  Quiet Dark
+  <br><br>
+  SpaceX Unofficial Design System
 </h1>
 
 <p align="center">
-  <strong>The flight displays of SpaceX's Crew Dragon, rebuilt from photographs as an open-source design system. 44 web components, 60 tokens that name the picture each value was read from, and docs that a person and a coding agent can both build from. Unofficial, made by a fan.</strong>
+  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 44 web components. 60 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.2.1-18191b?style=flat-square&labelColor=26282d" alt="Version 0.2.1">
   <img src="https://img.shields.io/badge/works%20in-HTML%2C%20React%20and%20Vue-18191b?style=flat-square&labelColor=26282d" alt="Works in HTML, React and Vue">
   <img src="https://img.shields.io/badge/node-20%2B-18191b?style=flat-square&labelColor=26282d" alt="Node 20 or newer">
-  <img src="https://img.shields.io/badge/MCP-6%20tools-18191b?style=flat-square&labelColor=26282d" alt="6 MCP tools">
+  <img src="https://img.shields.io/badge/MCP-7%20tools-18191b?style=flat-square&labelColor=26282d" alt="7 MCP tools">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-18191b?style=flat-square&labelColor=26282d" alt="Apache License 2.0"></a>
 </p>
 
 <p align="center">
+  <a href="https://andreaskruszakin.github.io/spacex-unofficial-design-system/"><b>Website</b></a> |
   <a href="#install">Install</a> |
   <a href="#give-it-to-your-agent">For agents</a> |
   <a href="#how-close-is-it">How close is it</a> |
@@ -36,7 +37,7 @@
 ## Install
 
 ```sh
-npm install https://github.com/andreaskruszakin/quietdark/releases/download/v0.2.1/quietdark-0.2.1.tgz
+npm install https://github.com/andreaskruszakin/spacex-unofficial-design-system/releases/download/v0.2.1/quietdark-0.2.1.tgz
 ```
 
 Then put this in a page:
@@ -70,10 +71,10 @@ npx quietdark init
 That writes a short section into `AGENTS.md` and adds a server to `.mcp.json`. Start a new session with your agent in that folder and ask for a screen:
 
 ```
-Build a screen for our water tanks with Quiet Dark. Four tanks, each with a level and a pressure, and one of them is low.
+Build a screen for our water tanks with quietdark. Four tanks, each with a level and a pressure, and one of them is low.
 ```
 
-It gets six tools over [MCP](https://modelcontextprotocol.io): the design rules, the list of elements, one element with its examples, a finished screen, the tokens, and a checker. The checker matters most, because a made-up attribute on a web component fails without a message:
+It gets seven tools over [MCP](https://modelcontextprotocol.io): the design rules, the list of elements, one element with its examples, the patterns several elements make together, a finished screen, the tokens, and a checker. The checker matters most, because a made-up attribute on a web component fails without a message:
 
 ```text
 $ npx quietdark check src
@@ -86,9 +87,9 @@ An agent without MCP gets the same answers from the command, and there is a [ski
 
 ## How close is it
 
-![The orbit screen with a yellow ring at each place read off the photograph, and a white dot where Quiet Dark drew that part. The dots sit inside the rings](docs/images/measured.webp)
+![The orbit screen with a yellow ring at each place read off the photograph, and a white dot where this system drew that part. The dots sit inside the rings](docs/images/measured.webp)
 
-A yellow ring is where a part sits in the photograph. The white dot in it is where Quiet Dark draws that part. `pnpm fidelity` opens seven of our screens at 1920 by 1080 and measures the distance for every word, glyph and edge the photographs show clearly enough:
+A yellow ring is where a part sits in the photograph. The white dot in it is where this system draws that part. `pnpm fidelity` opens seven of our screens at 1920 by 1080 and measures the distance for every word, glyph and edge the photographs show clearly enough:
 
 <!-- fidelity -->
 
@@ -153,9 +154,9 @@ The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/T
 
 <!-- bench/report.mjs writes everything between these two lines -->
 <!-- bench -->
-| | Drawn after | Downloaded | Files | Typeface |
+| Library | Drawn after | Downloaded | Files | Typeface |
 | --- | --- | --- | --- | --- |
-| **Quiet Dark** 0.2.1 | 1.2 s | 91 KB | 5 | Lato and Barlow, its own files |
+| **SpaceX Unofficial** 0.2.1 | 1.2 s | 91 KB | 5 | Lato and Barlow, its own files |
 | Web Awesome 3.16.0 | 1.8 s | 49 KB | 5 | the ones on the device |
 | Porsche Design System 4.12.0 | 3.6 s | 124 KB | 13 | Porsche Next, from Porsche |
 | Astro UXDS 8.0.1 | 4.1 s | 125 KB | 12 | Roboto, from Google |
@@ -194,19 +195,19 @@ flowchart LR
   ELEMENTS --> FIT
 ```
 
-An element is described once, in its source. Its page, the types, the checker and the agent's tools are written from that, and the build stops when a page and the source disagree. This way of working comes from the [Porsche Design System](https://github.com/porsche-design-system/porsche-design-system), which is the base for how the repo is organized. None of its looks, fonts or icons are here.
+An element is described once, in its source. Its page, the types, the checker and the agent's tools are written from that, and the build stops when a page and the source disagree. This way of working comes from the [Porsche Design System](https://github.com/porsche-design-system/porsche-design-system), which is the base for how the repo is organized and for the layout of the website. None of its fonts, icons or marks are here.
 
 | Folder | What it holds |
 | --- | --- |
 | [`src/tokens/`](src/tokens) | Every value, how sure we are of it, and the frame it came from |
 | [`src/components/`](src/components) | The elements, written with [Lit](https://lit.dev), the only dependency |
 | [`src/flight/`](src/flight) | The math: the camera, the orbit, the clock, and the two steps of a command |
-| [`src/cli/`](src/cli) | `quietdark`, its checker and the six tools |
-| [`docs/`](docs) | The design rules, a page per element, the evidence |
+| [`src/cli/`](src/cli) | `quietdark`, its checker and the seven tools |
+| [`docs/`](docs) | The design rules, a page per element and per pattern, the evidence |
 | [`examples/`](examples) | Eight whole screens |
 | [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
 | [`bench/`](bench) | What a page pays, with the raw rows |
-| [`site/`](site) | The documentation site |
+| [`site/`](site) | [The website](https://andreaskruszakin.github.io/spacex-unofficial-design-system/): plain HTML written from the docs and the source |
 | [`tests/`](tests) | Unit tests, and every example in three browsers |
 
 ## Build it yourself
@@ -219,7 +220,7 @@ pnpm site
 pnpm dev
 ```
 
-The site is on http://127.0.0.1:4177, with every element live. `pnpm test` runs the unit tests and `pnpm e2e` the browser tests.
+The website is on http://127.0.0.1:4177. `pnpm test` runs the unit tests and `pnpm e2e` the browser tests.
 
 A better photograph is the most useful thing you can send. [Contributing](CONTRIBUTING.md) says how.
 
@@ -227,8 +228,8 @@ A better photograph is the most useful thing you can send. [Contributing](CONTRI
 
 ## Thanks
 
-To [Shane Mielke](https://shanemielke.com/work/spacex/crew-dragon-displays/), who led the design of the real displays and shows them on his site, and to the SpaceX engineers who answered questions about them on Reddit. To NASA for the videos and the Earth. [Notice](NOTICE) names the open-source work Quiet Dark is built on.
+To [Shane Mielke](https://shanemielke.com/work/spacex/crew-dragon-displays/), who led the design of the real displays and shows them on his site, and to the SpaceX engineers who answered questions about them on Reddit. To NASA for the videos and the Earth. [Notice](NOTICE) names the open-source work this is built on.
 
 ## License
 
-[Apache License 2.0](LICENSE). Quiet Dark is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp.
+[Apache License 2.0](LICENSE). This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp., and [the license doesn't cover them](docs/TRADEMARKS.md).

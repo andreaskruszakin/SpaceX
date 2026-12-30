@@ -1,14 +1,14 @@
 # Security
 
 Please report a security problem through
-[the private form](https://github.com/andreaskruszakin/quietdark/security/advisories/new) and not in a public issue. Say what it
-reaches, how to reproduce it, and which version you have. One person looks after Quiet Dark, so give it a few days.
+[the private form](https://github.com/andreaskruszakin/spacex-unofficial-design-system/security/advisories/new) and not in a public issue. Say what it
+reaches, how to reproduce it, and which version you have. One person looks after this, so give it a few days.
 
 The newest release gets the fixes. Older ones don't.
 
 ## Never fly it
 
-Quiet Dark draws screens. It was read from photographs, and nobody who works on spacecraft has checked it. Don't put it between a
+This package draws screens. It was read from photographs, and nobody who works on spacecraft has checked it. Don't put it between a
 person and anything that can hurt them: a vehicle, a machine, a patient.
 
 `<qd-button kind="command">` waits for a second press before it sends its event. That guards against a slip of the hand. It is no

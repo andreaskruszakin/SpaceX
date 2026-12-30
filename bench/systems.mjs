@@ -7,7 +7,7 @@ const words = ['Orbit', 'Vehicle', 'Procedures', 'Settings'];
 export const systems = [
   {
     id: 'quietdark',
-    name: 'Quiet Dark',
+    name: 'SpaceX Unofficial',
     entry: `import 'quietdark/quietdark.css'; import 'quietdark/components/button.js'; import 'quietdark/components/bar.js'; import 'quietdark/components/tab.js'; import 'quietdark/components/status.js';`,
     body: `<main class="qd"><qd-button>Halt</qd-button><qd-bar value="0">${words.map((word, i) => `<qd-tab value="${i}" label="${word}" icon="orbit"></qd-tab>`).join('')}</qd-bar><qd-alert status="warning">Cabin pressure is low</qd-alert></main>`,
     parts: ['qd-button', 'qd-tab', 'qd-alert'],

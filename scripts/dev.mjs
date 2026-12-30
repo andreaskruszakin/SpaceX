@@ -1,5 +1,5 @@
 // A static server for dist/, the examples and the built site. No dependencies, no reload: rebuild and refresh.
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +35,9 @@ export const serve = (port = 0) =>
           return;
         }
       }
-      response.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
+      const missing = join(root, 'site/out/404.html');
+      const page404 = existsSync(missing) && request.headers.accept?.includes('text/html');
+      response.writeHead(404, { 'content-type': `text/${page404 ? 'html' : 'plain'}; charset=utf-8` }).end(page404 ? readFileSync(missing) : 'Not found');
     });
     server.listen(port, '127.0.0.1', () => done({ port: server.address().port, close: () => server.close() }));
   });

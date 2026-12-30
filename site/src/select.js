@@ -13,7 +13,7 @@ export const select = ({ label, options, value, onpick, picture }) => {
   const now = () => options.findIndex(([key]) => key === value);
   const face = el('span');
   const button = el('button', { type: 'button', class: 'field', role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': id, 'aria-label': label }, face, icon(DOWN));
-  const list = el('div', { class: 'pop list', id, role: 'listbox', popover: 'auto', 'aria-label': label });
+  const list = el('div', { class: 'pop c-list', id, role: 'listbox', popover: 'auto', 'aria-label': label });
   const rows = options.map(([key, words], i) => {
     const row = el('div', { role: 'option', id: `${id}-${i}`, 'aria-selected': 'false' }, icon(TICK), ...(picture ? [picture(key)].filter(Boolean) : []), words);
     row.addEventListener('click', () => pick(i));

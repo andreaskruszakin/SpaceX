@@ -35,6 +35,6 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: ${{ !github.event.repository.private }}
-      - run: gh release create "$GITHUB_REF_NAME" "quietdark-${GITHUB_REF_NAME#v}.tgz" --title "Quiet Dark ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+      - run: gh release create "$GITHUB_REF_NAME" "quietdark-${GITHUB_REF_NAME#v}.tgz" --title "SpaceX Unofficial Design System ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}

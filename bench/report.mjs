@@ -19,7 +19,7 @@ const table = systems
 
 const us = table.find((row) => row.id === 'quietdark');
 const lighter = table.filter((row) => row.kb < us.kb);
-const text = `| | Drawn after | Downloaded | Files | Typeface |
+const text = `| Library | Drawn after | Downloaded | Files | Typeface |
 | --- | --- | --- | --- | --- |
 ${table.map((row) => `| ${row.id === 'quietdark' ? `**${row.name}** ${setup.versions[row.id]}` : `${row.name} ${setup.versions[row.id]}`} | ${row.seconds.toFixed(1)} s | ${Math.round(row.kb)} KB | ${row.files} | ${FONTS[row.id]} |`).join('\n')}
 

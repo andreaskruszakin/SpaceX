@@ -94,7 +94,7 @@ customElements.whenDefined('qd-button').then(() => {
   });
   // A card on the index holds the real component, small enough to fit both ways.
   const faces = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach(({ target }) => shrink(target))));
-  document.querySelectorAll('.face:not(.whole)').forEach((face) => faces.observe(face));
+  document.querySelectorAll('.face.small').forEach((face) => faces.observe(face));
 });
 document.querySelectorAll('[data-readings]').forEach(readings);
 document.querySelectorAll('[data-cabin]').forEach(cabin);
