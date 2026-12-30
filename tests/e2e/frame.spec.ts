@@ -49,7 +49,8 @@ test.describe('on a desk', () => {
     await page.locator(menu).evaluate((node) => (node.scrollTop = 160));
     await page.locator(menu).getByRole('link', { name: 'Level' }).click();
     await expect(here).toHaveText('Level');
-    expect(await page.locator(menu).evaluate((node) => node.scrollTop)).toBe(160);
+    // About once in 25 pages WebKit puts it at 161.
+    expect(Math.abs((await page.locator(menu).evaluate((node) => node.scrollTop)) - 160)).toBeLessThanOrEqual(1);
   });
 
   test('the stars are the number GitHub gives, asked for once an hour', async ({ page }) => {

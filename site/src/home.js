@@ -13,8 +13,8 @@ const near = (part, act) =>
   }, { rootMargin: '80%' }).observe(part);
 
 // The Earth is on the first screen. Every other element is further down, so all of them come once somebody goes there, and the font on
-// their keys is asked for in the same round.
-const elements = () => (document.fonts.load('600 1em Barlow'), import('../../dist/index.js'));
+// their keys is asked for in the same round. Somebody who leaves in the middle of it stops it, and that is no error.
+const elements = () => (document.fonts.load('600 1em Barlow').catch(() => {}), import('../../dist/index.js'));
 near(document.querySelector('[data-draft]'), async () => {
   await elements();
   document.querySelectorAll('[data-draft]').forEach(draft);
