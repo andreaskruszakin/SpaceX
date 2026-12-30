@@ -23,6 +23,8 @@ test.describe('a state tile', () => {
       expect(Math.abs(sign.right - host.right)).toBeLessThan(1);
       expect(host.width).toBeLessThanOrEqual(300);
     }
+    const colons = await page.locator('spx-state-tile .label').evaluateAll((labels) => labels.map((label) => getComputedStyle(label, '::after').content));
+    expect(colons, 'a colon after a label, and none where there is no label').toEqual(['" :"', '" :"', 'none']);
   });
 });
 

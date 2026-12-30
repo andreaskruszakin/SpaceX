@@ -93,7 +93,7 @@ export class SpxStateTile extends SpxElement {
         color: ${c('text-soft')};
         overflow-wrap: anywhere;
       }
-      :host([look='row']) .label::after {
+      :host([look='row']) .label:not(:empty)::after {
         content: ' :';
       }
       :host([look='under']) .label {
