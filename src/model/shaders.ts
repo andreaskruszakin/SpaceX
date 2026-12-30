@@ -61,9 +61,9 @@ void main(){
  * the shapes, the colors and the light, which is there at once, and with `FINE` the one with everything on the skin.
  */
 export const CRAFT = [`${CORNER}uniform highp mat4 view;uniform highp vec4 lens;uniform highp vec3 key;uniform highp sampler2D open;
-out vec3 n,p,s;out vec2 v;out float light;flat out int is;
+out vec3 n,p,s,o;out vec2 v;out float light;flat out int is;
 void main(){
-  mat4 q=parts[int(kind.y)];vec4 a=q*vec4(at,1);vec3 b=normalize(mat3(q)*face);
+  mat4 q=parts[int(kind.y)];vec4 a=q*vec4(at,1);o=a.xyz;vec3 b=normalize(mat3(q)*face);
   v=skin;is=int(kind.x);light=1.;
 #ifdef FINE
   light=texelFetch(open,ivec2(gl_VertexID&511,gl_VertexID>>9),0).r;
@@ -72,10 +72,12 @@ void main(){
   p=(view*a).xyz;n=mat3(view)*b;
   gl_Position=vec4(p.xy*lens.xy,-p.z*lens.z,1.-p.z*lens.w);
 }`, `precision highp float;precision highp sampler2DShadow;
-in vec3 n,p,s;in vec2 v;in float light;flat in int is;
-uniform vec4 lens,lamps[5],cards[5],stuff[25],wear[25];uniform vec3 low,high;
+in vec3 n,p,s,o;in vec2 v;in float light;flat in int is;
+uniform vec4 lens,lamps[5],cards[5],stuff[30],wear[30];uniform vec3 low,high;
 // How much of the way to a surface shows in what it mirrors, from how far it fades, and how fast.
 uniform vec3 air;
+// Where the middle of each display is that shines on what is round it, and how bright it is.
+uniform vec4 glow[3];
 out vec4 color;
 // How deep in a groove this dot of the screen is, how much of the main light arrives, and how large the dot is on the skin.
 float pit,lit;vec2 f;
@@ -219,6 +221,9 @@ void main(){
   if(coat>0.)c+=coat*studio(R,.12)*(.04+.6*pow(1.-nv,5.))*clear;
   // The guides of a docking port are marked on the picture, so they shine where no light reaches.
   if(k==20||k==21)c+=base*(k==21?.5:.22);
+  // The walls of the cabin throw light at each other, less of it behind the console. A display lights what it faces.
+  if(k==28)c=(c+base*.09*light)*(1.-.62*smoothstep(-.95,-.3,o.y)*(1.-smoothstep(.45,1.1,abs(o.x))));
+  for(int i=0;i<3;i++)if(glow[i].w>0.){vec3 d=glow[i].xyz-p;float a=dot(d,d);c+=glow[i].w*(base+.02)*vec3(.72,.84,1)*max(0.,dot(N,d)*inversesqrt(a))/(.02+a);}
   c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
   color=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))+(hash(gl_FragCoord.xy)-.5)/255.,1)*exp(-max(0.,length(vec3(p.xy,p.z-1./max(lens.w,1e-3)))-air.y)*air.z);
 }`] as const;

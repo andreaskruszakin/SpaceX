@@ -55,8 +55,7 @@ const playground = (html, wide = false) => `<div class="play" data-play>${stage(
 /** The element a page is about, with a control for each of its attributes beside it. The browser puts them over the last row,
     which every display on the page listens to. */
 export const configurable = (html, parts, wide) => {
-  const rows = parts.find(({ tag }) => html.includes(`<${tag}`)).attributes.length;
-  return `<div class="play config${wide ? ' wide' : ''}" data-play data-config='${escape(JSON.stringify(parts)).replaceAll("'", '&#39;')}' style="--rows:${rows}">${stage(html, wide ? ' wide' : '')}${scrolls(written(html))}<div class="panel" role="group" aria-label="Attributes"><div class="row ground-row"><span class="label">Display</span>${pick('Colors of the display', [['data-mode-to=""', 'Dark'], ['data-mode-to="white"', 'White']])}</div></div></div><!-- /play -->`;
+  return `<div class="play config${wide ? ' wide' : ''}" data-play data-config='${escape(JSON.stringify(parts)).replaceAll("'", '&#39;')}'>${stage(html, wide ? ' wide' : '')}${scrolls(written(html))}<div class="panel" role="group" aria-label="Attributes"><div class="row ground-row"><span class="label">Display</span>${pick('Colors of the display', [['data-mode-to=""', 'Dark'], ['data-mode-to="white"', 'White']])}</div></div></div><!-- /play -->`;
 };
 const SCREENS = /<spx-(display|bar|strip|timeline|dock|seats|forward-view|globe|tray)\b/;
 

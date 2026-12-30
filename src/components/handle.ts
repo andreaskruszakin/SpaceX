@@ -4,12 +4,15 @@ import { c, define, grippable, m, SpxElement, u, wrapsControl } from '../base.ts
 
 const PULL = 56;
 const TWIST = 90;
+/** Where the slices of the stem stand, from the panel to the bar. Close enough together that from the side they are one rod. */
+const STEM = Array.from({ length: 12 }, (_, i) => (i + 1) / 13);
 
 /**
  * The last resort: a handle that is pulled, then twisted. Two different movements in a row, so neither a knock nor a
  * reflex can set it off.
  *
  * @element spx-handle
+ * @cssprop [--spx-handle-reach=0] - How far the bar stands out of the panel, in display px without a unit. It shows where the handle is part of a scene in three dimensions, such as `spx-cockpit`.
  * @fires {CustomEvent<null>} pull - Emitted when the handle is all the way out.
  * @fires {CustomEvent<null>} release - Emitted when it has been pulled and then twisted a quarter turn. This is the one that counts.
  */
@@ -19,30 +22,59 @@ export class SpxHandle extends SpxElement {
     ...SpxElement.styles,
     css`
       :host {
+        /* How far the bar stands out of the panel. It only shows where the page puts the handle in three dimensions. */
+        --reach: calc(var(--spx-handle-reach, 0) * var(--spx-u));
         display: inline-block;
         width: ${u(740)};
         max-width: 100%;
+        transform-style: preserve-3d;
         ${grippable}
       }
-      .recess {
+      .well {
         position: relative;
         display: grid;
         place-items: center;
         height: ${u(296)};
+        transform-style: preserve-3d;
+      }
+      .well > * {
+        grid-area: 1 / 1;
+      }
+      .panel {
+        width: 100%;
+        height: 100%;
         border: ${u(3)} solid ${c('guard')};
-        border-radius: ${u(10)};
-        background: radial-gradient(60% 70% at 50% 50%, #050506, #0f1013);
-        box-shadow: inset 0 ${u(6)} ${u(22)} rgb(0 0 0 / 0.9);
-        overflow: hidden;
+        border-radius: ${u(16)};
+        background: linear-gradient(#111214, #0a0b0c);
+      }
+      /* The round part turns with the bar, and the word on it says so. */
+      .disc {
+        position: relative;
+        width: ${u(272)};
+        height: ${u(272)};
+        border-radius: 50%;
+        background: linear-gradient(#060607, #0c0d0f 38%, #17181b 72%, #0b0c0d);
+        box-shadow:
+          0 0 0 ${u(3)} #000,
+          0 0 0 ${u(4.5)} rgb(255 255 255 / 0.09),
+          inset 0 ${u(10)} ${u(22)} rgb(0 0 0 / 0.8);
+        transform: rotate(calc(var(--turned) * 1deg));
       }
       .word {
         position: absolute;
+        inset-inline: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: ${u(9)};
         font-family: var(--spx-font-legend, 'Barlow', 'DIN Alternate', 'Bahnschrift', sans-serif);
         font-weight: 600;
         font-size: max(${u(24)}, var(--spx-type-floor, 11px));
         letter-spacing: 0.08em;
+        line-height: 1;
         text-transform: uppercase;
         color: ${c('legend')};
+        text-shadow: 0 0 ${u(8)} rgb(233 238 219 / 0.35);
       }
       .word.top {
         top: ${u(20)};
@@ -50,20 +82,43 @@ export class SpxHandle extends SpxElement {
       .word.bottom {
         bottom: ${u(20)};
       }
+      .word::before,
+      .word::after {
+        content: '';
+        width: ${u(9)};
+        height: ${u(11)};
+        background: currentcolor;
+        clip-path: polygon(100% 0, 100% 100%, 0 50%);
+      }
+      .word::after {
+        transform: scaleX(-1);
+      }
+      /* Slices of the stem, one behind the other. From the front they are one round end that the bar covers. */
+      .stem {
+        width: ${u(92)};
+        height: ${u(92)};
+        border-radius: 50%;
+        background: linear-gradient(#3a3c42, #1c1d21 44%, #0b0c0e);
+        transform: translateZ(calc(var(--at) * var(--long)));
+      }
+      .well {
+        --long: calc(var(--reach) * (1 + var(--out) * 0.22));
+      }
       .grip {
         position: relative;
-        width: ${u(420)};
-        height: ${u(78)};
-        border-radius: ${u(26)};
-        background: linear-gradient(#3b3e45, #17181b 46%, #0b0c0e);
+        width: ${u(596)};
+        height: ${u(84)};
+        border-radius: ${u(12)};
+        background: linear-gradient(#4a4d55, #2c2e33 7%, #1a1b1f 52%, #0c0d0f);
         box-shadow:
-          inset 0 ${u(2)} 0 rgb(255 255 255 / 0.2),
+          inset 0 0 0 ${u(1.5)} rgb(0 0 0 / 0.5),
           0 calc(${u(6)} + var(--out) * ${u(34)}) calc(${u(12)} + var(--out) * ${u(30)}) rgb(0 0 0 / 0.75);
-        transform: scale(calc(1 + var(--out) * 0.13)) rotate(calc(var(--turned) * 1deg));
+        transform: translateZ(var(--long)) scale(calc(1 + var(--out) * 0.1)) rotate(calc(var(--turned) * 1deg));
         cursor: grab;
         touch-action: none;
       }
-      .grip.resting {
+      .resting,
+      .resting ~ .stem {
         transition:
           transform ${m('enter')} ${m('ease')},
           box-shadow ${m('enter')} ${m('ease')};
@@ -75,17 +130,17 @@ export class SpxHandle extends SpxElement {
       .grip::after {
         content: '';
         position: absolute;
-        top: ${u(17)};
-        width: ${u(26)};
-        height: ${u(44)};
-        border-radius: ${u(5)};
-        background: ${c('guard')};
+        inset-block: ${u(9)};
+        width: ${u(46)};
+        background: linear-gradient(color-mix(in srgb, ${c('guard')}, white 14%), ${c('guard')} 30%, color-mix(in srgb, ${c('guard')}, black 34%));
       }
       .grip::before {
-        left: ${u(-14)};
+        left: ${u(8)};
+        border-radius: ${u(6)} ${u(2)} ${u(2)} ${u(6)};
       }
       .grip::after {
-        right: ${u(-14)};
+        right: ${u(8)};
+        border-radius: ${u(2)} ${u(6)} ${u(6)} ${u(2)};
       }
     `,
   ];
@@ -160,11 +215,13 @@ export class SpxHandle extends SpxElement {
 
   protected override render() {
     const said = this.released ? 'Released' : this.out < 1 ? `Pulled ${Math.round(this.out * 100)}%` : `Pulled, twisted ${Math.round(this.turned)} of ${TWIST} degrees`;
-    return html`<div class="recess">
-      <span class="word top" aria-hidden="true">${this.label}</span>
+    const still = this.held ? '' : 'resting';
+    return html`<div class="well" style="--out:${this.out};--turned:${this.turned}">
+      <div class="panel"></div>
+      <div class="disc ${still}" aria-hidden="true"><span class="word top">${this.label}</span><span class="word bottom">${this.label}</span></div>
+      ${STEM.map((at) => html`<div class="stem" style="--at:${at}"></div>`)}
       <div
-        class="grip ${this.held ? '' : 'resting'}"
-        style="--out:${this.out};--turned:${this.turned}"
+        class="grip ${still}"
         role="slider"
         tabindex="0"
         aria-label="${this.label} handle. Down arrow pulls it, then right arrow twists it."
@@ -179,7 +236,6 @@ export class SpxHandle extends SpxElement {
         @pointercancel=${this.up}
         @keydown=${this.key}
       ></div>
-      <span class="word bottom" aria-hidden="true">${this.label}</span>
     </div>`;
   }
 }

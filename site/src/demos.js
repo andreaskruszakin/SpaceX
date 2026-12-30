@@ -7,6 +7,7 @@ export const DEMOS = {
   button: [{ selected: true }, { selected: null, running: true, for: 1500 }, { running: null, disabled: true }],
   check: [{ value: 'True', met: true, for: 1600 }],
   chip: [{ label: 'Camera' }, { label: 'Frame' }],
+  cockpit: [{ look: 'left', for: 2200 }, { look: 'center', for: 1600 }, { look: 'keys', for: 2200 }, { look: 'cabin', for: 1200 }],
   column: [{ on: 'spx-status', state: 'waiting' }, { on: 'spx-status', state: 'done', for: 1400 }],
   dialog: [{ open: null }, { open: true, for: 1400 }],
   display: [{ on: 'spx-bar', value: 'vehicle' }, { asleep: true }, { asleep: null, for: 700 }],

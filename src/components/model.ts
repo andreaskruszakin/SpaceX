@@ -18,7 +18,7 @@ export type Payload = (typeof PAYLOADS)[number];
  * makes it jump. The instruments have `src/glide.ts` for this. That one ends at a set time and never goes faster than its way is
  * long, and a craft that a hand has turned does both.
  */
-interface Glide {
+export interface Glide {
   at: number;
   to: number;
   speed: number;
@@ -26,11 +26,11 @@ interface Glide {
   rate: number;
 }
 /** Divided by the glide of the page in ms, 420 unless somebody changed it, this is the rate that is there by then. */
-const SWIFT = 6700;
+export const SWIFT = 6700;
 /** After a finger lets go the craft runs on like something heavy. */
 const LOOSE = 4;
 
-const glide = (g: Glide, seconds: number) => {
+export const glide = (g: Glide, seconds: number) => {
   const gap = g.at - g.to;
   const pull = g.speed + g.rate * gap;
   const left = Math.exp(-g.rate * seconds);

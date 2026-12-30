@@ -84,22 +84,23 @@ test('a swipe across a model turns it, and a swipe up over it scrolls the page',
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80);
 });
 
-test('the home page on a phone: pick a display, read it, go back', async ({ page }) => {
+test('the home page on a phone: tap a display, look at it, go back', async ({ page }) => {
   await open(page, '/');
   const width = await page.evaluate(() => innerWidth);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  await page.getByRole('button', { name: /^Right/ }).tap();
-  await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).toBe('right');
-  await page.getByRole('button', { name: /console/i }).tap();
-  await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).not.toBe('right');
-  // A key there is 5 px wide, so the console is a picture and says so.
-  await expect(page.getByRole('img', { name: /^Three flight displays/ })).toBeVisible();
-  // A tap on a display goes to it, as its button does. While the camera moves, that is the one under the finger at that moment.
-  await expect.poll(() => page.evaluate(() => (document.querySelector('.flight .dash') as HTMLElement).style.transition), 'the camera has arrived').toBe('none');
-  const glass = (await page.locator('.flight div.window').boundingBox())!;
-  await page.touchscreen.tap(glass.x + glass.width / 2, glass.y + glass.height * 0.4);
-  await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).toBe('center');
-  expect(await page.locator('div.dash').evaluate((node) => (node as HTMLElement).inert)).toBe(true);
+  await page.locator('.flight').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('.flight[data-ready]') && !document.querySelector('.flight :not(:defined)'));
+  const cockpit = page.locator('spx-cockpit');
+  await cockpit.getByRole('button', { name: 'Go to the right display' }).tap();
+  await expect(cockpit).toHaveAttribute('look', 'right');
+  await expect(cockpit).not.toHaveAttribute('moving', '', { timeout: 15_000 });
+  // A button on a display is 12 px high there, so it is something to look at.
+  expect(await cockpit.locator('> [slot]').evaluateAll((all) => all.every((one) => (one as HTMLElement).inert))).toBe(true);
+  expect(await tooSmall(page, '.flight')).toEqual([]);
+  await cockpit.getByRole('button', { name: 'Go to the center display' }).tap();
+  await expect(cockpit).toHaveAttribute('look', 'center');
+  await cockpit.getByRole('button', { name: 'Go to the whole cabin' }).tap();
+  await expect(cockpit).toHaveAttribute('look', 'cabin');
 });
 
 test('a tap among the readings takes the ring nearest to the finger', async ({ page }) => {
@@ -148,7 +149,7 @@ test('the logo, the word beside it and every button of the header fit, on the na
   }
 });
 
-test('a display picked before the console has loaded is the one it opens on', async ({ page }) => {
+test('a phase picked before the cockpit has loaded is the one it opens in', async ({ page }) => {
   let arrive = () => {};
   const late = new Promise<void>((done) => (arrive = done));
   await page.route('**/assets/*.js', async (route) => {
@@ -156,8 +157,9 @@ test('a display picked before the console has loaded is the one it opens on', as
     await route.continue();
   });
   await page.goto('/', { waitUntil: 'commit' });
-  await page.getByRole('button', { name: /^Right/ }).tap();
-  await expect(page.getByRole('button', { name: /^Right/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Docking', exact: true }).tap();
+  await expect(page.getByRole('button', { name: 'Docking', exact: true })).toHaveAttribute('aria-pressed', 'true');
   arrive();
-  await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).toBe('right');
+  await page.locator('.flight').scrollIntoViewIfNeeded();
+  await expect(page.locator('spx-cockpit > spx-display[slot=center] spx-docking-camera')).toBeAttached({ timeout: 15_000 });
 });

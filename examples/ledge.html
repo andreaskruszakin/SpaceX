@@ -1,0 +1,49 @@
+<div class="ledge">
+  <spx-keys label="Commander's emergency keys" lip="red" mark="Emergency">
+    <spx-guard label="Vehicle emergencies" label-below="Cabin emergencies">
+      <spx-key slot="start" label="Cancel" icon="cancel" action="cancel"></spx-key>
+      <spx-key label="Far field pointing"></spx-key><spx-key label="Emergency deorbit"></spx-key><spx-key label="Breakout"></spx-key>
+      <spx-key label="Depress response"></spx-key><spx-key label="Suppress fire"></spx-key><spx-key label="Fire response"></spx-key>
+      <spx-key slot="end" label="Execute" icon="execute" action="execute"></spx-key>
+    </spx-guard>
+  </spx-keys>
+  <spx-keys label="Flight computers" mark="Computers" note="Press and hold to select string for reset">
+    <spx-guard label="Flight computers" outline="none" columns="5">
+      <spx-key label="Power 1" icon="power-key" lamp="on"></spx-key><spx-key label="String 1A" hold="900" lamp="on"></spx-key><spx-key label="String 1B" hold="900" lamp="on"></spx-key><spx-key label="String 1C" hold="900" lamp="on"></spx-key><spx-key label="Reset 1" icon="reset"></spx-key>
+      <spx-key label="Power 2" icon="power-key" lamp="on"></spx-key><spx-key label="String 2A" hold="900" lamp="on"></spx-key><spx-key label="String 2B" hold="900" lamp="on"></spx-key><spx-key label="String 2C" hold="900" lamp="on"></spx-key><spx-key label="Reset 2" icon="reset"></spx-key>
+    </spx-guard>
+  </spx-keys>
+  <spx-keys label="Pyrotechnics" lip="red" mark="Pyros">
+    <spx-guard label="Pyrotechnics" outline="none" columns="5">
+      <spx-key label="Enable backup pyros"></spx-key><spx-key label="Jettison nose cone"></spx-key><spx-key label="Mains only"></spx-key><spx-key label="Drogues &amp; mains"></spx-key><span></span>
+      <spx-key label="Enable entry reboot"></spx-key><spx-key label="Cut mains"></spx-key><span class="after">Use only after landing</span><span></span><spx-key label="Fire pyro" icon="fire-pyro"></spx-key>
+    </spx-guard>
+  </spx-keys>
+  <div class="meter"><div class="glass"></div></div>
+  <spx-handle></spx-handle>
+  <spx-keys class="displays" label="Displays" mark="Displays">
+    <spx-guard label="Displays" outline="none" columns="5">
+      <spx-key label="Enable backup G-meter"></spx-key><spx-key label="Display 1" icon="display-1" glyph-only lamp="blue"></spx-key><spx-key label="Display 2" icon="display-2" glyph-only lamp="blue"></spx-key><spx-key label="Display 3" icon="display-3" glyph-only lamp="blue"></spx-key><spx-key label="Enable backup lighting"></spx-key>
+    </spx-guard>
+  </spx-keys>
+  <div class="door"><i></i></div>
+  <spx-keys label="Pilot's emergency keys" lip="red" mark="Emergency">
+    <spx-guard label="Vehicle emergencies" label-below="Cabin emergencies">
+      <spx-key slot="start" label="Cancel" icon="cancel" action="cancel"></spx-key>
+      <spx-key label="Far field pointing"></spx-key><spx-key label="Emergency deorbit"></spx-key><spx-key label="Breakout"></spx-key>
+      <spx-key label="Depress response"></spx-key><spx-key label="Suppress fire"></spx-key><spx-key label="Fire response"></spx-key>
+      <spx-key slot="end" label="Execute" icon="execute" action="execute"></spx-key>
+    </spx-guard>
+  </spx-keys>
+</div>
+
+<style>
+  .ledge { display: flex; align-items: stretch; justify-content: center; gap: calc(12 * var(--spx-u)); }
+  .ledge .after { width: calc(136 * var(--spx-u)); align-self: center; font: 600 calc(17 * var(--spx-u)) / 1.2 var(--spx-font-legend, 'Barlow', sans-serif); letter-spacing: .04em; text-align: center; text-transform: uppercase; color: var(--spx-color-legend); opacity: .4; }
+  .ledge .meter { width: calc(280 * var(--spx-u)); align-self: start; height: calc(320 * var(--spx-u)); margin: 0 calc(24 * var(--spx-u)); padding: calc(24 * var(--spx-u)); border-radius: calc(26 * var(--spx-u)); background: linear-gradient(#0d0e10, #131417); box-shadow: 0 0 0 calc(2 * var(--spx-u)) #000; }
+  .ledge .meter .glass { height: 56%; border-radius: calc(4 * var(--spx-u)); background: linear-gradient(140deg, #4c505b, #393c46 70%, #2f323a); }
+  .ledge spx-handle { width: calc(880 * var(--spx-u)); align-self: start; margin-inline-end: calc(330 * var(--spx-u)); }
+  .ledge .displays spx-guard { padding-block-start: calc(162 * var(--spx-u)); }
+  .ledge .door { position: relative; width: calc(716 * var(--spx-u)); border-radius: calc(16 * var(--spx-u)) calc(16 * var(--spx-u)) calc(24 * var(--spx-u)) calc(24 * var(--spx-u)); background: linear-gradient(#1d1f23, #16171a 80%, #34373e 81%, #131417); box-shadow: 0 0 0 calc(2 * var(--spx-u)) rgb(0 0 0 / .5); }
+  .ledge .door i { position: absolute; left: calc(48 * var(--spx-u)); top: calc(96 * var(--spx-u)); width: calc(92 * var(--spx-u)); height: calc(92 * var(--spx-u)); border: calc(7 * var(--spx-u)) solid #4a4d55; border-radius: 50%; background: radial-gradient(circle at 40% 34%, #2f3238, #0f1012 72%); }
+</style>

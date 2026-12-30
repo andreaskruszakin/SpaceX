@@ -92,6 +92,39 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 - **WHEN** the browser has no WebGL2
 - **THEN** the picture stays empty, and the Forward View shows range, speed and attitude as before
 
+### Requirement: A person can sit in the cabin and use it
+
+`spx-cockpit` SHALL draw the front of the cabin in three dimensions and hold a page's own displays and keys in their places in it. They MUST stay elements: a press, the keyboard and a screen reader work on them where they are seen. From the whole cabin what is on them is `inert`, and each display and each third of the keys is one button that takes the camera there.
+
+#### Scenario: Someone goes to a display and back
+
+- **WHEN** they press the left display from the whole cabin, and later press Escape
+- **THEN** the camera and the focus go to that display and everything on it answers, and Escape takes both back to where they were
+
+#### Scenario: Someone looks round
+
+- **WHEN** a pointer goes down on a display and moves more than 4 px
+- **THEN** the camera turns with it, and nothing is pressed when it lifts
+
+#### Scenario: A cover in the cabin
+
+- **WHEN** someone presses the middle of a closed cover on the keys
+- **THEN** the cover lifts, in Chromium, WebKit and Firefox
+
+#### Scenario: Tab along the keys
+
+- **WHEN** Tab reaches a key that is out of the picture
+- **THEN** the camera goes along to it
+
+### Requirement: The camera in the cabin arrives on time on a slow machine
+
+A move of the camera SHALL take the same time whether a machine draws sixty frames a second or three. While two frames in a row take longer than 34 ms the picture MUST be drawn with fewer dots, and at rest it is always sharp. Under reduced motion the camera is there at once, and with no WebGL the displays and the ways to them are still there.
+
+#### Scenario: A machine without a graphics card
+
+- **WHEN** each frame takes a sixth of a second
+- **THEN** the camera is at the display within two seconds, and the picture is sharp again when it stops
+
 ### Requirement: An app can refuse a change
 
 Every element a person can set SHALL send a cancelable `update` before its value changes, and MUST keep the old value when the event is cancelled.
@@ -214,6 +247,20 @@ An element SHALL show a caution, a warning or a check with a word or a glyph as 
 
 - **WHEN** every value on a screen is inside its limits
 - **THEN** no yellow and no red is on it
+
+### Requirement: A cover keeps every key under it from a brush
+
+The keys under a closed `spx-guard` SHALL be `inert`. A key in its slot `start` or `end` MUST answer whether the cover is open or not, and the cover is cut round it.
+
+#### Scenario: Cancel beside a closed cover
+
+- **WHEN** a command is armed and someone presses the Cancel in the corner of a closed cover
+- **THEN** the command is disarmed, and the cover stays closed
+
+#### Scenario: A key that shows a glyph alone
+
+- **WHEN** a `spx-key` has `glyph-only`
+- **THEN** its label isn't drawn, and a screen reader still says it
 
 ### Requirement: Everything works from the keyboard
 

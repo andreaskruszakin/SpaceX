@@ -63,7 +63,7 @@ export const bundle = async ({ root, out, base, elements }) => {
   const font = (name) => at(styles.outputFiles.find(({ path }) => path.includes(`/${name}-`)).path);
 
   /** What one page needs: `body` is its HTML, `parts` are the scripts of ours that it names, and `tags` its elements, when it brings the rest itself. */
-  return async (body, parts, tags = [...new Set([...body.matchAll(/<(spx-[\w-]+)/g)].map(([, tag]) => tag))].filter((tag) => tag !== 'spx-model' && tag !== 'spx-docking-camera')) => {
+  return async (body, parts, tags = [...new Set([...body.matchAll(/<(spx-[\w-]+)/g)].map(([, tag]) => tag))].filter((tag) => !['spx-model', 'spx-docking-camera', 'spx-cockpit'].includes(tag))) => {
     // Our own script and the elements are two files, so a reader who goes from one component to the next fetches only the elements.
     const wanted = [...new Set(tags.map((tag) => home.get(tag)))].sort();
     const ours = ['site', ...parts].map((name) => `./site/src/${name}.js`);

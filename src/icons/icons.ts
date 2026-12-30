@@ -22,6 +22,8 @@ const gear = (() => {
   return `${d}Z`;
 })();
 
+const display = s('M29 17V11.6Q29 8.4 25.8 8.4H6.2Q3 8.4 3 11.6V20.4Q3 23.6 6.2 23.6H19.6', 2.2) + dot(25.6, 22.6, 3.6);
+
 export const icons = {
   // The five places in the bar
   orbit: dot(16, 16, 6.4) + s('M10.4 6.2A11.3 11.3 0 0 1 25.8 21.6', 2.2) + s('M21.6 25.8A11.3 11.3 0 0 1 6.2 10.4', 2.2) + dot(8, 8, 2.5) + dot(24, 24, 2.5),
@@ -92,6 +94,10 @@ export const icons = {
   execute: o(16, 16, 10.4, 2.6) + f('M16 12.6L19.4 16L16 19.4L12.6 16Z'),
   'fire-pyro': o(16, 16, 8, 2.4) + dot(16, 16, 2.4) + s('M16 3.6V8M16 24V28.4M3.6 16H8M24 16H28.4', 2.4),
   screen: s('M5 8H27V24H5Z', 2.4) + s('M12 24V8', 2),
+  // A display with its number in it, and the dot that says the key switches it.
+  'display-1': display + s('M9.2 13.6L11.4 12V20', 2),
+  'display-2': display + s('M8.4 13.4Q8.8 12 10.6 12T12.8 14Q12.8 15.2 11.6 16.4L8.4 20H13', 2),
+  'display-3': display + s('M8.4 12H12.8L10.4 15Q13 15.2 13 17.5T10.4 20Q8.8 20 8.2 18.7', 2),
 } as const;
 
 export type IconName = keyof typeof icons;

@@ -7,14 +7,19 @@ const all = (readdirSync(out, { recursive: true }) as string[]).filter((file) =>
 const screens = all.filter((file) => file.startsWith('examples/'));
 const pages = all.filter((file) => !file.startsWith('examples/'));
 /** One page of each kind. Chromium reads all of them, and the other two browsers read these. */
-const KINDS = ['index', '404', 'components/introduction/index', 'components/button/index', 'components/dialog/index', 'vehicles/introduction/index', 'vehicles/starship/index', 'patterns/command/index', 'patterns/space/index', 'templates/introduction/index', 'templates/orbit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
+const KINDS = ['index', '404', 'components/introduction/index', 'components/button/index', 'components/dialog/index', 'vehicles/introduction/index', 'vehicles/starship/index', 'patterns/command/index', 'patterns/space/index', 'templates/introduction/index', 'templates/orbit/index', 'templates/cockpit/index', 'tokens/introduction/index', 'tokens/color/index', 'tokens/motion/index', 'evidence/closeness/index', 'developing/introduction/index', 'news/changelog/index', 'help/questions/index'].map((file) => `${file}.html`);
 
-/** The home page, scrolled to its console, which loads when somebody gets near. */
-const openConsole = async (page: Page) => {
+/** The home page, scrolled to its cockpit, which loads when somebody gets near. */
+const openCockpit = async (page: Page) => {
   await open(page, '/');
   await page.locator('.flight').scrollIntoViewIfNeeded();
-  await expect(page.locator('.dash spx-key').first()).toBeAttached();
-  await page.waitForFunction(() => !document.querySelector('.dash :not(:defined)'));
+  await page.waitForFunction(() => document.querySelector('.flight[data-ready]') && !document.querySelector('.flight :not(:defined)'));
+};
+/** Goes to a place in it with its own button, and waits for the camera. */
+const goTo = async (page: Page, place: string) => {
+  await page.locator('spx-cockpit').getByRole('button', { name: `Go to the ${place}` }).click();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(page.locator('spx-cockpit')).not.toHaveAttribute('moving', '', { timeout: 15_000 });
 };
 
 test('every kind of page is still there', () => expect(KINDS.filter((file) => !pages.includes(file))).toEqual([]));
@@ -45,6 +50,40 @@ for (const file of pages) {
     expect(await problems(page, 'html', ['landmark-unique', 'heading-order'])).toEqual([]);
   });
 }
+
+for (const path of ['components/cockpit', 'components/alert', 'templates/cockpit', 'templates/docking', 'templates/vehicle']) {
+  test(`${path}: nothing moves on a phone when the scripts arrive`, async ({ page, browser, baseURL }) => {
+    const under = (one: typeof page) => one.locator('.config > .play-bar, .acts').first().evaluate((node) => node.getBoundingClientRect().top + scrollY);
+    const viewport = { width: 390, height: 844 };
+    // A window of its own, because WebKit keeps an empty script and mixes it with the real ones.
+    const before = await browser.newContext({ viewport, baseURL });
+    await before.route(/\.js(\?|$)/, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    const bare = await before.newPage();
+    await bare.goto(`/${path}/`);
+    // On a slow line the code is there before the settings, which stand after it in the page.
+    await bare.evaluate(() => document.querySelector('.panel')?.remove());
+    const held = await under(bare);
+    await before.close();
+    await page.setViewportSize(viewport);
+    await open(page, `/${path}/`);
+    await expect.poll(async () => Math.abs((await under(page)) - held), `it stood at ${held}`).toBeLessThanOrEqual(8);
+  });
+}
+
+test('the settings and the code of an example stand on a ground of their own', async ({ page }) => {
+  await open(page, '/components/alert/');
+  const [block, card, paper] = await page.evaluate(() => ['.play.config', '.table', 'body'].map((one) => getComputedStyle(document.querySelector(one)!).backgroundColor));
+  expect(block).toBe(card);
+  expect(block).not.toBe(paper);
+});
+
+test('the page of a screen shows the screen', async ({ page }) => {
+  for (const file of pages.filter((one) => one.startsWith('templates/') && !one.includes('introduction'))) {
+    await open(page, `/${file.replace(/index\.html$/, '')}`);
+    const shown = await page.locator('.show :is(spx-cockpit, spx-display)').first().boundingBox();
+    expect(shown!.height, file).toBeGreaterThan(150);
+  }
+});
 
 for (const file of screens) {
   test(`${file}: a whole screen draws, fits its window and passes axe`, async ({ page }) => {
@@ -86,8 +125,11 @@ test('the page thumbnails are the real components', async ({ page }) => {
   for (const path of ['/components/introduction/', '/templates/introduction/']) {
     await open(page, path);
     await expect(page.locator('.faces > li').first()).toBeVisible();
-    const empty = () => page.locator('.faces > li').evaluateAll((cards) => cards.filter((card) => ![...card.querySelectorAll('.face [class], .face > div > *, .face spx-display')].some((node) => node.getBoundingClientRect().height > 5)).map((card) => card.textContent));
+    const empty = () => page.locator('.faces > li').evaluateAll((cards) => cards.filter((card) => ![...card.querySelectorAll('.face [class], .face > div > *, .face spx-display, .face > img')].some((node) => node.getBoundingClientRect().height > 5)).map((card) => card.textContent));
     await expect.poll(empty, path).toEqual([]);
+    // A box that asks for all of a card that asks it how wide it is comes out 0 px wide, and the card is black.
+    const thin = () => page.locator('.faces > li').evaluateAll((cards) => cards.filter((card) => [...card.querySelectorAll('.face.small > div, .face.small > div > *, .face.small > div > div > *')].some((node) => node.checkVisibility() && node.getBoundingClientRect().width < 5)).map((card) => card.textContent));
+    await expect.poll(thin, path).toEqual([]);
   }
 });
 
@@ -99,35 +141,52 @@ test('the copy button puts the install line on the clipboard', async ({ page, br
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('npm install');
 });
 
-/** The home page's console, played the way a person would. The screens are drawn small there, so the buttons are pressed where they are shown. */
-test('the console on the home page flies a slew from the glass and the keys', async ({ page }) => {
+/** The home page's cockpit, played the way a person would. */
+test('a command on a display of the cockpit takes the camera to the keys that answer it, and back', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openConsole(page);
-  const pointing = () => page.evaluate(() => (document.querySelector('.dash spx-bar [slot=state]') as unknown as { value: string }).value);
-  const armed = () => page.evaluate(() => document.querySelectorAll('.dash spx-button[armed]').length);
-  await expect.poll(pointing).toBe('Deorbit Burn Slew');
-  await page.locator('.flight .pick').getByRole('button', { name: 'Left' }).click();
-  await page.locator('.dash spx-button[kind=command]').first().click();
-  await expect.poll(armed).toBe(1);
+  await openCockpit(page);
+  const cockpit = page.locator('spx-cockpit');
+  const left = cockpit.locator('> spx-display[slot=left]');
+  const pointing = () => left.locator('spx-bar [slot=state]').first().evaluate((node) => (node as unknown as { value: string }).value);
+  expect(await pointing()).toBe('Deorbit Burn Slew');
+  await goTo(page, 'left display');
+  await left.locator('spx-button[kind=command]').first().click();
+  await expect(cockpit).toHaveAttribute('look', 'keys-left');
   expect(await pointing(), 'nothing is sent by arming').toBe('Deorbit Burn Slew');
-  await page.locator('.dash spx-key[action=execute]').first().click();
-  await expect.poll(armed).toBe(0);
+  await cockpit.locator('spx-key[action=execute]').first().click();
   await expect.poll(pointing).toBe('Far Field Pointing');
+  await expect(cockpit, 'and back to the display').toHaveAttribute('look', 'left');
 });
 
-test('nothing in the console is too small to press, and Tab can go round it', async ({ page }) => {
-  // Six rounds of axe over three displays.
-  test.slow();
-  await openConsole(page);
-  for (const width of [1920, 1440, 1024]) {
+test('a phase of the flight puts its screens on the three displays', async ({ page }) => {
+  await openCockpit(page);
+  const labels = () => page.locator('spx-cockpit > spx-display').evaluateAll((all) => all.map((one) => (one as unknown as { label: string }).label));
+  const coast = await labels();
+  await page.locator('.flight .pick').getByRole('button', { name: 'Docking' }).click();
+  const docking = await labels();
+  expect(docking.map((label, i) => label === coast[i])).toEqual([false, false, true]);
+  await page.locator('.flight .pick').getByRole('button', { name: 'In orbit' }).click();
+  expect(await labels()).toEqual(coast);
+});
+
+// Axe over three displays and a row of keys, in five places. A window each, because one after the other takes a slow machine too long.
+for (const width of [1920, 1440, 1024]) {
+  test(`nothing in the cockpit is too small to press at ${width} px`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height: 900 });
-    for (const look of ['Console', 'Center']) {
-      await page.locator('.flight .pick').getByRole('button', { name: look }).click();
-      await expect.poll(() => page.evaluate(() => (document.querySelector('.flight .dash') as HTMLElement).style.transition), 'the camera has arrived').toBe('none');
-      expect(await problems(page, '.flight', [], ['target-size']), `${look} at ${width} px`).toEqual([]);
+    await openCockpit(page);
+    for (const place of ['left display', 'center display', 'right display', "commander's keys", 'middle keys']) {
+      await goTo(page, place);
+      expect(await problems(page, '.flight', [], ['target-size']), place).toEqual([]);
+      await goTo(page, 'whole cabin');
     }
-  }
-  await page.getByRole('link', { name: 'Skip the console' }).focus();
+  });
+}
+
+test('one link skips the cockpit', async ({ page }) => {
+  await openCockpit(page);
+  await page.getByRole('link', { name: 'Skip the cockpit' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#inside$/);
 });
@@ -164,13 +223,16 @@ test('text twice as large leaves every page inside its window', async ({ page })
   }
 });
 
-test('a key under the glass puts one display to sleep and wakes it', async ({ page }) => {
+test('a key under the displays puts one of them to sleep and wakes it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openConsole(page);
-  const asleep = () => page.evaluate(() => document.querySelectorAll('.screens > spx-display[asleep]').length);
-  await page.locator('.dash spx-key[label="Display 3"]').click();
+  await openCockpit(page);
+  await goTo(page, "pilot's keys");
+  const asleep = () => page.evaluate(() => document.querySelectorAll('spx-cockpit > spx-display[asleep]').length);
+  await page.locator('spx-cockpit .displays').getByRole('button', { name: /^Lift the cover/ }).click();
+  const key = page.locator('spx-cockpit spx-key[label="Display 3"]');
+  await key.click();
   await expect.poll(asleep).toBe(1);
-  await page.locator('.dash spx-key[label="Display 3"]').click();
+  await key.click();
   await expect.poll(asleep).toBe(0);
 });
 
@@ -258,11 +320,11 @@ test('bars in a table of numbers have one scale for each unit', async ({ page })
 
 test('picking one moves none of the others', async ({ page }) => {
   const places = (selector: string) => page.locator(selector).evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left * 10) / 10));
-  await openConsole(page);
+  await openCockpit(page);
   const tabs = '.flight .pick button';
   const before = await places(tabs);
-  await page.locator(tabs).nth(2).click();
-  await expect(page.locator(tabs).nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await page.locator(tabs).nth(1).click();
+  await expect(page.locator(tabs).nth(1)).toHaveAttribute('aria-pressed', 'true');
   expect(await places(tabs)).toEqual(before);
 });
 

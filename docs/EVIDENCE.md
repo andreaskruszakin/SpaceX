@@ -63,7 +63,8 @@ Shane Mielke led the interface design from 2018 to 2020 and [shows the displays 
 | [discovery15](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/discovery15.jpg) | Manual chute deploy | The next state in the bar |
 | [ui1](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/ui1.jpg) | The vehicle screen | `vehicle.html`, gauges, levels, the dock |
 | [iss_docking](https://shanemielke.com/media/spacex-crew-dragon-displays/iss_docking.mp4) | A film of 17 seconds: the Forward View 19.82 m and 4.44 m from the station, and the flight commands beside it | `docking.html`, the port, the range, the sun, what `zoom` does, the ring round a command that runs |
-| [jsc2022e068616](https://images.nasa.gov/details/jsc2022e068616), [jsc2022e068617](https://images.nasa.gov/details/jsc2022e068617) | The console with its keys, in daylight | Keys, trays, the guard, the handle |
+| [jsc2022e068616](https://images.nasa.gov/details/jsc2022e068616), [jsc2022e068617](https://images.nasa.gov/details/jsc2022e068617) | The console with its keys, in daylight | `spx-cockpit`, the plates and the lips under them, the clear covers, the handle, the trays |
+| discovery1, 3, 7 and 10, [training2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/training2.jpg) | The panel over the screens and the keys under them | Covers 5 and 6, the words on the pyrotechnic and display keys, EJECT on the disc, the small screen beside the handle |
 | [Dragon Downlink](https://images.nasa.gov/details/Dragon%20Downlink) | Inside the craft in orbit. The Forward View from 2:46, the keys from 3:20 | The color of lit keys, the ring in motion |
 
 ## How a number was read
@@ -226,6 +227,9 @@ No frame shows these. They follow the rest, and they may be wrong.
 - What the two small arrows beside a radio link mean, and the red part of the path on the globe.
 - The label of the ring on the flat map. It can't be read, and "Burn" is our word.
 - The face on the physical keys. Barlow is close, and it isn't the same.
+- The words on the lips under the keys. No photograph is sharp enough, so ours say what the keys are for.
+- What the small screen beside the handle shows. We leave it empty.
+- The signs beside the 5 and the 6 on the covers, and the inside of the room behind the panel.
 - What a vehicle looks like where nobody has published a size and no photograph looks straight at it. [VEHICLES.md](VEHICLES.md) marks each of those as `judged`.
 - Every duration and easing that isn't from the standard.
 
@@ -237,6 +241,7 @@ No frame shows these. They follow the rest, and they may be wrong.
 - **Chips over the map.** Their ground covers 62% of what is behind it. The photograph has about 38%, and white words over the ice are hard to read there.
 - **Arrows.** Back and forward sit in the middle of their buttons. In two photographs they sit 2.5 px to the left.
 - **Not drawn.** The box with the range at the left edge of the Forward View in discovery10, which the film has inside the ring, and the 0 on the pitch line of the ball.
+- **Not there.** A small panel with two marks at the commander's far left, which no photograph shows whole, and the line engraved at the right of the pyrotechnic keys.
 - **A little off.** Three place names on the map by about 3 px, and the minus and plus glyphs, which are a bit larger and thinner than the real ones.
 
 ## What nobody has published

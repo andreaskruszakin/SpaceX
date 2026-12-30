@@ -197,24 +197,29 @@ The home page SHALL draw the orbit screen as lines with its measurements, and tu
 - **WHEN** the reader asked for less motion or has a narrow window
 - **THEN** the finished screen stands beside its measurements from the start, and without a script the drawing does
 
-### Requirement: What is too small to press is a picture
+### Requirement: The home page has a cockpit you can use
 
-The console on the home page SHALL fly with its own buttons and keys where a finger or a pointer can hit them. From the whole console only the keys can be pressed, and a display can once the camera stands at it. Under 1240 px wide all of it MUST be a picture with a name, and the buttons above it still move the camera from display to display.
+The home page SHALL hold the cabin with three working displays and the whole row of keys. Two phases of the flight, in orbit and docking, put their screens on the displays. A command that is armed on a display MUST take the camera to the keys that answer it, and back once they have. What is too small to press MUST be `inert`: a display seen narrower than 1056 px and the keys in a picture narrower than 720 px. The camera goes there all the same.
 
-#### Scenario: Someone presses a display from the whole console
+#### Scenario: Someone sends a command
 
-- **WHEN** a pointer or a finger lands on one of the three
-- **THEN** the camera goes to it, and nothing on it is pressed
+- **WHEN** they press "Far field pointing" on the left display and then Execute under it
+- **THEN** the camera goes to the keys, the craft turns, and the camera goes back to the display
+
+#### Scenario: Someone docks
+
+- **WHEN** they press "Docking"
+- **THEN** the center display is the docking, which flies itself until a control on it is touched
 
 #### Scenario: Someone passes by with the keyboard
 
-- **WHEN** Tab reaches the console
+- **WHEN** Tab reaches the cockpit
 - **THEN** the first stop is a link that skips it
 
-#### Scenario: Someone taps the console on a phone
+#### Scenario: Someone is on a phone
 
-- **WHEN** a finger lands on its keys, which are 5 px wide there
-- **THEN** nothing is sent, and a screen reader hears what the picture shows
+- **WHEN** a finger taps a display, where a button would be 12 px high
+- **THEN** the camera goes to it and nothing on it can be pressed by accident, and the way back is a 44 px button
 
 ### Requirement: The site works before its script does
 

@@ -1,83 +1,86 @@
 <!doctype html>
-<!-- The film in the README and on the release. film/film.mjs opens it, presses the two buttons and draws it, one exact frame at a time. -->
+<!-- The film in the README and on the release: the cockpit of the home page, with nothing round it. film/film.mjs opens it, presses what the finger is on and draws it, one exact frame at a time. -->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>The film</title>
 <link rel="stylesheet" href="/dist/spacex.css">
 <script type="module" src="/dist/spacex.js"></script>
+<script type="module" src="/dist/models.js"></script>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #050608; }
-  #camera { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#050608, #0a0b0e); }
-  #camera > .console { position: absolute; }
-  /* The wall and the ledge go on past both ends of the console. */
-  #camera .dash { margin-inline: calc(-2400 * var(--wall)); padding-inline: calc(2400 * var(--wall)); }
-  #camera .ledge { margin-inline: calc(-2400 * var(--wall)); padding-inline: calc(2460 * var(--wall)); padding-bottom: calc(1600 * var(--wall)); background: linear-gradient(var(--spx-color-bezel-edge), var(--spx-color-bezel) calc(40 * var(--wall)), #24262c calc(420 * var(--wall)), #0c0d10 calc(1300 * var(--wall))); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #08090b; }
+  .flight, .flight .window { position: absolute; inset: 0; }
+  .flight > :not(.window) { display: none; }
+  .cockpit { height: 100%; }
+  /* A finger does what these buttons do. */
+  spx-cockpit::part(ways) { display: none; }
   /* Gloves leave no cursor. This is where the finger is. */
   #finger { pointer-events: none; position: absolute; left: 0; top: 0; width: 76px; height: 76px; margin: -38px; border-radius: 50%; background: rgb(255 255 255 / .34); box-shadow: 0 0 0 2px rgb(255 255 255 / .55), 0 8px 24px rgb(0 0 0 / .4); opacity: 0; }
 </style>
-<div id="camera"></div>
 <div id="finger"></div>
 <script type="module">
-  import { fly, hurry } from '/site/src/flight.js';
+  import { hurry } from '/site/src/flight.js';
+  import { cabin } from '/site/src/cabin.js';
 
-  const camera = document.querySelector('#camera');
   const finger = document.querySelector('#finger');
-  const source = new DOMParser().parseFromString(await (await fetch('/examples/console')).text(), 'text/html');
-  camera.append(source.querySelector('.console'), ...source.querySelectorAll('main style'));
-  const room = camera.querySelector('.console');
-  const command = room.querySelector('spx-button[kind=command]');
-  const execute = room.querySelector('.ledge spx-key[action=execute]');
-  await Promise.all(['spx-display', 'spx-key', 'spx-button', 'spx-forward-view'].map((tag) => customElements.whenDefined(tag)));
-  room.querySelectorAll('spx-display').forEach(fly);
+  const read = async (path) => new DOMParser().parseFromString(await (await fetch(path)).text(), 'text/html');
+  const [home, whole] = await Promise.all(['/', '/examples/cockpit'].map(read));
+  document.head.append(...whole.querySelectorAll('main style'));
+  const root = document.body.insertBefore(home.querySelector('.flight'), finger);
+  await Promise.all(['spx-display', 'spx-key', 'spx-button', 'spx-forward-view', 'spx-cockpit'].map((tag) => customElements.whenDefined(tag)));
+  cabin(root);
   hurry(5);
+  const cockpit = root.querySelector('spx-cockpit');
+  const left = cockpit.querySelector('[slot=left]');
+  const command = left.querySelector('spx-button[kind=command]');
+  const execute = cockpit.querySelector('spx-key[action=execute]');
 
   const ease = (x) => (x < 0 ? 0 : x > 1 ? 1 : x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
   const between = (t, from, to) => ease((t - from) / (to - from));
   const mix = (a, b, k) => a + (b - a) * k;
 
-  // Display px of the console: where the camera looks, and how wide it sees.
-  const WIDE = { x: 3160, y: 900, width: 6440 };
-  const NEAR = { x: 1090, y: 878, width: 2990 };
-  const CUT = { in: [0.6, 1.7], glass: 2.3, key: 3.55, out: [7.2, 8.5], end: 9 };
-  /** What film.mjs presses, with a real pointer, and when. */
-  window.film = { seconds: CUT.end, presses: [CUT.glass, CUT.key], spot: () => finger.getBoundingClientRect().toJSON() };
+  /** From where the film starts and ends: a little to the side of the middle seat. */
+  const SEAT = { yaw: 13, pitch: 3 };
+  /** What film.mjs presses, with a real pointer, and when. After the last one the cockpit moves by itself. */
+  const STOPS = [
+    { at: 0.8, on: left, dx: 0.1, dy: 0.1 },
+    { at: 2.6, on: command, dx: 0.3, dy: 0.1 },
+    { at: 4.2, on: execute, dx: 0.16, dy: 0.2 },
+  ];
+  const BACK = 7.6;
+  const END = 9;
+  window.film = { seconds: END, presses: STOPS.map(({ at }) => at), spot: () => finger.getBoundingClientRect().toJSON() };
 
-  const look = (t) => {
-    const k = between(t, ...CUT.in) - between(t, ...CUT.out);
-    // Closing in by the same share each frame looks even. Widths that shrink evenly look as if they speed up.
-    const width = WIDE.width * (NEAR.width / WIDE.width) ** k;
-    const share = (WIDE.width - width) / (WIDE.width - NEAR.width);
-    const u = innerWidth / width;
-    room.style.width = `${6320 * u}px`;
-    room.style.setProperty('--wall', `${u}px`);
-    room.style.left = `${innerWidth / 2 - mix(WIDE.x, NEAR.x, share) * u}px`;
-    room.style.top = `${innerHeight / 2 - mix(WIDE.y, NEAR.y, share) * u}px`;
-  };
-
-  const middle = (element, dx = 0, dy = 0) => {
-    const { left, top, width, height } = element.getBoundingClientRect();
+  const middle = ({ on, dx, dy }) => {
+    const { left, top, width, height } = on.getBoundingClientRect();
     return [left + width * (0.5 + dx), top + height * (0.5 + dy)];
   };
   const touch = (t) => {
-    const [a, b] = [middle(command, 0.36, 0.16), middle(execute, 0.2, 0.24)];
-    const way = between(t, CUT.glass + 0.45, CUT.key - 0.12);
-    const [x, y] = [mix(a[0], b[0], way) + Math.sin(way * Math.PI) * 60, mix(a[1], b[1], way)];
-    const there = between(t, CUT.glass - 0.4, CUT.glass - 0.12) - between(t, CUT.key + 0.35, CUT.key + 0.65);
-    const push = [CUT.glass, CUT.key].reduce((most, at) => Math.max(most, between(t, at - 0.09, at) - between(t, at + 0.08, at + 0.26)), 0);
+    let [x, y] = middle(STOPS[0]);
+    for (const [i, stop] of STOPS.entries()) {
+      if (!i) continue;
+      const way = between(t, STOPS[i - 1].at + 0.6, stop.at - 0.15);
+      const [a, b] = middle(stop);
+      [x, y] = [mix(x, a, way), mix(y, b, way)];
+    }
+    const there = between(t, STOPS[0].at - 0.4, STOPS[0].at - 0.12) - between(t, STOPS.at(-1).at + 0.3, STOPS.at(-1).at + 0.6);
+    const push = STOPS.reduce((most, { at }) => Math.max(most, between(t, at - 0.09, at) - between(t, at + 0.08, at + 0.26)), 0);
     finger.style.opacity = there;
     finger.style.transform = `translate(${x}px, ${y}px) scale(${mix(mix(1.35, 1, there), 0.8, push)})`;
   };
 
+  const aim = (seat) => Object.assign(cockpit, seat ? { look: 'cabin', ...SEAT } : { yaw: 0, pitch: 0 });
+  cockpit.addEventListener('update', ({ target }) => target === cockpit && aim(false));
   let from;
+  let back = false;
   const step = (now) => {
     from ??= now;
     const t = (now - from) / 1000;
-    look(t);
+    if (t > BACK && !back) aim((back = true));
     touch(t);
-    if (t < CUT.end) requestAnimationFrame(step);
+    if (t < END) requestAnimationFrame(step);
   };
-  look(0);
+  aim(true);
   await document.fonts.ready;
   window.film.play = () => requestAnimationFrame(step);
 </script>

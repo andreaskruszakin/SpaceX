@@ -98,14 +98,22 @@ ${tokensCss(parts)}
 spx-display:not(:defined) {
   display: block;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   background: var(--spx-color-canvas);
 }
-:is(spx-dialog, spx-strip, spx-bar, spx-timeline, spx-forward-view, spx-handle):not(:defined) {
+:is(spx-dialog, spx-strip, spx-bar, spx-timeline, spx-forward-view, spx-handle):not(:defined),
+spx-display:not(:defined) > * {
   visibility: hidden;
 }
 spx-model:not(:defined),
 spx-docking-camera:not(:defined) {
   display: block;
+}
+spx-cockpit:not(:defined) {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  visibility: hidden;
 }
 :is(spx-attitude-ball, spx-docking-ring, spx-thrusters):not(:defined) {
   display: block;

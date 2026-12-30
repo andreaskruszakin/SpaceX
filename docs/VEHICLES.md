@@ -1,6 +1,6 @@
 # How each vehicle was drawn
 
-`spx-model` draws six things: Dragon, Falcon 9, Super Heavy, Starship, the last two stacked, and a crew seat. `spx-docking-camera` draws a seventh, the station's docking port. SpaceX has published the large measurements and nothing else. NASA's library has no model of any of them. So every shape here is made in code (`src/model/craft.ts`), in meters, from the numbers in the tables below. We copied nobody's model, and no photograph is in the repository.
+`spx-model` draws six things: Dragon, Falcon 9, Super Heavy, Starship, the last two stacked, and a crew seat. `spx-docking-camera` draws a seventh, the station's docking port, and `spx-cockpit` an eighth, the cabin round the displays. SpaceX has published the large measurements and nothing else. NASA's library has no model of any of them. So every shape here is made in code (`src/model/craft.ts`), in meters, from the numbers in the tables below. We copied nobody's model, and no photograph is in the repository.
 
 ## How sure each number is
 
@@ -132,6 +132,23 @@ What a craft sees in front of it at the station, which `spx-docking-camera` draw
 
 Nothing on it is written. The real port has serial numbers and labels, and ours has none.
 
+## The cockpit
+
+What stands round the displays, which `spx-cockpit` draws. Nobody has published a size of it. The scale comes from a tablet strapped beside a display in a photograph, and the rest is counted in widths of that display.
+
+| What | Size | Basis | Source |
+| --- | --- | --- | --- |
+| Width of a display | 0.42 m | measured | NASA's [jsc2022e068616](https://images.nasa.gov/details/jsc2022e068616), against the tablet |
+| From the middle of one display to the next | 0.465 m | measured | The same photograph |
+| Row of keys | 1.36 by 0.09 m | measured | The same photograph and [jsc2022e068617](https://images.nasa.gov/details/jsc2022e068617) |
+| How far the keys lean back | 15° | judged | Both photographs look down on them |
+| Covers 5 and 6, their hinges and latches, the bolt between them | | measured | The photographs on [Mielke's page](https://shanemielke.com/work/spacex/crew-dragon-displays/), against the display under them |
+| Trays under the displays | 0.05 m deep | judged | The two photographs from NASA |
+| Grilles, the two dark patches, the sockets on the wings | | judged | Placed by eye against the photographs |
+| The white room behind it and the roof over it | | judged | Only their edges are in a photograph |
+
+The two signs on the covers are ours. In the photographs they are too small to read, apart from the numbers.
+
 ## The skin
 
 Every surface has wear and joints, and all of it is worked out on the graphics card. The page loads no picture for it. The card paints one square of grain once, 512 dots wide, and each material takes what it needs from that: clouds in the paint, runs in the soot, a dent here and there.
@@ -151,4 +168,4 @@ The gray model on the vehicle screen is lit softly from the upper left, with a b
 
 ## If you know better
 
-Every number above is one line in `src/model/craft.ts` or `src/model/port.ts`. If you have a better source and may share it, [open an issue](https://github.com/andreaskruszakin/SpaceX/issues).
+Every number above is one line in `src/model/craft.ts`, `src/model/port.ts` or `src/model/cabin.ts`. If you have a better source and may share it, [open an issue](https://github.com/andreaskruszakin/SpaceX/issues).

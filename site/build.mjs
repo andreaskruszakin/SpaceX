@@ -24,7 +24,7 @@ const base = (process.env.SITE_BASE ?? '').replace(/\/$/, '');
 const site = (process.env.SITE_URL ?? JSON.parse(read('package.json')).homepage).replace(/\/$/, '');
 const meta = JSON.parse(read('dist/meta.json'));
 const results = existsSync(`${root}fidelity/results.json`) ? JSON.parse(read('fidelity/results.json')) : undefined;
-const ORDER = ['orbit', 'forward-view', 'docking', 'procedure', 'vehicle', 'map', 'audio', 'cabin', 'console'];
+const ORDER = ['cockpit', 'orbit', 'forward-view', 'docking', 'procedure', 'vehicle', 'map', 'audio', 'cabin', 'console'];
 const screens = ORDER.map((name) => examples().find((screen) => screen.name === name));
 const patterns = readPatterns();
 const map = siteMap({ meta, groups: GROUPS, patterns, screens, tokens: meta.tokens, vehicles: VEHICLES });
@@ -45,10 +45,11 @@ const text = (html) => html.replace(/<(style|script|template)[\s\S]*?<\/\1>/g, '
 const heights = JSON.parse(read('site/heights.json'));
 const held = (path, body) => {
   let i = 0;
+  const settings = heights[path]?.[0]?.[2];
   return body.replace(/ data-stage>/g, (found) => {
     const [phone, desk] = heights[path]?.[i++] ?? [];
     return phone ? ` data-stage style="--tall:${phone}px;--tall-desk:${desk}px">` : found;
-  });
+  }).replace(' data-config=', (found) => (settings ? ` style="--settings:${settings}px"${found}` : found));
 };
 /** What each page is called. A link that shows the name of its Markdown file on GitHub shows this here. */
 const titles = new Map(map.flatMap(({ name, groups }) => groups.flatMap(({ pages }) => pages.map(([page, title]) => [`${base}/${page}/`, title.startsWith('All ') ? name : title]))));
@@ -150,6 +151,11 @@ put('agents/markdown', {
   body: `<h1>Markdown</h1><p class="lead">Every component and every pattern is a Markdown file as well. Point an agent at one of these when it can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">DESIGN.md</a> says which element to pick</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul><h2 id="every-pattern">Every pattern</h2><ul class="files">${patterns.map(({ slug }) => `<li><a href="${base}/docs/patterns/${slug}.md">${slug}.md</a></li>`).join('')}</ul>`,
 });
 
+/** Pictures of the screens, for a link to one of them and for a search for images. */
+const SHOTS = Object.fromEntries(screens.filter(({ name }) => existsSync(`${root}docs/images/${name}.webp`)).map(({ name }) => [name, `photos/crew-dragon-${name}-display.webp`]));
+/** The cabin on a card is its picture. A page of cards has no use for three displays and a camera. */
+const COCKPIT = `<img src="${base}/${SHOTS.cockpit}" width="1920" height="1080" loading="lazy" alt="">`;
+
 // Components: one page each, with the element to try on top. The API comes from the source.
 /** One element to set up. An example that shows several of a kind keeps the first, and the examples under it have them all. */
 const alone = (html) => {
@@ -157,7 +163,7 @@ const alone = (html) => {
   const kind = (part) => part.match(/^<[\w-]+/)?.[0];
   return parts.every((part) => kind(part) === kind(parts[0])) ? parts[0] : html;
 };
-const WIDE = /<spx-(display|bar|strip|seats|forward-view|globe|dialog|column|timeline)\b/;
+const WIDE = /<spx-(cockpit|display|bar|strip|seats|forward-view|globe|dialog|column|timeline)\b/;
 const links = (label, items) => (items.length ? `<div><dt>${label}</dt><dd>${items.map(([href, words]) => `<a href="${base}/${href}/">${words}</a>`).join('')}</dd></div>` : '');
 for (const page of meta.pages) {
   const file = `docs/components/${page.slug}.md`;
@@ -201,7 +207,7 @@ const small = (html, name) => `<div class="face small spx spx-dark" inert aria-h
 put('components/introduction', {
   title: 'Components', description: `${meta.elements.length} web components in ${GROUPS.length} groups, from gauges and clocks to a globe and a panel of physical keys.`,
   heads: GROUPS.map((group) => ({ id: slug(group), words: group })),
-  body: `<h1>Components</h1><p class="lead">${meta.elements.length} elements on ${meta.pages.length} pages. Each page has a live element to change, code for HTML, React and Vue, and the photograph it comes from.</p><!-- toc -->${GROUPS.map((group) => `<h2 id="${slug(group)}">${group}</h2>${cards(meta.pages.filter((page) => page.group === group).map((page) => ({ href: `components/${page.slug}`, title: page.title, words: firstSentence(page.summary), face: small(face(page), page.slug) })), 'faces')}`).join('')}`, scripts: ['docs'],
+  body: `<h1>Components</h1><p class="lead">${meta.elements.length} elements on ${meta.pages.length} pages. Each page has a live element to change, code for HTML, React and Vue, and the photograph it comes from.</p><!-- toc -->${GROUPS.map((group) => `<h2 id="${slug(group)}">${group}</h2>${cards(meta.pages.filter((page) => page.group === group).map((page) => ({ href: `components/${page.slug}`, title: page.title, words: firstSentence(page.summary), face: page.slug === 'cockpit' ? `<div class="face whole spx-dark" inert aria-hidden="true">${COCKPIT}</div>` : small(face(page), page.slug) })), 'faces')}`).join('')}`, scripts: ['docs'],
 });
 
 // Patterns
@@ -232,28 +238,27 @@ const SAID = {
   audio: 'Sound for one seat at a time.',
   cabin: 'Light, and which displays are asleep.',
   vehicle: 'Every system at once. Color marks what to look at.',
-  console: 'Three displays over their keys.',
+  console: 'Three displays over their keys, laid flat.',
+  cockpit: 'The cabin in three dimensions. Every display and every key in it works.',
 };
 /** A command on a screen needs the two keys that answer it. */
 const ANSWER = '<div class="answer"><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys></div>';
 put('templates/introduction', {
-  title: 'Templates', description: 'Nine finished flight displays to start from.', scripts: ['docs'],
-  body: `<h1>Templates</h1><p class="lead">Nine finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.html}</div>` })), 'faces screens')}`,
+  title: 'Templates', description: 'Ten finished flight displays to start from.', scripts: ['docs'],
+  body: `<h1>Templates</h1><p class="lead">Ten finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? COCKPIT : screen.html}</div>` })), 'faces screens')}`,
 });
-/** Pictures of the screens, for a link to one of them and for a search for images. */
-const SHOTS = Object.fromEntries(screens.filter(({ name }) => existsSync(`${root}docs/images/${name}.webp`)).map(({ name }) => [name, `photos/crew-dragon-${name}-display.webp`]));
 for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js' });
   put(`templates/${screen.name}`, {
     title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name], name: `Crew Dragon ${screen.title.toLowerCase()} display`, picture: SHOTS[screen.name] && { file: SHOTS[screen.name], says: `The ${screen.title.toLowerCase()} display of SpaceX's Crew Dragon, rebuilt as web components` }, scripts: ['docs'],
-    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'docking', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
+    body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark">${screen.html}${['forward-view', 'docking', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
   });
   write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js`, models: `${base}/dist/models.js` }));
 }
 
 // Vehicles
 const CRAFT = 'docs/VEHICLES.md';
-const drawing = render(['How sure each number is', 'The light', 'The docking port', 'The seat', 'If you know better'].map((name) => section(read(CRAFT), name, true)).join('\n\n'), { link: linkFrom(CRAFT) });
+const drawing = render(['How sure each number is', 'The light', 'The cockpit', 'The docking port', 'The seat', 'If you know better'].map((name) => section(read(CRAFT), name, true)).join('\n\n'), { link: linkFrom(CRAFT) });
 put('vehicles/introduction', {
   title: 'Vehicles', name: 'SpaceX vehicles in 3D', description: 'Dragon, Falcon 9, Super Heavy and Starship as 3D models for the web, side by side at one scale and drawn from published measurements.', heads: drawing.heads, source: CRAFT, markdown: CRAFT, scripts: ['vehicles'],
   body: `<h1>Vehicles</h1><p class="lead">Dragon, Falcon 9, Super Heavy and Starship at one scale, drawn in meters from published sizes.</p>${lineUp(base)}<!-- toc -->${drawing.html}`,

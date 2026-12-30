@@ -11,7 +11,7 @@ for (const square of document.querySelectorAll('.tokens.motion .draw')) square.a
 document.querySelectorAll('[data-play]').forEach(play);
 document.querySelectorAll('[data-readings]').forEach(readings);
 document.querySelectorAll('[data-config]').forEach(configurator);
-document.querySelectorAll('.show > spx-display, .show .screens > spx-display').forEach((display) => fly(display));
+document.querySelectorAll('.show > spx-display, .show .screens > spx-display, .show spx-cockpit > spx-display').forEach((display) => fly(display));
 
 /** The smallest a bar and a row of seats are drawn on their own. Under that nobody can read their words, so the rest scrolls into view. */
 const LEAST = { 'spx-bar': 0.5, 'spx-seats': 0.46 };
@@ -66,7 +66,7 @@ drawn(() => {
   const cards = later(shrink);
   faces.forEach((face) => cards.observe(face));
   document.querySelectorAll('[data-demo], [data-config]').forEach(rehearse);
-  if (document.querySelector('spx-model, spx-seat, spx-docking-camera')) craft();
+  if (document.querySelector('spx-model, spx-seat, spx-docking-camera, spx-cockpit')) craft();
 });
 
 // Four seconds of the reading test. Where a person asks for less motion the words stay put and show how far they would go.

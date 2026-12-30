@@ -5,14 +5,14 @@ description: Build flight display screens with spacex-unofficial-design-system, 
 
 # SpaceX Unofficial Design System (spacex-unofficial-design-system)
 
-47 web components and the rules for using them. Look things up with the command and never write a tag from memory: attributes take a
+48 web components and the rules for using them. Look things up with the command and never write a tag from memory: attributes take a
 closed set of values, and a wrong one fails without a message.
 
 ## Steps
 
 1. **Read the rules once.** `npx spacex-unofficial-design-system rules`. Then the topic you need: `rules color`, `type`, `layout`, `commands`, `words`.
-2. **Start from a finished screen** when one is close. `npx spacex-unofficial-design-system screen` lists eight: orbit, forward-view, map, vehicle, cabin,
-   audio, procedure and console. `npx spacex-unofficial-design-system screen orbit` prints one.
+2. **Start from a finished screen** when one is close. `npx spacex-unofficial-design-system screen` lists ten: cockpit, console, orbit,
+   forward-view, docking, map, vehicle, cabin, audio and procedure. `npx spacex-unofficial-design-system screen orbit` prints one.
 3. **Pick each element.** The tree in the rules ends in a name. `npx spacex-unofficial-design-system component spx-gauge` prints its examples, one right and one
    wrong, and every attribute. For a job that takes several, a command, an alarm or a procedure, `npx spacex-unofficial-design-system pattern` lists six recipes.
 4. **Check.** `npx spacex-unofficial-design-system check <files>` after every change. It names the line of anything that doesn't exist. Go on when it says
