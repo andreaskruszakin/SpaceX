@@ -60,8 +60,14 @@
     "./react": {
       "types": "./dist/react.d.ts"
     },
-    "./quietdark.css": "./dist/quietdark.css",
-    "./tokens.css": "./dist/tokens.css",
+    "./quietdark.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/quietdark.css"
+    },
+    "./tokens.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/tokens.css"
+    },
     "./tailwind.css": "./dist/tailwind.css",
     "./tokens.json": "./dist/tokens.json",
     "./meta.json": "./dist/meta.json",

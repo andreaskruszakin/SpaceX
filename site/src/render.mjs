@@ -75,6 +75,9 @@ export const render = (source, { live = false, link = (href) => href } = {}) => 
       i = found.next - 1;
     } else if (token.type === 'code' && live && token.lang === 'html') {
       html += playground(token.text, SCREENS.test(token.text));
+    } else if (token.type === 'code' && live && token.lang === 'js live') {
+      // What makes the example above it work, so the page runs it too.
+      html += `${code(token.text, 'js')}<script type="module">${token.text}</script>`;
     } else if (token.type === 'code' && /[├└]/.test(token.text)) html += tree(token.text);
     else if (token.type === 'code') html += code(token.text, token.lang?.split(' ')[0]);
     else if (token.type === 'table') html += `<div class="table">${marked.parser([token])}</div>`;

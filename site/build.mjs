@@ -10,6 +10,7 @@ import { llms } from '../scripts/meta.mjs';
 import { GROUPS, readPatterns } from '../scripts/pages.mjs';
 import { home } from './src/home.mjs';
 import { siteMap, TABS } from './src/map.mjs';
+import { names } from './src/names.mjs';
 import { code, escape, playground, render, section, slug } from './src/render.mjs';
 import { NAME, REPO, shell } from './src/shell.mjs';
 import { tokensIntroduction, tokensPage } from './src/tokens.mjs';
@@ -263,9 +264,7 @@ if (process.env.SITE_URL) {
 if (existsSync(`${root}assets/social.png`)) cpSync(`${root}assets/social.png`, `${out}social.png`);
 cpSync(`${root}site/src/site.css`, `${out}site.css`);
 for (const file of ['quietdark.css', 'quietdark.js', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });
-/** What the code tabs need to write React: the kind of each attribute, and its name as a property. */
-const names = Object.fromEntries(meta.elements.map(({ tag, module, attributes }) => [tag, { file: module.replace(/^components\//, '').replace(/\.js$/, ''), of: Object.fromEntries(attributes.filter((item) => item.property || !['string', 'enum'].includes(item.type)).map((item) => [item.name, [item.type, item.property ?? item.name]])) }]));
-await build({ entryPoints: [`${root}site/src/site.js`], outfile: `${out}site.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'warning', define: { NAMES: JSON.stringify(names) } });
+await build({ entryPoints: [`${root}site/src/site.js`], outfile: `${out}site.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'warning', define: { NAMES: JSON.stringify(names(meta.elements)) } });
 
 // A link that leads nowhere fails the build: to a page, to a file, or to a heading on a page.
 const html = readdirSync(out, { recursive: true }).filter((file) => file.endsWith('.html'));

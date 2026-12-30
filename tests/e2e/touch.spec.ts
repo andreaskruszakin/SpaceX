@@ -1,6 +1,28 @@
+import type { Page } from '@playwright/test';
 import { expect, heard, listen, mount, test } from './helpers.ts';
 
 /** A phone's screen and a finger. The displays are touch screens first, so this is the main way in and not an extra. */
+
+/** What a finger would miss: anything to press that is lower than 44 px and has nothing of its own around it. */
+const tooSmall = (page: Page, within = 'body') =>
+  page.evaluate((within) => {
+    const found: string[] = [];
+    // Links inside a sentence follow the line, the dots on a photograph sit where they were measured, and a stage holds the components.
+    for (const target of document.querySelector(within)!.querySelectorAll('a, button, input, summary')) {
+      if (target.closest('p, .doc > ul:not([class]), .doc > ol, td, .spots, .stage, .face, .show, .flight .window, .skip, [inert]')) continue;
+      if (!target.checkVisibility({ visibilityProperty: true })) continue;
+      target.scrollIntoView({ block: 'center', inline: 'center' });
+      const { left, top, width, height } = target.getBoundingClientRect();
+      if (width < 2) continue;
+      const [x, y] = [left + width / 2, top + height / 2];
+      const holds = (dx: number, dy: number) => {
+        const hit = document.elementFromPoint(x + dx, y + dy);
+        return hit && (target.contains(hit) || hit.contains(target));
+      };
+      if (height < 43.5 && !(holds(0, -21) && holds(0, 21) && target.contains(document.elementFromPoint(x, y - 21)))) found.push(`${target.className || target.tagName} "${target.textContent?.trim().slice(0, 24)}" ${Math.round(width)}x${Math.round(height)}`);
+    }
+    return [...new Set(found)];
+  }, within);
 
 test('two taps send a command: one on the glass, one on the key', async ({ page }) => {
   await mount(page, `<qd-button id="burn" kind="command">Burn</qd-button><qd-keys label="Commands"><qd-key action="execute" label="Execute"></qd-key></qd-keys>`);
@@ -53,35 +75,29 @@ test('the home page on a phone: pick a display, read it, go back', async ({ page
   await expect.poll(() => page.evaluate(() => (document.querySelector('[data-cabin]') as HTMLElement).dataset.look)).not.toBe('right');
 });
 
-for (const path of ['/', '/start', '/components/', '/components/gauge', '/components/button', '/tokens', '/screens', '/evidence']) {
+for (const path of ['/', '/developing/introduction/', '/components/introduction/', '/components/gauge/', '/components/button/examples/', '/components/button/api/', '/tokens/color/', '/templates/orbit/', '/patterns/command/', '/evidence/closeness/', '/agents/markdown/']) {
   test(`${path}: a finger gets 44 px of everything it presses`, async ({ page }) => {
     await page.goto(path);
     await page.evaluate(() => customElements.whenDefined('qd-timeline'));
-    const small = await page.evaluate(() => {
-      const found: string[] = [];
-      // Links inside a sentence follow the line, the dots on a photograph sit where they were measured, and a stage holds the components.
-      for (const target of document.querySelectorAll('a, button, input, summary')) {
-        if (target.closest('p, .doc > ul:not([class]), .doc > ol, td, .spots, .stage, .face, .flight .window, .skip')) continue;
-        if (!target.checkVisibility()) continue;
-        target.scrollIntoView({ block: 'center', inline: 'center' });
-        const { left, top, width, height } = target.getBoundingClientRect();
-        const [x, y] = [left + width / 2, top + height / 2];
-        const holds = (dx: number, dy: number) => {
-          const hit = document.elementFromPoint(x + dx, y + dy);
-          return hit && (target.contains(hit) || hit.contains(target));
-        };
-        if (height < 43.5 && !(holds(0, -21) && holds(0, 21) && target.contains(document.elementFromPoint(x, y - 21)))) found.push(`${target.className || target.tagName} "${target.textContent?.trim().slice(0, 24)}" ${Math.round(width)}x${Math.round(height)}`);
-      }
-      return [...new Set(found)];
-    });
-    expect(small).toEqual([]);
+    expect(await tooSmall(page)).toEqual([]);
   });
 }
 
-test('the list of components is closed on a phone until it is asked for', async ({ page }) => {
-  await page.goto('/components/gauge');
-  const list = page.locator('.s-side details');
-  await expect(list).not.toHaveAttribute('open');
-  await page.getByText('All components').tap();
-  await expect(page.locator('.s-side a[aria-current]')).toBeVisible();
+// Asked again until it holds, because a sheet is still on its way in when it first shows.
+test('the menu, the settings and the search on a phone give a finger 44 px too', async ({ page }) => {
+  await page.goto('/components/gauge/');
+  await page.evaluate(() => customElements.whenDefined('qd-timeline'));
+  const header = page.locator('header');
+  await header.getByRole('button', { name: 'Menu' }).tap();
+  await expect(page.locator('#menu a[aria-current="page"]')).toBeVisible();
+  await expect.poll(() => tooSmall(page, '#menu')).toEqual([]);
+  await page.getByRole('button', { name: 'Close the menu' }).tap();
+  await page.locator('.play').getByRole('button', { name: 'Settings' }).tap();
+  await expect(page.locator('#settings')).toBeVisible();
+  await expect.poll(() => tooSmall(page, '#settings')).toEqual([]);
+  await page.getByRole('button', { name: 'Close the settings' }).tap();
+  await header.getByRole('button', { name: 'Search' }).tap();
+  await page.locator('dialog.search input').fill('gauge');
+  await expect(page.locator('.found a').first()).toBeVisible();
+  await expect.poll(() => tooSmall(page, 'dialog.search')).toEqual([]);
 });

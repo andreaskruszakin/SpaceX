@@ -45,7 +45,7 @@ A part of a screen that scrolls, with a thick thumb beside it that shows how muc
 ```html
 <div style="display: grid; gap: calc(var(--qd-space-row) * var(--qd-u)); justify-items: start; width: calc(700 * var(--qd-u)); max-width: 100%">
   <div style="height: calc(180 * var(--qd-u)); width: 100%">
-    <qd-scroll label="After the check" onend="this.parentElement.nextElementSibling.disabled = false">
+    <qd-scroll id="after-check" label="After the check">
       <qd-panel>
         <qd-step number="3.1">Keep visors closed until the pressure has been steady for a minute.</qd-step>
         <qd-step number="3.2">Leave the umbilical connected.</qd-step>
@@ -53,8 +53,14 @@ A part of a screen that scrolls, with a thick thumb beside it that shows how muc
       </qd-panel>
     </qd-scroll>
   </div>
-  <qd-button disabled caption="Scroll to continue">Finish</qd-button>
+  <qd-button id="finish" disabled caption="Scroll to continue">Finish</qd-button>
 </div>
+```
+
+```js live
+document.querySelector('#after-check').addEventListener('end', () => {
+  document.querySelector('#finish').disabled = false;
+});
 ```
 
 ## Right and wrong

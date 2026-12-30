@@ -100,6 +100,10 @@ ${imports.join('\n')}
 type Base<T> = Omit<DetailedHTMLProps<HTMLAttributes<T>, T>, 'label' | 'color' | 'title'> & { title?: string };
 
 declare module 'react' {
+  /** The variables of the system in a \`style\`: \`{ '--qd-u': '0.6px' }\`. */
+  interface CSSProperties {
+    [variable: \`--qd-\${string}\`]: string | number | undefined;
+  }
   namespace JSX {
     interface IntrinsicElements {
 ${elements.map(element).join('\n').replace(/^/gm, '  ')}

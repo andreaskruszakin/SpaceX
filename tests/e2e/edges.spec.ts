@@ -91,3 +91,21 @@ test('reduced motion: nothing on a screen is animated', async ({ page }) => {
   const moving = await page.evaluate(() => document.getAnimations().filter((animation) => (animation.effect?.getComputedTiming().duration as number) > 1).length);
   expect(moving).toBe(0);
 });
+
+test('the glyph of a button stays in the button and off its words, for every kind and at any place on the page', async ({ page }) => {
+  const kinds = meta.elements.find(({ tag }) => tag === 'qd-button')!.attributes.find(({ name }) => name === 'kind')!.values!;
+  await mount(page, `<div style="padding: 90px 0 0 160px; display: grid; justify-items: start; gap: 20px">${kinds.map((kind) => `<qd-button kind="${kind}" icon="orbit">Center</qd-button>`).join('')}</div>`);
+  const places = await page.locator('qd-button').evaluateAll((all) =>
+    all.map((host) => {
+      const icon = host.shadowRoot!.querySelector('qd-icon');
+      if (!icon) return 'no glyph';
+      const [button, glyph] = [host.shadowRoot!.querySelector('button')!, icon].map((node) => node.getBoundingClientRect()) as [DOMRect, DOMRect];
+      const words = document.createRange();
+      words.selectNodeContents(host);
+      const text = words.getBoundingClientRect();
+      const inside = glyph.left >= button.left && glyph.right <= button.right && glyph.top >= button.top && glyph.bottom <= button.bottom;
+      return inside && (glyph.right <= text.left || glyph.left >= text.right) ? 'fine' : `${host.getAttribute('kind')}: glyph ${glyph.left} to ${glyph.right}, button ${button.left} to ${button.right}, words ${text.left} to ${text.right}`;
+    }),
+  );
+  expect(places).toEqual(kinds.map(() => 'fine'));
+});

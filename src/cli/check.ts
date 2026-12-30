@@ -177,6 +177,8 @@ export const check = (source: string, meta: Meta, file = ''): Problem[] => {
 
       const event = name.match(/^on([A-Z]\w*)$/)?.[1];
       if (event && element.events.some((item) => item.name === event.toLowerCase())) say(place, `React listens to this event with on${event.toLowerCase()}, in lower case.`);
+      const sent = name.match(/^on([a-z]+)$/)?.[1];
+      if (value !== undefined && element.events.some((item) => item.name === sent)) say(place, `${name}="…" never runs, because a browser has no such handler. Use addEventListener('${sent}', …).`);
       if (!known) {
         if (GLOBAL.test(name)) continue;
         say(place, `<${element.tag}> has no attribute ${name}.${nearest(name, element.attributes.filter((item) => !item.managed).map((item) => item.name)) || ` It takes ${element.attributes.filter((item) => !item.managed).map((item) => item.name).join(', ') || 'none'}.`}`);

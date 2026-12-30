@@ -237,6 +237,15 @@ test.describe('on a phone', () => {
   });
 });
 
+test('an example with a script of its own works: reading to the end switches the button on', async ({ page }) => {
+  await ready(page, '/components/scroll/examples/');
+  const button = page.locator('#finish');
+  await expect(button).toHaveJSProperty('disabled', true);
+  await page.locator('#after-check').getByRole('region').focus();
+  await page.keyboard.press('End');
+  await expect(button).toHaveJSProperty('disabled', false);
+});
+
 test('search says when its list did not load, and tries again', async ({ page }) => {
   await ready(page, '/');
   // Refused inside the page, because a request the browser refuses is an error in the console.

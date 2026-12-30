@@ -20,6 +20,8 @@ const parts = await import(`${pathToFileURL(`${dist}tokens/index.js`)}?${Date.no
 write('tokens.css', tokensCss(parts));
 write('quietdark.css', mainCss(parts));
 write('tailwind.css', tailwindCss(parts));
+// TypeScript 6 and later refuse to import a file without types, and a stylesheet has none of its own.
+write('css.d.ts', 'export {};\n');
 write('tokens.json', tokensJson(parts));
 for (const font of FONTS) cpSync(require.resolve(font.from), `${dist}fonts/${font.file}.woff2`);
 for (const family of ['lato', 'barlow']) cpSync(require.resolve(`@fontsource/${family}/LICENSE`), `${dist}fonts/${family}-license.txt`);
