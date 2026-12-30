@@ -65,8 +65,9 @@ export const bundle = async ({ root, out, base, elements }) => {
     // Our own script and the elements are two files, so a reader who goes from one component to the next fetches only the elements.
     const wanted = [...new Set(tags.map((tag) => home.get(tag)))].sort();
     const ours = ['site', ...parts].map((name) => `./site/src/${name}.js`);
+    // The home page asks for the rest of the elements later, so the ones it starts with are bundled beside those and none is there twice.
     const late = parts.includes('home');
-    const outputs = late ? await scripts(ours, wanted) : [...(await scripts(ours, [])), ...(wanted.length ? await scripts([], wanted) : [])];
+    const outputs = late ? await scripts([...wanted, ...ours], []) : [...(await scripts(ours, [])), ...(wanted.length ? await scripts([], wanted) : [])];
     // The elements first: our own script reads what they hold.
     const entries = ['elements', 'page'].flatMap((name) => outputs.filter(([file, { entryPoint }]) => entryPoint && file.includes(`/${name}-`)));
     const first = entries.flatMap(([, { imports }]) => imports.filter(({ kind, external }) => kind === 'import-statement' && !external).map(({ path }) => path));
