@@ -130,7 +130,7 @@ SpaceX has never published this design, so there is no original to copy from. Ev
 
 SpaceX's Asher Dunn [called the idea "quiet-dark"](https://web.archive.org/web/20210604070016/https://www.reddit.com/r/spacex/comments/ncj4vz/we_are_the_spacex_software_team_ask_us_anything/): while the vehicle is fine, the interface is minimal. So a healthy value is white. Blue is a rate or progress, green an error inside its limit, yellow asks for a look and red asks for action. A gauge knows its own limits and changes color by itself.
 
-![The vehicle screen: gauges, batteries and tanks, nearly all of it white on dark blue](docs/images/vehicle.webp)
+![The vehicle screen: gauges, batteries and tanks, nearly all of it white on dark gray](docs/images/vehicle.webp)
 
 ### Commands that take two presses
 

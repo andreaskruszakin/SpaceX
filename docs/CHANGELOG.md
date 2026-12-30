@@ -4,8 +4,13 @@ What changed for people who use `spacex-unofficial-design-system`, newest first.
 
 ## Unreleased
 
+The displays lose their navy. It came from the cameras, and the screens are a dark gray.
+
 ### Changed
 
+- The colors of the displays are corrected, in the dark and in the white mode. The grounds are a dark gray, the labels are neutral, and the blue and the green are stronger. Yellow, orange and red stay. The names stay too, so your code doesn't change and your screens do. [The evidence](EVIDENCE.md#where-the-blue-comes-from) has one screen in one film that is black from the front and blue from the side.
+- `spx-globe` and the drawings on the vehicle and cabin screens follow. The land was violet, and now it is gray.
+- A label on a panel measures 11.3:1, where it was 10:1.
 - Under an example on the website the languages and Copy are on one line, over the code on a strip of its own. Dark and White are the last row of the settings, and what a setting does is said right under them, after its name.
 
 ## 0.4.1
@@ -33,7 +38,7 @@ The vehicles stand on the page in three dimensions, needles glide to their value
 - **Shapes glide to a new value, and the number beside them is right at once.** That covers gauges, levels, the attitude ball, the Forward View, the docking ring and the craft on the globe. Values that come quicker than a glide are drawn where they are. Under reduced motion nothing glides.
 - `enter` on `spx-display` lets its instruments come up from empty once, one group after another.
 - Three tokens for time, `--spx-motion-glide`, `--spx-motion-arrive` and `--spx-motion-leave`, and [the rules for motion](design/motion.md). `npx spacex-unofficial-design-system rules motion` prints them.
-- [What the designers and a pilot have said](EVIDENCE.md#what-spacex-has-said) about the displays since 2020. One of them says the blue in the photographs [comes from the cameras](EVIDENCE.md#the-blue-may-come-from-the-cameras). The colors here still follow the photographs.
+- [What the designers and a pilot have said](EVIDENCE.md#what-spacex-has-said) about the displays since 2020. One of them says the blue in the photographs [comes from the cameras](EVIDENCE.md#where-the-blue-comes-from). The colors here still follow the photographs.
 
 ### Changed
 

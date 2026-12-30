@@ -54,7 +54,7 @@ await page.evaluate((all) => {
     return node;
   };
   const sheet = svg('svg', { viewBox: '0 0 1920 1080', style: 'position:fixed;inset:0;width:1920px;height:1080px' });
-  sheet.append(svg('rect', { width: 1920, height: 1080, fill: '#050815', opacity: 0.5 }));
+  sheet.append(svg('rect', { width: 1920, height: 1080, fill: '#020304', opacity: 0.5 }));
   for (const [there, here] of all) {
     sheet.append(svg('circle', { cx: there[0], cy: there[1], r: 9, fill: 'none', stroke: '#ffd24d', 'stroke-width': 2 }));
     sheet.append(svg('circle', { cx: here[0], cy: here[1], r: 3, fill: '#fff' }));

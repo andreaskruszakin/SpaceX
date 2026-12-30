@@ -8,8 +8,8 @@ Each token carries the same information in a form a program can read: `spacex-un
 
 | Basis | Means | Tokens |
 | --- | --- | --- |
-| `measured` | Read off a photograph, with a number behind it | 31 |
-| `inferred` | Visible in a photograph, but glare, blur or exposure made the number a judgment | 23 |
+| `measured` | Read off a photograph, with a number behind it | 30 |
+| `inferred` | Visible in a photograph, but glare, blur or exposure made the number a judgment | 24 |
 | `standard` | From NASA-STD-3001 Volume 2 | 4 |
 | `ours` | Chosen here, because nothing shows it | 5 |
 
@@ -77,9 +77,57 @@ The two outer screens stand at an angle, and glare hides one of their corners. W
 
 **Typeface.** Words were cut from the photographs and compared with the same words set in ten typefaces, by the overlap of their shapes. Lato came first with 0.83, then Nunito Sans 0.81 and Open Sans 0.73. Raleway, which most fan versions use, scored 0.64. SpaceX's [public docking simulator](https://iss-sim.spacex.com) loads Lato in 300, 400 and 700, and Mielke writes that it was "designed & built based upon the actual UI/UX designs I created". Someone who writes on Hacker News that they used to work at SpaceX answered a question about the typefaces of future spaceships with ["If SpaceX has anything to say about it, it'll be Lato"](https://news.ycombinator.com/item?id=28157696) (12 August 2021). We can't check who they are, and SpaceX itself has never named the typeface.
 
-**Color.** A photograph of a lit screen is blurred, brighter than the screen, and has a haze of stray light over it. We fitted those three things on words whose color is known to be white, one color channel at a time, and then ran them backwards. That takes the haze out, and it says what our own screen would look like through the same camera, so the two can be compared side by side. What is left still depends on the camera's exposure, so most colors are marked `inferred`. Trust which color is lighter than which, and don't trust the last digit.
+**Color.** A photograph of a lit screen is blurred, brighter than the screen, and has a haze of stray light over it. We fitted those three things on words whose color is known to be white, one color channel at a time, and then ran them backwards. That takes the haze out, and it says what our own screen would look like through the same camera, so the two can be compared side by side. What is left still depends on the camera's exposure and on where it stood, so photographs say how light a color is and other sources say [which hue it has](#where-the-blue-comes-from). Most colors are marked `inferred`: trust which one is lighter than which, and don't trust the last digit.
 
-There are two blues. The path, the live links and the rates are a cyan, `rate`. The arc of a gauge and the bar of a level are closer to violet, `fill`: beside white numbers in ui1 they read (120 to 147, 164 to 191, 255).
+There are two blues. The path, the live links and the rates are a cyan, `rate`. The arc of a gauge and the bar of a level are deeper, `fill`.
+
+## Where the blue comes from
+
+Crew Dragon's displays are close to black, with a trace of blue. Photographs show them navy, and so did this system until 0.5.0.
+
+Shane Mielke, who designed the displays, wrote in June 2020: ["Colors are way off. The blue comes from the cameras."](https://x.com/shanemielke/status/1273700757393387521) And then: ["It's definitely not Black/White. But like how in the movies when the camera adds 10lbs, the colors aren't blue. You can get a small sense of the color palette from the simulator"](https://x.com/shanemielke/status/1273702650077343745). The pictures say the same once they are measured.
+
+**One screen in one film.** A [film of a docking](https://shanemielke.com/media/spacex-crew-dragon-displays/iss_docking.mp4) on the designer's site shows the map from the front, and two seconds later the same map past the pilot's helmet.
+
+| Where the camera is | Second | The ground of the map |
+| --- | --- | --- |
+| In front of the screen | 3 | `#010003` |
+| Beside it, the upper edge | 5 | `#070b16` |
+| Beside it, the lower edge | 5 | `#101248` |
+
+**One ground in twelve photographs.** This is a plain part of a screen in each of them. A color the screen makes would stay the same.
+
+| Photograph | The ground |
+| --- | --- |
+| [training2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/training2.jpg) | `#03249e` |
+| [demo1_3](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/demo1_3.jpg) | `#4530b6` |
+| [ui2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/ui2.jpg) | `#2021a8` |
+| [crew2_1](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/crew2_1.jpg) | `#6687ee` |
+| [demo1_2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/demo1_2.jpg) | `#7876c3` |
+| [inspiration4_2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/inspiration4_2.jpg) | `#021737` |
+| ui1 | `#5f668c` |
+| discovery7 | `#5d6c8a` |
+| discovery1 | `#313852` |
+| [crew2_2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/crew2_2.jpg) | `#414158` |
+| [inspiration4_1](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/inspiration4_1.jpg) | `#45485b` |
+| [crew3_1](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/crew3_1.jpg) | `#919199` |
+
+One photograph is enough to see it. In ui1 a single ground goes from `#060608` at the top of the screen to `#5f668c` near its foot, where the camera looks along the glass.
+
+**Where the colors come from now.** The simulator is SpaceX's [docking game for the web](https://iss-sim.spacex.com), which Mielke designed as well. Most of its grays share one hue, a blue so weak that it reads as gray. The buttons in the film are nearly the simulator's button.
+
+| For | In the simulator | In the film, from the front | Here |
+| --- | --- | --- | --- |
+| The ground of a button | `#151c23` | `#14202d` to `#18212f` | `surface`, `#151c23` |
+| A button while it is pressed | | `#395071` | `raised`, `#395071` |
+| A rate | `#24d2fd` | `#3cebf7` to `#4af0fb` | `rate`, `#24d2fd` |
+| An error inside its limit | `#2aff00` | `#5effb5` | `nominal`, `#2aff00` |
+| The ring on a round button | | `#00a2ff` | `fill`, `#00a2ff` |
+| A label | `#818991` | `#c4d4ef` | `text-soft`, `#cad3dc` |
+
+The other grays have the simulator's hue. How light each one is comes from the photographs, because a camera that shifts a color still shows which of two is lighter.
+
+**What could still be off.** The simulator is a web page and no flight display. The film was graded, so its darkest grays may be darker than the screen's. A photograph next to a color card would settle it.
 
 ## The Forward View is a camera
 
@@ -141,7 +189,7 @@ The people who designed, tested and flew the displays have said more since then.
 | The same | "We designed the interface with a lot of padding and white space to let the information breathe" | A screen with room left over is finished |
 | Adobe, on the tests | People in crew helmets sat in crew seats on a vibration table, and read words and numbers of random sizes, colors and places that shook as well. "This helped confirm that the readability decisions the team had made held up under extreme environmental conditions." | The reading test on [Design for space](patterns/space.md) is a small copy of it |
 | Doug Hurley, after flying Dragon by hand, in RocketSTEM | ["you've got to be very deliberate when you're putting in input, relative to what you would do with a stick"](https://www.rocketstem.org/2020/11/12/from-cell-phones-to-spacecraft-touchscreens-are-taking-over-ui/) | A touch screen gives nothing back to the hand, so the state on it has to |
-| Shane Mielke, in June 2020 | ["Colors are way off. The blue comes from the cameras."](https://x.com/shanemielke/status/1273700757393387521) | Our ground is [bluer than the real one](#the-blue-may-come-from-the-cameras) |
+| Shane Mielke, in June 2020 | ["Colors are way off. The blue comes from the cameras."](https://x.com/shanemielke/status/1273700757393387521) | So our grounds are a dark gray. [We measured it](#where-the-blue-comes-from) |
 
 ## Where we used a standard
 
@@ -163,21 +211,6 @@ No frame shows these. They follow the rest, and they may be wrong.
 - The face on the physical keys. Barlow is close, and it isn't the same.
 - What a vehicle looks like where nobody has published a size and no photograph looks straight at it. [VEHICLES.md](VEHICLES.md) marks each of those as `judged`.
 - Every duration and easing that isn't from the standard.
-
-## The blue may come from the cameras
-
-Our grounds are navy because the photographs show navy. The designer of the displays says that is the camera. Shane Mielke wrote in June 2020: ["Colors are way off. The blue comes from the cameras."](https://x.com/shanemielke/status/1273700757393387521) And then: ["It's definitely not Black/White. But like how in the movies when the camera adds 10lbs, the colors aren't blue. You can get a small sense of the color palette from the simulator"](https://x.com/shanemielke/status/1273702650077343745).
-
-The simulator is SpaceX's [docking game for the web](https://iss-sim.spacex.com), which Mielke designed as well. These are colors from its stylesheet, read on 30 December 2026, beside ours.
-
-| For | In the simulator | Here |
-| --- | --- | --- |
-| The ground of a button | `#151c23` | `surface`, `#1b284d` |
-| A label | `#818991` | `text-soft`, `#ccd6f7` |
-| A rate | `#24d2fd` | `rate`, `#8cd4ff` |
-| An error inside its limit | `#2aff00` | `nominal`, `#a9f257` |
-
-So the real grounds are probably closer to a blue-gray, the labels less blue, and the blue and green on them stronger. We still show what the photographs show. The simulator is a web page and no flight display, so its values aren't proof either, and everything else here was read from the same photographs. A photograph next to something whose color is known, such as a color card or a sheet of paper, would settle it.
 
 ## Where we differ on purpose, and where we know we are off
 
