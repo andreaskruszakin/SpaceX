@@ -40,6 +40,8 @@ export let ground: 'loading' | 'ready' | 'none' = 'loading';
 let canvas: HTMLCanvasElement | undefined;
 let gl: WebGLRenderingContext | null = null;
 let program: WebGLProgram;
+/** Where each value of the shader goes. Asking the driver again for every picture takes longer than drawing one. */
+const places = new Map<string, WebGLUniformLocation | null>();
 const globes = new Set<() => void>();
 
 const become = (next: typeof ground) => {
@@ -65,6 +67,7 @@ const begin = (surface: HTMLCanvasElement) => {
   card.linkProgram(program);
   if (!card.getProgramParameter(program, card.LINK_STATUS)) return become('none');
   card.useProgram(program);
+  places.clear();
   card.bindBuffer(card.ARRAY_BUFFER, card.createBuffer());
   card.bufferData(card.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), card.STATIC_DRAW);
   card.enableVertexAttribArray(card.getAttribLocation(program, 'a'));
@@ -109,7 +112,8 @@ export const drawGround = (across: number, down: number, view: Record<string, re
   if (canvas.height < down) canvas.height = down;
   gl.viewport(0, canvas.height - down, across, down);
   for (const [name, values] of Object.entries(view)) {
-    const at = gl.getUniformLocation(program, name);
+    if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));
+    const at = places.get(name)!;
     if (values.length === 9) gl.uniformMatrix3fv(at, false, values as number[]);
     else gl[`uniform${values.length as 1 | 2 | 3}fv`](at, values as number[]);
   }

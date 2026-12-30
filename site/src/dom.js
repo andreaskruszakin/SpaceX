@@ -16,7 +16,6 @@ export const icon = (d) => {
 export const DOWN = 'm5 7.5 5 5 5-5';
 export const TICK = 'm4 10.5 4 4 8-9';
 export const CLOSE = 'm4.5 4.5 11 11M15.5 4.5l-11 11';
-export const INFO = 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM10 9.2v4.3M10 6.3v.1';
 
 /** Says on which side a row that scrolls has more. The stylesheet fades that end. */
 export const more = (row) => {
@@ -41,6 +40,11 @@ export const place = (pop, by, { wide = false } = {}) => {
   pop.style.top = `${under ? from.bottom + 4 : Math.max(8, from.top - 4 - height)}px`;
   pop.style.transformOrigin = under ? 'top' : 'bottom';
 };
+
+/** The element a step of a demo is for: the one it names, or else the first of ours. */
+export const find = (root, selector) => (selector ? root.querySelector(selector) : [...root.querySelectorAll('*')].find(({ localName }) => localName.startsWith('spx-')));
+/** An attribute as somebody would write it: `true` is its name alone, and nothing at all takes it off. */
+export const set = (node, name, value) => (value === undefined || value === null || value === '' || value === false ? node.removeAttribute(name) : node.setAttribute(name, value === true ? '' : value));
 
 /** What a person chose, kept for the next page. Private windows can refuse, and then it lasts for this one. */
 export const keep = (key, value) => {

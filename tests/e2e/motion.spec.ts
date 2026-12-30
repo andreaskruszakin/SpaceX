@@ -154,7 +154,8 @@ test.describe('a value on its way', () => {
   });
 
   test('every other shape glides too, and lands', async ({ page }) => {
-    await show(page, `<spx-level label="Fuel" value="90"></spx-level><spx-signal label="GND"><spx-pass label="GND" seconds="300" left="0.9"></spx-pass></spx-signal>
+    await show(page, `<spx-globe view="map" inclination="0" node="0" longitude="0" style="position: absolute; top: 0; right: 0; width: 200px; height: 200px"></spx-globe>
+      <spx-level label="Fuel" value="90"></spx-level><spx-signal label="GND"><spx-pass label="GND" seconds="300" left="0.9"></spx-pass></spx-signal>
       <spx-phase label="Coast" progress="0.1"></spx-phase><spx-attitude-ball></spx-attitude-ball><spx-docking-ring></spx-docking-ring><spx-forward-view style="--spx-u: 0.4px"></spx-forward-view>`);
     const all = await page.evaluate(async (glide) => {
       const { t } = window;
@@ -165,6 +166,7 @@ test.describe('a value on its way', () => {
         ['spx-attitude-ball', { yawError: 20 }, () => t.number(t.part('spx-attitude-ball', '.mark').getAttribute('transform')), 38.94],
         ['spx-docking-ring', { hooks: 12 }, () => t.$('spx-docking-ring').shadowRoot!.querySelectorAll('.hook.on').length, 12],
         ['spx-forward-view', { roll: -30 }, () => t.number(t.part('spx-forward-view', '.still g').getAttribute('transform')), 30],
+        ['spx-globe', { along: 60 }, () => t.number(t.part('spx-globe', '.craft').getAttribute('transform')), 702.2],
       ];
       const done = [];
       for (const [tag, values, read, end] of cases) {
@@ -368,6 +370,26 @@ test.describe('what comes and goes', () => {
     await show(page, '<spx-tray heading="Seat 2 audio" hidden><spx-stepper label="Alerts" value="50"></spx-stepper></spx-tray>');
     comes(await watch(page, 'spx-tray', 'element.hidden = false'), 260);
     goes(await watch(page, 'spx-tray', 'element.hidden = true'), browserName);
+  });
+  test('one that was on the page before its code is laid out at once when the code arrives', async ({ page }) => {
+    let send = () => {};
+    const held = new Promise<void>((done) => (send = done));
+    await page.route('**/dist/spacex.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/tests/e2e/blank.html', { waitUntil: 'commit' });
+    await page.waitForSelector('#stage', { state: 'attached' });
+    const laid = page.evaluate(async () => {
+      document.querySelector('#stage')!.innerHTML = '<spx-alert>Loop A flow low</spx-alert><spx-tray heading="Audio"></spx-tray><spx-dialog heading="Closed">Words</spx-dialog><spx-dialog heading="Open" open>Words</spx-dialog>';
+      const all = [...document.querySelectorAll<Any>('#stage > *')];
+      const before = all.map((element) => getComputedStyle(element).display);
+      await customElements.whenDefined('spx-timeline');
+      await Promise.all(all.map((element) => element.updateComplete));
+      return { before, after: all.map((element) => getComputedStyle(element).display) };
+    });
+    send();
+    expect(await laid).toEqual({ before: ['inline', 'inline', 'inline', 'inline'], after: ['block', 'grid', 'none', 'grid'] });
   });
   test('a page that turns to another screen shows its tray and its alert standing', async ({ page }) => {
     await show(page, '<div id="screen" style="display: none"><spx-alert hidden>Loop A flow low</spx-alert><spx-tray heading="Audio" hidden></spx-tray></div>');

@@ -2,6 +2,7 @@ import { css, html, nothing, svg } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { c, define, grippable, SpxElement, u } from '../base.ts';
 import { facing, groundTrack, onSphere, type Vec3 } from '../flight/geometry.ts';
+import { Glide } from '../glide.ts';
 import { drawGround, EYE, F, ground, watchGround } from '../ground.ts';
 import './button.ts';
 
@@ -294,6 +295,13 @@ export class SpxGlobe extends SpxElement {
   @query('canvas') private canvas!: HTMLCanvasElement;
 
   private sizes?: ResizeObserver;
+  /** The color of the sea in this mode, read once and again when the mode changes. */
+  private water?: Vec3;
+  private readonly glide = new Glide<'along'>(this, {});
+  /** Where the craft is drawn, on its way to `along`. What a screen reader hears is `along` itself. */
+  private at = 0;
+  /** What the ground was last drawn with. The path moves over it all day while the ground under it stays the same. */
+  private drawn = '';
   private leave?: () => void;
 
   override connectedCallback() {
@@ -312,6 +320,7 @@ export class SpxGlobe extends SpxElement {
   private measure() {
     const { width, height } = this.getBoundingClientRect();
     if (!width || !height) return;
+    this.water = undefined;
     this.wide = Math.round((width / height) * HIGH);
     this.requestUpdate();
   }
@@ -323,7 +332,7 @@ export class SpxGlobe extends SpxElement {
   /** What is in the middle. Following, it leads the craft by 35° of its own orbit, so the path ahead stays in view. */
   private get middle() {
     if (!this.follow || this.inclination === undefined) return { latitude: this.latitude, longitude: this.longitude };
-    const lead = groundTrack(this.inclination, this.node, this.along + 35);
+    const lead = groundTrack(this.inclination, this.node, this.at + 35);
     return { latitude: lead.latitude * (this.flat && this.zoom === 1 ? 0 : 0.6), longitude: lead.longitude };
   }
 
@@ -336,16 +345,23 @@ export class SpxGlobe extends SpxElement {
     this.paint();
   }
 
+  private readonly turned = () => {
+    this.water = undefined;
+    this.paint();
+  };
+
   private paint() {
     const { canvas } = this;
-    const dots = Math.min(2, devicePixelRatio || 1);
-    const [across, down] = [canvas.clientWidth, canvas.clientHeight].map((side) => Math.max(1, Math.round(side * dots))) as [number, number];
+    const { clientWidth, clientHeight } = canvas;
+    // Three million dots at most, so a globe over a whole window still turns on a small machine.
+    const dots = Math.min(2, devicePixelRatio || 1, Math.sqrt(3e6 / Math.max(1, clientWidth * clientHeight)));
+    const [across, down] = [clientWidth, clientHeight].map((side) => Math.max(1, Math.round(side * dots))) as [number, number];
     // The shader needs the turn the other way, from the screen to the ground: the transpose, which is what column order gives.
     const { latitude, longitude } = this.middle;
     const go = facing(latitude, longitude, this.tilt);
     const [x, y, z] = [go([1, 0, 0]), go([0, 1, 0]), go([0, 0, 1])];
-    const water = rgb(getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#0a1029');
-    const picture = drawGround(across, down, {
+    const water = (this.water ??= rgb(getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#0a1029'));
+    const view = {
       turn: [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]],
       sun: onSphere(this.sunLatitude, this.sunLongitude),
       half_: [this.wide / 2 / this.scale, HIGH / 2 / this.scale],
@@ -354,7 +370,11 @@ export class SpxGlobe extends SpxElement {
       px: [HIGH / this.scale / down],
       water,
       ...(water[1]! > 0.5 ? DAYLIGHT : SCREEN),
-    });
+    };
+    const drawn = `${ground} ${across} ${down} ${Object.values(view)}`;
+    if (drawn === this.drawn) return;
+    this.drawn = drawn;
+    const picture = drawGround(across, down, view);
     this.toggleAttribute('ready', picture !== undefined);
     const paper = canvas.getContext('2d');
     if (!paper) return;
@@ -387,7 +407,7 @@ export class SpxGlobe extends SpxElement {
     let d = '';
     let last: number | undefined;
     for (let i = 0; i <= steps; i++) {
-      const place = groundTrack(inclination, node, this.along + from + ((to - from) * i) / steps);
+      const place = groundTrack(inclination, node, this.at + from + ((to - from) * i) / steps);
       const p = this.spot(place.latitude, place.longitude, high);
       // On the map the path leaves on one side and comes back on the other.
       const joined = last !== undefined && p && Math.abs(p[0] - last) < 90 * this.scale;
@@ -403,7 +423,7 @@ export class SpxGlobe extends SpxElement {
     if (inclination === undefined) return [];
     const steps = Math.max(2, Math.ceil(Math.abs(to - from) / 1.5));
     const path = Array.from({ length: steps + 1 }, (_, i) => {
-      const { latitude, longitude } = groundTrack(inclination, node, this.along + from + ((to - from) * i) / steps);
+      const { latitude, longitude } = groundTrack(inclination, node, this.at + from + ((to - from) * i) / steps);
       return this.spot(latitude, longitude, UP);
     }).filter((p) => p !== undefined);
     return path.map(([x, y], i) => {
@@ -443,7 +463,7 @@ export class SpxGlobe extends SpxElement {
 
   private craft() {
     if (this.inclination === undefined) return nothing;
-    const at = groundTrack(this.inclination, this.node, this.along);
+    const at = groundTrack(this.inclination, this.node, this.at);
     const p = this.spot(at.latitude, at.longitude, UP);
     if (!p) return nothing;
     return svg`<g class="craft" transform="translate(${n(p[0])} ${n(p[1])})">
@@ -519,8 +539,9 @@ export class SpxGlobe extends SpxElement {
   }
 
   protected override render() {
-    const { places, flagged } = this;
-    const first = flagged && this.inclination !== undefined ? groundTrack(this.inclination, this.node, this.along + flagged[0]) : undefined;
+    const { along, places, flagged } = this;
+    this.at = this.glide.to({ along }).along;
+    const first = flagged && this.inclination !== undefined ? groundTrack(this.inclination, this.node, this.at + flagged[0]) : undefined;
     const start = first && this.spot(first.latitude, first.longitude, UP);
     const bright = Math.min(this.near, this.ahead);
     return html`<div
@@ -534,7 +555,7 @@ export class SpxGlobe extends SpxElement {
       @pointercancel=${() => (this.from = undefined)}
       @keydown=${this.key}
     >
-      <canvas @transitionend=${this.paint}></canvas>
+      <canvas @transitionend=${this.turned}></canvas>
       <svg viewBox="0 0 ${this.wide} ${HIGH}" role="img" aria-label=${this.said}>
         ${svg`
           ${ground === 'none' ? this.grid() : nothing}
@@ -550,7 +571,7 @@ export class SpxGlobe extends SpxElement {
             return p ? svg`<circle class=${place.ring ? 'ring' : 'place'} cx=${n(p[0])} cy=${n(p[1])} r=${place.ring ? 9 : 3.6}/><text x=${n(p[0] + 14)} y=${n(p[1] + 4.5)}>${place.name}</text>` : nothing;
           })}
           ${this.events.map((event) => {
-            const { latitude, longitude } = groundTrack(this.inclination ?? 0, this.node, this.along + event.at);
+            const { latitude, longitude } = groundTrack(this.inclination ?? 0, this.node, this.at + event.at);
             const p = this.inclination === undefined ? undefined : this.spot(latitude, longitude, UP);
             return p ? svg`<circle class="place" cx=${n(p[0])} cy=${n(p[1])} r=${this.flat ? 11 : 8.5}/>${event.name ? svg`<text x=${n(p[0] + 14)} y=${n(p[1] + 4.5)}>${event.name}</text>` : nothing}` : nothing;
           })}

@@ -1,107 +1,112 @@
-// The frame around every page. It is one of the displays in white: a strip on top, the bar along the bottom, a frame with two cut
-// corners between them, and inside that Porsche's layout, with the menu on the left and the settings on the right.
+// The frame around every page: a strip on top, the places in a bar that floats over the foot of the page, the menu of the place a page is
+// in, and what is on the page down the right side.
 import { readFileSync } from 'node:fs';
 import { icons } from '../../dist/icons/icons.js';
-import { TABS } from './map.mjs';
+import { whereIs } from './map.mjs';
 import { escape } from './code.mjs';
 
 export const NAME = 'SpaceX Unofficial Design System';
-/** Who made this. The bar, the foot of the menu and the foot of every page name them. */
-const MAKER = { name: 'Andreas Kruszakin', at: 'https://andreas.vision' };
+/** Who made this. The foot of every page names them. */
+export const MAKER = { name: 'Andreas Kruszakin', at: 'https://andreas.vision' };
 export const REPO = 'https://github.com/andreaskruszakin/SpaceX';
 
 const stroke = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICONS = {
   menu: stroke('M2.5 5h15M2.5 10h15M2.5 15h15'),
   search: stroke('M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM13 13l4 4'),
-  settings: stroke('M2.5 6.5h7M14.5 6.5h3M2.5 13.5h3M10.5 13.5h7M12 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 11a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'),
   down: stroke('m5 7.5 5 5 5-5'),
   right: stroke('M3.5 10h13M11 4.5l5.5 5.5-5.5 5.5'),
-  into: stroke('M5 3.5v5a3 3 0 0 0 3 3h7.5M12 8l3.5 3.5L12 15'),
+  left: stroke('M16.5 10h-13M9 4.5 3.5 10 9 15.5'),
   close: stroke('m4.5 4.5 11 11M15.5 4.5l-11 11'),
+  star: stroke('M10 2.6l2.3 4.7 5.2.7-3.8 3.6.9 5.1L10 14.3l-4.6 2.4.9-5.1L2.5 8l5.2-.7z'),
   github: '<svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>',
 };
 
 /** One glyph of the system, drawn without waiting for its script. */
 export const glyph = (name) => `<svg class="solid" viewBox="0 0 32 32" aria-hidden="true">${icons[name]}</svg>`;
 
-/** SpaceX's own logo, in the color of the text around it. It never stands without the word beside it. */
+/** SpaceX's own logo, in the color of the text around it. It never stands without the words beside it. */
 const logo = readFileSync(new URL('../../assets/spacex-black.svg', import.meta.url), 'utf8').trim().replace(/<!--[\s\S]*?-->/, '').replace('<title>SpaceX</title>', '').replace('fill="#000"', 'fill="currentColor" class="solid" role="img" aria-label="SpaceX"');
 
-// Before anything is drawn: what this person has closed, how they see the displays, and how large. A page that starts open and then closes is a flash.
-const EARLY = `(()=>{const r=document.documentElement,w=innerWidth,g=k=>{try{return localStorage.getItem(k)}catch{}};if(w>999&&g('menu')=='closed')r.dataset.start='closed';if(w<1280||g('settings')=='closed')delete r.dataset.end;for(const k of ['size','mode']){const v=g(k);if(v)r.dataset[k]=v}})()`;
-// The menu opens where it was left, before it is drawn.
-const PLACE = `(()=>{try{const m=document.currentScript.parentElement,s=JSON.parse(sessionStorage.getItem('menu')||'{}');m.querySelectorAll('details').forEach(d=>{if(s.open?.includes(d.dataset.key))d.open=true});m.scrollTop=s.top||0;const n=m.querySelector('[aria-current=page]')?.getBoundingClientRect();if(n&&(n.top<150||n.bottom>innerHeight-90))m.scrollTop+=n.top-innerHeight/2}catch{}})()`;
+// Before anything is drawn: how this person sees the displays, how many stars the repo had last time, and where the menu was left.
+const EARLY = `try{const m=localStorage.getItem('mode');if(m)document.documentElement.dataset.mode=m}catch{}`;
+const STARS = `try{const s=localStorage.getItem('stars');if(s)document.currentScript.previousElementSibling.lastElementChild.textContent=s.split(' ')[0]}catch{}`;
+const PLACE = `(()=>{const m=document.currentScript.parentElement,n=m.querySelector('[aria-current=page]');try{const s=sessionStorage.getItem('menu')?.split(' ');if(s?.[0]==m.dataset.place)m.scrollTop=s[1]}catch{}const r=n?.getBoundingClientRect();if(r&&(r.top<100||r.bottom>innerHeight-110))m.scrollTop+=r.top-innerHeight/2})()`;
 
-/** The bar along the bottom, with a glyph of the system for each place. */
-const PLACES = [['', 'Overview', 'orbit'], ['components', 'Components', 'avionics'], ['patterns', 'Patterns', 'command'], ['templates', 'Templates', 'screen'], ['tokens', 'Tokens', 'settings'], ['evidence', 'Evidence', 'attitude']];
-
-export const shell = ({ base, version, versions, map, ground }) => {
+/** `site` is the address of the live site, `assets` finds a built file, and `stars` is the count while the site was built. */
+export const shell = ({ base, site, version, map, ground, assets, stars }) => {
   const href = (path) => `${base}/${path ? `${path}/` : ''}`;
-  const menu = (section, current) =>
-    `<details data-key="${section.key}"${section.key === current[0] ? ' open' : ''}><summary>${section.name}${ICONS.down}</summary><ul>${section.pages.map(([slug, words]) => `<li><a href="${href(`${section.key}/${slug}`)}"${section.key === current[0] && slug === current[1] ? ' aria-current="page"' : ''}>${escape(words)}</a></li>`).join('')}</ul></details>`;
+  const whole = (path) => `${site}${path}`;
+  const places = [{ key: '', name: 'Overview', icon: 'orbit', to: '' }, ...map.map((place) => ({ ...place, to: place.groups[0].pages[0][0] }))];
+  const row = (page, current) => `<li><a href="${href(page[0])}"${page[0] === current ? ' aria-current="page"' : ''}>${page[0] === current ? '<i></i>' : ''}${escape(page[1])}</a></li>`;
 
-  /** `at` is [section, page, tab]. `source` is the file behind the page, for the links at its foot. */
-  return ({ title, description, body, at = [], heads = [], source, markdown, home = false, path, settings = false }) => {
-    const name = home ? `${NAME}: Crew Dragon's flight displays as web components` : `${title} | ${NAME}`;
-    const tabs = at[0] === 'components' && at[2] !== undefined
-      ? `<nav class="tabs" aria-label="Pages about ${escape(title.split(':')[0])}">${TABS.map(([slug, words]) => `<a href="${href(`components/${at[1]}${slug ? `/${slug}` : ''}`)}"${slug === at[2] ? ' aria-current="page"' : ''}>${words}</a>`).join('')}</nav>`
-      : '';
+  /** `source` is the file behind the page, `scripts` are the parts of ours it needs, `tags` the elements when they aren't all on it from the start, and `data` is what a search engine reads about it. */
+  return async ({ title, name = title, description, body, heads = [], source, markdown, path, scripts = [], tags, data = [], picture = { file: 'social.png', says: `The orbit display of SpaceX's Crew Dragon, rebuilt in ${NAME}` }, index = true }) => {
+    const home = path === '';
+    const { place, page, before, after } = whereIs(map, path);
+    /** A phone shows the first four places. The mark of any other stands on the button that opens the menu. */
+    const inMenu = places.findIndex(({ key }) => key === place?.key) > 3;
+    const full = home ? `${NAME}: Crew Dragon UI and flight displays` : `${name} | ${NAME}`;
+    const here = whole(href(path));
+    const crumbs = place && { '@type': 'BreadcrumbList', itemListElement: [[NAME, href('')], [place.name, href(place.groups[0].pages[0][0])], [page.words, href(path)]].filter(([, to], i, all) => all.findIndex((other) => other[1] === to) === i).map(([words, to], i) => ({ '@type': 'ListItem', position: i + 1, name: words, item: whole(to) })) };
+    const article = place && { '@type': 'TechArticle', headline: title, description, url: here, image: whole(`${base}/${picture.file}`), author: { '@type': 'Person', name: MAKER.name, url: MAKER.at }, isPartOf: { '@type': 'WebSite', name: NAME, url: whole(href('')) } };
+    const facts = [...data, crumbs, article].filter(Boolean);
+    const { css, fonts, modules, preload, ground: earth } = await assets(body, scripts, tags);
+    // What comes before the list of contents is the head of the page, and the list stands beside the rest.
+    const [first, second] = body.includes('<!-- toc -->') ? body.split('<!-- toc -->') : ['', body];
+    const toc = heads.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page</p><ul>${heads.map((head) => `<li><a href="#${head.id}">${head.words}</a></li>`).join('')}<li class="mark" aria-hidden="true"></li></ul></nav>` : '';
+    const turn = (to, words, icon) => (to ? `<a class="${words.toLowerCase()}" href="${href(to.at)}" rel="${words === 'Previous' ? 'prev' : 'next'}">${icon}<span>${words}</span><b>${escape(to.words)}</b></a>` : '');
+    const foot = `<footer class="c-foot">
+    ${before || after ? `<nav class="pager" aria-label="Pages beside this one">${turn(before, 'Previous', ICONS.left)}${turn(after, 'Next', ICONS.right)}</nav>` : ''}
+    <ul><li><a href="${href('news/changelog')}">Version ${version}</a></li><li><a href="${href('must-know/trademarks')}">Apache 2.0</a></li><li><a href="${REPO}">GitHub</a></li>${source ? `<li><a href="${REPO}/edit/main/${source}">Edit this page</a></li>` : ''}${markdown ? `<li><a href="${base}/${markdown}">Read it as Markdown</a></li>` : ''}</ul>
+    <p>Designed and built by <a href="${MAKER.at}">${MAKER.name}</a>, a design engineer and a fan. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp. The structure of these docs started from <a href="https://designsystem.porsche.com">Porsche Design System</a>.</p>
+  </footer>`;
     return `<!doctype html>
-<html lang="en" class="spx-system"${settings ? ' data-end="open"' : ''}${home ? ' data-start="closed"' : ''}>
+<html lang="en" class="spx-system"${scripts.length ? '' : ' data-drawn'}>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(name)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${escape(full)}</title>
 <meta name="description" content="${escape(description)}">
 <meta name="author" content="${MAKER.name}">
-<meta property="og:title" content="${escape(name)}">
+${index ? `<link rel="canonical" href="${here}">` : '<meta name="robots" content="noindex">'}
+<meta property="og:title" content="${escape(full)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website">
-${process.env.SITE_URL ? `<link rel="canonical" href="${process.env.SITE_URL}${href(path)}">\n<meta property="og:url" content="${process.env.SITE_URL}${href(path)}">\n<meta property="og:image" content="${process.env.SITE_URL}${base}/social.png">\n<meta name="twitter:card" content="summary_large_image">` : ''}
+<meta property="og:site_name" content="${NAME}">
+<meta property="og:url" content="${here}">
+<meta property="og:image" content="${whole(`${base}/${picture.file}`)}">
+<meta property="og:image:alt" content="${escape(picture.says)}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="${ground.white}">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="${ground.value}">
 <script>${EARLY}</script>
 <link rel="icon" href="${base}/icon.svg" type="image/svg+xml">
-<link rel="preload" href="${base}/dist/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}/dist/spacex.css">
-<link rel="stylesheet" href="${base}/site.css">
-<script type="module" src="${base}/dist/spacex.js"></script>
-<script type="module" src="${base}/site.js"></script>
+${fonts.map((file) => `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin>`).join('\n')}
+<style>${css}</style>
+${preload.map((file) => `<link rel="modulepreload" href="${file}">`).join('\n')}
+${earth ? `<link rel="preload" href="${earth}" as="image" fetchpriority="low" crossorigin>\n` : ''}${modules.map((file) => `<script type="module" src="${file}"></script>`).join('\n')}
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"${base}/*"},{"not":{"href_matches":"${base}/docs/*"}}]},"eagerness":"moderate"}]}</script>
+${facts.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts }).replaceAll('<', '\\u003c')}</script>` : ''}
 </head>
 <body data-base="${base}">
 <a class="skip" href="#main">Skip to the content</a>
-<header>
-  <div class="c-bar">
-    <button class="tool" type="button" data-toggle="start" aria-controls="menu" aria-expanded="true" aria-label="Menu">${ICONS.menu}</button>
-    <a class="c-name" href="${href('')}">${logo} <span><i>Unofficial</i> <b>Design System</b></span></a>
-    <div class="c-tools"><button class="tool find" type="button" data-search aria-haspopup="dialog">${ICONS.search}<span>Search</span> <kbd></kbd></button><a class="tool" href="${REPO}" aria-label="GitHub">${ICONS.github}</a><button class="tool" type="button" data-toggle="end" aria-controls="settings" aria-expanded="false" aria-label="Settings">${ICONS.settings}</button></div>
-  </div>
-  <div class="c-base">
-    <nav aria-label="Places">${PLACES.map(([key, words, name]) => `<a href="${href(key && `${key}/${map.flatMap((group) => group.sections).find((section) => section.key === key).pages[0][0]}`)}"${(home ? '' : at[0]) === key ? ' aria-current="true"' : ''}>${glyph(name)}<span>${words}</span></a>`).join('')}</nav>
-    <dl><div><dt>Version</dt><dd>${version}</dd></div><div><dt>License</dt><dd>Apache 2.0</dd></div><div><dt>Made by</dt><dd><a href="${MAKER.at}">${MAKER.name}</a></dd></div></dl>
-    <time data-clock></time>
-  </div>
+<header class="c-top">
+  <a class="c-name" href="${href('')}">${logo} <span>Unofficial Design System</span></a>
+  <button class="tool find" type="button" data-search aria-haspopup="dialog">${ICONS.search}<span>Search</span> <kbd></kbd></button>
+  <a class="tool stars" href="${REPO}" data-stars>${ICONS.github}<span>Star<em class="hush"> on GitHub, stars so far:</em></span>${ICONS.star}<b>${stars ?? ''}</b></a><script>${STARS}</script>
 </header>
-<div class="c-frame" aria-hidden="true"></div>
-<aside class="c-start" id="menu" aria-label="Menu">
-  <button class="tool shut" type="button" data-toggle="start" aria-label="Close the menu">${ICONS.close}</button>
-  <button class="field" type="button" popovertarget="versions" aria-haspopup="true"><span>Version ${version}</span>${ICONS.down}</button>
-  <div class="pop" id="versions" popover>${versions.map((item, i) => (i ? `<a href="${REPO}/tree/v${item}/docs">v${item}<span>on GitHub</span></a>` : `<a href="${href('')}" aria-current="true">v${item}<span>this one</span></a>`)).join('')}<a href="${REPO}/releases">All releases</a></div>
-  <nav aria-label="Main">${map.map((group) => `<h2>${group.label}</h2>${group.sections.map((section) => menu(section, at)).join('')}`).join('')}</nav>
-  <div class="c-foot"><p>A fan project by <a href="${MAKER.at}">${MAKER.name}</a>. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it.</p><p><a href="${REPO}">GitHub</a></p><p><a href="${href('must-know/trademarks')}">License and trademarks</a></p></div>
+<nav class="c-bar" aria-label="Places"><ul>${places.map((item) => `<li><a href="${href(item.to)}"${(home ? '' : place?.key) === item.key ? ' aria-current="true"' : ''}>${(home ? '' : place?.key) === item.key ? '<i></i>' : ''}${glyph(item.icon)}<span>${item.name}</span></a></li>`).join('')}<li class="more"><button type="button" data-menu aria-controls="menu" aria-expanded="false"${inMenu ? ' class="on"' : ''}>${inMenu ? '<i></i>' : ''}${glyph('menu')}<span>Menu</span></button></li></ul></nav>
+<aside class="c-menu${place ? '' : ' alone'}" id="menu" aria-label="Menu" data-place="${place?.key ?? ''}">
+  <div class="c-menu-top"><b>Menu</b><button class="tool shut" type="button" data-menu aria-label="Close the menu">${ICONS.close}</button></div>
+  <nav class="places" aria-label="All places"><ul>${places.map((item) => `<li><a href="${href(item.to)}"${(home ? '' : place?.key) === item.key ? ' aria-current="true"' : ''}>${glyph(item.icon)}${item.name}</a></li>`).join('')}</ul></nav>
+  ${place ? `<nav class="pages" aria-label="${place.name}">${place.groups.map(({ label, pages }, i) => (label ? `<p id="group-${i}">${label}</p><ul aria-labelledby="group-${i}">` : '<ul>') + pages.map((item) => row(item, path)).join('') + '</ul>').join('')}</nav>` : ''}
   <script>${PLACE}</script>
 </aside>
 <div class="c-main">
-  <main id="main" class="${home ? 'home' : 'doc'}" tabindex="-1">${tabs}${body.replace('<!-- toc -->', heads.length > 1 ? `<nav class="toc" aria-labelledby="toc"><h2 id="toc">Table of contents</h2><ul>${heads.map((head) => `<li>${ICONS.into}<a href="#${head.id}">${head.words}</a></li>`).join('')}</ul></nav>` : '')}</main>
-  <footer class="c-end-note">
-    ${source ? `<p class="acts"><a class="button" href="${REPO}/edit/main/${source}">Edit this page</a>${markdown ? `<a class="button" href="${base}/${markdown}">Read it as Markdown</a>` : ''}</p>` : ''}
-    <p>Designed and built by <a href="${MAKER.at}">${MAKER.name}</a>, a design engineer and a fan. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp.</p>
-    <p>The code is under Apache 2.0. The structure and the layout of these pages follow <a href="https://designsystem.porsche.com">Porsche Design System</a>, and the typeface is <a href="https://www.latofonts.com">Lato</a>.</p>
-  </footer>
+  <main id="main" class="${home ? 'home' : 'doc'}" tabindex="-1">${home ? body : `${first ? `<div class="head">${first}</div>` : ''}${toc}<div class="text">${second}</div>`}</main>
+  ${foot}
 </div>
-<aside class="c-end" id="settings" aria-label="Settings"><button class="tool shut" type="button" data-toggle="end" aria-label="Close the settings">${ICONS.close}</button><section><h2>Global settings</h2><div data-global></div></section></aside>
 </body>
 </html>
 `;

@@ -1,10 +1,11 @@
 // Builds dist/: modules and types, one bundled file, stylesheets, token files, metadata and the docs an agent reads.
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { FONTS, mainCss, tailwindCss, tokensCss, tokensJson } from './css.mjs';
+import { tight } from './tight.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = `${root}dist/`;
@@ -27,16 +28,6 @@ for (const font of FONTS) cpSync(require.resolve(font.from), `${dist}fonts/${fon
 for (const family of ['lato', 'barlow']) cpSync(require.resolve(`@fontsource/${family}/LICENSE`), `${dist}fonts/${family}-license.txt`);
 cpSync(`${root}assets/earth.webp`, `${dist}earth.webp`);
 
-/** Lines inside a css`` template are only indented for us. */
-const tight = {
-  name: 'tight-css',
-  setup(pass) {
-    pass.onLoad({ filter: /dist\/.*\.js$/ }, ({ path }) => ({
-      contents: readFileSync(path, 'utf8').replace(/css`[^`]*`/g, (text) => text.replace(/\/\*[^*]*\*\//g, '').replace(/\s*\n\s*/g, ' ')),
-      loader: 'js',
-    }));
-  },
-};
 await build({ entryPoints: [`${dist}index.js`], outfile: `${dist}spacex.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', legalComments: 'none', plugins: [tight], logLevel: 'warning' });
 
 if (!quick) await (await import('./meta.mjs')).writeMeta({ root, dist, parts });

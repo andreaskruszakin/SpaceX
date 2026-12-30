@@ -118,14 +118,17 @@ export const arrives = (from: number, duration: 'arrive' | 'enter') => css`
   :host {
     transition:
       opacity ${m(duration)} ${m('ease')},
-      transform ${m(duration)} ${m('ease')},
-      display ${m(duration)} allow-discrete;
+      transform ${m(duration)} ${m('ease')};
   }
+  /* Only what leaves holds on to its display. On the way in it would hold on to inline, which is what a tag is until its code is here. */
   :host([hidden]) {
     opacity: 0;
     transform: translateY(${u(from)});
     pointer-events: none;
-    transition-duration: ${m('leave')};
+    transition:
+      opacity ${m('leave')} ${m('ease')},
+      transform ${m('leave')} ${m('ease')},
+      display ${m('leave')} allow-discrete;
   }
   @starting-style {
     :host(:state(comes)) {

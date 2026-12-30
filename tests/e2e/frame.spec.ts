@@ -1,62 +1,166 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './helpers.ts';
+import { expect, open, test } from './helpers.ts';
 
-/** The frame of the documentation: menu, settings, search, and the code under an example. Each is played with a pointer and with keys. */
+/** What stands round every page of the documentation: the bar of places, the menu, the stars, the search and the list of what is on the page.
+ *  Then the example at the top of a component page, with its controls. Each is played with a pointer and with keys. */
 
-const ready = async (page: Page, path: string) => {
-  await page.goto(path);
-  await page.evaluate(() => customElements.whenDefined('spx-timeline'));
-  await page.evaluate(() => document.fonts.ready);
-};
-const left = (page: Page, selector: string) => page.locator(selector).evaluate((node) => Math.round(node.getBoundingClientRect().left));
 const menu = '#menu';
-const settings = '#settings';
+const bar = '.c-bar';
+/** The controls of the example at the top, and the example. */
+const panel = '.config .panel';
+/** Somebody who has touched the element has it to themselves, so it doesn't play its states in the middle of a test. */
+const take = (page: Page) => page.locator('.config .stage').click({ position: { x: 4, y: 4 } });
 
 test.describe('on a desk', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('the menu closes, stays closed on the next page, and comes back', async ({ page }) => {
-    await ready(page, '/components/gauge/usage/');
-    const button = page.locator('header').getByRole('button', { name: 'Menu' });
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator(menu).getByRole('link', { name: 'Gauge' }), 'where you are').toHaveAttribute('aria-current', 'page');
-    await button.click();
-    await expect(page.locator(menu)).toBeHidden();
-    await expect.poll(() => left(page, '.c-main')).toBe(0);
-    await ready(page, '/patterns/command/');
-    await expect(page.locator(menu)).toBeHidden();
-    await page.locator('header').getByRole('button', { name: 'Menu' }).click();
-    await expect(page.locator(menu)).toBeVisible();
-    await expect.poll(() => left(page, '.c-main')).toBe(296);
+  test('the places float at the foot of the window, and there is no menu button and no settings', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    const box = (await page.locator(bar).boundingBox())!;
+    expect(box.y + box.height, 'clear of the edge').toBeLessThan(890);
+    expect(Math.abs(box.x + box.width / 2 - 720), 'in the middle').toBeLessThan(1);
+    await expect(page.locator(bar).getByRole('link')).toHaveText(['Overview', 'Guides', 'Components', 'Patterns', 'Templates', 'Tokens', 'Evidence']);
+    await expect(page.locator(bar).locator('[aria-current]')).toHaveText('Components');
+    await expect(page.getByRole('button', { name: /menu|settings/i })).toHaveCount(0);
+    for (const [name, title] of [['Tokens', 'Tokens'], ['Evidence', 'How close it is'], ['Components', 'Components']] as const) {
+      await page.locator(bar).getByRole('link', { name }).click();
+      await expect(page.locator(bar).locator('[aria-current]')).toHaveText(name);
+      await expect(page.locator('h1').first()).toHaveText(title);
+    }
   });
 
-  test('the menu keeps what was opened and how far it was scrolled', async ({ page }) => {
-    await ready(page, '/components/gauge/');
-    await page.locator(menu).getByText('Templates', { exact: true }).click();
-    await page.locator(menu).evaluate((node) => (node.scrollTop = 300));
-    const top = await page.locator(menu).evaluate((node) => node.scrollTop);
-    await page.locator('.tabs').getByRole('link', { name: 'Usage' }).click();
-    await page.waitForURL('**/usage/');
-    await expect(page.locator(`${menu} details[data-key=templates]`)).toHaveAttribute('open');
-    expect(await page.locator(menu).evaluate((node) => node.scrollTop)).toBe(top);
+  test('the end of a page and the end of the menu can be read above the bar', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+    await page.locator(menu).evaluate((node) => (node.scrollTop = 1e6));
+    const top = (await page.locator(bar).boundingBox())!.y;
+    for (const last of ['.c-foot > p', `${menu} .pages li:last-child a >> nth=-1`]) {
+      const box = (await page.locator(last).boundingBox())!;
+      expect(box.y + box.height, last).toBeLessThanOrEqual(top);
+    }
   });
 
-  test('settings stand open beside an element, and one that was closed stays closed', async ({ page }) => {
-    await ready(page, '/components/gauge/');
-    await expect(page.locator(settings)).toBeVisible();
-    await page.getByRole('button', { name: 'Close the settings' }).click();
-    await expect(page.locator(settings)).toBeHidden();
-    await expect(page.locator('header').getByRole('button', { name: 'Settings' }), 'focus goes back to what opens it').toBeFocused();
-    await ready(page, '/components/level/');
-    await expect(page.locator(settings)).toBeHidden();
-    await page.locator('.play').getByRole('button', { name: 'Settings' }).click();
-    await expect(page.locator(settings)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator(settings)).toBeHidden();
+  test('the menu shows where you are and keeps its place from one page to the next', async ({ page }) => {
+    await open(page, '/components/thrusters/');
+    const here = page.locator(`${menu} [aria-current=page]`);
+    await expect(here).toHaveText('Thrusters');
+    await expect(here, 'far down the list').toBeInViewport({ ratio: 1 });
+    await open(page, '/components/gauge/');
+    await page.locator(menu).evaluate((node) => (node.scrollTop = 160));
+    await page.locator(menu).getByRole('link', { name: 'Level' }).click();
+    await expect(here).toHaveText('Level');
+    // About once in 25 pages WebKit puts it at 161.
+    expect(Math.abs((await page.locator(menu).evaluate((node) => node.scrollTop)) - 160)).toBeLessThanOrEqual(1);
   });
 
-  test('a setting changes the element and the code under it, and Reset takes it all back', async ({ page }) => {
-    await ready(page, '/components/gauge/');
+  test('the stars are the number GitHub gives, asked for once an hour', async ({ page }) => {
+    let asked = 0;
+    let stars = 0;
+    await page.route('https://api.github.com/**', (route) => {
+      asked++;
+      return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { stargazers_count: stars } });
+    });
+    const link = page.locator('[data-stars]');
+    const again = async (count: number) => {
+      stars = count;
+      await page.evaluate(() => localStorage.removeItem('stars'));
+      await open(page, '/components/gauge/');
+    };
+    await open(page, '/components/gauge/');
+    await expect.poll(() => asked).toBe(1);
+    await expect(link.locator('b'), 'none yet, so no number').toBeHidden();
+    await expect(link).toHaveAttribute('href', 'https://github.com/andreaskruszakin/SpaceX');
+    for (const [count, words] of [[999, '999'], [1000, '1k'], [204000, '204k']] as const) {
+      await again(count);
+      await expect(link.locator('b')).toHaveText(words);
+    }
+    const before = asked;
+    await open(page, '/components/level/');
+    await expect(link.locator('b'), 'known from the page before').toHaveText('204k');
+    await page.waitForLoadState('networkidle');
+    expect(asked).toBe(before);
+  });
+
+  test('a page says nothing about it when GitHub gives no answer', async ({ page }) => {
+    // Answered inside the page, because a request the browser refuses is an error in the console.
+    await page.addInitScript(() => {
+      const real = window.fetch;
+      window.fetch = (...all) => (String(all[0]).includes('api.github.com') ? Promise.resolve(new Response('', { status: 403 })) : real(...all));
+    });
+    await open(page, '/components/gauge/');
+    const before = await page.locator('[data-stars]').textContent();
+    await page.waitForLoadState('networkidle');
+    expect(await page.locator('[data-stars]').textContent()).toBe(before);
+  });
+
+  test('the logo stands clear of what is beside it', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    await expect(page.locator('[data-stars] b')).toHaveText('12.3k');
+    for (const width of [1000, 1100, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const room = await page.evaluate(() => document.querySelector('.find')!.getBoundingClientRect().left - document.querySelector('.c-name')!.getBoundingClientRect().right);
+      expect(room, `${width} px`).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  test('the list of what is on the page follows the reader, and takes them there', async ({ page }) => {
+    await open(page, '/tokens/color/');
+    const at = page.locator('.toc [aria-current]');
+    const mark = () => page.locator('.toc .mark').evaluate((node) => Math.round(node.getBoundingClientRect().top - node.parentElement!.getBoundingClientRect().top));
+    await expect(at).toHaveText('Ground');
+    expect(await mark()).toBe(0);
+    await page.locator('.toc').getByRole('link', { name: 'State' }).click();
+    await expect(at).toHaveText('State');
+    await expect(page).toHaveURL(/#state$/);
+    const head = (await page.locator('#state').boundingBox())!;
+    expect(head.y, 'under the strip on top').toBeGreaterThanOrEqual(64);
+    expect(head.y).toBeLessThan(300);
+    // The mark glides, and stops beside the words.
+    await expect.poll(async () => Math.abs((await mark()) - (await at.evaluate((node) => (node as HTMLElement).offsetTop)))).toBeLessThan(2);
+    await expect(page.locator('.toc'), 'it stays in the window').toBeInViewport({ ratio: 1 });
+    await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+    await expect(at).toHaveText((await page.locator('.toc a').last().textContent())!);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(at).toHaveText('Ground');
+  });
+
+  test('a page leads on to the next one and back', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    await page.locator('.pager .next').click();
+    await expect(page.locator('h1')).toHaveText('Level');
+    await page.locator('.pager .previous').click();
+    await expect(page.locator('h1')).toHaveText('Gauge');
+  });
+
+  test('a page at rest runs nothing: no frame is asked for while no display is in the window', async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = window.requestAnimationFrame.bind(window);
+      Object.assign(window, { frames: 0 });
+      window.requestAnimationFrame = (act) => {
+        (window as unknown as { frames: number }).frames++;
+        return real(act);
+      };
+    });
+    const frames = async () => {
+      const count = () => page.evaluate(() => (window as unknown as { frames: number }).frames);
+      const before = await count();
+      await page.waitForTimeout(500);
+      return (await count()) - before;
+    };
+    await open(page, '/developing/introduction/');
+    await expect.poll(frames).toBe(0);
+    await open(page, '/');
+    await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+    await expect.poll(frames, 'the foot of the home page').toBe(0);
+    await open(page, '/templates/orbit/');
+    await expect.poll(frames, 'a screen in the window').toBeGreaterThan(0);
+    await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+    await expect.poll(frames, 'the same screen out of it').toBe(0);
+  });
+
+  test('a control changes the element and the code under it, and Reset takes it all back', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    await take(page);
     const gauge = page.locator('.config .stage spx-gauge').first();
     const code = page.locator('.config .code');
     const before = await code.textContent();
@@ -79,53 +183,42 @@ test.describe('on a desk', () => {
     await expect(gauge).not.toHaveAttribute('label', 'Loop <B>');
   });
 
+  test('dragging the name of a number turns it', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    await take(page);
+    const name = (await page.locator(`${panel} .row[data-name="caution-high"] .label`).boundingBox())!;
+    const [x, y] = [name.x + 20, name.y + name.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 13, y, { steps: 4 });
+    await expect(page.locator('.config spx-gauge')).toHaveAttribute('caution-high', '5');
+    await page.mouse.move(x - 12, y, { steps: 4 });
+    await page.mouse.up();
+    await expect(page.locator('.config spx-gauge')).toHaveAttribute('caution-high', '1');
+    await page.mouse.move(x + 60, y, { steps: 4 });
+    await expect(page.locator('.config spx-gauge'), 'let go').toHaveAttribute('caution-high', '1');
+  });
+
   test('one element is set up at a time, and the first of several says so', async ({ page }) => {
     for (const slug of ['button', 'readout', 'gauge', 'level', 'chip', 'icon']) {
-      await ready(page, `/components/${slug}/`);
+      await open(page, `/components/${slug}/`);
       await expect(page.locator('.config [data-stage] > *'), slug).toHaveCount(1);
     }
-    await ready(page, '/components/bar/');
-    await page.locator('#settings summary', { hasText: 'spx-tab' }).hover();
+    await open(page, '/components/bar/');
+    await page.locator(panel).getByRole('button', { name: 'spx-tab' }).click();
     await expect(page.locator('.config spx-tab[data-set]')).toHaveCount(1);
     await expect(page.locator('.config spx-tab').first()).toHaveAttribute('data-set');
+    // The focus is on the button that was pressed, and while it is, somebody is at the controls.
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await page.locator('h1').hover();
     await expect(page.locator('.config spx-tab[data-set]')).toHaveCount(0);
   });
 
-  test('the logo stands clear of what is beside it, whichever panels are open', async ({ page }) => {
-    await ready(page, '/components/gauge/');
-    const room = () =>
-      page.evaluate(() => {
-        const [button, logo, tools] = ['header [data-toggle="start"]', '.c-name', '.c-tools'].map((part) => document.querySelector(part)!.getBoundingClientRect());
-        return [logo!.left - button!.right, tools!.left - logo!.right].map(Math.round);
-      });
-    for (const width of [1000, 1100, 1280, 1366, 1440, 1920]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const name of ['Menu', 'Menu', 'Settings', 'Settings']) {
-        await page.locator('header').getByRole('button', { name }).click();
-        await expect.poll(async () => Math.min(...(await room())), `${width} px, after ${name}`).toBeGreaterThanOrEqual(12);
-      }
-    }
-  });
-
-  test('the button that closes a panel stays in reach when the panel is scrolled', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 420 });
-    await ready(page, '/components/gauge/');
-    const close = page.getByRole('button', { name: 'Close the settings' });
-    const at = (await close.boundingBox())!;
-    await page.locator(settings).evaluate((node) => (node.scrollTop = 200));
-    expect(await page.locator(settings).evaluate((node) => node.scrollTop), 'there is something to scroll').toBeGreaterThan(100);
-    expect(Math.abs((await close.boundingBox())!.y - at.y)).toBeLessThan(2);
-    await close.click();
-    await expect(page.locator(settings)).toBeHidden();
-  });
-
-  test('every field has room for what is typed, and every table for its sentences', async ({ page }) => {
+  test('every control has room for what is typed, and every table for its sentences', async ({ page }) => {
     for (const path of ['/components/gauge/', '/components/button/', '/components/stepper/']) {
-      await ready(page, path);
-      expect(await page.locator('#settings .entry').evaluateAll((all) => all.filter((field) => field.getBoundingClientRect().width < 120).map((field) => field.ariaLabel)), path).toEqual([]);
-      await page.goto(`${path}api/`);
-      expect(await page.locator('.props td:last-child').evaluateAll((all) => all.filter((cell) => cell.getBoundingClientRect().width < 260).map((cell) => cell.textContent)), `${path}api/`).toEqual([]);
+      await open(page, path);
+      expect(await page.locator(`${panel} .row.string .entry`).evaluateAll((all) => all.filter((field) => field.getBoundingClientRect().width < 120).map((field) => field.ariaLabel)), path).toEqual([]);
+      expect(await page.locator('.props td:last-child').evaluateAll((all) => all.filter((cell) => cell.getBoundingClientRect().width < 260).map((cell) => cell.textContent)), path).toEqual([]);
     }
   });
 
@@ -134,9 +227,8 @@ test.describe('on a desk', () => {
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       for (const slug of ['button', 'readout', 'clock', 'alert']) {
-        await ready(page, `/components/${slug}/`);
-        if (width === 390) await page.getByRole('button', { name: 'Settings' }).last().click();
-        for (const field of await page.locator('#settings input[type=text]:not([inputmode])').all()) await field.fill(words);
+        await open(page, `/components/${slug}/`);
+        for (const field of await page.locator(`${panel} .row.string input`).all()) await field.fill(words);
         const at = await page.locator('.config .stage').evaluate((stage) => Math.round(stage.querySelector('*')!.getBoundingClientRect().left - stage.getBoundingClientRect().left));
         expect(at, `${slug} at ${width} px`).toBeGreaterThanOrEqual(16);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), `${slug} at ${width} px`).toBeLessThanOrEqual(width);
@@ -144,8 +236,9 @@ test.describe('on a desk', () => {
     }
   });
 
-  test('a switch and a list set what they say', async ({ page }) => {
-    await ready(page, '/components/button/');
+  test('a switch, a list and a row of words set what they say', async ({ page }) => {
+    await open(page, '/components/button/');
+    await take(page);
     const button = page.locator('.config .stage spx-button').first();
     await page.getByRole('switch', { name: 'disabled' }).click();
     await expect(button).toHaveAttribute('disabled');
@@ -155,16 +248,23 @@ test.describe('on a desk', () => {
     await expect(button).toHaveAttribute('kind', 'halt');
     await page.getByRole('textbox', { name: 'Words' }).fill('Zażółć gęślą jaźń');
     await expect(button).toHaveText('Zażółć gęślą jaźń');
+    await open(page, '/components/gauge/');
+    await take(page);
+    await page.getByRole('group', { name: 'look' }).getByRole('button', { name: 'well' }).click();
+    await expect(page.locator('.config spx-gauge')).toHaveAttribute('look', 'well');
+    await page.getByRole('group', { name: 'look' }).getByRole('button', { name: 'ring' }).click();
+    await expect(page.locator('.config spx-gauge')).toHaveAttribute('look', 'ring');
+    await expect(page.locator('.config .code'), 'what it is anyway is not written down').not.toContainText('look');
   });
 
   test('a list has the keys of a native one', async ({ page }) => {
-    await ready(page, '/components/button/');
+    await open(page, '/components/button/');
     const kind = page.getByRole('combobox', { name: 'kind' });
     const at = () => page.locator('[data-at]').textContent();
     await kind.focus();
     await page.keyboard.press('ArrowDown');
     await expect(kind).toHaveAttribute('aria-expanded', 'true');
-    expect(await at()).toBe('outline (default)');
+    expect(await at()).toBe('outline');
     await page.keyboard.press('End');
     expect(await at()).toBe('pill');
     await page.keyboard.press('Home');
@@ -172,8 +272,7 @@ test.describe('on a desk', () => {
     expect(await at(), 'the first letters').toBe('halt');
     await page.keyboard.press('Escape');
     await expect(kind).toHaveAttribute('aria-expanded', 'false');
-    await expect(kind).toHaveText('outline (default)');
-    await expect(page.locator(settings), 'Escape closes the list and leaves the panel').toBeVisible();
+    await expect(kind).toHaveText('outline');
     await page.keyboard.press('Enter');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
@@ -185,30 +284,22 @@ test.describe('on a desk', () => {
     await expect(kind).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('the question mark beside a setting says what it does', async ({ page }) => {
-    await ready(page, '/components/gauge/');
-    await page.getByRole('button', { name: 'What label does' }).click();
-    const tip = page.locator('.tip:popover-open');
-    await expect(tip).toBeVisible();
-    const box = (await tip.boundingBox())!;
-    expect(box.x + box.width, 'inside the window').toBeLessThanOrEqual(1440);
-    await page.keyboard.press('Escape');
-    await expect(tip).toBeHidden();
-    await expect(page.locator(settings)).toBeVisible();
-  });
-
-  test('a tip goes when its button scrolls away', async ({ page }) => {
-    await ready(page, '/components/gauge/');
-    await page.getByRole('button', { name: 'What label does' }).click();
-    await expect(page.locator('.tip:popover-open')).toBeVisible();
-    await page.locator(settings).evaluate((node) => (node.scrollTop = 200));
-    await expect(page.locator('.tip:popover-open')).toHaveCount(0);
+  test('a row says what it does under the controls, and to a screen reader', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    const hint = page.locator(`${panel} .hint`);
+    await page.locator(`${panel} .row[data-name="unit"]`).hover();
+    const says = (await hint.textContent())!;
+    expect(says.length).toBeGreaterThan(10);
+    await page.getByRole('textbox', { name: 'digits', exact: true }).focus();
+    await expect(hint).not.toHaveText(says);
+    expect(await page.getByRole('textbox', { name: 'unit', exact: true }).getAttribute('aria-description')).toBe(says);
   });
 
   test('a number field says when what is in it is no number', async ({ page }) => {
-    await ready(page, '/components/gauge/');
+    await open(page, '/components/gauge/');
+    await take(page);
     const value = page.getByRole('textbox', { name: 'value', exact: true });
-    const row = page.locator('.set-row[data-name="value"]');
+    const row = page.locator('.row[data-name="value"]');
     await value.fill('-');
     await expect(value, 'it may still become one').toHaveAttribute('aria-invalid', 'false');
     await value.fill('abc');
@@ -219,38 +310,62 @@ test.describe('on a desk', () => {
     await expect(row).not.toContainText('Not a number');
   });
 
-  test('the row of tabs and the title stay where they are from one tab to the next', async ({ page }) => {
-    for (const width of [1280, 1440, 1920]) {
-      await page.setViewportSize({ width, height: 900 });
-      const places: string[] = [];
-      for (const tab of ['', 'examples/', 'usage/', 'accessibility/', 'api/']) {
-        await ready(page, `/components/button/${tab}`);
-        places.push(
-          await page.evaluate(() => {
-            const [row, title] = ['.tabs a', '.tabs + h1'].map((part) => document.querySelector(part)!);
-            const { left, top } = row!.getBoundingClientRect();
-            return [Math.round(left), Math.round(top), Math.round(title!.getBoundingClientRect().left), getComputedStyle(title!).fontSize].join(' ');
-          }),
-        );
+  test('the element plays its states once, its controls and its code say the same, and all of it ends as it began', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    const code = page.locator('.config .code pre');
+    const value = page.getByRole('textbox', { name: 'value', exact: true });
+    const seen = await page.evaluate(async () => {
+      const all: string[][] = [];
+      const [gauge, field, code] = ['.config spx-gauge', '.row[data-name="value"] input', '.config .code'].map((part) => document.querySelector(part)!);
+      const began = performance.now();
+      const first = code!.textContent;
+      while (performance.now() - began < 9000) {
+        const now = gauge!.getAttribute('value')!;
+        const written = document.querySelector('.config .code')!.textContent!.match(/value="([^"]*)"/)![1]!;
+        if (all.at(-1)?.[0] !== now) all.push([now, (field as HTMLInputElement).value, written]);
+        if (all.length > 2 && document.querySelector('.config .code')!.textContent === first) break;
+        await new Promise((resolve) => setTimeout(resolve, 40));
       }
-      expect([...new Set(places)], `${width} px wide`).toHaveLength(1);
-    }
+      return all;
+    });
+    expect(seen.length, 'it plays').toBeGreaterThan(3);
+    for (const all of seen) expect(new Set(all).size, all.join(', ')).toBe(1);
+    expect(seen.at(-1)![0], 'and ends where it began').toBe(seen[0]![0]);
+    // Whoever takes hold of a control has the element to themselves.
+    await open(page, '/components/gauge/');
+    await expect.poll(() => value.inputValue()).toBe('2.4');
+    await value.focus();
+    await expect(value).toHaveValue('0.07');
+    await page.waitForTimeout(1500);
+    await expect(value).toHaveValue('0.07');
+    await expect(code).toContainText('value="0.07"');
+  });
+
+  test('a card on the index plays while the pointer is on it', async ({ page }) => {
+    await open(page, '/components/introduction/');
+    const card = page.locator('.faces > li', { has: page.getByRole('link', { name: 'Gauge' }) });
+    const value = () => card.locator('spx-gauge').first().getAttribute('value');
+    await card.scrollIntoViewIfNeeded();
+    const before = await value();
+    await card.hover();
+    await expect.poll(value).not.toBe(before);
+    await page.locator('.head > h1').hover();
+    await expect.poll(value).toBe(before);
   });
 
   test('the code is in one language on every page', async ({ page }) => {
-    await ready(page, '/components/gauge/examples/');
+    await open(page, '/components/gauge/');
     await page.locator('.play').nth(1).getByRole('button', { name: 'React' }).click();
     for (const code of await page.locator('.play .code').all()) await expect(code).toContainText("import 'spacex-unofficial-design-system/components/gauge.js'");
-    await ready(page, '/components/level/');
-    await expect(page.locator('.play .code')).toContainText('export const Example');
-    await expect(page.getByRole('combobox', { name: 'Code language' })).toHaveText('React');
-    await page.locator('.play').getByRole('button', { name: 'Vue' }).click();
-    await expect(page.locator('.play .code')).toContainText('<template>');
-    await expect(page.getByRole('combobox', { name: 'Code language' })).toHaveText('Vue');
+    await open(page, '/components/level/');
+    await expect(page.locator('.config .code')).toContainText('export const Example');
+    await page.locator('.config').getByRole('button', { name: 'Vue' }).click();
+    await expect(page.locator('.config .code')).toContainText('<template>');
+    await expect(page.locator('.play').nth(1).getByRole('button', { name: 'Vue' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('search opens with a key, finds a page, and goes there', async ({ page }) => {
-    await ready(page, '/');
+    await open(page, '/');
     await page.keyboard.press('/');
     const field = page.getByRole('searchbox');
     await expect(field).toBeFocused();
@@ -261,6 +376,7 @@ test.describe('on a desk', () => {
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/components/gauge/');
+    await page.waitForFunction(() => 'drawn' in document.documentElement.dataset);
     await page.keyboard.press('Control+k');
     await page.getByRole('searchbox').fill('zzz <b>');
     await expect(page.locator('.found')).toContainText('Nothing here matches "zzz <b>".');
@@ -273,8 +389,8 @@ test.describe('on a desk', () => {
   });
 
   test('search shows one part of the site when asked', async ({ page }) => {
-    await ready(page, '/');
-    await page.locator('header').getByRole('button', { name: 'Search' }).click();
+    await open(page, '/');
+    await page.getByRole('button', { name: 'Search' }).click();
     await page.getByRole('searchbox').fill('caution');
     const parts = page.getByRole('group', { name: 'Show only' });
     await parts.getByRole('button', { name: 'Tokens' }).click();
@@ -282,85 +398,77 @@ test.describe('on a desk', () => {
     await expect(parts.getByRole('button', { name: 'Tokens' })).toBeFocused();
   });
 
-  test('the wide page moves no box when a panel slides, only transforms', async ({ page, browserName }) => {
+  test('nothing on a page moves while it loads and plays', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'only Chromium counts layout shifts');
-    await ready(page, '/components/gauge/usage/');
-    await page.evaluate(() => {
-      Object.assign(window, { shifts: 0 });
+    await page.addInitScript(() => {
+      Object.assign(window, { moved: 0 });
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) if (!(entry as unknown as { hadRecentInput: boolean }).hadRecentInput) (window as unknown as { shifts: number }).shifts++;
-      }).observe({ type: 'layout-shift' });
+        for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!entry.hadRecentInput) (window as unknown as { moved: number }).moved += entry.value;
+      }).observe({ type: 'layout-shift', buffered: true });
     });
-    await page.locator('header').getByRole('button', { name: 'Menu' }).click();
-    const names = await page.evaluate(() => document.getAnimations().flatMap((animation) => (animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes().flatMap((frame) => Object.keys(frame).filter((name) => !['offset', 'easing', 'composite', 'computedOffset'].includes(name))) : [])));
-    expect([...new Set(names)].filter((name) => !['transform', 'translate', 'visibility', 'backgroundColor', 'opacity'].includes(name))).toEqual([]);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ['/', '/components/gauge/', '/components/introduction/', '/patterns/space/']) {
+        await open(page, path);
+        await page.waitForTimeout(1200);
+        expect(await page.evaluate(() => (window as unknown as { moved: number }).moved), `${path} at ${width} px`).toBeLessThan(0.02);
+      }
+    }
   });
-});
-
-test('with less room, the settings take the place of the menu', async ({ page }) => {
-  await page.setViewportSize({ width: 1100, height: 800 });
-  await ready(page, '/components/gauge/');
-  await expect(page.locator(settings)).toBeHidden();
-  await page.locator('header').getByRole('button', { name: 'Settings' }).click();
-  await expect(page.locator(settings)).toBeVisible();
-  await expect(page.locator(menu)).toBeHidden();
-  await page.locator('header').getByRole('button', { name: 'Menu' }).click();
-  await expect(page.locator(menu)).toBeVisible();
-  await expect(page.locator(settings)).toBeHidden();
 });
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('the menu lies over the page, holds the focus, and gives it back', async ({ page }) => {
-    await ready(page, '/components/gauge/');
+    await open(page, '/components/gauge/');
     await expect(page.locator(menu)).toBeHidden();
-    const button = page.locator('header').getByRole('button', { name: 'Menu' });
+    const button = page.locator(bar).getByRole('button', { name: 'Menu' });
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
     await button.click();
     await expect(page.locator(menu)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Close the menu' })).toBeFocused();
+    await expect(page.locator(menu).getByRole('navigation', { name: 'All places' }).getByRole('link')).toHaveCount(7);
     expect(await page.locator('.c-main').evaluate((node) => (node as HTMLElement).inert)).toBe(true);
     await page.keyboard.press('Escape');
     await expect(page.locator(menu)).toBeHidden();
     await expect(button).toBeFocused();
     await button.click();
-    await page.mouse.click(380, 500);
+    await expect(page.locator(menu)).toBeVisible();
+    await page.mouse.click(200, 40);
     await expect(page.locator(menu), 'a press beside it').toBeHidden();
     expect(await page.locator('.c-main').evaluate((node) => (node as HTMLElement).inert)).toBe(false);
+    await button.click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    expect(await page.locator('.c-main').evaluate((node) => (node as HTMLElement).inert), 'turned to a wide window').toBe(false);
   });
 
-  test('the settings come from below and leave the element in view', async ({ page }) => {
-    await ready(page, '/components/gauge/');
-    await page.locator('.play').getByRole('button', { name: 'Settings' }).click();
-    await expect(page.locator(settings)).toBeVisible();
-    await expect.poll(() => page.locator(settings).evaluate((node) => Math.round(node.getBoundingClientRect().top))).toBeGreaterThan(300);
-    // The page is still on its way up when the sheet has arrived.
-    const between = () =>
-      page.evaluate(() => {
-        const [stage, sheet] = ['.config .stage', '#settings'].map((part) => document.querySelector(part)!.getBoundingClientRect());
-        return stage!.top >= 56 && stage!.top < 120 && sheet!.top - stage!.top > 200;
-      });
-    await expect.poll(between, 'under the header and above the sheet').toBe(true);
+  test('a place that is only in the menu is marked on the button that opens it', async ({ page }) => {
+    for (const [path, name] of [['/tokens/color/', 'Menu'], ['/patterns/command/', 'Patterns'], ['/', 'Overview']] as const) {
+      await open(page, path);
+      await expect(page.locator(`${bar} li:has(i)`).filter({ visible: true }), path).toHaveText(name);
+    }
+  });
+
+  test('the element stays in view while its attributes scroll past', async ({ page }) => {
+    await open(page, '/components/gauge/');
+    await page.locator(`${panel} .row`).nth(5).evaluate((node) => scrollBy({ top: node.getBoundingClientRect().top - 420, behavior: 'instant' }));
+    const stage = (await page.locator('.config .stage').boundingBox())!;
+    expect(stage.y).toBeGreaterThanOrEqual(56);
+    expect(stage.y).toBeLessThan(80);
   });
 
   test('a table of attributes reads down, with nothing cut off at the side', async ({ page }) => {
-    await ready(page, '/components/button/api/');
+    await open(page, '/components/button/');
     const table = page.locator('.table.props').first();
     expect(await table.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
     expect(await table.locator('td:last-child').evaluateAll((all) => all.filter((cell) => cell.getBoundingClientRect().width < 260).length)).toBe(0);
     await expect(table.getByRole('row').nth(1).getByRole('cell').first()).toBeVisible();
   });
-
-  test('the page you are on is in view among the tabs', async ({ page }) => {
-    await ready(page, '/components/gauge/api/');
-    const box = (await page.locator('.tabs [aria-current]').boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(390);
-  });
 });
 
 test('an example with a script of its own works: reading to the end switches the button on', async ({ page }) => {
-  await ready(page, '/components/scroll/examples/');
+  await open(page, '/components/scroll/');
   const button = page.locator('#finish');
   await expect(button).toHaveJSProperty('disabled', true);
   await page.locator('#after-check').getByRole('region').focus();
@@ -369,15 +477,16 @@ test('an example with a script of its own works: reading to the end switches the
 });
 
 test('search says when its list did not load, and tries again', async ({ page }) => {
-  await ready(page, '/');
+  await open(page, '/');
   // Refused inside the page, because a request the browser refuses is an error in the console.
   await page.evaluate(() => {
     const real = window.fetch;
-    let first = true;
-    window.fetch = (...all) => (first ? ((first = false), Promise.resolve(new Response('', { status: 503 }))) : real(...all));
+    window.fetch = (...all) => (String(all[0]).includes('search.json') ? Promise.resolve(new Response('', { status: 503 })) : real(...all));
+    Object.assign(window, { mend: () => (window.fetch = real) });
   });
-  await page.locator('header').getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.locator('.found')).toContainText("didn't load");
+  await page.evaluate(() => (window as unknown as { mend: () => void }).mend());
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.locator('.found a')).toHaveCount(5);
 });
@@ -385,11 +494,14 @@ test('search says when its list did not load, and tries again', async ({ page })
 test('nothing moves by itself when a person asked for less motion', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await ready(page, '/');
-  const along = () => page.evaluate(() => (document.querySelector('[data-earth] spx-globe') as unknown as { along: number; longitude: number }).along);
+  await open(page, '/');
+  const along = () => page.evaluate(() => (document.querySelector('[data-earth] spx-globe') as unknown as { along: number }).along);
   const first = await along();
   await page.waitForTimeout(1300);
   expect(await along()).toBe(first);
-  await page.locator('header').getByRole('button', { name: 'Menu' }).click();
-  expect(await page.locator('.c-main').evaluate((node) => node.getAnimations().length)).toBe(0);
+  await open(page, '/components/gauge/');
+  const value = () => page.locator('.config spx-gauge').getAttribute('value');
+  const before = await value();
+  await page.waitForTimeout(1300);
+  expect(await value(), 'and no component plays').toBe(before);
 });

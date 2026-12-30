@@ -51,6 +51,8 @@ export class SpxScroll extends SpxElement {
   @state() private thumb = { size: 1, at: 0 };
   private sizes?: ResizeObserver;
   private read = false;
+  /** What is inside has drawn itself. Until then it has no height, and its foot is in view with nothing to read. */
+  private filled = false;
   /** Where it opened, kept until something scrolls it: a finger, a key or a screen reader. A change of size opens it again. */
   private opened?: number = 0;
 
@@ -58,6 +60,14 @@ export class SpxScroll extends SpxElement {
     this.sizes = new ResizeObserver(this.measure);
     this.sizes.observe(this.box);
     this.sizes.observe(this.box.firstElementChild!);
+    if (!this.filled) void this.fill();
+  }
+
+  private async fill() {
+    const inside = [...this.querySelectorAll<SpxElement>('*')].filter(({ localName }) => localName.startsWith('spx-'));
+    await Promise.all(inside.map(async (element) => (await customElements.whenDefined(element.localName), element.updateComplete)));
+    this.filled = true;
+    this.measure();
   }
 
   override disconnectedCallback() {
@@ -83,7 +93,7 @@ export class SpxScroll extends SpxElement {
     const { clientHeight, scrollHeight, scrollTop } = this.box;
     if (!scrollHeight) return;
     this.thumb = { size: clientHeight / scrollHeight, at: scrollTop / scrollHeight };
-    if (this.read || scrollTop + clientHeight < scrollHeight - 2) return;
+    if (!this.filled || this.read || scrollTop + clientHeight < scrollHeight - 2) return;
     this.read = true;
     this.emit('end', null);
   };

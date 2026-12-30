@@ -3,12 +3,10 @@ import { code } from './code.mjs';
 import { keep } from './dom.js';
 import { react, vue } from './frameworks.js';
 
-export const LANGUAGES = [['html', 'HTML'], ['react', 'React'], ['vue', 'Vue']];
 const WRITE = { html: (html) => [html, 'html'], react: (html) => [react(html), 'tsx'], vue: (html) => [vue(html), 'html'] };
 const saved = keep('code');
 let language = WRITE[saved] ? saved : 'html';
 const plays = new Map();
-const watchers = new Set();
 
 const print = (play) => {
   const [source, kind] = WRITE[language](plays.get(play));
@@ -25,14 +23,11 @@ export const setSource = (play, html) => {
   plays.set(play, html);
   print(play);
 };
-export const getLanguage = () => language;
-export const setLanguage = (next) => {
+const setLanguage = (next) => {
   language = next;
   keep('code', next === 'html' ? '' : next);
   plays.forEach((_, play) => print(play));
-  watchers.forEach((watch) => watch(next));
 };
-export const onLanguage = (watch) => watchers.add(watch);
 
 export const play = (root) => {
   plays.set(root, root.querySelector('.copy').dataset.copy);
