@@ -10,7 +10,7 @@ export const gif = (film) => {
   };
   // A palette is shared out by area, and a green reading is a few pixels. Painting the state colors over a strip of the frame that the
   // palette is read from keeps them.
-  const strip = ['a9f257', '6fa043', '5fb4ff', '41709f', 'ffcb3d', 'ff4a55'].map((color, i) => `drawbox=x=${i * 140}:y=0:w=140:h=60:color=0x${color}:t=fill`);
+  const strip = ['2aff00', '1c9a12', '24d2fd', '00a2ff', 'ffcb3d', 'ff4a55'].map((color, i) => `drawbox=x=${i * 140}:y=0:w=140:h=60:color=0x${color}:t=fill`);
   const palette = `[a]${strip.join(',')},palettegen=max_colors=160:stats_mode=full[p]`;
   run('ffmpeg', ['-y', '-loglevel', 'error', '-i', film, '-vf', `fps=12.5,scale=860:-1:flags=lanczos,split[a][b];${palette};[b][p]paletteuse=dither=none:diff_mode=rectangle`, 'out/demo.gif']);
   run('gifsicle', ['-O3', '--lossy=60', 'out/demo.gif', '-o', 'assets/demo.gif']);

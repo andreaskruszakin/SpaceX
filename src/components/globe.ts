@@ -51,8 +51,8 @@ const rgb = (hex: string): Vec3 => {
 };
 
 /** The land in each mode. It fades into the sea on the night side, so by day it is the lighter or the darker of the two. */
-const SCREEN = { shore: [0.39, 0.45, 0.57], ice: [0.79, 0.79, 0.87], night: [0.07, 0.11, 0.23], rise: [0.13, 0.13, 0.13] };
-const DAYLIGHT = { shore: [0.45, 0.52, 0.66], ice: [0.74, 0.79, 0.88], night: [0.86, 0.89, 0.945], rise: [-0.05, -0.05, -0.04] };
+const SCREEN = { shore: [0.42, 0.45, 0.49], ice: [0.78, 0.8, 0.81], night: [0.08, 0.1, 0.13], rise: [0.13, 0.13, 0.13] };
+const DAYLIGHT = { shore: [0.49, 0.53, 0.56], ice: [0.77, 0.79, 0.81], night: [0.87, 0.89, 0.91], rise: [-0.05, -0.05, -0.05] };
 
 /**
  * The Earth under the craft, as a ball or as a flat map: where the craft is, the path ahead of it, and who can see it.
@@ -360,7 +360,7 @@ export class SpxGlobe extends SpxElement {
     const { latitude, longitude } = this.middle;
     const go = facing(latitude, longitude, this.tilt);
     const [x, y, z] = [go([1, 0, 0]), go([0, 1, 0]), go([0, 0, 1])];
-    const water = (this.water ??= rgb(getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#0a1029'));
+    const water = (this.water ??= rgb(getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#060a0e'));
     const view = {
       turn: [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]],
       sun: onSphere(this.sunLatitude, this.sunLongitude),
@@ -467,7 +467,7 @@ export class SpxGlobe extends SpxElement {
     const p = this.spot(at.latitude, at.longitude, UP);
     if (!p) return nothing;
     return svg`<g class="craft" transform="translate(${n(p[0])} ${n(p[1])})">
-      ${this.tag ? svg`<path class="stem" d="M0 -20V-36"/><rect class="tag" x="-15" y="-53" width="30" height="18" rx="2"/><text x="0" y="-39" text-anchor="middle" style="fill:var(--spx-color-canvas,#0a1029);stroke:none;font-size:14px">${this.tag}</text>` : nothing}
+      ${this.tag ? svg`<path class="stem" d="M0 -20V-36"/><rect class="tag" x="-15" y="-53" width="30" height="18" rx="2"/><text x="0" y="-39" text-anchor="middle" style="fill:var(--spx-color-canvas,#060a0e);stroke:none;font-size:14px">${this.tag}</text>` : nothing}
       <circle r="19"/><path class="body" d="M0 -10C4.6 -6.4 7.4 0 8 8H-8C-7.4 0 -4.6 -6.4 0 -10Z"/>
     </g>`;
   }

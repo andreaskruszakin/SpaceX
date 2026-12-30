@@ -2,7 +2,7 @@
 
 This system follows the flight displays of Crew Dragon as photographs show them. SpaceX's Asher Dunn named the idea in 2021: "For the control interfaces, we aim for a 'quiet-dark' philosophy–if the vehicle is behaving nominally, the interface is streamlined and minimal, but still shows overall system status."
 
-So a screen where all is well is dark blue, white and nearly still. Color arrives with a reason, and it leaves when the reason is gone.
+So a screen where all is well is dark gray, white and nearly still. Color arrives with a reason, and it leaves when the reason is gone.
 
 There is a white mode for a page read in daylight. Where these rules say white and dark, it swaps the two: a healthy value is near-black there, and the control that is on is filled dark. Everything else holds.
 

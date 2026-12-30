@@ -10,9 +10,9 @@ test('a box is white, a box in it is dark again, and the flight colors are what 
   await mount(page, '<div id="flight"></div><div id="white" class="spx-white"><div id="dark" class="spx-dark"><div id="again" class="spx-white"></div></div></div>');
   const names = ['canvas', 'text', 'rate', 'caution', 'warning'];
   const read = (id: string) => Promise.all(names.map((name) => variable(page, id, name)));
-  expect(await read('#flight')).toEqual(['#0a1029', '#ffffff', '#8cd4ff', '#ffcb3d', '#ff4a55']);
+  expect(await read('#flight')).toEqual(['#060a0e', '#ffffff', '#24d2fd', '#ffcb3d', '#ff4a55']);
   expect(await read('#dark')).toEqual(await read('#flight'));
-  expect(await read('#white')).toEqual(['#ffffff', '#0a1029', '#0a5fb8', '#7a5800', '#c81e2c']);
+  expect(await read('#white')).toEqual(['#ffffff', '#0c131a', '#0a5fb8', '#7a5800', '#c81e2c']);
   expect(await read('#again')).toEqual(await read('#white'));
 });
 
@@ -66,7 +66,7 @@ test.describe('on the website', () => {
     await open(page, '/components/gauge/');
     const ground = () => variable(page, '[data-stage]', 'canvas');
     expect(await variable(page, 'body', 'canvas')).toBe('#ffffff');
-    expect(await ground()).toBe('#0a1029');
+    expect(await ground()).toBe('#060a0e');
     await page.locator('.config').getByRole('button', { name: 'White' }).click();
     expect(await ground()).toBe('#ffffff');
     // The next page has it before anything of ours has loaded, so no dark display flashes by.
@@ -82,7 +82,7 @@ test.describe('on the website', () => {
     await open(page, '/');
     await expect(page.getByRole('group', { name: 'Colors of the displays' }).getByRole('button', { name: 'White' })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('group', { name: 'Colors of the displays' }).getByRole('button', { name: 'Dark' }).click();
-    expect(await variable(page, '.flight .window', 'canvas')).toBe('#0a1029');
+    expect(await variable(page, '.flight .window', 'canvas')).toBe('#060a0e');
     expect(await page.evaluate(() => localStorage.getItem('mode'))).toBeFalsy();
   });
 
@@ -91,9 +91,9 @@ test.describe('on the website', () => {
     await open(page, '/components/gauge/');
     for (const scheme of ['dark', 'light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
-      expect([await variable(page, 'body', 'canvas'), await variable(page, 'body', 'text')], scheme).toEqual(['#ffffff', '#0a1029']);
+      expect([await variable(page, 'body', 'canvas'), await variable(page, 'body', 'text')], scheme).toEqual(['#ffffff', '#0c131a']);
       expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), `scrollbars and fields, ${scheme}`).toBe('light');
-      expect(await variable(page, '[data-stage]', 'canvas'), `the display, ${scheme}`).toBe('#0a1029');
+      expect(await variable(page, '[data-stage]', 'canvas'), `the display, ${scheme}`).toBe('#060a0e');
       expect(await page.evaluate(() => [...document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')].filter((meta) => matchMedia(meta.media).matches).map((meta) => meta.content)), `the bar of the browser, ${scheme}`).toEqual([await variable(page, 'body', 'canvas')]);
     }
   });

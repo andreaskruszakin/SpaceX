@@ -12,24 +12,24 @@ Sizes, spaces, lines and shapes are in display px, on a screen 1920 wide. Multip
 
 | Variable | Dark | White | Use | Basis | Read from |
 | --- | --- | --- | --- | --- | --- |
-| `--spx-color-void` | `#040714` | `#c3cad9` | Ground behind a display, and the darkest end of the canvas. | inferred | ui1, the unlit corner of the vehicle screen |
-| `--spx-color-canvas` | `#0a1029` | `#ffffff` | Ground of every screen. | inferred | discovery7, the space around the globe: #0f162c before glare is taken out |
-| `--spx-color-well` | `#0c1330` | `#f8f9fc` | Inside of a gauge, a HUD ring or a chip that sits on a field. | inferred | discovery9, inside the acceleration gauge |
-| `--spx-color-bar` | `#141d40` | `#eef1f7` | The bar along the bottom and the phase rail. | inferred | discovery7 and discovery6 through the modeled camera: (16 to 18, 25 to 27, 60 to 65) |
-| `--spx-color-surface` | `#1b284d` | `#e9edf5` | A panel of procedures, a tray of tabs, the inside of a button: anything that lifts off the canvas. | inferred | discovery7 and discovery6 through the modeled camera: (25 to 29, 38 to 41, 74 to 79) |
-| `--spx-color-field` | `#2a375e` | `#dce2ee` | The outer area of the Forward View, lighter than the ring it surrounds. | inferred | discovery9, 10 and 1 through the modeled camera, outside the ring: (42 to 53, 55 to 66, 94 to 102) |
-| `--spx-color-raised` | `#334c7d` | `#d0d9eb` | The next state in the bar and a caution note. The lightest fill that still carries white text. | inferred | discovery1, the caution note at three places, with the canvas and the inside of the button beside it as the scale: (44 to 53, 71 to 79, 117 to 129); discovery15, the next state |
-| `--spx-color-sky` | `#9caabf` | `#a9b8d4` | The half of the attitude ball that is up. Nothing else. | inferred | discovery9 through the modeled camera: (156, 170, 184) where the light falls |
-| `--spx-color-text` | `#ffffff` | `#0a1029` | Values, actions and the line someone acts on. | measured | discovery7, clips to white in every frame |
-| `--spx-color-text-soft` | `#ccd6f7` | `#414b6e` | Labels, units, conditions: whatever names a value. | inferred | discovery7 through the modeled camera, the row labels beside white values |
-| `--spx-color-text-faint` | `#8391be` | `#5f6a8f` | A choice that is off, a link that is down. Never the only copy of a fact. | inferred | discovery9, the station link while it has no signal |
-| `--spx-color-text-invert` | `#141d44` | `#ffffff` | Text on a selected, white control. | inferred | discovery7, the picked light level on the cabin screen |
-| `--spx-color-line` | `#969ec0` | `#6c779c` | Control outlines and leaders. | inferred | discovery7 and discovery6 through the modeled camera, the outline of the menu button: 2 px at (150, 158, 192) |
-| `--spx-color-line-soft` | `#3f4a6e` | `#c8d0e1` | Hairlines, dividers between areas, scroll thumbs and unlit gauge tracks. | inferred | discovery7 through the modeled camera: the strip (72, 79, 114), the rail (59, 67, 98), a check row (60, 72, 109) |
-| `--spx-color-line-strong` | `#d3dcf6` | `#1b2750` | The frame round a screen, the HUD ring, the rule under a panel title. | measured | discovery7, the frame line |
-| `--spx-color-rate` | `#8cd4ff` | `#0a5fb8` | Rates, progress, live links and advice: what is moving and is fine. | inferred | discovery7 through the modeled camera: a live link reads (140, 212, 255) and the path (164, 214, 255) |
-| `--spx-color-fill` | `#80b4ff` | `#2f6bd8` | The arc of a gauge and the bar of a level while all is fine. | inferred | Mielke's photo of the vehicle screen, three bars and two arcs beside white numbers: (120 to 147, 164 to 191, 255) before the color that bleeds round them is taken out |
-| `--spx-color-nominal` | `#a9f257` | `#2a7410` | Error inside its limit. Attitude errors and the target mark. | inferred | discovery9, −0.6° under ROLL |
+| `--spx-color-void` | `#020304` | `#c6cacf` | Ground behind a display, and the darkest end of the canvas. | inferred | darker than the ground of a screen, as in ui1, the unlit corner of the vehicle screen |
+| `--spx-color-canvas` | `#060a0e` | `#ffffff` | Ground of every screen. | inferred | the docking film, beside the buttons: #07080f to #13111d, and #010003 round the map. The hue is the simulator's |
+| `--spx-color-well` | `#0c1117` | `#f8f9fa` | Inside of a gauge, a HUD ring or a chip that sits on a field. | inferred | the docking film, inside the two dials: #131219. The hue is the simulator's |
+| `--spx-color-bar` | `#10161d` | `#eff1f3` | The bar along the bottom and the phase rail. | inferred | discovery7 and discovery6, a step between the canvas and a panel. The hue is the simulator's |
+| `--spx-color-surface` | `#151c23` | `#ebedef` | A panel of procedures, a tray of tabs, the inside of a button: anything that lifts off the canvas. | inferred | the button in SpaceX's docking simulator. The buttons in the docking film read #14202d to #18212f |
+| `--spx-color-field` | `#232b33` | `#dfe2e6` | The outer area of the Forward View, lighter than the ring it surrounds. | inferred | discovery9, 10 and 1, one step above a panel. The color is the next gray of SpaceX's docking simulator after its buttons |
+| `--spx-color-raised` | `#395071` | `#d4d9df` | The next state in the bar and a caution note. The lightest fill that still carries white text. | inferred | the docking film, the HOLD button while it is pressed. discovery1 shows the caution note at the same lightness |
+| `--spx-color-sky` | `#a1aab3` | `#b0b9c1` | The half of the attitude ball that is up. Nothing else. | inferred | discovery9 through the modeled camera, where the light falls. The hue is the simulator's |
+| `--spx-color-text` | `#ffffff` | `#0c131a` | Values, actions and the line someone acts on. | measured | discovery7, clips to white in every frame |
+| `--spx-color-text-soft` | `#cad3dc` | `#464e56` | Labels, units, conditions: whatever names a value. | inferred | the lightness of the row labels in discovery7 and of a label in the docking film, #c4d4ef. The hue is the simulator's |
+| `--spx-color-text-faint` | `#89929a` | `#616a72` | A choice that is off, a link that is down. Never the only copy of a fact. | inferred | discovery9, the station link while it has no signal. The simulator's own label is #818991 |
+| `--spx-color-text-invert` | `#151c23` | `#ffffff` | Text on a selected, white control. | inferred | the ground of a button, the color round a picked light level in discovery7 |
+| `--spx-color-line` | `#98a1aa` | `#717a82` | Control outlines and leaders. | inferred | the lightness of the outline of the menu button, 2 px, in discovery7 and discovery6. The hue is the simulator's |
+| `--spx-color-line-soft` | `#414950` | `#cbd0d5` | Hairlines, dividers between areas, scroll thumbs and unlit gauge tracks. | inferred | the lightness of the strip, the rail and a check row in discovery7. The simulator's edges are #455253 |
+| `--spx-color-line-strong` | `#d9dfe4` | `#242b33` | The frame round a screen, the HUD ring, the rule under a panel title. | inferred | the lightness of the frame line in discovery7. The hue is the simulator's |
+| `--spx-color-rate` | `#24d2fd` | `#0a5fb8` | Rates, progress, live links and advice: what is moving and is fine. | inferred | the rates in SpaceX's docking simulator. In the docking film they read #3cebf7 to #4af0fb |
+| `--spx-color-fill` | `#00a2ff` | `#2f6bd8` | The arc of a gauge and the bar of a level while all is fine. | inferred | the docking film, the ring on a round button. The bars and arcs in ui1 are this blue with a camera's violet over it |
+| `--spx-color-nominal` | `#2aff00` | `#2a7410` | Error inside its limit. Attitude errors and the target mark. | inferred | an error inside its limit in SpaceX's docking simulator. In the docking film it reads #5effb5 |
 | `--spx-color-caution` | `#ffcb3d` | `#7a5800` | Off nominal, look soon. Also the worm on the ring when a rate climbs. | inferred | discovery9, the arc beside YAW; NASA-STD-3001 V2 F.5.10 uses yellow for caution |
 | `--spx-color-degraded` | `#ff9d2e` | `#b34600` | A subsystem that lost redundancy. Icons only, with a word beside them. | inferred | jsc2022e068617, the Power and GNC icons |
 | `--spx-color-warning` | `#ff4a55` | `#c81e2c` | Act now, and the outline of a command that stops something. | inferred | discovery1, the outline of HALT SUIT LEAK CHECK; F.5.10 uses red for warning |

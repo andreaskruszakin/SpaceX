@@ -378,7 +378,7 @@ export class SpxModel extends SpxElement {
     paper.globalCompositeOperation = 'destination-over';
     paper.setTransform(radius, 0, 0, radius * Math.max(0.0875, up), x, y);
     const soft = paper.createRadialGradient(0, 0, 0, 0, 0, 1);
-    for (const [at, dark] of [[0.3, 0.8], [0.6, 0.55], [0.8, 0.2], [1, 0]] as const) soft.addColorStop(at, `rgb(${day ? '132 142 164' : '5 8 22'} / ${dark * strength})`);
+    for (const [at, dark] of [[0.3, 0.8], [0.6, 0.55], [0.8, 0.2], [1, 0]] as const) soft.addColorStop(at, `rgb(${day ? '138 145 152' : '2 3 4'} / ${dark * strength})`);
     paper.fillStyle = soft;
     paper.fillRect(-1, -1, 2, 2);
     paper.resetTransform();
