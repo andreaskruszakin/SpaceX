@@ -24,7 +24,7 @@ export const count = (node) => {
 };
 
 /** The drawing of the orbit screen. Its measures come in one after another, then it gives way to the screen itself. */
-export const draft = (root) => {
+export const draft = (root, screen) => {
   const real = root.querySelector('.real');
   const rows = [...root.querySelectorAll('[data-row]')].map((row) => [row, root.querySelector(`[data-dim="${row.dataset.row}"]`)]);
   // It stands still only where there is room for it. The stylesheet asks the same.
@@ -42,7 +42,6 @@ export const draft = (root) => {
     if (!waiting) requestAnimationFrame(say);
     waiting = true;
   };
-  const screen = document.querySelector('template[data-screen="orbit"]').content.firstElementChild.cloneNode(true);
   screen.inert = true;
   real.append(screen);
   // It listens while it is in the window and no longer.

@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
 import { expect, open, problems, test } from './helpers.ts';
 
@@ -365,6 +366,11 @@ test('a screen among others on a page looks as it does alone', async ({ page }) 
     const alone = await layout('main >');
     expect(among.filter((box, i) => box.some((px, side) => Math.abs(px - (alone[i]![side] ?? 0)) > 1)), name).toEqual([]);
   }
+});
+
+test('the headline of the home page comes after 22 KB at most', () => {
+  const html = readFileSync(new URL('index.html', out), 'utf8');
+  expect(gzipSync(html.slice(0, html.indexOf('<h1'))).length).toBeLessThan(22 * 1024);
 });
 
 test('the words need nothing but the page, and stay where they are when the rest arrives', async ({ page, browserName }) => {

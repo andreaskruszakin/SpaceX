@@ -1,4 +1,5 @@
 // Writes the documentation site to site/out: plain files, no framework. Run `pnpm build` first, the site reads dist/.
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +9,7 @@ import { examples, page as screenPage } from '../scripts/examples.mjs';
 import { llms } from '../scripts/meta.mjs';
 import { GROUPS, readPatterns } from '../scripts/pages.mjs';
 import { bundle } from './src/assets.mjs';
-import { home, INSTALL } from './src/home.mjs';
+import { bare, home, INSTALL } from './src/home.mjs';
 import { siteMap, whereIs } from './src/map.mjs';
 import { code, configurable, escape, render, section, slug } from './src/render.mjs';
 import { MAKER, NAME, REPO, shell } from './src/shell.mjs';
@@ -326,6 +327,10 @@ fromFile('help/support', 'Getting help', 'SUPPORT.md', { lead: false });
 fromFile('help/contributing', 'Contributing', 'CONTRIBUTING.md');
 
 const questions = read('docs/QUESTIONS.md').split(/^## /m).slice(1).map((part) => ({ title: part.split('\n')[0], html: render(part.split('\n').slice(1).join('\n'), { link: linkFrom('docs/QUESTIONS.md') }).html }));
+/** The screens of the cockpit, in a file that the home page asks for once somebody gets near it. */
+const inCabin = JSON.stringify(Object.fromEntries(screens.filter(({ name }) => !['map', 'console'].includes(name)).map(({ name, html }) => [name, bare(html)])));
+const cabin = `assets/screens-${createHash('sha256').update(inCabin).digest('hex').slice(0, 8)}.json`;
+write(cabin, inCabin);
 const person = { '@type': 'Person', name: MAKER.name, url: MAKER.at };
 put('', {
   title: NAME, description: `An open-source, unofficial SpaceX design system: ${meta.elements.length} web components that rebuild Crew Dragon's flight displays from photographs, with tokens and docs for agents.`, scripts: ['home'], tags: ['spx-globe'],
@@ -334,7 +339,7 @@ put('', {
     { '@type': 'SoftwareSourceCode', name: 'spacex-unofficial-design-system', description: read('package.json').match(/"description": "([^"]+)"/)[1], codeRepository: REPO, programmingLanguage: 'TypeScript', license: 'https://www.apache.org/licenses/LICENSE-2.0', version: meta.version, author: person },
     { '@type': 'FAQPage', mainEntity: questions.map(({ title, html }) => ({ '@type': 'Question', name: title, acceptedAnswer: { '@type': 'Answer', text: text(html) } })) },
   ],
-  body: home({ base, meta, results, screens, questions }),
+  body: home({ base, meta, results, screens, questions, cabin: `${base}/${cabin}` }),
 });
 drawn.push(draw({ title: 'No page here', path: '404', index: false, description: 'No page here.', body: `<h1>No page here</h1><p class="lead">The address leads nowhere. The components are the most likely place.</p><p class="acts"><a class="button first" href="${base}/components/introduction/">See the components</a></p>` }).then((html) => write('404.html', html)));
 await Promise.all(drawn);

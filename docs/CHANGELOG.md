@@ -40,6 +40,8 @@ A cockpit you can sit in, a launch you can watch, a docking you can fly and the 
 - `spx-globe` and the drawings on the vehicle and cabin screens follow. The land was violet, and now it is gray.
 - A label on a panel measures 11.3:1, where it was 10:1.
 - On a slow line a `spx-display` holds its place as an empty dark screen until its script is there. Before, its words poured out over the page under it. On the website nothing under an example moves any more when the scripts arrive.
+- `spx-dock` lets a press through beside its own keys. It lay over the full width of a screen, so on the vehicle screen the switch between Cautions and Every part couldn't be pressed.
+- On the home page the headline comes 0.4 seconds sooner on one bar of signal. The screens of the cockpit are in a file that loads when somebody gets near it.
 - Under an example on the website the languages and Copy are on one line, over the code on a strip of its own. Dark and White are the last row of the settings, and what a setting does is said right under them, after its name.
 
 ## 0.4.1

@@ -1,4 +1,5 @@
 // The cockpit on the home page: three displays that can each show any screen, over their keys. The camera is the cockpit's own.
+import { drawn } from './dom.js';
 import { agree, fly, follow, jump, land, leave, pointFar } from './flight.js';
 
 /** What stands on the three displays, from left to right. */
@@ -12,9 +13,10 @@ const TABS = { orbit: 'orbit', vehicle: 'vehicle', procedures: 'procedure', sett
 const DOCKS = { Settings: { audio: 'audio', cabin: 'cabin' }, Systems: { overview: 'vehicle', mech: 'mechanisms' } };
 const WHERE = ['left', 'center', 'right'];
 
-export const cabin = (root) => {
+/** `screens` has the HTML of each screen by its name. */
+export const cabin = (root, screens) => {
   const glass = root.querySelector('.window');
-  glass.append(root.querySelector('template[data-screen="cockpit"]').content.cloneNode(true));
+  glass.append(drawn(screens.cockpit));
   const cockpit = glass.querySelector('spx-cockpit');
   const buttons = [...root.querySelectorAll('[data-phase]')];
   const handle = cockpit.querySelector('spx-handle');
@@ -35,10 +37,10 @@ export const cabin = (root) => {
     craft = displays().find((one) => one.querySelector('spx-forward-view')) ?? craft;
     follow(craft, displays());
   };
-  /** Puts another screen in the same place. The new one starts from its template. */
+  /** Puts another screen in the same place. */
   const change = (display, name, on = false) => {
     const back = !on && name === AHEAD[phase] && !craft.isConnected;
-    const next = back ? craft : root.querySelector(`template[data-screen="${name}"]`)?.content.firstElementChild.cloneNode(true);
+    const next = back ? craft : screens[name] && drawn(screens[name]);
     if (!next) return;
     next.slot = display.slot;
     // It is the same craft, so the new screen goes on at the time and in the state of the one before it.

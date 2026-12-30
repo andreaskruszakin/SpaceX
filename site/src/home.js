@@ -1,6 +1,6 @@
 // The home page: the Earth that turns, the numbers, the drawing that becomes a screen, the cockpit, and the two things to try.
-import { cabin } from './cabin.js';
 import { craft, lineUp } from './craft.js';
+import { drawn } from './dom.js';
 import { count, draft } from './moves.js';
 
 document.querySelectorAll('[data-count]').forEach(count);
@@ -16,12 +16,16 @@ const near = (part, act) =>
 // The Earth is on the first screen. Every other element is further down, so all of them come once somebody goes there, and the font on
 // their keys is asked for in the same round. Somebody who leaves in the middle of it stops it, and that is no error.
 const elements = () => (document.fonts.load('600 1em Barlow').catch(() => {}), import('../../dist/index.js'));
+// The screens are a file of their own, so the page is up before anybody has paid for a cockpit.
+let asked;
+const screens = () => (asked ??= fetch(document.querySelector('[data-cabin]').dataset.cabin).then((answer) => answer.json()));
 near(document.querySelector('[data-draft]'), async () => {
-  await elements();
-  document.querySelectorAll('[data-draft]').forEach(draft);
+  const [{ orbit }] = await Promise.all([screens(), elements()]);
+  document.querySelectorAll('[data-draft]').forEach((root) => draft(root, drawn(orbit)));
   document.documentElement.dataset.drawn = '';
 });
-document.querySelectorAll('[data-cabin]').forEach((root) => near(root, () => Promise.all([elements(), craft()]).then(() => cabin(root))));
+// The flight on its displays comes with it, so the first screen doesn't wait for a launch and a docking.
+document.querySelectorAll('[data-cabin]').forEach((root) => near(root, () => Promise.all([import('./cabin.js'), screens(), elements(), craft()]).then(([{ cabin }, all]) => cabin(root, all))));
 lineUp();
 
 // The trial on the home page: a trim, the gauge that follows it, and the alert it raises.

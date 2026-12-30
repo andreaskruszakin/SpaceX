@@ -22,8 +22,11 @@ export const INSTALL = 'npm install spacex-unofficial-design-system';
 // A slow line can take seconds to bring the cockpit. A press on one of its buttons counts from the start, and the cockpit opens there.
 const PICK = `document.currentScript.parentElement.addEventListener('click',({target,currentTarget:root})=>{const on=target.closest('button[data-phase]');if(!on||'ready'in root.dataset)return;root.dataset.phase=on.dataset.phase;for(const each of on.parentElement.children)each.ariaPressed=each===on})`;
 
-export const home = ({ base, meta, results, screens, questions }) => {
-  const plain = (name) => screens.find((item) => item.name === name).html.replace(/<style>[\s\S]*?<\/style>/g, '').trim();
+/** The HTML of a screen without its styles. Those stand on the page once, under the first screen, so its words don't wait for them. */
+export const bare = (html) => html.replace(/<style>[\s\S]*?<\/style>/g, '').trim();
+
+export const home = ({ base, meta, results, screens, questions, cabin }) => {
+  const plain = (name) => bare(screens.find((item) => item.name === name).html);
   const styles = [...new Set(screens.flatMap(({ html }) => [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1])))].join('');
   const tile = ({ href, title, words, picture }) => `<li class="tile"><div class="picture" aria-hidden="true">${picture}</div><a href="${base}/${href}/"><b>${title}</b><span>${words}</span>${go()}</a></li>`;
   const benefit = (label, words, picture, [href, more]) => `<li class="benefit"><div class="picture">${picture}</div><div><h3>${label}</h3><p>${words}</p><p><a href="${base}/${href}/">${more}</a></p></div></li>`;
@@ -32,8 +35,7 @@ export const home = ({ base, meta, results, screens, questions }) => {
   const { size, shape } = meta.tokens;
   const spec = [['screen', 'Screen', '1920 × 1080'], ['strip', 'Strip on top', `${shape.top.value} px`], ['readout', 'Readouts', `${size.readout.value} px`], ['rail', 'Phase rail', `${shape.rail.value} px`], ['earth', 'Radius of the Earth', '379 px'], ['corner', 'Cut corner', `${shape.chamfer.value} px`], ['bar', 'Bar', `${shape.bar.value} px`]];
 
-  return `<style>${styles}</style>
-<section class="intro wide">
+  return `<section class="intro wide">
   <div class="earth" data-earth><spx-globe turnable latitude="24" longitude="-38" tilt="-13.9" inclination="51.64" node="-96" along="40" near="120" ahead="360" sun-latitude="8" sun-longitude="-70" tag="A2" events='[{"at":48}]'></spx-globe></div>
   <div>
     <h1>${NAME}</h1>
@@ -48,6 +50,7 @@ export const home = ({ base, meta, results, screens, questions }) => {
   ${results ? number(results.all.mean, 'Off the photographs, on average', 'px') : ''}
 </ul></section>
 
+<style>${styles}</style>
 <section class="draft wide" data-draft aria-labelledby="draft">
   <div>
     <div>
@@ -69,15 +72,14 @@ export const home = ({ base, meta, results, screens, questions }) => {
   <p class="credit"><a href="https://images.nasa.gov/details/iss064e004635">Crew Dragon Resilience, 17 November 2020. Photo: NASA</a></p>
 </section>
 
-<section class="flight wide" data-cabin aria-labelledby="cockpit">
+<section class="flight wide" data-cabin="${cabin}" aria-labelledby="cockpit">
   <a class="skip" href="#inside">Skip the cockpit</a>
   <div class="flight-top">
     <div><h2 id="cockpit">Sit in the cockpit</h2><p>Three displays over one row of keys, where they are in the capsule. Every one of them works, and a command on a screen waits for a key under it.</p></div>
     <div class="picks"><div class="pick" role="group" aria-label="What the craft is doing"><button type="button" data-phase="launch" aria-pressed="false">Launch</button><button type="button" data-phase="coast" aria-pressed="true">In orbit</button><button type="button" data-phase="docking" aria-pressed="false">Docking</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
   </div>
   <script>${PICK}</script>
-  <div class="window spx-dark"><template data-screen="cockpit">${plain('cockpit')}</template></div>
-  ${['orbit', 'ascent', 'forward-view', 'docking', 'vehicle', 'mechanisms', 'procedure', 'audio', 'cabin'].map((name) => `<template data-screen="${name}">${plain(name)}</template>`).join('')}
+  <div class="window spx-dark"></div>
 </section>
 
 <section class="fleet" data-fleet aria-labelledby="fleet">
