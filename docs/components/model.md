@@ -50,12 +50,12 @@ Drag it, or use the arrow keys. It runs on a little after you let go, and Home p
 
 ### Parts that move
 
-`nose` opens the cap on Dragon, `legs` and `fins` belong to Falcon 9, and `flaps` to Starship. Each goes from 0 to 1. Set another number and the part glides there in 0.4 s.
+`nose` opens the cap on Dragon, `legs` and `fins` belong to Falcon 9, and `flaps` to Starship. Each goes from 0 to 1. Set another number and the part glides there in 0.4 s. A Falcon 9 lands without its second stage, so put `payload="none"` beside `legs="1"`.
 
 ```html
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(30 * var(--spx-u)); height: calc(620 * var(--spx-u)); width: 100%">
   <spx-model name="dragon" yaw="-60" pitch="24" nose="1" label="Dragon with its nose cap open"></spx-model>
-  <spx-model name="falcon-9" payload="dragon" legs="1" fins="1" label="Falcon 9 with Dragon on top, legs and grid fins out"></spx-model>
+  <spx-model name="falcon-9" payload="none" legs="1" fins="1" label="The first stage of Falcon 9, legs and grid fins out"></spx-model>
   <spx-model name="starship" flaps="0" label="Starship with its flaps folded back"></spx-model>
 </div>
 ```
@@ -82,7 +82,7 @@ A `pitch` under zero looks up at it.
 
 ### A picture until it has drawn
 
-What stands inside the element is its still. It shows until the model has drawn, and it stays where there is no WebGL or no script. The package has one of every vehicle at its usual pose, for a dark ground and for a white one.
+What stands inside the element is its still. It shows until the model has drawn with everything on its skin, and it stays where there is no WebGL or no script. Without a still the model shows a plain version of itself first, for about a tenth of a second. The package has one of every vehicle at its usual pose, for a dark ground and for a white one.
 
 ```xml
 <spx-model name="falcon-9">

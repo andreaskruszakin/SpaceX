@@ -11,6 +11,8 @@ import { serve } from './dev.mjs';
 
 const TALL = 960;
 const MOST = 14 * 1024;
+/** Under this the paint falls into squares. A still that needs more room than that gets it. */
+const LEAST = 0.4;
 const folder = (path) => {
   const whole = fileURLToPath(new URL(path, import.meta.url));
   mkdirSync(whole, { recursive: true });
@@ -27,8 +29,8 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 1000 } });
 await page.goto(`http://127.0.0.1:${server.port}/tests/e2e/blank.html`);
 await page.evaluate(() => import('/dist/models.js').then(() => undefined));
 
-/** The picture as a WebP that is small enough, and its size. It is as narrow as the model can stand without getting smaller, so it fits any box the way the model does. */
-const draw = async ([attributes, mode, tall, most]) => {
+/** The picture as a WebP that is small enough and good enough, and its size. It is as narrow as the model can stand without getting smaller, so it fits any box the way the model does. */
+const draw = async ([attributes, mode, tall, most, least]) => {
   const stage = document.querySelector('#stage');
   document.body.className = `spx spx-${mode}`;
   stage.innerHTML = `<div style="width:${tall}px;height:${tall}px"><spx-model ${attributes}></spx-model></div>`;
@@ -42,13 +44,13 @@ const draw = async ([attributes, mode, tall, most]) => {
   while (!model.hasAttribute('ready') || canvas.width !== wide) await new Promise(requestAnimationFrame);
   for (let quality = 0.9; ; quality -= 0.04) {
     const url = canvas.toDataURL('image/webp', quality);
-    if (url.length * 0.75 < most) return { url, wide: canvas.width, quality };
+    if (url.length * 0.75 < most || quality < least) return { url, wide: canvas.width, quality };
   }
 };
 
 for (const [path, attributes] of ALL.filter(([file]) => file.includes(only)))
   for (const mode of ['dark', 'white']) {
-    const { url, wide, quality } = await page.evaluate(draw, [attributes, mode, TALL, MOST]);
+    const { url, wide, quality } = await page.evaluate(draw, [attributes, mode, TALL, MOST, LEAST]);
     const file = Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
     writeFileSync(`${path}-${mode}.webp`, file);
     console.log(`${path.split('/').pop()}-${mode}.webp: ${wide} x ${TALL}, ${(file.length / 1024).toFixed(1)} KB, quality ${quality.toFixed(2)}`);

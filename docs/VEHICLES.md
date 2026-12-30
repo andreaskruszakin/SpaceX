@@ -39,7 +39,7 @@ Crew Dragon as it flies now, with its trunk. `capsule` takes the trunk away, and
 
 ## Falcon 9
 
-Block 5, the version that has flown since 2018. `payload="dragon"` puts Dragon on top in place of the fairing, `legs` and `fins` fold out.
+Block 5, the version that has flown since 2018. `payload="dragon"` puts Dragon on top in place of the fairing. `payload="none"` leaves the first stage alone, 47 m tall and open at the top, the way it lands. `legs` and `fins` fold out.
 
 | What | Size | Basis | Source |
 | --- | --- | --- | --- |
@@ -55,6 +55,9 @@ Block 5, the version that has flown since 2018. `payload="dragon"` puts Dragon o
 | Leg | 8.5 m long, hinge 1.6 m up | measured | The same two of 2021 and 2022 |
 | Span with the legs out | about 18 m | published | Elon Musk wrote "~60 ft span" in 2014, [as Fox News quotes it](https://www.foxnews.com/science/spacexs-amazing-grasshopper-rocket-lands-on-legs). That was before Block 5 |
 | Engine bell | 0.92 m wide, 1.25 m high | judged | |
+| Where the soot ends in a hard line | 18 m up | measured | NASA's [KSC-20240928-PH-KLS03_0159](https://images.nasa.gov/details/KSC-20240928-PH-KLS03_0159) and [KSC-20261129-PH-SPX01_0006](https://images.nasa.gov/details/KSC-20261129-PH-SPX01_0006), two stages about to land |
+| Clean paint where a leg was folded, black pods at the top | | measured | The same two |
+| What you see inside the open top | | judged | No photograph we found looks into it |
 | How dirty a stage is after a flight | | judged | |
 
 ## Super Heavy
@@ -109,9 +112,22 @@ Nobody has published its size. It follows the drawing in `spx-seat`, which was s
 
 It stands upright, as on the audio screen. In the craft the seats lean back.
 
+## The skin
+
+Every surface has wear and joints, and all of it is worked out on the graphics card. The page loads no picture for it. The card paints one square of grain once, 512 dots wide, and each material takes what it needs from that: clouds in the paint, runs in the soot, a dent here and there.
+
+| What | Size | Basis | Source |
+| --- | --- | --- | --- |
+| Steel rings of Super Heavy and Starship | 1.83 m tall | judged | The coil is 6 feet wide. Weld heat and waves follow the photographs |
+| Heat tiles | hexagons, 0.27 m across | judged | |
+| Hatch, parachute cover and engine lids on Dragon | | judged | Placed by eye against photographs |
+| Solar cells, rivets, taped welds, weave of the belts | | judged | |
+
+The dark in a scoop or between the engines is measured on the model itself. Right after the first picture the card looks at it from 32 sides, and keeps for each corner how much of the sky it sees.
+
 ## The light
 
-The gray model on the vehicle screen is lit softly from the upper left, with a bright rim. Ours is too: five soft boxes, worked out in the shader, that steel and paint reflect. On a white page the boxes change places with a pale sky. Colors, roughness and the dents in the steel are judged.
+The gray model on the vehicle screen is lit softly from the upper left, with a bright rim. Ours is too: five soft boxes, worked out in the shader, that steel and paint reflect. On a white page the boxes change places with a pale sky. The first box also throws a shadow, so a fin darkens the tank behind it. Colors and roughness are judged.
 
 ## If you know better
 

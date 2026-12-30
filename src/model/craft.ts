@@ -1,10 +1,10 @@
-import type { ModelName } from '../components/model.ts';
+import type { ModelName, Payload } from '../components/model.ts';
 import type { Vec3 } from '../flight/geometry.ts';
 import { all, type Flat, HERE, Mesh, move, type Place, reach, size, TAU, times, turn } from './mesh.ts';
 
-/** What a surface is made of. The shader has a color, a roughness and how metallic it is for each, in this order. */
-export const [WHITE, BLACK, STEEL, TILE, HULL, CELLS, BELL, DARK, GLASS, SOOT, GREY, SEAL, STRINGERS, SHELL, PAD] = Array.from({ length: 15 }, (_, i) => i) as [
-  number, number, number, number, number, number, number, number, number, number, number, number, number, number, number,
+/** What a surface is made of. `render.ts` has its color, its shine and its wear, in this order. */
+export const [WHITE, BLACK, STEEL, TILE, HULL, CELLS, BELL, DARK, GLASS, SOOT, GREY, SEAL, STRINGERS, SHELL, PAD, COCKPIT, TRUNKS, BELT, CAST, FIN] = Array.from({ length: 20 }, (_, i) => i) as [
+  number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number,
 ];
 
 const DEGREE = TAU / 360;
@@ -14,20 +14,23 @@ const step = (from: number, to: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** A smooth line through points of [x, y], with no bump between them. */
+/** A smooth line through points of [x, y], with no bump between them. It keeps its last answer, since a ring asks for one height all the way round. */
 const curve = (points: Flat) => {
   const slope = points.map((_, i) => {
     const [a, b, c] = [points[i - 1], points[i]!, points[i + 1]];
     const [p, q] = [a && (b[1] - a[1]) / (b[0] - a[0]), c && (c[1] - b[1]) / (c[0] - b[0])];
     return p === undefined ? q! : q === undefined ? p : p * q > 0 ? (2 * p * q) / (p + q) : 0;
   });
+  let [was, is] = [NaN, 0];
   return (x: number) => {
+    if (x === was) return is;
     let i = 0;
     while (i < points.length - 2 && x > points[i + 1]![0]) i++;
     const [[ax, ay], [bx, by]] = [points[i]!, points[i + 1]!];
     const wide = bx - ax;
     const t = Math.min(1, Math.max(0, (x - ax) / wide));
-    return ay + t * (slope[i]! * wide + t * (3 * (by - ay) - wide * (2 * slope[i]! + slope[i + 1]!) + t * (wide * (slope[i]! + slope[i + 1]!) - 2 * (by - ay))));
+    was = x;
+    return (is = ay + t * (slope[i]! * wide + t * (3 * (by - ay) - wide * (2 * slope[i]! + slope[i + 1]!) + t * (wide * (slope[i]! + slope[i + 1]!) - 2 * (by - ay)))));
   };
 };
 
@@ -61,7 +64,7 @@ const bell = (mesh: Mesh, exit: number, high: number, throat: number, steps = 24
   mesh.material = GREY;
   mesh.lathe([[exit - skin, skin], [exit - skin / 2, 0], [exit, skin]], steps);
   mesh.material = BELL;
-  mesh.lathe([[0, high * 0.96, 0.1], ...line.map(([r, y]) => [r - skin, Math.max(skin, y), mix(1, 0.16, (y / high) ** 0.6)] as const).reverse(), ...line.map(([r, y]) => [r, Math.max(skin, y), mix(1, 0.4, y / high)] as const)], steps);
+  mesh.lathe([[0, high * 0.96], ...line.map(([r, y]) => [r - skin, Math.max(skin, y)] as const).reverse(), ...line.map(([r, y]) => [r, Math.max(skin, y)] as const)], steps);
 };
 
 /** How far each part that moves has gone, 0 to 1. */
@@ -74,6 +77,8 @@ export interface Moves {
 
 /** A thing that gets drawn once and then only moves: its triangles, and where its parts are. */
 export interface Piece {
+  /** What it all fits into with every part folded out: half its width, its lowest and its highest point. */
+  box: readonly [wide: number, low: number, high: number];
   build: (mesh: Mesh) => void;
   /** Where part 1, 2 and so on have gone. Part 0 stays. */
   parts?: (moves: Moves) => Place[];
@@ -91,8 +96,7 @@ const wallOf = curve([[3.5, 1.9], [3.72, 1.86], [5.3, 1.49], [5.9, 1.37], [6.3, 
 const bulge = curve([[3.72, 0.075], [4.1, 0.185], [4.3, 0.25], [4.6, 0.366], [4.9, 0.44], [5.3, 0.425], [5.7, 0.335], [6.1, 0.235], [6.3, 0.17], [6.5, 0.105], [6.7, 0.045], [7.09, 0]]);
 /** The capsule: a cone, four bulges for the escape engines in two pairs, and in each a scoop the engines fire out of. */
 const capsule: Wall = (angle, y) => {
-  const turned = ((angle % 360) + 360) % 360;
-  const away = Math.min(...[58, 122, 238, 302].map((middle) => Math.abs(turned - middle)));
+  const away = Math.abs(Math.abs(Math.abs((((angle % 360) + 540) % 360) - 180) - 90) - 32);
   const up = Math.max(0, (y - 3.72) / 3);
   const wide = mix(28, 5, up);
   // Below 4.7 m the scoop widens toward the base, above it closes in an arch. 1 is its edge.
@@ -107,23 +111,18 @@ const nose = Array.from({ length: 25 }, (_, i) => {
 });
 
 const dragon = (trunk: boolean): Piece => ({
+  box: [2.6, 0, 9.1],
   build(mesh) {
-    mesh.material = WHITE;
+    mesh.material = COCKPIT;
     // Rows stand closer together where the scoops end.
     const row = (b: number) => 3.76 + (RIM - 3.76) * (b < 0.62 ? b * (0.42 / 0.62) : 0.42 + (b - 0.62) * (0.58 / 0.38));
-    mesh.skin(320, 80, (a, b) => on(capsule(a * 360 + 180, row(b)), a * 360 + 180, row(b)), (a, b) => {
-      // Deep in a scoop less light arrives.
-      const y = row(b);
-      return 1 - Math.min(0.75, 2 * Math.max(0, wallOf(y) + bulge(y) * 0.9 - capsule(a * 360 + 180, y) - 0.12) * step(4.05, 4.75, y));
-    });
+    mesh.skin(256, 72, (a, b) => on(capsule(a * 360 + 180, row(b)), a * 360 + 180, row(b)), (a, b) => [(a + 0.5) * TAU * TRUNK, row(b)]);
     mesh.material = GREY;
-    mesh.lathe([[1.82, 3.6, 0.4], [1.905, 3.64], [1.928, 3.685], [1.92, 3.77], [1.86, 3.78]], 96);
+    mesh.lathe([[1.82, 3.6], [1.905, 3.64], [1.928, 3.685], [1.92, 3.77], [1.86, 3.78]], 96);
     mesh.material = DARK;
     mesh.lathe([[1.8, 3.4], [1.892, 3.45], [1.892, 3.62], [1.8, 3.64]], 64);
     mesh.lathe([[0, 3.44], [0.9, 3.46], [1.6, 3.52], [1.82, 3.6]], 64);
-    // The hatch, the windows, the small thrusters and the two sensors on each side.
-    mesh.material = GREY;
-    patch(mesh, capsule, 0, 5.42, 1.12, 1.06, { square: 7, hole: 0.965, lift: 0.004 });
+    // The windows, the small thrusters and the two sensors on each side.
     const cone: Wall = (_, y) => wallOf(y);
     for (const side of [-1, 1]) {
       mesh.material = GLASS;
@@ -134,35 +133,35 @@ const dragon = (trunk: boolean): Piece => ({
     }
     // What the nose cap covers: a deck, the docking ring and the four thrusters round it.
     mesh.material = SEAL;
-    mesh.lathe([[1.025, 7.06, 0.3], [1.025, 7.1, 0.3], [1.02, 7.105], [0.98, 7.1]], 64);
+    mesh.lathe([[1.025, 7.06], [1.025, 7.1], [1.02, 7.105], [0.98, 7.1]], 64);
     mesh.material = WHITE;
-    mesh.lathe([[0.985, 7.1], [0.98, 7.06, 0.8], [0.72, 7.06, 0.6]], 64);
+    mesh.lathe([[0.985, 7.1], [0.98, 7.06], [0.72, 7.06]], 64);
     mesh.material = GREY;
-    mesh.lathe([[0.72, 7.06, 0.5], [0.72, 7.26], [0.68, 7.3], [0.6, 7.3], [0.58, 7.24, 0.7], [0.58, 6.9, 0.3]], 64);
+    mesh.lathe([[0.72, 7.06], [0.72, 7.26], [0.68, 7.3], [0.6, 7.3], [0.58, 7.24], [0.58, 6.9]], 64);
     mesh.round(3, 0, () => mesh.in(all(move(0, 7.32, 0.53), turn(0, -0.5)), () => mesh.slab([[-0.2, -0.05], [0.2, -0.05], [0.11, 0.2], [-0.11, 0.2]], 0.04, 0.01)));
-    mesh.lathe([[0.4, 6.92, 0.6], [0.36, 6.98], [0, 7.02]], 48);
+    mesh.lathe([[0.4, 6.92], [0.36, 6.98], [0, 7.02]], 48);
     mesh.material = DARK;
     mesh.lathe([[0.58, 6.92], [0.4, 6.92]], 48);
     for (const angle of [60, 120, 240, 300]) mesh.in(move(...on(0.86, angle, 7.064)), () => mesh.lathe([[0.115, 0], [0, 0]], 20));
     // The cap itself, which has an inside.
     mesh.part = 1;
     mesh.material = WHITE;
-    mesh.lathe([...nose.map(([r, y]) => [Math.max(0, r - 0.035), Math.min(y, 8.06), 0.55] as const).reverse(), ...nose], 96);
+    mesh.lathe([...nose.map(([r, y]) => [Math.max(0, r - 0.035), Math.min(y, 8.06)] as const).reverse(), ...nose], 96);
     mesh.material = DARK;
     mesh.lathe([[0, 7.6], [0.56, 7.6]], 40);
     mesh.material = GREY;
-    mesh.lathe([[0.56, 7.6, 0.8], [0.6, 7.56, 0.8], [0.66, 7.6, 0.8], [0.74, 7.61, 0.8]], 40);
+    mesh.lathe([[0.56, 7.6], [0.6, 7.56], [0.66, 7.6], [0.74, 7.61]], 40);
     for (const x of [-0.14, 0.14]) mesh.in(move(x, 7.12, -0.94), () => mesh.box(0.09, 0.34, 0.1));
     mesh.part = 0;
     if (!trunk) return;
-    mesh.material = WHITE;
-    mesh.lathe([[TRUNK, 0], [TRUNK, 3.49], [TRUNK - 0.03, 3.52], [1.7, 3.52, 0.5]], 64, -TAU / 2, 14.2 * DEGREE);
+    mesh.material = TRUNKS;
+    mesh.lathe([[TRUNK, 0], [TRUNK, 3.49], [TRUNK - 0.03, 3.52], [1.7, 3.52]], 64, -TAU / 2, 14.2 * DEGREE);
     mesh.material = CELLS;
-    mesh.lathe([[TRUNK, 0], [TRUNK, 3.49], [TRUNK - 0.03, 3.52], [1.7, 3.52, 0.5]], 64, 14.2 * DEGREE, TAU / 2);
+    mesh.lathe([[TRUNK, 0], [TRUNK, 3.49], [TRUNK - 0.03, 3.52], [1.7, 3.52]], 64, 14.2 * DEGREE, TAU / 2);
     mesh.material = DARK;
     mesh.lathe([[0, 3.2], [1.8, 3.2]], 40);
     mesh.material = GREY;
-    mesh.lathe([[1.8, 3.2, 0.1], [1.8, 0, 0.5], [TRUNK, 0]], 64);
+    mesh.lathe([[1.8, 3.2], [1.8, 0], [TRUNK, 0]], 64);
     const plain: Wall = () => TRUNK;
     mesh.material = DARK;
     for (const angle of [-47, 43, 133, 227]) patch(mesh, plain, angle, 0.2, 0.26, 0.13, { square: 9 });
@@ -170,12 +169,12 @@ const dragon = (trunk: boolean): Piece => ({
     // The picture on the screen has the left fin a hand higher than the right one, and that is the only source there is.
     for (const [angle, up] of [[0, 0], [90, -0.1], [180, 0], [270, 0.05]] as const)
       mesh.in(turn(1, (angle - 90) * DEGREE), () => {
-        mesh.material = angle === 90 ? PAD : WHITE;
-        mesh.slab([[1.8, 0.03], [2.568, 0.03], [2.562, 1.44 + up], [2.515, 1.66 + up], [1.88, 2.88 + up], [1.8, 2.88 + up]], 0.12, 0.03, angle === 180 ? PAD : mesh.material);
+        mesh.material = angle === 90 ? FIN : WHITE;
+        mesh.slab([[1.8, 0.03], [2.568, 0.03], [2.562, 1.44 + up], [2.515, 1.66 + up], [1.88, 2.88 + up], [1.8, 2.88 + up]], 0.12, 0.03, angle === 180 ? FIN : mesh.material);
       });
     // The claw carries the lines from the trunk to the capsule.
     mesh.material = WHITE;
-    mesh.in(turn(1, (23.6 - 90) * DEGREE), () => mesh.slab([[1.7, 3.3], [1.99, 3.3], [2.08, 3.42], [2.09, 3.72], [1.93, 4.34], [1.7, 4.34]], 0.37, 0.05));
+    mesh.in(turn(1, (23.6 - 90) * DEGREE), () => mesh.slab([[1.7, 3.3], [1.99, 3.3], [2.08, 3.42], [2.09, 3.72], [1.93, 4.34], [1.7, 4.34]], 0.37, 0.1));
   },
   parts: ({ nose: open }) => [hinge(180, 1.1, 7.12, open * 2)],
 });
@@ -190,7 +189,8 @@ const LEG = { hinge: 1.6, out: 1.9, long: 8.5 };
 const finOutline: Flat = [[-0.72, -2.15], [0.72, -2.15], [0.72, -0.6], [0.24, 0], [-0.24, 0], [-0.72, -0.6]];
 const fairing = curve([[56.8, F9], [57.1, 1.86], [58.7, 2.6], [64.6, 2.6], [66.4, 2.34], [68, 1.8], [69.1, 1.15], [69.75, 0.52], [70, 0]]);
 
-const falcon = (withDragon: boolean): Piece => ({
+const falcon = (payload: Payload): Piece => ({
+  box: [9.6, -2.7, payload === 'none' ? STAGE : 70],
   build(mesh) {
     mesh.material = BELL;
     mesh.in(move(0, 0), () => bell(mesh, 0.46, 1.25, 0.14));
@@ -198,17 +198,26 @@ const falcon = (withDragon: boolean): Piece => ({
     mesh.material = BLACK;
     mesh.round(8, 0, () => mesh.in(move(0, 1.22, 1.16), () => mesh.box(0.09, 0.16, 1.24)));
     mesh.lathe([[0.62, 1.14], [0.72, 1.14], [0.72, 1.26]], 40);
-    mesh.lathe([[0, 1.25, 0.5], [1.5, 1.25, 0.6], [1.78, 1.25, 0.8], [1.86, 1.32], [1.86, 3.8], [F9, 3.84]], 64);
+    mesh.lathe([[0, 1.25], [1.5, 1.25], [1.78, 1.25], [1.86, 1.32], [1.86, 3.8], [F9, 3.84]], 64);
     mesh.material = SOOT;
     mesh.lathe([[F9, 3.84], [F9, BAND]], 64);
     mesh.material = BLACK;
     mesh.lathe([[F9, BAND], [F9 + 0.015, BAND + 0.05], [F9 + 0.015, STAGE - 0.05], [F9, STAGE]], 64);
+    // The first stage by itself, the way it lands: an open ring that you can look down into, onto the dome of the tank.
+    if (payload === 'none') {
+      mesh.lathe([[F9, STAGE], [F9 - 0.07, STAGE], [F9 - 0.07, BAND + 0.3]], 64);
+      mesh.material = GREY;
+      mesh.lathe(Array.from({ length: 13 }, (_, i) => [(F9 - 0.07) * Math.cos((i / 12) * (TAU / 4)), BAND + 0.3 + 1.1 * Math.sin((i / 12) * (TAU / 4))] as const), 64);
+    }
     // The black channel that carries lines up the side.
+    mesh.material = DARK;
     mesh.in(move(0, 21.5, F9), () => mesh.box(0.42, 41, 0.3, 0.08));
     mesh.material = WHITE;
-    mesh.lathe([[F9, STAGE], [F9, TOP]], 64);
-    mesh.in(move(0, 52, F9), () => mesh.box(0.26, 9.2, 0.16, 0.05));
-    if (!withDragon) {
+    if (payload !== 'none') {
+      mesh.lathe([[F9, STAGE], [F9, TOP]], 64);
+      mesh.in(move(0, 52, F9), () => mesh.box(0.26, 9.2, 0.16, 0.05));
+    }
+    if (payload === 'fairing') {
       const rows = Array.from({ length: 41 }, (_, i) => TOP + 13.2 * (1 - (1 - i / 40) ** 1.5));
       mesh.lathe(rows.map((y) => [fairing(y), y] as const), 64);
       // The two halves meet in a line that runs over the top.
@@ -220,31 +229,31 @@ const falcon = (withDragon: boolean): Piece => ({
         });
     }
     for (const angle of [90, 270]) {
-      mesh.material = WHITE;
-      mesh.in(times(turn(1, angle * DEGREE), all(move(0, STAGE + 0.35, F9), size(0.22, 0.75, 0.16))), () => mesh.lathe([[0, -1], [0.6, -0.8], [1, 0], [0.7, 0.7], [0, 1]], 16));
+      mesh.material = payload === 'none' ? BLACK : WHITE;
+      mesh.in(times(turn(1, angle * DEGREE), all(move(0, STAGE + (payload === 'none' ? -0.95 : 0.35), F9), size(0.22, 0.75, 0.16))), () => mesh.lathe([[0, -1], [0.6, -0.8], [1, 0], [0.7, 0.7], [0, 1]], 16));
     }
     quarters.forEach((angle, i) =>
       mesh.in(turn(1, angle * DEGREE), () => {
-        // A leg lies along the tank like a long shell, and the tank is bare behind it.
+        // A leg lies along the tank like a long shell, and it keeps the paint behind it clean.
         const outline = (b: number) => 0.98 * Math.sqrt(Math.max(0, 1 - Math.max(0, (b - 0.9) / 0.1) ** 2)) * mix(1, 0.42, Math.min(1, b / 0.9));
         const shell = (a: number, b: number, high: number, low: number): Vec3 => {
           const x = outline(Math.min(1, b)) * (2 * a - 1);
           return on(mix(high, low, (2 * a - 1) ** 4), x / F9 / DEGREE, LEG.hinge + 0.05 + b * LEG.long);
         };
-        mesh.material = GREY;
-        mesh.skin(8, 16, (a, b) => shell(a, b, F9 + 0.035, F9 + 0.035), () => 0.55);
+        mesh.material = WHITE;
+        mesh.skin(8, 16, (a, b) => shell(a, b, F9 + 0.035, F9 + 0.035));
         mesh.part = 1 + i;
         mesh.material = BLACK;
         mesh.skin(10, 20, (a, b) => shell(a, b, F9 + 0.36 - 0.1 * b, F9 + 0.06));
         mesh.material = WHITE;
-        mesh.skin(10, 20, (a, b) => shell(1 - a, b, F9 + 0.12, F9 + 0.05), () => 0.8);
+        mesh.skin(10, 20, (a, b) => shell(1 - a, b, F9 + 0.12, F9 + 0.05));
         mesh.part = 5 + i;
         mesh.material = GREY;
         mesh.at = HERE;
         mesh.lathe([[0.16, 0], [0.16, 0.55], [0.11, 0.56], [0.11, 1]], 14);
         mesh.at = turn(1, angle * DEGREE);
         mesh.part = 9 + i;
-        mesh.material = BELL;
+        mesh.material = CAST;
         mesh.in(move(0, BAND + 0.95, F9 + 0.22), () => {
           mesh.lattice(finOutline, 0.26, 0.02, 0.2).frame(finOutline, 0.045, 0.22);
         });
@@ -275,6 +284,7 @@ const LATTICE = 68.9;
 const bigFin: Flat = [[-1.3, 0], [1.3, 0], [2.55, 1.2], [2.55, 2.9], [1.35, 4.1], [-1.35, 4.1], [-2.55, 2.9], [-2.55, 1.2]];
 
 const superHeavy: Piece = {
+  box: [7.2, 0, 72.4],
   build(mesh) {
     mesh.material = BELL;
     for (const [count, r, from] of [[3, 0.93, 0], [10, 2.45, 18], [20, 4.12, 9]] as const)
@@ -284,15 +294,15 @@ const superHeavy: Piece = {
     for (const [count, r, from] of [[10, 2.45, 18], [20, 4.12, 9]] as const) mesh.round(count, from, () => mesh.in(move(0, 1.6, r), () => mesh.lathe([[0.26, 0], [0.52, 0.35], [0.52, 0.95], [0.3, 1.3]], 10)));
     mesh.lathe([[0, 2.1], [3.3, 2.1], [3.5, 2.7], [4.3, 2.75]], 48);
     mesh.material = BELL;
-    mesh.lathe([[1.62, 1.95, 0.5], [1.74, 1.95, 0.5], [1.74, 2.1, 0.5]], 64);
-    mesh.lathe([[3.26, 1.9, 0.6], [3.4, 1.9, 0.6], [3.4, 2.7, 0.4]], 64);
+    mesh.lathe([[1.62, 1.95], [1.74, 1.95], [1.74, 2.1]], 64);
+    mesh.lathe([[3.26, 1.9], [3.4, 1.9], [3.4, 2.7]], 64);
     mesh.round(20, 0, () => mesh.in(move(0, 2.25, 3.95), () => mesh.box(0.08, 0.9, 1)));
     mesh.material = STEEL;
-    mesh.lathe([[4.3, 2.7, 0.5], [R, 2.72], [R, 50.3]], 96);
+    mesh.lathe([[4.3, 2.7], [R, 2.72], [R, 50.3]], 96);
     mesh.material = STRINGERS;
     mesh.lathe([[R, 50.3], [R + 0.04, 50.32], [R + 0.04, 51.5], [R, 51.52]], 96);
     mesh.material = STEEL;
-    mesh.lathe([[R, 51.5], [R, LATTICE], [R - 0.1, LATTICE + 0.02, 0.6], ...Array.from({ length: 9 }, (_, i) => [(R - 0.1) * Math.cos((i / 8) * (TAU / 4)), LATTICE + 2.1 * Math.sin((i / 8) * (TAU / 4)), 0.55] as const)], 96);
+    mesh.lathe([[R, 51.5], [R, LATTICE], [R - 0.1, LATTICE + 0.02], ...Array.from({ length: 9 }, (_, i) => [(R - 0.1) * Math.cos((i / 8) * (TAU / 4)), LATTICE + 2.1 * Math.sin((i / 8) * (TAU / 4))] as const)], 96);
     mesh.material = GREY;
     // The open ring the ship stands on: 40 struts in pairs up to a hoop.
     mesh.round(20, 0, () => {
@@ -300,10 +310,12 @@ const superHeavy: Piece = {
       for (const side of [-1, 1]) mesh.rod([0, foot, R + 0.02], [Math.sin(side * half) * (R - 0.04), top, Math.cos(half) * (R - 0.04)], 0.1, 0.075, 8);
       mesh.in(move(0, LATTICE - 0.6, R), () => mesh.box(0.34, 0.8, 0.2, 0.05));
     });
-    mesh.lathe([[R - 0.18, 72.02, 0.6], [R + 0.03, 72.02], [R + 0.03, 72.3], [R - 0.18, 72.3], [R - 0.18, 72.02, 0.6]], 96);
+    mesh.lathe([[R - 0.18, 72.02], [R + 0.03, 72.02], [R + 0.03, 72.3], [R - 0.18, 72.3], [R - 0.18, 72.02]], 96);
     // Two long chines and two short ones: boxes with a slanted top.
+    mesh.material = STEEL;
     for (const [angle, low, high] of [[64, 5.2, 34.8], [116, 5.2, 34.8], [218, 6.2, 28.3], [322, 6.2, 28.3]] as const)
       mesh.in(times(turn(1, (angle - 90) * DEGREE), move(R - 0.35, 0)), () => mesh.slab([[0, low], [1.1, low], [1.35, low + 0.6], [1.35, high - 2.6], [0.35, high], [0, high]], 1.7, 0.14));
+    mesh.material = GREY;
     mesh.in(times(turn(1, 90 * DEGREE), move(0, 36, R)), () => mesh.box(0.5, 62, 0.4, 0.1));
     for (let y = 8; y < 66; y += 1.83) mesh.in(times(turn(1, 90 * DEGREE), move(0, y, R + 0.1)), () => mesh.box(0.78, 0.12, 0.36, 0.03));
     for (const angle of [0, 180, 270])
@@ -352,6 +364,7 @@ const back = (m: Place): Place => {
 };
 
 const starship: Piece = {
+  box: [8.7, 0, TALL],
   build(mesh) {
     mesh.material = HULL;
     mesh.lathe([[R, 0], ...Array.from({ length: 41 }, (_, i) => {
@@ -360,7 +373,7 @@ const starship: Piece = {
     })], 96);
     // The engine bay is open from below.
     mesh.material = STEEL;
-    mesh.lathe([[4.4, 3.4, 0.15], [4.4, 0, 0.6], [R, 0]], 96);
+    mesh.lathe([[4.4, 3.4], [4.4, 0], [R, 0]], 96);
     mesh.material = DARK;
     mesh.lathe([[0, 3.2], [4.4, 3.4]], 48);
     mesh.material = BELL;
@@ -372,7 +385,7 @@ const starship: Piece = {
     for (const angle of [-38, 38])
       mesh.in(all(turn(1, angle * DEGREE), move(0, 35.9, R - 0.4), turn(0, TAU / 4)), () => {
         mesh.material = STEEL;
-        mesh.lathe([[0.36, 0.5, 0.2], [0.42, 1.05, 0.7], [0.52, 1.05], [0.62, 0.3]], 24);
+        mesh.lathe([[0.36, 0.5], [0.42, 1.05], [0.52, 1.05], [0.62, 0.3]], 24);
         mesh.material = DARK;
         mesh.lathe([[0.4, 0.6], [0, 0.6]], 24);
       });
@@ -443,7 +456,7 @@ const web = (mesh: Mesh, one: Path, other: Path, thick: number, deep = 0, steps 
     const [p, q, k] = [one(t), other(t), (1 - Math.cos(a * TAU)) / 2];
     const side = (Math.sign(Math.sin(a * TAU)) * Math.abs(Math.sin(a * TAU)) ** 0.6 * thick * ends(t, 0.12)) / 2;
     return [mix(p[0], q[0], k), mix(p[1], q[1], k), mix(p[2], q[2], k) - deep * Math.sin(k * Math.PI) + side];
-  });
+  }, (a, b) => [a * 0.3, b * 0.7]);
 
 /** A cushion: a box with every edge blown round. */
 const cushion = (mesh: Mesh, wide: number, high: number, deep: number, hard = 0.35) => {
@@ -462,6 +475,7 @@ const strap = (mesh: Mesh, from: Vec3, to: Vec3, wide: number) => {
 };
 
 const seat: Piece = {
+  box: [0.4, 0, 1.33],
   build(mesh) {
     // It turns about its own middle, which is between the back and the feet.
     mesh.at = move(0, 0, -0.14);
@@ -491,7 +505,7 @@ const seat: Piece = {
       mesh.in(all(move(...at(151 + sign * 28, 144, -0.03)), turn(2, -sign * 0.22)), () => mesh.box(0.04, 0.035, 0.03, 0.008));
       mesh.material = GREY;
       pad(0, 0.62, 0.03);
-      mesh.material = BLACK;
+      mesh.material = BELT;
       strap(mesh, at(151 + sign * 33, 112, -0.05), at(151 + sign * 7, 232, -0.01), 13);
       strap(mesh, at(151 + sign * 56, 246, -0.02), at(151 + sign * 10, 241, 0.02), 13);
       strap(mesh, at(151 + sign * 20, 249, 0.03), at(151 + sign * 4, 318, 0.366), 12);
@@ -510,7 +524,7 @@ const seat: Piece = {
     for (const y of [0.625, 0.785, 0.945]) mesh.in(move(0, y, -0.1), () => cushion(mesh, 0.31, 0.168, 0.085));
     mesh.in(move(0, 1.082, -0.08), () => cushion(mesh, 0.285, 0.155, 0.07, 0.3));
     // The buckle all five belts meet in.
-    mesh.material = BLACK;
+    mesh.material = BELT;
     strap(mesh, at(151, 249, 0.02), at(151, 318, 0.35), 13);
     mesh.material = GREY;
     mesh.in(all(move(...at(151, 240, 0.02)), turn(0, TAU / 4)), () => {
@@ -550,13 +564,12 @@ export interface Craft {
   /** Diameter and height as they are published, in meters. */
   across: number;
   high: number;
-  pieces: (more: { payload: string; capsule: boolean }) => { piece: Piece; at?: Place }[];
+  pieces: (more: { payload: Payload; capsule: boolean }) => { piece: Piece; at?: Place }[];
 }
 
 const DRAGON = dragon(true);
 const CAPSULE = dragon(false);
-const FALCON = falcon(false);
-const CREW = falcon(true);
+const FALCON = { fairing: falcon('fairing'), dragon: falcon('dragon'), none: falcon('none') };
 
 export const CRAFT: Record<ModelName, Craft> = {
   dragon: { says: 'Dragon', pose: [0, 0, 0], wide: 2.57, tall: 8.1, across: 4, high: 8.1, pieces: ({ capsule: alone }) => [alone ? { piece: CAPSULE, at: move(0, -3.44) } : { piece: DRAGON }] },
@@ -568,7 +581,7 @@ export const CRAFT: Record<ModelName, Craft> = {
     out: { wide: 9.3, low: -2.7 },
     across: 3.66,
     high: 70,
-    pieces: ({ payload }) => (payload === 'dragon' ? [{ piece: CREW }, { piece: DRAGON, at: move(0, TOP) }] : [{ piece: FALCON }]),
+    pieces: ({ payload }) => [{ piece: FALCON[payload] ?? FALCON.fairing }, ...(payload === 'dragon' ? [{ piece: DRAGON, at: move(0, TOP) }] : [])],
   },
   'super-heavy': { says: 'Super Heavy', pose: [40, 6, 0], wide: 9.2, tall: 72.3, across: 9, high: 72.3, pieces: () => [{ piece: superHeavy }] },
   starship: { says: 'Starship', pose: [-42, 6, 0], wide: 8.6, tall: TALL, across: 9, high: TALL, pieces: () => [{ piece: starship }] },
