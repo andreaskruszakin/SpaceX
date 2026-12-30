@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 52 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
+  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 56 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@ Then put this in a page:
 
 The gauge is yellow, because 13.2 is under its caution limit. It needs no build step and no framework. [Get started](docs/START.md) has bundlers, React, Vue and Tailwind.
 
-Or start from a whole screen. Twelve come with it:
+Or start from a whole screen. Thirteen come with it:
 
 ```sh
 npx spacex-unofficial-design-system screen orbit > orbit.html
@@ -96,21 +96,22 @@ A yellow ring is where a part sits in the photograph. The white dot in it is whe
 | Screen | Photograph | Parts | Mean | Median | Worst |
 | --- | --- | --- | --- | --- | --- |
 | [orbit](examples/orbit.html) | discovery7 | 123 | 0.7 px | 0.6 px | 3.4 px |
-| [orbit](examples/orbit.html) | discovery6 | 125 | 0.8 px | 0.6 px | 3.4 px |
-| [map](examples/map.html) | discovery10 | 102 | 1.7 px | 1.4 px | 4.5 px |
-| [map](examples/map.html) | discovery11 | 105 | 1.5 px | 1.2 px | 5 px |
-| [forward-view](examples/forward-view.html) | discovery9 | 83 | 1.4 px | 1.1 px | 4.9 px |
+| [orbit](examples/orbit.html) | discovery6 | 125 | 0.7 px | 0.6 px | 3.4 px |
+| [map](examples/map.html) | discovery10 | 104 | 1.7 px | 1.4 px | 5.6 px |
+| [map](examples/map.html) | discovery11 | 105 | 1.5 px | 1.2 px | 4.7 px |
+| [forward-view](examples/forward-view.html) | discovery9 | 82 | 1.4 px | 1.1 px | 4.9 px |
 | [procedure](examples/procedure.html) | discovery1 | 63 | 1.1 px | 0.9 px | 3 px |
-| [procedure](examples/procedure.html) | discovery2 | 57 | 1.6 px | 1 px | 7 px |
-| [cabin](examples/cabin.html) | discovery7 | 45 | 0.9 px | 0.6 px | 5.1 px |
+| [procedure](examples/procedure.html) | discovery2 | 57 | 1.6 px | 0.9 px | 7 px |
+| [cabin](examples/cabin.html) | discovery7 | 46 | 0.9 px | 0.6 px | 5.2 px |
 | [audio](examples/audio.html) | discovery6 | 73 | 1.1 px | 0.9 px | 4.8 px |
-| [audio](examples/audio.html) | discovery11 | 42 | 1.1 px | 0.8 px | 5.6 px |
-| [vehicle](examples/vehicle.html) | ui1 | 48 | 0.9 px | 0.7 px | 5.6 px |
+| [audio](examples/audio.html) | discovery11 | 42 | 1.2 px | 0.9 px | 5.6 px |
+| [vehicle](examples/vehicle.html) | ui1 | 46 | 0.9 px | 0.6 px | 5.7 px |
 | [ascent](examples/ascent.html) | crew2_2 | 65 | 3.1 px | 2.8 px | 8.2 px |
 | [mechanisms](examples/mechanisms.html) | inspiration4_2 | 66 | 1.8 px | 1.5 px | 7.5 px |
-| **All nine** |  | **997** | **1.3 px** | **0.9 px** | **8.2 px** |
+| [propulsion](examples/propulsion.html) | demo1_3 | 20 | 1.9 px | 1.4 px | 5.3 px |
+| **All ten** |  | **1017** | **1.3 px** | **0.9 px** | **8.2 px** |
 
-812 of the 997 parts are within 2 px. 304 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
+825 of the 1017 parts are within 2 px. 306 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
 
 <!-- /fidelity -->
 
@@ -170,7 +171,15 @@ After contact, twelve hooks, three latches and two umbilicals hold Dragon to the
 
 ![The mechanisms screen: twelve hooks on a ring with three petals, a column of tiles for the nosecone and the capture ring, one for the parachutes, and the four seats](docs/images/mechanisms.webp)
 
-The simulations behind the launch, the docking and the hooks are on the website and not in the package, because your craft has its own.
+### A valve that sticks
+
+Helium, six tanks and the valves between them: what feeds the thrusters. A bar along the pipe is an open valve, and a bar across it is a closed one. Press a part and the panel reads it out. Send it a command and Execute carries it out.
+
+One button takes you to 1 March 2013. The valves in front of an earlier Dragon's oxidizer tanks [were stuck](https://www.universetoday.com/articles/how-the-air-force-and-spacex-saved-dragon-from-doom), three tanks had lost their pressure, and new software sent pulses until the valves came free. [Send the pulses yourself](https://spacex-unofficial-design-system.vercel.app/templates/propulsion/).
+
+![The propulsion screen: two halves of a drawing that mirror each other, each with helium on the left, three tanks between green and blue valves, and a panel on the right that reads out the regulator](docs/images/propulsion.webp)
+
+The simulations behind the launch, the docking, the hooks and the pipes are on the website and not in the package, because your craft has its own.
 
 ### A globe and a flat map
 
@@ -260,7 +269,7 @@ An element is described once, in its source. Its page, the types, the checker an
 | [`src/flight/`](src/flight) | The math: the camera, the orbit, the clock, and the two steps of a command |
 | [`src/cli/`](src/cli) | `spacex-unofficial-design-system`, its checker and the seven tools |
 | [`docs/`](docs) | The design rules, a page per element and per pattern, the evidence |
-| [`examples/`](examples) | Twelve whole screens |
+| [`examples/`](examples) | Thirteen whole screens |
 | [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
 | [`bench/`](bench) | How fast a page with it loads, with the raw rows |
 | [`site/`](site) | [The website](https://spacex-unofficial-design-system.vercel.app/): plain HTML written from the docs and the source |

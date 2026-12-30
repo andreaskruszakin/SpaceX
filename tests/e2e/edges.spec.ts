@@ -23,11 +23,15 @@ const spills = (page: Page) =>
           const range = document.createRange();
           range.selectNodeContents(text);
           const drawn = range.getBoundingClientRect();
-          // Cut off by a box on the way up is a decision. Only what is painted counts.
-          let cut = false;
-          for (let up: HTMLElement | null = parent; up; up = up.parentElement) cut ||= getComputedStyle(up).overflowX !== 'visible';
-          if (cut || !drawn.width) continue;
-          if (drawn.left < box.left - 2 || drawn.right > box.right + 2) found.push(`${host.localName} .${parent.className} ${Math.round(drawn.left - box.left)} to ${Math.round(drawn.right - box.right)}: ${text.data.trim().slice(0, 24)}`);
+          if (!drawn.width) continue;
+          // Only what is painted counts, and a box on the way up can cut it. The box itself has to end somewhere too.
+          let [left, right] = [drawn.left, drawn.right];
+          for (let up: HTMLElement | null = parent; up; up = up.parentElement) {
+            if (getComputedStyle(up).overflowX === 'visible') continue;
+            const edge = up.getBoundingClientRect();
+            [left, right] = [Math.max(left, edge.left), Math.min(right, edge.right)];
+          }
+          if (right > left && (left < box.left - 2 || right > box.right + 2)) found.push(`${host.localName} .${parent.className} ${Math.round(left - box.left)} to ${Math.round(right - box.right)}: ${text.data.trim().slice(0, 24)}`);
         }
       }
     };

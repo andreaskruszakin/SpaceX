@@ -38,9 +38,9 @@ const partsOf = () => {
         if (width > 1) add(`${child.name} glyph`, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
         continue;
       }
-      // The tiles of a mechanism are drawn in one picture, and each is looked for by itself.
-      if (child.matches('.tile')) {
-        add(`${own || 'Hook'} tile`, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
+      // The tiles of a mechanism are drawn in one picture, and each is looked for by itself. So is each part of a schematic.
+      if (child.matches('.tile, button.part, span.part')) {
+        add(child.matches('.tile') ? `${own || 'Hook'} tile` : own, 'glyph', [left - 5, top - 5, right + 5, bottom + 5], [(left + right) / 2, (top + bottom) / 2]);
         continue;
       }
       if (width > 20 && height > 20) {

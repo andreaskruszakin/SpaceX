@@ -150,6 +150,18 @@ test.describe('in the cockpit', () => {
     await expect.poll(async () => (await clocks(page)).every((line) => /^02\/[\d:]+Z$/.test(line))).toBe(true);
   });
 
+  test('a display says the time of the craft before it is drawn for the first time', async ({ page }) => {
+    await enter(page);
+    for (const phase of ['docking', 'launch', 'coast']) {
+      // Pressed and read in one go, so no frame comes between the two.
+      const said = await page.locator('.flight').evaluate((flight, name) => {
+        flight.querySelector<HTMLElement>(`[data-phase=${name}]`)!.click();
+        return [...flight.querySelectorAll('spx-cockpit > spx-display')].map((display) => [...display.querySelectorAll('[slot=clock]')].map((line) => line.textContent).join(' '));
+      }, phase);
+      expect(new Set(said).size, `${phase}: ${said.join(', ')}`).toBe(1);
+    }
+  });
+
   test('the docking goes on while nobody looks, and comes back where it has got to', async ({ page }) => {
     await enter(page);
     await phase(page, 'Docking');

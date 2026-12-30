@@ -260,6 +260,7 @@ export class SpxPhase extends SpxElement {
       :host([expanded]) .name {
         ${type('body', 'bold', 1.15)}
         width: auto;
+        max-width: 100%;
         margin: 0;
         grid-area: 1 / 1;
       }

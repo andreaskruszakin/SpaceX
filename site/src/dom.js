@@ -14,6 +14,31 @@ export const drawn = (html) => {
   holder.innerHTML = html;
   return holder.content.firstElementChild;
 };
+/**
+ * Writes the list on the left of a system's screen: `[part, words, caution]` for each row. It touches the page only when the list says
+ * something else, so a screen reader isn't sent back to its start.
+ */
+export const lister = (list) => {
+  const row = list.firstElementChild.cloneNode(true);
+  let written = '';
+  return (rows) => {
+    const text = JSON.stringify(rows);
+    if (text === written) return;
+    written = text;
+    list.replaceChildren(...rows.map(([part, words, caution]) => {
+      const item = row.cloneNode(true);
+      const icon = item.querySelector('spx-icon');
+      icon.status = caution ? 'caution' : 'neutral';
+      icon.label = caution ? 'caution' : 'fine';
+      icon.nextSibling.data = part;
+      const small = item.querySelector('small');
+      if (words) (small ?? item.appendChild(document.createElement('small'))).textContent = words;
+      else small?.remove();
+      return item;
+    }));
+    if (!rows.length) list.append(Object.assign(document.createElement('li'), { textContent: 'No cautions' }));
+  };
+};
 export const icon = (d) => drawn(`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`);
 export const DOWN = 'm5 7.5 5 5 5-5';
 export const TICK = 'm4 10.5 4 4 8-9';

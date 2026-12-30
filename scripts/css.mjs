@@ -130,6 +130,10 @@ spx-docking-hooks:not(:defined) {
   max-width: 100%;
   aspect-ratio: 636 / 432;
 }
+spx-schematic:not(:defined) {
+  display: block;
+  visibility: hidden;
+}
 spx-gauge:not(:defined) {
   display: inline-block;
   width: calc(196 * var(--spx-u));

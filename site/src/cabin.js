@@ -10,7 +10,7 @@ const AHEAD = { launch: 'ascent', coast: 'forward-view', docking: 'docking' };
 const START = -10;
 const TABS = { orbit: 'orbit', vehicle: 'vehicle', procedures: 'procedure', settings: 'audio' };
 /** The places in the tray over the bar, by what the tray is called. */
-const DOCKS = { Settings: { audio: 'audio', cabin: 'cabin' }, Systems: { overview: 'vehicle', mech: 'mechanisms' } };
+const DOCKS = { Settings: { audio: 'audio', cabin: 'cabin' }, Systems: { overview: 'vehicle', mech: 'mechanisms', prop: 'propulsion' } };
 const WHERE = ['left', 'center', 'right'];
 
 /** `screens` has the HTML of each screen by its name. */

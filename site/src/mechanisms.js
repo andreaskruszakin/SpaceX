@@ -1,6 +1,7 @@
 // What holds the craft together and lets it go: the nosecone, the capture ring, the hooks, the parachutes and the pumps. A mechanism is
 // asked for something, moves for a while, and then its switches say so. Seconds here where the craft takes minutes.
 import { fixed } from '../../dist/flight/index.js';
+import { lister } from './dom.js';
 import { parse } from './time.js';
 
 /** Six hooks at a time. The first set is the one that is closed in the photograph, where it keeps the nosecone shut. */
@@ -59,8 +60,7 @@ export const mechanisms = (display, lead) => {
   const liftoff = now - begun;
   const tiles = Object.fromEntries(TILES.map((part) => [part, find(`[data-part=${part}]`)]));
   const seats = [...display.querySelectorAll('.seats > div')];
-  const list = find('.look');
-  const row = list.firstElementChild.cloneNode(true);
+  const list = lister(find('.look'));
 
   let name = 'start';
   let t = 0;
@@ -144,24 +144,9 @@ export const mechanisms = (display, lead) => {
   };
   const nosecone = () => (says('open') === 'moving' && going.open?.to === 'yes' ? 'Opening' : says('shut') === 'moving' ? (going.shut?.to === 'yes' ? 'Closing' : 'Unlatching') : is.open === 'yes' ? 'Held open' : 'Held closed');
 
-  let written = '';
-  /** Writes the list again only when it says something else, so a screen reader isn't sent back to its start. */
   const write = () => {
     const all = find('.view')?.value === 'all';
-    const rows = parts().filter(([, , caution]) => all || caution);
-    const text = JSON.stringify(rows);
-    if (text === written) return;
-    written = text;
-    list.replaceChildren(...rows.map(([part, words, caution]) => {
-      const item = row.cloneNode(true);
-      const icon = item.querySelector('spx-icon');
-      icon.status = caution ? 'caution' : 'neutral';
-      icon.label = caution ? 'caution' : 'fine';
-      icon.nextSibling.data = part;
-      item.querySelector('small').textContent = words;
-      return item;
-    }));
-    if (!rows.length) list.append(Object.assign(document.createElement('li'), { textContent: 'No cautions' }));
+    list(parts().filter(([, , caution]) => all || caution));
   };
   display.addEventListener('update', ({ target }) => target.matches('.view') && queueMicrotask(write));
 

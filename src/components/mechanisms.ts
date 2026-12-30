@@ -11,7 +11,7 @@ type Said = 'no' | 'yes' | 'moving' | 'wrong';
 /** One tile, 44 px square, drawn round its own middle. */
 const TILE = 44;
 /** Stripes from corner to corner, the way a mechanical flag in a cockpit shows them. */
-const STRIPES = [-21, -7, 7, 21].map((x) => `M${x - 24} 13.5L${x + 3} -13.5H${x + 10}L${x - 17} 13.5Z`).join('');
+export const STRIPES = [-21, -7, 7, 21].map((x) => `M${x - 24} 13.5L${x + 3} -13.5H${x + 10}L${x - 17} 13.5Z`).join('');
 
 const tiles = css`
   .tile rect {

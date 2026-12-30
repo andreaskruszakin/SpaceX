@@ -3,6 +3,7 @@ import { fixed } from '../../dist/flight/index.js';
 import { ascent } from './ascent.js';
 import { approach, FIRING } from './docking.js';
 import { mechanisms } from './mechanisms.js';
+import { propulsion } from './propulsion.js';
 import { clock, parse, since } from './time.js';
 
 const EARTH = 6371;
@@ -184,6 +185,7 @@ export const fly = (display, on = true) => {
   if (on) off.add(display);
   if (display.querySelector('spx-docking-camera')) trips.set(display, approach(display));
   if (display.querySelector('spx-engines')) trips.set(display, ascent(display));
+  if (display.querySelector('spx-schematic')) trips.set(display, propulsion(display, () => leads.get(display)));
   if (display.querySelector('spx-docking-hooks')) trips.set(display, mechanisms(display, () => leads.get(display)));
   display.addEventListener('execute', ({ target }) => {
     const words = target.textContent.trim().toLowerCase();
@@ -216,7 +218,14 @@ export const land = (display) => {
 export const pointFar = point;
 /** Makes displays follow the one that flies the craft. */
 export const follow = (lead, displays) => {
-  for (const display of displays) display === lead ? leads.delete(display) : leads.set(display, lead);
+  for (const display of displays) {
+    if (display === lead) leads.delete(display);
+    else {
+      leads.set(display, lead);
+      // At once, or a display that has just come on shows a time of its own until the next frame.
+      agree(display, lead);
+    }
+  }
 };
 /** Sends a screen to a moment: a launch in seconds after liftoff, the mechanisms by a name. */
 export const jump = (display, moment) => {

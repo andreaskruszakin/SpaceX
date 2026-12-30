@@ -222,7 +222,7 @@ export interface PickItem extends HTMLElement {
 }
 
 /** What an item calls when it has something new for its set, so the set looks at every item again. The first update counts, which is how an item added deep inside is found. */
-export const tellSet = (item: Element, set: 'spx-bar' | 'spx-dock' | 'spx-options' | 'spx-seats' | 'spx-timeline') => item.closest<Partial<SpxElement> & Element>(set)?.requestUpdate?.();
+export const tellSet = (item: Element, set: 'spx-bar' | 'spx-dock' | 'spx-options' | 'spx-schematic' | 'spx-seats' | 'spx-timeline') => item.closest<Partial<SpxElement> & Element>(set)?.requestUpdate?.();
 
 const markerOf = (item?: PickItem) => item?.shadowRoot?.querySelector('.marker');
 
