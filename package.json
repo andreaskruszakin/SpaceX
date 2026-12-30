@@ -31,6 +31,7 @@
     "./dist/index.js",
     "./dist/components/*.js",
     "./dist/spacex.js",
+    "./dist/models.js",
     "**/*.css"
   ],
   "bin": {
@@ -53,6 +54,11 @@
       "types": "./dist/components/*.d.ts",
       "default": "./dist/components/*.js"
     },
+    "./models": {
+      "types": "./dist/components/model.d.ts",
+      "default": "./dist/components/model.js"
+    },
+    "./models/*.webp": "./dist/models/*.webp",
     "./flight": {
       "types": "./dist/flight/index.d.ts",
       "default": "./dist/flight/index.js"
@@ -73,6 +79,7 @@
     "./meta.json": "./dist/meta.json",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./spacex.js": "./dist/spacex.js",
+    "./models.js": "./dist/models.js",
     "./package.json": "./package.json"
   },
   "customElements": "./dist/custom-elements.json",
@@ -85,6 +92,7 @@
     "docs/patterns",
     "docs/EVIDENCE.md",
     "docs/TOKENS.md",
+    "docs/VEHICLES.md",
     "docs/ACCESSIBILITY.md",
     "docs/QUESTIONS.md",
     "docs/TRADEMARKS.md",

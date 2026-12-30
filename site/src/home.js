@@ -1,5 +1,6 @@
 // The home page: the Earth that turns, the numbers, the drawing that becomes a screen, the console, and the two things to try.
 import { cabin } from './cabin.js';
+import { craft } from './craft.js';
 import { count, draft } from './moves.js';
 
 document.querySelectorAll('[data-count]').forEach(count);
@@ -20,7 +21,7 @@ near(document.querySelector('[data-draft]'), async () => {
   document.querySelectorAll('[data-draft]').forEach(draft);
   document.documentElement.dataset.drawn = '';
 });
-document.querySelectorAll('[data-cabin]').forEach((root) => near(root, () => elements().then(() => cabin(root))));
+document.querySelectorAll('[data-cabin]').forEach((root) => near(root, () => elements().then(() => (cabin(root), craft()))));
 
 // The trial on the home page: a trim, the gauge that follows it, and the alert it raises.
 const trial = document.querySelector('[data-trial]');

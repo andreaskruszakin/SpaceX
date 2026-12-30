@@ -55,6 +55,9 @@ export const mount = async (page: Page, html: string) => {
   if (!page.url().endsWith('/tests/e2e/blank.html')) await page.goto('/tests/e2e/blank.html');
   await page.evaluate(async (markup) => {
     await customElements.whenDefined('spx-timeline');
+    // The vehicles are a file of their own, and a page that shows none doesn't have it.
+    const models = '/dist/models.js';
+    if (markup.includes('<spx-model')) await import(models);
     document.querySelector('#stage')!.innerHTML = markup;
     const drawn = async (node: ParentNode): Promise<void> => {
       for (const element of node.querySelectorAll('*')) {

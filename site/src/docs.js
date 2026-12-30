@@ -1,5 +1,6 @@
 // The live examples on the pages: their size, their code, the controls beside the first one, and what they do by themselves.
 import { configurator } from './config.js';
+import { craft } from './craft.js';
 import { rehearse } from './demo.js';
 import { drawn } from './drawn.js';
 import { fly } from './flight.js';
@@ -65,6 +66,7 @@ drawn(() => {
   const cards = later(shrink);
   faces.forEach((face) => cards.observe(face));
   document.querySelectorAll('[data-demo], [data-config]').forEach(rehearse);
+  if (document.querySelector('spx-model, spx-seat')) craft();
 });
 
 // Four seconds of the reading test. Where a person asks for less motion the words stay put and show how far they would go.

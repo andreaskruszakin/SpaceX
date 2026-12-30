@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 44 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
+  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 45 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
 </p>
 
 <p align="center">

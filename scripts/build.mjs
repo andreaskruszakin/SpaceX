@@ -27,8 +27,12 @@ write('tokens.json', tokensJson(parts));
 for (const font of FONTS) cpSync(require.resolve(font.from), `${dist}fonts/${font.file}.woff2`);
 for (const family of ['lato', 'barlow']) cpSync(require.resolve(`@fontsource/${family}/LICENSE`), `${dist}fonts/${family}-license.txt`);
 cpSync(`${root}assets/earth.webp`, `${dist}earth.webp`);
+cpSync(`${root}assets/models`, `${dist}models`, { recursive: true });
 
-await build({ entryPoints: [`${dist}index.js`], outfile: `${dist}spacex.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', legalComments: 'none', plugins: [tight], logLevel: 'warning' });
+/** `models.js` is a file of its own, with what it shares with `spacex.js` in it, so a page that shows no vehicle never loads one. */
+const bundle = (entry, outfile) =>
+  build({ entryPoints: [`${dist}${entry}`], outfile: `${dist}${outfile}`, bundle: true, minify: true, format: 'esm', target: 'es2022', legalComments: 'none', plugins: [tight], logLevel: 'warning' });
+await Promise.all([bundle('index.js', 'spacex.js'), bundle('components/model.js', 'models.js')]);
 
 if (!quick) await (await import('./meta.mjs')).writeMeta({ root, dist, parts });
 if (existsSync(`${dist}cli/index.js`)) execFileSync('chmod', ['+x', `${dist}cli/index.js`]);

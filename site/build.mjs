@@ -240,12 +240,12 @@ put('templates/introduction', {
 /** Pictures of the screens, for a link to one of them and for a search for images. */
 const SHOTS = Object.fromEntries(screens.filter(({ name }) => existsSync(`${root}docs/images/${name}.webp`)).map(({ name }) => [name, `photos/crew-dragon-${name}-display.webp`]));
 for (const screen of screens) {
-  const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js' });
+  const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js' });
   put(`templates/${screen.name}`, {
     title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name], name: `Crew Dragon ${screen.title.toLowerCase()} display`, picture: SHOTS[screen.name] && { file: SHOTS[screen.name], says: `The ${screen.title.toLowerCase()} display of SpaceX's Crew Dragon, rebuilt as web components` }, scripts: ['docs'],
     body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark"${screen.name === 'console' ? ' data-wide' : ''}>${screen.html}${['forward-view', 'procedure'].includes(screen.name) ? ANSWER : ''}</div><p class="acts"><a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p><h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
   });
-  write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js` }));
+  write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js`, models: `${base}/dist/models.js` }));
 }
 
 // Tokens
@@ -315,7 +315,7 @@ cpSync(`${root}assets/social.png`, `${out}social.png`);
 cpSync(`${root}site/photos`, `${out}photos`, { recursive: true });
 for (const [name, to] of Object.entries(SHOTS)) cpSync(`${root}docs/images/${name}.webp`, `${out}${to}`);
 // A screen that is opened alone loads the package the way anybody's page would.
-for (const file of ['spacex.css', 'spacex.js', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });
+for (const file of ['spacex.css', 'spacex.js', 'models.js', 'models', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });
 
 // A link that leads nowhere fails the build: to a page, to a file, or to a heading on a page.
 const html = readdirSync(out, { recursive: true }).filter((file) => file.endsWith('.html'));

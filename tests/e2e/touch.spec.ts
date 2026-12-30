@@ -64,6 +64,26 @@ test('a press target is at least 44 real px at the size a phone gets', async ({ 
   expect(small).toEqual([]);
 });
 
+test('a swipe across a model turns it, and a swipe up over it scrolls the page', async ({ page }) => {
+  await mount(page, '<div style="height:360px"><spx-model name="dragon" turnable></spx-model></div><div style="height:2000px"></div>');
+  await listen(page, 'update');
+  const finger = await page.context().newCDPSession(page);
+  const swipe = async (across: number, down: number) => {
+    const box = (await page.locator('spx-model').boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 8; i++) await finger.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (across * i) / 8, y: y + (down * i) / 8 }] });
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await swipe(120, 0);
+  const turned = await heard(page);
+  expect(turned.length).toBeGreaterThan(3);
+  expect(JSON.parse(turned.at(-1)!.slice(7)).yaw).toBeGreaterThan(20);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await swipe(0, -160);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(80);
+});
+
 test('the home page on a phone: pick a display, read it, go back', async ({ page }) => {
   await open(page, '/');
   const width = await page.evaluate(() => innerWidth);

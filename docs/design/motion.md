@@ -10,6 +10,7 @@ No footage shows how the displays of Crew Dragon move, so every curve and most t
 | The marker of a tab, a dock, an option or a phase | Slides to the next one | `change` 180 ms |
 | A needle, a bar, a ring, a ball, the marks of the Forward View, the craft on the globe | Glides to the new value | `glide` 420 ms |
 | The hooks of the docking ring | Close one after another | `glide` 420 ms |
+| A vehicle, and each part of it that folds | Turns to its new pose. One you turned by hand runs on a little | `glide` 420 ms |
 | An alert | Fades in and rises 8 px | in `arrive` 220 ms, out `leave` 140 ms |
 | A tray | Fades in and rises 24 px | in `enter` 260 ms, out `leave` 140 ms |
 | A dialog | Grows out of what opened it, and goes back there | in `enter` 260 ms, out `leave` 140 ms |

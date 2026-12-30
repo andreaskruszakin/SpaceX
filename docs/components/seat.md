@@ -4,7 +4,7 @@ group: Cabin and keys
 order: 1
 elements: spx-seats, spx-seat
 children: spx-seats > spx-seat 2-5
-related: tray, stepper
+related: tray, stepper, model
 ---
 
 The places in the cabin side by side, in the order they stand in the craft. One is picked, and the controls under it are about that one.
@@ -29,6 +29,15 @@ The places in the cabin side by side, in the order they stand in the craft. One 
   <spx-seat value="3" label="Seat 3" occupant="Pilot"></spx-seat>
   <spx-seat value="4" label="Seat 4"></spx-seat>
 </spx-seats>
+```
+
+### With the models loaded
+
+A page that also loads the [vehicle models](model.md) gets the seats in three dimensions, in the same place and at the same size. The one that is picked turns a little toward you. Nothing in the markup changes.
+
+```js
+import 'spacex-unofficial-design-system';
+import 'spacex-unofficial-design-system/models';
 ```
 
 ## Right and wrong
@@ -56,4 +65,4 @@ A group of buttons. The picked one is pressed, and its name includes who sits th
 
 ## Where it comes from
 
-`discovery5`, `discovery6` and `discovery11`: the picked seat stands on a glowing ring. The seat and the loudspeakers are our own drawings, set to the proportions and the light in the photographs.
+`discovery5`, `discovery6` and `discovery11`: the picked seat stands on a glowing ring. The seat and the loudspeakers are our own drawings, set to the proportions and the light in the photographs. The seat in three dimensions follows the drawing, and [VEHICLES.md](../VEHICLES.md#the-seat) says what it was compared with.

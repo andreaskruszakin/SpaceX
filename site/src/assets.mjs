@@ -39,11 +39,13 @@ export const bundle = async ({ root, out, base, elements }) => {
   /** The scripts of one kind of page: those of ours that it names, and its elements. What only comes later is a file of its own. */
   const scripts = (parts, wanted) => {
     const key = [...parts, ...wanted].join();
-    if (!made.has(key)) made.set(key, built({ entryPoints: { ...(parts.length && { page: 'page' }), ...(wanted.length && { elements: 'elements' }) }, splitting: true, format: 'esm', define: { NAMES: JSON.stringify(names(elements)) }, plugins: [apart, earth, tight, {
+    if (!made.has(key)) made.set(key, built({ entryPoints: { ...(parts.length && { page: 'page' }), ...(wanted.length && { elements: 'elements' }) }, splitting: true, format: 'esm', plugins: [apart, earth, tight, {
       name: 'lists',
       setup: (pass) => {
         pass.onResolve({ filter: /^(page|elements)$/ }, ({ path }) => ({ path, namespace: 'list' }));
         pass.onResolve({ filter: /./, namespace: 'list' }, ({ path }) => ({ path: resolve(root, path), sideEffects: true }));
+        // Written into the one file that reads it. As a `define` esbuild gives it a file of its own, and every page asks for one more.
+        pass.onLoad({ filter: /src\/frameworks\.js$/ }, ({ path }) => ({ contents: `const NAMES = ${JSON.stringify(names(elements))};\n${readFileSync(path, 'utf8')}` }));
         pass.onLoad({ filter: /./, namespace: 'list' }, ({ path }) => ({ contents: (path === 'page' ? parts : wanted).map((file) => `import '${file}';`).join('\n'), resolveDir: root }));
       },
     }] }));
@@ -61,7 +63,7 @@ export const bundle = async ({ root, out, base, elements }) => {
   const font = (name) => at(styles.outputFiles.find(({ path }) => path.includes(`/${name}-`)).path);
 
   /** What one page needs: `body` is its HTML, `parts` are the scripts of ours that it names, and `tags` its elements, when it brings the rest itself. */
-  return async (body, parts, tags = [...new Set([...body.matchAll(/<(spx-[\w-]+)/g)].map(([, tag]) => tag))]) => {
+  return async (body, parts, tags = [...new Set([...body.matchAll(/<(spx-[\w-]+)/g)].map(([, tag]) => tag))].filter((tag) => tag !== 'spx-model')) => {
     // Our own script and the elements are two files, so a reader who goes from one component to the next fetches only the elements.
     const wanted = [...new Set(tags.map((tag) => home.get(tag)))].sort();
     const ours = ['site', ...parts].map((name) => `./site/src/${name}.js`);

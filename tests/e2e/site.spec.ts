@@ -272,6 +272,8 @@ test('the words need nothing but the page, and stay where they are when the rest
     let arrive = () => {};
     const asked: string[] = [];
     const rest = new Promise<void>((done) => (arrive = done));
+    // The page before this one may still be asking for something, and that isn't this page's.
+    await page.goto('about:blank');
     await page.route('**/assets/**', async (route) => {
       asked.push(new URL(route.request().url()).pathname);
       await rest;

@@ -40,6 +40,14 @@ import 'spacex-unofficial-design-system';
 
 To load only what you use, import single files: `import 'spacex-unofficial-design-system/components/gauge.js'`.
 
+The vehicles in three dimensions come in a file of their own, because most pages show none:
+
+```js
+import 'spacex-unofficial-design-system/models';
+```
+
+Then [`<spx-model name="dragon">`](components/model.md) draws one, and `spx-seat` draws its seats that way too. In a plain page, load `dist/models.js` in a second script tag.
+
 Vite 7 and older lose the globe's picture while you develop, and it draws lines instead. Builds are fine, and so is Vite 8. This keeps the picture:
 
 ```js

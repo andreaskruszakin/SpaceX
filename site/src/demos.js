@@ -20,6 +20,7 @@ export const DEMOS = {
   icon: [{ name: 'power', status: 'degraded' }, { name: 'thermal', status: 'warning' }, { name: 'met', status: 'nominal' }],
   keys: [{ on: 'spx-key:last-child', lamp: 'blue' }, { on: 'spx-key:last-child', lamp: 'red' }, { on: 'spx-key:last-child', lamp: 'on' }],
   level: [{ value: 62 }, { value: 27 }, { value: 9, for: 1500 }, { value: 80 }],
+  model: [{ yaw: 48, pitch: 20, nose: 1, for: 1600 }, { yaw: 150, pitch: 8, nose: 0, for: 1300 }, { yaw: 250, pitch: -38, for: 1500 }],
   note: [{ kind: 'warning' }, { kind: 'note' }],
   options: [{ value: 'medium' }, { value: 'low' }, { value: 'off' }],
   panel: [{ status: 'caution' }, { status: 'warning' }, { status: 'nominal' }],

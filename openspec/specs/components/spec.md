@@ -91,6 +91,63 @@ A `spx-globe` SHALL show the Earth's edge, a grid, the craft and its path when t
 - **WHEN** an app has shown and removed forty globes while one stayed on the page
 - **THEN** the one that stayed still shows its picture of the ground
 
+### Requirement: A vehicle can be shown in three dimensions
+
+`spx-model` SHALL draw Dragon, Falcon 9, Super Heavy, Starship, Starship on Super Heavy and a crew seat from measurements in meters, in a file of its own that `spacex.js` doesn't hold. It MUST NOT load a model, a texture or a library, and no craft in it MUST carry a name, a logo, a flag or a badge.
+
+#### Scenario: A page without vehicles
+
+- **WHEN** a page loads `spacex.js` alone
+- **THEN** `spx-model` isn't defined, nothing of it is loaded, and a `spx-seat` shows its drawing
+
+#### Scenario: A page that also loads the models
+
+- **WHEN** a page loads `models.js` as well and holds a `spx-seat`
+- **THEN** the seat is drawn in three dimensions in the same place, and the one that is picked turns toward the reader
+
+#### Scenario: Two vehicles to scale
+
+- **WHEN** two models have the same `scale` in boxes of the same height
+- **THEN** a meter is equally long on both
+
+#### Scenario: Someone turns it
+
+- **WHEN** a model has `turnable` and someone drags it sideways, or presses an arrow key while it has focus
+- **THEN** it turns, sends `update` with its new yaw and pitch, and Home puts it back
+
+#### Scenario: A part moves
+
+- **WHEN** a page sets `legs` from 0 to 1 and back to 0 before they are out
+- **THEN** they turn round where they are, without a jump
+
+### Requirement: A model leaves its still in place until it has drawn
+
+What stands inside a `spx-model` SHALL show until the model has drawn, and MUST stay where there is no WebGL2, no script, or after the browser has taken the graphics away.
+
+#### Scenario: WebGL is switched off
+
+- **WHEN** a model with a picture inside it opens in a browser without WebGL
+- **THEN** the picture stays, in the size of the box, and a screen reader hears the name of the craft
+
+#### Scenario: The graphics come back
+
+- **WHEN** the browser takes the graphics away and gives them back
+- **THEN** the still shows in between, and the model draws again by itself
+
+### Requirement: A model costs nothing while nothing changes
+
+All models on a page SHALL share one graphics context, and a model MUST NOT draw while its pose, its size and the mode of the page stay the same, or while it is out of sight.
+
+#### Scenario: Twenty on one page
+
+- **WHEN** a page shows twenty models
+- **THEN** one WebGL context exists, and each of the twenty has its picture
+
+#### Scenario: At rest
+
+- **WHEN** nobody touches a model for two seconds
+- **THEN** not one draw call is made
+
 ### Requirement: Color is never the only sign of a state
 
 An element SHALL show a caution, a warning or a check with a word or a glyph as well as a color, and a screen reader MUST hear the state.
@@ -232,6 +289,11 @@ Under `prefers-reduced-motion` the elements SHALL NOT animate, flash or glide, a
 - **WHEN** a `spx-alert` appears for someone who asked for less motion
 - **THEN** its glyph stands still in the alert's color, and a screen reader hears the word for it
 
+#### Scenario: A model gets a new pose
+
+- **WHEN** a page changes the `yaw` of a `spx-model` for that person
+- **THEN** the next frame shows the new pose, with none in between
+
 #### Scenario: A value changes for someone who asked for less
 
 - **WHEN** a `spx-gauge` gets a new value under reduced motion
@@ -250,6 +312,11 @@ Every token SHALL carry a value, a use, a basis (`measured`, `inferred`, `standa
 
 - **WHEN** no photograph shows a value
 - **THEN** its basis is `ours`, and `docs/EVIDENCE.md` lists it under what is a guess
+
+#### Scenario: Someone doubts the size of a vehicle
+
+- **WHEN** they open `docs/VEHICLES.md`
+- **THEN** each measurement has its source and says whether it was published, measured or judged
 
 ### Requirement: A page can be white, and a screen in it dark
 
@@ -319,7 +386,7 @@ The `spacex-unofficial-design-system` command and its MCP server SHALL give the 
 
 ### Requirement: Nothing claims to be official
 
-The package, its docs and its site SHALL say that the system is unofficial wherever they name Crew Dragon as the source. The SpaceX logo MUST stand beside the word "Unofficial", and only on the site and in the README. The package MUST NOT hold that logo, and nothing here holds a NASA logo or a photograph that belongs to somebody else.
+The package, its docs and its site SHALL say that the system is unofficial wherever they name Crew Dragon as the source. The SpaceX logo MUST stand beside the word "Unofficial", and only on the site and in the README. The package MUST NOT hold that logo, and nothing here holds a NASA logo, a photograph that belongs to somebody else, or a vehicle with a mark on it.
 
 #### Scenario: Someone finds the package
 

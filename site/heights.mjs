@@ -18,8 +18,9 @@ for (const path of paths) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`http://127.0.0.1:${server.port}/${path ? `${path}/` : ''}`);
     await page.waitForFunction(() => 'drawn' in document.documentElement.dataset);
-    // A page asks for the light figures only once an element has drawn them, so "all fonts are in" can come too early.
-    await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
+    // A page asks for the light figures only once an element has drawn them, so "all fonts are in" can come too early. The stand-ins for
+    // Lato are fonts of the machine, and one it doesn't have fails to load.
+    await page.evaluate(() => Promise.allSettled([...document.fonts].map((font) => font.load())));
     found.push(await page.evaluate(() => [...document.querySelectorAll('[data-stage]')].map((stage) => Math.round(stage.getBoundingClientRect().height))));
   }
   heights[path] = found[0].map((phone, i) => [phone, found[1][i]]);

@@ -78,6 +78,9 @@ const FLOOR = svg`<radialGradient id="cast"><stop stop-color="var(--cast)" stop-
  * One place in the cabin that sound goes to: a crew seat, or the loudspeakers. A ring on the floor marks the one the
  * controls below are about.
  *
+ * It is a drawing. On a page that has loaded `spacex-unofficial-design-system/models` the seat stands there in three
+ * dimensions instead, and the picked one turns a little toward you.
+ *
  * @element spx-seat
  */
 export class SpxSeat extends SpxElement {
@@ -118,11 +121,22 @@ export class SpxSeat extends SpxElement {
         min-height: 1.1em;
         color: ${c('text-faint')};
       }
+      .stand {
+        position: relative;
+        width: 100%;
+      }
+      /* The model's box has the seat in its middle, and the drawing in it stands where it always stood. */
+      spx-model {
+        position: absolute;
+        inset: 0;
+        translate: ${u(2)} ${u(-17)};
+      }
       /* The drawing is one ramp between these two, so a seat stays a lit thing with dark belts on a white ground too. */
       svg {
         --lit-end: color-mix(in srgb, ${c('text')} 45%, ${c('line-strong')});
         --dark-end: ${c('bar')};
         --cast: ${c('void')};
+        display: block;
         width: 100%;
         overflow: visible;
       }
@@ -172,7 +186,11 @@ export class SpxSeat extends SpxElement {
   protected override render() {
     return html`<button aria-pressed=${this.selected}>
       <span class="name">${this.label}</span><span class="role">${this.occupant || nothing}</span>
-      <svg viewBox="-2 -5 302 500" aria-hidden="true">${FLOOR}${unsafeSVG(this.kind === 'seat' ? SEAT : SPEAKERS)}</svg>
+      <span class="stand" aria-hidden="true"
+        ><svg viewBox="-2 -5 302 500">${FLOOR}${this.kind === 'seat' ? nothing : unsafeSVG(SPEAKERS)}</svg>${this.kind === 'seat'
+          ? html`<spx-model name="seat" afloat yaw=${this.selected ? -13 : 0} pitch=${this.selected ? 4 : 0} scale="1.5528"><svg viewBox="0 -22 302 500">${unsafeSVG(SEAT)}</svg></spx-model>`
+          : nothing}</span
+      >
     </button>`;
   }
 }

@@ -35,7 +35,9 @@
       </dl>
     </div>
 
-    <svg class="craft" viewBox="640 256 640 640" role="img" aria-label="The craft, nose up">
+    <!-- The drawing shows until the model has drawn, and where there is no WebGL. Both have the same outline. -->
+    <spx-model class="craft" name="dragon" scale="8.772" label="The craft, nose up" turnable>
+    <svg viewBox="638.5 242.5 640 640" role="img" aria-label="The craft, nose up">
       <defs>
         <clipPath id="capsule"><path d="M957.5 267C977 267 992 274 1005 288 1020 304 1029 322 1035 342 1046 378 1061 412 1077 443 1089 466 1095 481 1097 500 1100 530 1101 560 1101 590Q960 604 820 590C819 558 818 528 821 500 823 478 829 465 841 443 857 412 873 378 884 342 890 322 899 303 912 288 925 273 940 267 957.5 267Z"/></clipPath>
         <linearGradient id="hull" gradientUnits="userSpaceOnUse" x1="818" x2="1101"><stop stop-color="#d9dfe9"/><stop offset=".16" stop-color="#eef1f6"/><stop offset=".4" stop-color="#f4f7fa"/><stop offset=".62" stop-color="#eaeef4"/><stop offset=".82" stop-color="#d3dae4"/><stop offset="1" stop-color="#b3bccc"/></linearGradient>
@@ -128,6 +130,7 @@
       <path fill="#dfe3ec" d="M999 604H1030Q1031 613 1024 615H1005Q998 613 999 604Z"/><path fill="#fff" d="M999 604H1030V606.5H999Z"/>
       <path fill="#282e54" d="M1001 617.5H1028L1024 624H1005Z"/><path fill="#1c2247" d="M991 627h43v2.3h-43Z"/>
     </svg>
+    </spx-model>
     <p class="mics">Cabin mics: <b>Recording</b></p>
 
     <div class="stores">
@@ -178,7 +181,8 @@
   .vehicle .links dl > div { display: flex; justify-content: space-between; }
   .vehicle .links dt { color: var(--spx-color-text-soft); }
   .vehicle .links dd { margin: 0; }
-  .vehicle .craft { left: calc(630 * var(--spx-u)); top: calc(246 * var(--spx-u)); width: calc(640 * var(--spx-u)); }
+  .vehicle .craft { left: calc(628.5 * var(--spx-u)); top: calc(232.5 * var(--spx-u)); width: calc(640 * var(--spx-u)); height: calc(640 * var(--spx-u)); }
+  .vehicle .craft svg { display: block; }
   .vehicle .mics { left: calc(948.5 * var(--spx-u)); top: calc(870 * var(--spx-u)); translate: -50%; line-height: calc(20 * var(--spx-u)); white-space: nowrap; text-transform: uppercase; }
   .vehicle .mics b { color: var(--spx-color-warning-text); }
   .vehicle .stores { left: calc(1453 * var(--spx-u)); top: calc(182.5 * var(--spx-u)); width: calc(311 * var(--spx-u)); display: grid; gap: calc(35 * var(--spx-u)); }

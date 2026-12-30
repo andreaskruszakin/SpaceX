@@ -116,6 +116,9 @@ ui1 is the only photograph of it, taken from the side and out of focus at one en
 - Small ticks stand where the limits are. On the cabin temperature, with a scale from 0 to 33 °C, they stand at 6, 18, 27 and 30.
 - A number stays white when its arc turns yellow or red.
 - The list on the left is too blurred to read. The names in it are ours.
+- In the middle stands a gray model of the craft, nose up, lit from the upper left. We drew its outline first, and then `spx-model` in three dimensions to fit that drawing: on a screen 1920 wide the two outlines are 0.7 px apart on average and 3 px at worst.
+
+[VEHICLES.md](VEHICLES.md) has the size of every part of that model, and of Falcon 9, Super Heavy, Starship and the seat, with where each number comes from.
 
 ## What SpaceX has said
 
@@ -148,12 +151,13 @@ No frame shows these. They follow the rest, and they may be wrong.
 - What the two small arrows beside a radio link mean, and the red part of the path on the globe.
 - The label of the ring on the flat map. It can't be read, and "Burn" is our word.
 - The face on the physical keys. Barlow is close, and it isn't the same.
+- What a vehicle looks like where nobody has published a size and no photograph looks straight at it. [VEHICLES.md](VEHICLES.md) marks each of those as `judged`.
 - Every duration and easing that isn't from the standard.
 
 ## Where we differ on purpose, and where we know we are off
 
 - **Names.** The words on the screens that say SpaceX or Dragon say "ground" and "the craft" here.
-- **Pictures.** The seats, the cabin and the craft are our own drawings, set to the proportions in the photographs. The craft carries no name, flag or badge.
+- **Pictures.** The seats, the cabin and the craft are our own drawings and models, set to published sizes and to the proportions in the photographs. No craft carries a name, a logo, a flag or a badge.
 - **Faint text.** It is lighter than in the photographs, so that it reaches 4.5:1 on a panel.
 - **Chips over the map.** Their ground covers 62% of what is behind it. The photograph has about 38%, and white words over the ice are hard to read there.
 - **Arrows.** Back and forward sit in the middle of their buttons. In two photographs they sit 2.5 px to the left.
