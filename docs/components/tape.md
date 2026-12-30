@@ -21,7 +21,7 @@ A scale that runs past a number which stands still. The number says where you ar
 
 ### Speed and altitude
 
-`step` is what one step of the scale is worth. It takes the decimals of the scale from there, and the number takes its own from `digits`.
+`step` is what one step of the scale is worth, and the scale has as many decimals as `step`. So has the number, unless `digits` gives it more.
 
 ```html
 <spx-tape label="Velocity" value="1256" unit="m/s" step="100"></spx-tape>

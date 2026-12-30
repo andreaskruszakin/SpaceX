@@ -470,9 +470,10 @@ export class SpxEngines extends SpxElement {
         fill: ${c('warning')};
         stroke: ${c('warning')};
       }
+      /* Cut out of the red, which reads at 5.4:1 or more on both grounds. */
       .out path {
         fill: none;
-        stroke: ${c('text')};
+        stroke: ${c('well')};
         stroke-width: 3;
         stroke-linecap: round;
       }

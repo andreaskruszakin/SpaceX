@@ -28,6 +28,7 @@ test.describe('a tape', () => {
   test('ends where a value can’t go lower, and takes the decimals of its step', async ({ page }) => {
     await mount(page, '<spx-tape label="Altitude" value="0" unit="km" step="0.5" min="0"></spx-tape>');
     expect(await scale(page)).toEqual([['0.0', 0], ['0.5', -60]]);
+    await expect(page.locator('spx-tape .value'), 'and so does the number').toHaveText('0.0');
   });
 
   test('is read as a name, a number and a unit, without its scale', async ({ page }) => {

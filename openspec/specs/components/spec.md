@@ -103,7 +103,7 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 
 ### Requirement: A tape runs and its number stands still
 
-`spx-tape` SHALL draw a scale that slides past the value, with a figure every `step` and a dash half way. The number MUST be the value itself from the first frame, and MUST stay in one place while the scale runs. With `min` nothing is drawn under it.
+`spx-tape` SHALL draw a scale that slides past the value, with a figure every `step` and a dash half way. The number MUST be the value itself from the first frame, and MUST stay in one place while the scale runs. It has as many decimals as the scale unless `digits` says otherwise. With `min` nothing is drawn under it.
 
 #### Scenario: On the pad
 

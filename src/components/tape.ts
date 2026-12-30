@@ -49,7 +49,7 @@ export class SpxTape extends SpxElement {
         position: relative;
         place-self: stretch;
         overflow: hidden;
-        mask-image: linear-gradient(transparent, #000 ${u(10)}, #000 ${u(REACH - 19)}, transparent ${u(REACH - 10)}, transparent ${u(REACH + 10)}, #000 ${u(REACH + 19)}, #000 calc(100% - ${u(10)}), transparent);
+        mask-image: linear-gradient(transparent, #000 ${u(10)}, #000 ${u(REACH - 25)}, transparent ${u(REACH - 15)}, transparent ${u(REACH + 15)}, #000 ${u(REACH + 25)}, #000 calc(100% - ${u(10)}), transparent);
       }
       .scale > * {
         position: absolute;
@@ -86,8 +86,8 @@ export class SpxTape extends SpxElement {
   /** How far apart two figures on the scale are, in the value's own unit. A dash stands halfway between them. */
   @property({ type: Number }) step = 100;
 
-  /** Decimals of the number. The figures on the scale have as many as `step` has. */
-  @property({ type: Number }) digits = 0;
+  /** Decimals of the number. Without it the number has as many as the scale, which has as many as `step`. */
+  @property({ type: Number }) digits?: number;
 
   /** The scale ends here, for a value that can't be lower. */
   @property({ type: Number }) min?: number;
@@ -104,7 +104,7 @@ export class SpxTape extends SpxElement {
       <div class="scale" aria-hidden="true">
         ${on(0).map((mark) => html`<span style=${place(mark)}>${fixed(mark, decimals(step))}</span>`)}${on(step / 2).map((mark) => html`<i style=${place(mark)}></i>`)}
       </div>
-      <span class="value">${fixed(this.value, this.digits)}</span>
+      <span class="value">${fixed(this.value, this.digits ?? decimals(step))}</span>
       ${this.unit ? html`<span class="unit">${this.unit}</span>` : nothing}`;
   }
 }
