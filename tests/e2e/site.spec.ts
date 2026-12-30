@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
 import { expect, open, problems, test } from './helpers.ts';
 
@@ -48,6 +49,10 @@ for (const file of pages) {
       const wide = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.stage')].filter((stage) => !stage.querySelector(':scope > :is(spx-bar, spx-seats)') && stage.scrollWidth > stage.clientWidth).map((stage) => `${stage.scrollWidth} px in ${stage.clientWidth}: ${stage.innerHTML.trim().slice(0, 80)}`));
       expect(wide, `an example is wider than its box at ${width} px`).toEqual([]);
     }
+    if (browserName === 'chromium') {
+      const broken = await page.evaluate(() => Promise.all([...document.images].map((image) => ((image.loading = 'eager'), image.decode().then(() => '', () => image.currentSrc)))));
+      expect(broken.filter(Boolean), 'pictures that can\'t be drawn').toEqual([]);
+    }
     expect(await page.evaluate(() => document.body.innerText), 'a value that was never filled in').not.toMatch(/\b(undefined|NaN|\[object Object\])/);
     // The examples marked wrong are wrong on purpose. A page of examples repeats names and starts headings anywhere.
     await page.evaluate(() => document.querySelectorAll('.wrong .stage').forEach((stage) => stage.remove()));
@@ -55,7 +60,7 @@ for (const file of pages) {
   });
 }
 
-for (const path of ['components/cockpit', 'components/alert', 'templates/cockpit', 'templates/docking', 'templates/vehicle']) {
+for (const path of ['components/cockpit', 'components/alert', 'templates/cockpit', 'templates/docking', 'templates/mechanisms', 'templates/vehicle']) {
   test(`${path}: nothing moves on a phone when the scripts arrive`, async ({ page, browser, baseURL }) => {
     const under = (one: typeof page) => one.locator('.config > .play-bar, .acts').first().evaluate((node) => node.getBoundingClientRect().top + scrollY);
     const viewport = { width: 390, height: 844 };
@@ -169,12 +174,14 @@ test('a command on a display of the cockpit takes the camera to the keys that an
 test('a phase of the flight puts its screens on the three displays', async ({ page }) => {
   await openCockpit(page);
   const labels = () => page.locator('spx-cockpit > spx-display').evaluateAll((all) => all.map((one) => (one as unknown as { label: string }).label));
-  const coast = await labels();
-  await page.locator('.flight .pick').getByRole('button', { name: 'Docking' }).click();
-  const docking = await labels();
-  expect(docking.map((label, i) => label === coast[i])).toEqual([false, false, true]);
-  await page.locator('.flight .pick').getByRole('button', { name: 'In orbit' }).click();
-  expect(await labels()).toEqual(coast);
+  const phase = (name: string) => page.locator('.flight .pick').getByRole('button', { name }).click();
+  expect(await labels()).toEqual(['Forward view', 'Audio settings', 'Orbit']);
+  await phase('Docking');
+  expect(await labels()).toEqual(['Mechanisms', 'Docking', 'Vehicle']);
+  await phase('Launch');
+  expect(await labels()).toEqual(['Ascent', 'Audio settings', 'Procedure']);
+  await phase('In orbit');
+  expect(await labels()).toEqual(['Forward view', 'Audio settings', 'Orbit']);
 });
 
 // Axe over three displays and a row of keys, in five places. A window each, because one after the other takes a slow machine too long.
@@ -191,6 +198,15 @@ for (const width of [1920, 1440, 1024]) {
     }
   });
 }
+
+test('the cockpit comes after all when its screens did not arrive the first time', async ({ page }) => {
+  let asked = 0;
+  // The first answer is what a hotel's Wi-Fi sends until somebody has signed in.
+  await page.route('**/assets/screens-*.json', (route) => (asked++ ? route.fallback() : route.fulfill({ contentType: 'text/html', body: '<h1>Sign in</h1>' })));
+  await openCockpit(page);
+  await expect(page.locator('[data-cabin] spx-dock').first()).toBeVisible();
+  expect(asked).toBeGreaterThan(1);
+});
 
 test('one link skips the cockpit', async ({ page }) => {
   await openCockpit(page);
@@ -349,7 +365,7 @@ test('a screen among others on a page looks as it does alone', async ({ page }) 
         return width && height ? [left - screen.left, top - screen.top, width, height] : [];
       });
     });
-  for (const name of ['orbit', 'map', 'forward-view', 'procedure', 'cabin', 'audio', 'vehicle']) {
+  for (const name of ['orbit', 'map', 'forward-view', 'procedure', 'cabin', 'audio', 'vehicle', 'mechanisms']) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, '/evidence/closeness/');
     await page.locator(`.pick [data-screen="${name}"]`).click();
@@ -363,6 +379,11 @@ test('a screen among others on a page looks as it does alone', async ({ page }) 
     const alone = await layout('main >');
     expect(among.filter((box, i) => box.some((px, side) => Math.abs(px - (alone[i]![side] ?? 0)) > 1)), name).toEqual([]);
   }
+});
+
+test('the headline of the home page comes after 22 KB at most', () => {
+  const html = readFileSync(new URL('index.html', out), 'utf8');
+  expect(gzipSync(html.slice(0, html.indexOf('<h1'))).length).toBeLessThan(22 * 1024);
 });
 
 test('the words need nothing but the page, and stay where they are when the rest arrives', async ({ page, browserName }) => {

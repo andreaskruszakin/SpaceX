@@ -21,6 +21,8 @@ const MOST = 2880;
 const FEWER = 1400;
 /** A frame of a moving camera that takes longer than this many ms is a slow one. */
 const SLOW = 34;
+/** One that takes this long is reason enough by itself, because the move may be over before a second one. */
+const CRAWL = 200;
 /** The least of its sharpness a picture keeps while it moves. */
 const LEAST = 0.25;
 const STILL = { nose: 0, legs: 0, fins: 0, flaps: 0 };
@@ -423,7 +425,7 @@ export class SpxCockpit extends SpxElement {
     const seconds = this.last ? (now - this.last) / 1000 : 0;
     this.last = now;
     // Two slow frames in a row are a machine that can't keep up. It gets as many dots as it has time for.
-    this.slow = seconds * 1000 > SLOW ? this.slow + 1 : 0;
+    this.slow = seconds * 1000 > CRAWL ? 2 : seconds * 1000 > SLOW ? this.slow + 1 : 0;
     if (this.slow > 1) [this.sharp, this.slow] = [Math.max(LEAST, this.sharp * Math.sqrt(SLOW / 1000 / seconds)), 0];
     let going = false;
     for (const key of KEYS) {

@@ -2,6 +2,7 @@
 import { configurator } from './config.js';
 import { craft } from './craft.js';
 import { rehearse } from './demo.js';
+import { more } from './dom.js';
 import { drawn } from './drawn.js';
 import { fly, jump, leave } from './flight.js';
 import { play } from './play.js';
@@ -12,15 +13,17 @@ document.querySelectorAll('[data-play]').forEach(play);
 document.querySelectorAll('[data-readings]').forEach(readings);
 document.querySelectorAll('[data-config]').forEach(configurator);
 document.querySelectorAll('.show > spx-display, .show .screens > spx-display, .show spx-cockpit > spx-display').forEach((display) => fly(display));
-// A launch goes to any of its moments, and the handle takes the craft off its rocket.
-const launch = document.querySelector('.show > spx-display:has(spx-engines)');
-if (launch) {
+// A launch and a docking mechanism go to any of their moments, and the handle takes the craft off its rocket.
+const moments = document.querySelector('[data-moments]');
+if (moments) {
+  more(moments);
+  const display = document.querySelector('.show > spx-display');
   const handle = document.querySelector('.show spx-handle');
-  handle.addEventListener('release', () => leave(launch));
-  document.querySelector('[data-moments]').addEventListener('click', ({ target }) => {
+  handle?.addEventListener('release', () => leave(display));
+  moments.addEventListener('click', ({ target }) => {
     if (!target.dataset.moment) return;
-    handle.released = false;
-    jump(launch, Number(target.dataset.moment));
+    if (handle) handle.released = false;
+    jump(display, target.dataset.moment);
   });
 }
 

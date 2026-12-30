@@ -1,0 +1,94 @@
+<!-- title: Mechanisms, bar: at=vehicle; state=Free Flight Coast; mode=Free; clock=344/16:31:09Z; since=T+12:28:13 -->
+<spx-display label="Mechanisms">
+  <div class="mechanisms">
+    <h1>Mechanisms</h1>
+    <ul class="look">
+      <li><spx-icon name="met" status="caution" label="caution"></spx-icon>Nosecone open switch<small>Fault</small></li>
+      <li><spx-icon name="met" status="caution" label="caution"></spx-icon>Docking seal heater<small>Off</small></li>
+    </ul>
+
+    <section class="nosecone">
+      <h2>Nosecone</h2>
+      <spx-readout size="heading" label="State" value="Held closed"></spx-readout>
+      <spx-state-tile data-part="shut" label="Latched" state="yes"></spx-state-tile>
+      <spx-state-tile data-part="held" label="Hooks engaged" state="yes"></spx-state-tile>
+      <spx-state-tile data-part="open" label="Fully open" state="wrong"></spx-state-tile>
+    </section>
+    <section class="hard">
+      <h2>Hard capture</h2>
+      <spx-state-tile data-part="ready" label="Ready to hook" state="yes"></spx-state-tile>
+    </section>
+    <section class="soft">
+      <h2>Soft capture</h2>
+      <spx-state-tile data-part="retracted" label="Ring retracted" state="yes"></spx-state-tile>
+      <spx-state-tile data-part="latched" label="Latches closed" state="yes"></spx-state-tile>
+      <spx-state-tile data-part="aligned" label="Ring aligned" state="yes"></spx-state-tile>
+    </section>
+
+    <spx-docking-hooks engaged="h2 h3 h6 h7 h10 h11 latches umbilicals"></spx-docking-hooks>
+
+    <section class="seats">
+      <h2>Seats</h2>
+      <div><spx-icon name="rest" label="at rest"></spx-icon><spx-readout size="heading" align="center" label="Seat 1 tach" value="79805.00"></spx-readout><small>Max ~80k</small></div>
+      <div><spx-icon name="rest" label="at rest"></spx-icon><spx-readout size="heading" align="center" label="Seat 2 tach" value="75970.00"></spx-readout><small>Max ~76k</small></div>
+      <div><spx-icon name="rest" label="at rest"></spx-icon><spx-readout size="heading" align="center" label="Seat 3 tach" value="75970.00"></spx-readout><small>Max ~76k</small></div>
+      <div><spx-icon name="rest" label="at rest"></spx-icon><spx-readout size="heading" align="center" label="Seat 4 tach" value="79805.00"></spx-readout><small>Max ~80k</small></div>
+    </section>
+
+    <section class="descent">
+      <h2>Descent</h2>
+      <spx-state-tile data-part="trunk" label="Trunk separated"></spx-state-tile>
+      <spx-state-tile data-part="drogues" label="Drogues fired"></spx-state-tile>
+      <spx-state-tile data-part="mains" label="Mains fired"></spx-state-tile>
+      <spx-state-tile data-part="cut" label="Mains released"></spx-state-tile>
+    </section>
+    <section class="water">
+      <h2>Water uprighting</h2>
+      <spx-state-tile data-part="ballast" label="Ballast pumps"></spx-state-tile>
+      <spx-state-tile data-part="bilge" label="Bilge pumps"></spx-state-tile>
+    </section>
+
+    <spx-options class="view" layout="row" value="cautions" aria-label="What to list">
+      <spx-option value="cautions">Cautions</spx-option><spx-option value="all">Every part</spx-option>
+    </spx-options>
+    <spx-dock value="mech" label="Systems">
+      <spx-dock-item value="overview" icon="overview" label="Overview" status="warning"></spx-dock-item>
+      <spx-dock-item value="air" icon="air" label="Air"></spx-dock-item>
+      <spx-dock-item value="comm" icon="comm" label="Comm"></spx-dock-item>
+      <spx-dock-item value="prop" icon="prop" label="Prop"></spx-dock-item>
+      <spx-dock-item value="mech" icon="mech" label="Mech" status="degraded"></spx-dock-item>
+      <spx-dock-item value="power" icon="power" label="Power"></spx-dock-item>
+      <spx-dock-item value="avionics" icon="avionics" label="Avionics"></spx-dock-item>
+      <spx-dock-item value="gnc" icon="gnc" label="GNC" status="warning"></spx-dock-item>
+      <spx-dock-item value="thermal" icon="thermal" label="Thermal"></spx-dock-item>
+    </spx-dock>
+  </div>
+  {{bar}}
+</spx-display>
+
+<style>
+  .mechanisms { position: relative; height: 100%; font-size: calc(16 * var(--spx-u)); }
+  .mechanisms > * { position: absolute; margin: 0; }
+  .mechanisms h1 { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+  .mechanisms h2 { margin: 0 0 calc(6 * var(--spx-u)); font: 400 calc(24 * var(--spx-u)) / 1.2 var(--spx-font-family); letter-spacing: 0.02em; text-align: center; text-transform: uppercase; color: var(--spx-color-text-soft); }
+  .mechanisms small { font-size: inherit; color: var(--spx-color-text-soft); }
+  .mechanisms section { display: grid; align-content: start; gap: calc(16 * var(--spx-u)); width: calc(266 * var(--spx-u)); }
+  /* The same list as on the overview, with only what belongs to this screen in it. */
+  .mechanisms .look { left: calc(62 * var(--spx-u)); top: calc(72 * var(--spx-u)); width: calc(330 * var(--spx-u)); padding: 0; list-style: none; font-size: calc(20 * var(--spx-u)); line-height: calc(24 * var(--spx-u)); }
+  .mechanisms .look li { position: relative; height: calc(95.6 * var(--spx-u)); padding-left: calc(41 * var(--spx-u)); }
+  .mechanisms .look spx-icon { position: absolute; left: calc(-6 * var(--spx-u)); top: calc(-4.6 * var(--spx-u)); --spx-icon-size: calc(36 * var(--spx-u)); }
+  .mechanisms .look small { display: block; font-size: calc(16 * var(--spx-u)); }
+  .mechanisms .nosecone { left: calc(492 * var(--spx-u)); top: calc(33 * var(--spx-u)); }
+  .mechanisms .nosecone spx-readout { margin-top: calc(-11 * var(--spx-u)); margin-bottom: calc(-2 * var(--spx-u)); }
+  .mechanisms .hard { left: calc(492 * var(--spx-u)); top: calc(420 * var(--spx-u)); }
+  .mechanisms .soft { left: calc(492 * var(--spx-u)); top: calc(630 * var(--spx-u)); }
+  .mechanisms spx-docking-hooks { left: calc(842 * var(--spx-u)); top: calc(126 * var(--spx-u)); }
+  .mechanisms .seats { left: calc(817 * var(--spx-u)); top: calc(629 * var(--spx-u)); width: calc(688 * var(--spx-u)); grid-template-columns: repeat(4, 1fr); gap: calc(8 * var(--spx-u)) 0; }
+  .mechanisms .seats h2 { grid-column: 1 / -1; margin: 0; }
+  .mechanisms .seats spx-icon { color: var(--spx-color-text-soft); }
+  .mechanisms .seats div { display: grid; justify-items: center; gap: calc(8 * var(--spx-u)); --spx-icon-size: calc(32 * var(--spx-u)); line-height: calc(20 * var(--spx-u)); }
+  .mechanisms .descent { left: calc(1558 * var(--spx-u)); top: calc(146 * var(--spx-u)); }
+  .mechanisms .water { left: calc(1558 * var(--spx-u)); top: calc(628 * var(--spx-u)); }
+  .mechanisms .view { left: calc(37 * var(--spx-u)); top: calc(880.5 * var(--spx-u)); width: calc(357 * var(--spx-u)); }
+  .mechanisms spx-dock { inset: auto 0 0; }
+</style>

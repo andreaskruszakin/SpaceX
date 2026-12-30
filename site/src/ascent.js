@@ -2,6 +2,7 @@
 // between them is worked out from the published thrust of a Falcon 9, and fitted so that 2:14 after liftoff the screen says what the
 // photograph of it says. Kilometers, seconds, tonnes and degrees.
 import { FIRING } from './docking.js';
+import { clock, parse } from './time.js';
 
 const EARTH = 6371;
 const PULL = 398600.4;
@@ -124,8 +125,7 @@ const FALLS = { drogues: 0.053, mains: 0.0072 };
 export const ascent = (display) => {
   const find = (selector) => display.querySelector(selector);
   const parts = Object.fromEntries(Object.entries({ view: 'spx-forward-view', velocity: 'spx-tape[label=Velocity]', altitude: 'spx-tape[label=Altitude]', felt: 'spx-gauge[label=Acceleration]', thrusters: 'spx-thrusters', ball: 'spx-attitude-ball', engines: 'spx-engines', state: '[slot=state]', alert: 'spx-alert' }).map(([name, selector]) => [name, find(selector)]));
-  const [, h = 9, m = 51, s = 16] = find('[slot=clock]')?.textContent.match(/(\d+):(\d+):(\d+)Z/) ?? [];
-  let t = h * 3600 + m * 60 + Number(s) - LIFTOFF;
+  let t = (parse(find('[slot=clock]')?.textContent) ?? LIFTOFF + 134) - LIFTOFF;
   /** Once it has left the rocket: when that was, and the craft on its own. */
   let escape;
 
@@ -214,11 +214,9 @@ export const ascent = (display) => {
     },
     /** Goes to a moment, in seconds after liftoff. */
     go: (moment) => {
-      t = moment;
+      t = Number(moment);
       escape = undefined;
       alarm('rate', '');
     },
   };
 };
-const two = (n) => String(n).padStart(2, '0');
-const clock = (seconds) => [seconds / 3600, (seconds / 60) % 60, seconds % 60].map((n) => two(Math.floor(n))).join(':');

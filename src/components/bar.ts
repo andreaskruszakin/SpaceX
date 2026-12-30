@@ -12,7 +12,7 @@ import { line, shape } from '../tokens/index.ts';
  * @slot state - What the craft is doing now: a `spx-readout` with `size="fine"` and `align="end"`.
  * @slot mode - How it is pointing: a `spx-readout` with `size="fine"`.
  * @slot links - `spx-signal` elements.
- * @slot clock - Zulu time.
+ * @slot clock - Zulu time. A second element in this slot stands under it, for the time since liftoff.
  * @fires {CustomEvent<{ value: string }>} update - Emitted when someone picks another tab. Cancel it to keep the current one.
  */
 export class SpxBar extends SpxPicker {
@@ -96,7 +96,9 @@ export class SpxBar extends SpxPicker {
       }
       .clock {
         display: grid;
-        align-items: center;
+        align-content: center;
+        row-gap: ${u(4)};
+        text-align: end;
         height: ${u(48)};
         padding: ${u(3)} 0 0 ${u(14)};
         border-inline-start: ${u(line.control)} solid ${c('line-soft')};

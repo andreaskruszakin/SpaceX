@@ -142,10 +142,10 @@ test.describe('cockpit', () => {
     expect(wide).toBeGreaterThan(850);
   });
 
-  test('a machine that draws six frames a second gets there in the same time, with fewer dots on the way', async ({ page }) => {
+  for (const [frames, busy] of [['six frames', 150], ['two frames', 500]] as const) test(`a machine that draws ${frames} a second gets there in the same time, with fewer dots on the way`, async ({ page }) => {
     // Small, so that the drawing itself takes next to no time.
     await sit(page, CABIN.replace('width:1000px;height:560px', 'width:400px;height:224px'));
-    const { took, least, most } = await cockpit(page).evaluate(async (element) => {
+    const { took, least, most } = await cockpit(page).evaluate(async (element, busy) => {
       const canvas = element.shadowRoot!.querySelector('canvas')!;
       const most = canvas.width;
       const start = performance.now();
@@ -155,11 +155,11 @@ test.describe('cockpit', () => {
       do {
         await new Promise(requestAnimationFrame);
         least = Math.min(least, canvas.width);
-        const busy = performance.now() + 150;
-        while (performance.now() < busy);
+        const until = performance.now() + busy;
+        while (performance.now() < until);
       } while (element.hasAttribute('moving'));
       return { took: performance.now() - start, least, most: canvas.width === most ? most : 0 };
-    });
+    }, busy);
     // The spring is 1.2 seconds long. Counted in frames it would be four.
     expect(took).toBeLessThan(3000);
     expect(least).toBeLessThan(most * 0.6);

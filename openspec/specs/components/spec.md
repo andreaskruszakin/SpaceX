@@ -129,6 +129,20 @@ A `spx-button` of kind `command` SHALL arm on the first press and send `execute`
 - **WHEN** `firing` holds a number higher than the stage has engines, or a word it doesn't know
 - **THEN** it is left out, and nothing is counted for it
 
+### Requirement: A mechanism that moves or can't be trusted is neither open nor closed
+
+`spx-state-tile` and `spx-docking-hooks` SHALL give no, yes, on its way and its switches disagree a shape each, so that none of them depends on a color, and say the same in words. What can't be trusted MUST win over what moves, and what moves over what is engaged, whichever lists a part is in.
+
+#### Scenario: One hook has a bad switch
+
+- **WHEN** `engaged` is `all` and `wrong` is `h5`
+- **THEN** the fifth tile is amber with a cross, and a screen reader hears "11 of 12 hooks" and the name of the one that disagrees
+
+#### Scenario: A part nobody knows
+
+- **WHEN** `engaged` holds a name the mechanism doesn't have, or a count
+- **THEN** it is left out, and nothing is counted for it
+
 ### Requirement: A person can sit in the cabin and use it
 
 `spx-cockpit` SHALL draw the front of the cabin in three dimensions and hold a page's own displays and keys in their places in it. They MUST stay elements: a press, the keyboard and a screen reader work on them where they are seen. From the whole cabin what is on them is `inert`, and each display and each third of the keys is one button that takes the camera there.

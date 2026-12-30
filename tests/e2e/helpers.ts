@@ -19,12 +19,13 @@ export const meta = JSON.parse(readFileSync(new URL('dist/meta.json', root), 'ut
 export const sheets: (typeof meta)['pages'] = [...meta.pages, ...readPatterns()];
 
 /**
- * Three things a browser logs as errors although nothing is wrong. WebKit refuses to fetch the next page ahead of time over plain HTTP,
+ * Four things a browser logs as errors although nothing is wrong. WebKit refuses to fetch the next page ahead of time over plain HTTP,
  * which only a test server uses. Firefox reports a font whose page was left while it loaded, with the code for a request that was
- * stopped, 0x804B0002. A font that is missing or broken has another code and still fails. Firefox also reports that it didn't fade from
+ * stopped, 0x804B0002. A font that is missing or broken has another code and still fails. It calls a picture of such a page corrupt, so
+ * whether every picture can be drawn is asked for in Chromium. Firefox also reports that it didn't fade from
  * one page to the next because nobody can see the window, which is so for every window of a test.
  */
-const HARMLESS = /^Prefetch request denied|downloadable font: download failed .*status=2152398850 |Skipped ViewTransition due to document being hidden/;
+const HARMLESS = /^Prefetch request denied|Image corrupt or truncated|downloadable font: download failed .*status=2152398850 |Skipped ViewTransition due to document being hidden/;
 
 /** Fails a test when the page it opened logs an error or throws. The site asks GitHub for the stars, and no test does: the answer is always this one. */
 export const STARS = 12345;

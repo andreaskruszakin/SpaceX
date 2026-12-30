@@ -15,6 +15,7 @@ export * from './components/icon.ts';
 export * from './components/instruments.ts';
 export * from './components/keys.ts';
 export * from './components/level.ts';
+export * from './components/mechanisms.ts';
 export * from './components/options.ts';
 export * from './components/panel.ts';
 export * from './components/procedure.ts';

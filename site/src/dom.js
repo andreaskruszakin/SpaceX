@@ -8,11 +8,13 @@ export const el = (tag, attributes = {}, ...children) => {
   node.append(...children);
   return node;
 };
-export const icon = (d) => {
+/** The element that a piece of our own HTML stands for. */
+export const drawn = (html) => {
   const holder = document.createElement('template');
-  holder.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
-  return holder.content.firstChild;
+  holder.innerHTML = html;
+  return holder.content.firstElementChild;
 };
+export const icon = (d) => drawn(`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`);
 export const DOWN = 'm5 7.5 5 5 5-5';
 export const TICK = 'm4 10.5 4 4 8-9';
 export const CLOSE = 'm4.5 4.5 11 11M15.5 4.5l-11 11';

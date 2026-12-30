@@ -36,6 +36,19 @@ The bar along the bottom of a screen: where you can go, what the craft is doing,
 </spx-bar>
 ```
 
+### With the time since liftoff
+
+A second element in `clock` stands under the first.
+
+```html
+<spx-bar value="vehicle">
+  <spx-tab value="orbit" icon="orbit" label="Orbit"></spx-tab>
+  <spx-tab value="vehicle" icon="vehicle" label="Vehicle"></spx-tab>
+  <span slot="clock">344/16:31:09Z</span>
+  <span slot="clock">T+12:28:13</span>
+</spx-bar>
+```
+
 ### Before the craft changes state by itself
 
 `next` lights up the middle of the bar.

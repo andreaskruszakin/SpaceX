@@ -4,7 +4,7 @@ What changed for people who use `spacex-unofficial-design-system`, newest first.
 
 ## Unreleased
 
-A cockpit you can sit in, a launch you can watch and a docking you can fly. The cabin stands round your displays in three dimensions, and every screen and every key in it works. The way up follows the timeline of Crew-2, and the handle gets you out of it. The last twenty meters to the station answer to a finger, a mouse and the arrow keys. The displays lose their navy. It came from the cameras, and the screens are a dark gray.
+A cockpit you can sit in, a launch you can watch, a docking you can fly and the hooks that hold it. The cabin stands round your displays in three dimensions, and every screen and every key in it works. The way up follows the timeline of Crew-2, and the handle gets you out of it. The last twenty meters to the station answer to a finger, a mouse and the arrow keys. The displays lose their navy. It came from the cameras, and the screens are a dark gray.
 
 ### New
 
@@ -13,6 +13,11 @@ A cockpit you can sit in, a launch you can watch and a docking you can fly. The 
 - `spx-key` has `glyph-only`, and `spx-keys` has `mark`, the word on the lip under the plate.
 - Three glyphs for the keys that switch a display: `display-1`, `display-2` and `display-3`.
 - `examples/ascent.html`: the Forward View on the way up, from a photograph of the crew of Crew-2 in training. On the website it flies by itself, with a button each for liftoff, max Q, separation and orbit. Pull the handle and Dragon leaves the rocket.
+- `examples/mechanisms.html`: the hooks, latches, seats, parachutes and pumps, from a photograph of the crew of Inspiration4 in training. On the website they move: the nosecone opens, the ring retracts, twelve hooks close, and one of them can fail.
+- `spx-state-tile`: one fact about a mechanism, answered with a ring for no, a square for yes, stripes while it is on its way, and an amber cross when its switches disagree.
+- `spx-docking-hooks`: the docking mechanism from the front, with a tile on each of its twelve hooks, three latches and two umbilicals.
+- `spx-bar` takes a second line in `clock`, for the time since liftoff.
+- The glyph `rest`, for a motor that stands still.
 - `spx-tape`: a scale that runs past a number which stands still, for speed and altitude.
 - `spx-engines`: the engines of a stage from below, which of them run and which are lost. It knows Falcon 9 and its second stage, Super Heavy and Starship.
 - `spx-forward-view` has `waist`, an outline that leaves room for something at its left and its right, and the slots `left` and `right` for it.
@@ -35,6 +40,8 @@ A cockpit you can sit in, a launch you can watch and a docking you can fly. The 
 - `spx-globe` and the drawings on the vehicle and cabin screens follow. The land was violet, and now it is gray.
 - A label on a panel measures 11.3:1, where it was 10:1.
 - On a slow line a `spx-display` holds its place as an empty dark screen until its script is there. Before, its words poured out over the page under it. On the website nothing under an example moves any more when the scripts arrive.
+- `spx-dock` lets a press through beside its own keys. It lay over the full width of a screen, so on the vehicle screen the switch between Cautions and Every part couldn't be pressed.
+- On the home page the headline comes 0.4 seconds sooner on one bar of signal. The screens of the cockpit are in a file that loads when somebody gets near it.
 - Under an example on the website the languages and Copy are on one line, over the code on a strip of its own. Dark and White are the last row of the settings, and what a setting does is said right under them, after its name.
 
 ## 0.4.1

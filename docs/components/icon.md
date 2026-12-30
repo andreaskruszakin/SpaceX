@@ -50,4 +50,4 @@ Without `label` the glyph is hidden from screen readers. With one it is an image
 
 ## Where it comes from
 
-Shapes follow the bar in `discovery7`, the dock in `ui1` and the keys in the NASA photograph `jsc2022e068617`.
+Shapes follow the bar in `discovery7`, the dock in `ui1` and the keys in the NASA photograph `jsc2022e068617`. `rest` stands over a seat that has stopped turning, in `inspiration4_2`.

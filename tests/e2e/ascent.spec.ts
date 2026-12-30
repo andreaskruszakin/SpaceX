@@ -38,10 +38,13 @@ test.describe('a tape', () => {
 
   test('keeps a long number and a long name on one line each, in the middle', async ({ page }) => {
     await mount(page, '<spx-tape label="Velocity over the ground" value="-12345.67" digits="2" unit="m/s"></spx-tape>');
-    const [name, number] = await Promise.all([box(page, 'spx-tape .label'), box(page, 'spx-tape .value')]);
-    expect(name.height).toBeLessThan(20);
-    expect(number.height).toBeLessThan(30);
-    expect(Math.abs(middle(name)[0] - middle(number)[0])).toBeLessThan(1);
+    // Both in one reading, because WebKit can put the bold letters in between two.
+    const read = () =>
+      page.locator('spx-tape').evaluate((tape) => {
+        const [name, number] = ['.label', '.value'].map((part) => tape.shadowRoot!.querySelector(part)!.getBoundingClientRect()) as [DOMRect, DOMRect];
+        return { name: name.height < 20, number: number.height < 30, apart: Math.round(name.x + name.width / 2 - number.x - number.width / 2) };
+      });
+    await expect.poll(read).toEqual({ name: true, number: true, apart: 0 });
   });
 
   test('a step of nothing draws a scale and doesn’t hang', async ({ page }) => {

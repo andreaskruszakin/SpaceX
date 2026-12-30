@@ -8,6 +8,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
+  // A machine without a graphics card draws a cockpit in seconds. A limit costs nothing while a test passes.
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
   use: { baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1280, height: 800 } },
   webServer: { command: 'node scripts/dev.mjs', url: `http://127.0.0.1:${PORT}/tests/e2e/blank.html`, env: { PORT: String(PORT) }, reuseExistingServer: !process.env.CI },
   projects: [

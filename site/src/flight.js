@@ -2,6 +2,8 @@
 import { fixed } from '../../dist/flight/index.js';
 import { ascent } from './ascent.js';
 import { approach, FIRING } from './docking.js';
+import { mechanisms } from './mechanisms.js';
+import { clock, parse, since } from './time.js';
 
 const EARTH = 6371;
 const GRAVITY = 398600.4;
@@ -52,37 +54,47 @@ const steer = (dt) => {
   }
 };
 
-/** The screens that show a docking or a launch, each with one of its own. */
+/** The screens that show a docking, a launch or the mechanisms, each with one of its own. */
 const trips = new WeakMap();
 /** In a cockpit all the displays belong to one craft, so they say the time and the state of the one that flies it. */
 const leads = new WeakMap();
-const IN_COMMON = ['[slot=clock]', '[slot=state]', 'spx-readout[slot=mode]'];
+const lines = (display) => [...display.querySelectorAll('[slot=clock]')];
 /** Gives one screen the time and the state of another. */
 export const agree = (display, other) => {
-  for (const selector of IN_COMMON) {
+  for (const selector of ['[slot=state]', 'spx-readout[slot=mode]']) {
     const [mine, theirs] = [display, other].map((one) => one.querySelector(selector));
-    if (mine && theirs) mine['value' in mine ? 'value' : 'textContent'] = theirs['value' in theirs ? 'value' : 'textContent'];
+    if (mine && theirs) mine.value = theirs.value;
   }
+  // Only a craft whose liftoff is known has a second line, and then every screen of it does.
+  const [mine, theirs] = [lines(display), lines(other)];
+  if (!theirs.length) return;
+  if (mine.length === 1 && theirs.length === 2) mine[0].after((mine[1] = mine[0].cloneNode()));
+  if (theirs.length === 1) mine.splice(1).forEach((line) => line.remove());
+  mine.forEach((line, i) => (line.textContent = theirs[i].textContent));
 };
 
 /** When each screen was last written. */
 const shown = new WeakMap();
-const two = (n) => String(n).padStart(2, '0');
 const started = new WeakMap();
 
 /** Writes the state of the flight into one screen. */
 const show = (display) => {
   const find = (selector) => display.querySelector(selector);
   if (!started.has(display)) {
-    const [, day = '79', h = '14', m = '0', s = '0'] = find('[slot=clock]')?.textContent.match(/(\d+)\/(\d+):(\d+):(\d+)Z/) ?? [];
-    started.set(display, { day, clock: Number(h) * 3600 + Number(m) * 60 + Number(s), at: flight.at, phase: find('spx-status[slot=status]')?.seconds, splash: find('spx-strip spx-clock')?.seconds, along: find('spx-globe')?.along });
+    const [zulu, launched] = lines(display).map((line) => line.textContent);
+    const day = zulu?.split('/')[0] ?? '79';
+    const from = parse(zulu) ?? 14 * 3600;
+    started.set(display, { day, clock: from, liftoff: launched && from - parse(launched), at: flight.at, phase: find('spx-status[slot=status]')?.seconds, splash: find('spx-strip spx-clock')?.seconds, along: find('spx-globe')?.along });
   }
   const begin = started.get(display);
   const passed = flight.at - begin.at;
   const trip = trips.get(display);
   const seconds = trip?.seconds?.() ?? Math.floor(begin.clock + passed);
-  const clock = find('[slot=clock]');
-  if (clock) clock.textContent = `${begin.day}/${two(Math.floor(seconds / 3600) % 24)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}Z`;
+  const [zulu, launched] = lines(display);
+  // A flight goes on past midnight, and a countdown can start before it.
+  const [day, second] = [Math.floor(seconds / 86400), ((seconds % 86400) + 86400) % 86400];
+  if (zulu) zulu.textContent = `${String(Number(begin.day) + day).padStart(begin.day.length, '0')}/${clock(second)}Z`;
+  if (launched && begin.liftoff !== undefined) launched.textContent = since(seconds - begin.liftoff);
 
   trip?.show();
   const view = !trip && find('spx-forward-view');
@@ -163,12 +175,16 @@ const seen = new IntersectionObserver((entries) => {
   wake();
 });
 
+const known = new WeakSet();
 /** Connects a screen to the flight. It stops when the screen leaves the window. One that comes `on` lets its instruments come up from empty. */
 export const fly = (display, on = true) => {
+  seen.observe(display);
+  if (known.has(display)) return;
+  known.add(display);
   if (on) off.add(display);
   if (display.querySelector('spx-docking-camera')) trips.set(display, approach(display));
   if (display.querySelector('spx-engines')) trips.set(display, ascent(display));
-  seen.observe(display);
+  if (display.querySelector('spx-docking-hooks')) trips.set(display, mechanisms(display, () => leads.get(display)));
   display.addEventListener('execute', ({ target }) => {
     const words = target.textContent.trim().toLowerCase();
     if (words.startsWith('far field')) point();
@@ -202,7 +218,7 @@ export const pointFar = point;
 export const follow = (lead, displays) => {
   for (const display of displays) display === lead ? leads.delete(display) : leads.set(display, lead);
 };
-/** Sends a launch to a moment, in seconds after liftoff. */
+/** Sends a screen to a moment: a launch in seconds after liftoff, the mechanisms by a name. */
 export const jump = (display, moment) => {
   trips.get(display)?.go?.(moment);
   show(display);
