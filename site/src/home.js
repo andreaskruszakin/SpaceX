@@ -5,27 +5,36 @@ import { count, draft } from './moves.js';
 
 document.querySelectorAll('[data-count]').forEach(count);
 
-/** Calls `act` once, when a part of the page is about as far away as the window is high. */
-const near = (part, act) =>
-  new IntersectionObserver(([entry], watch) => {
+/**
+ * Loads what a part of the page needs, once that part is about as far away as the window is high, and hands it to `act`. When it doesn't
+ * arrive, because the line dropped or a network's sign-in page answered, it asks again, and waits twice as long each time.
+ */
+const near = (part, load, act, wait = 2000) =>
+  new IntersectionObserver(async ([entry], watch) => {
     if (!entry.isIntersecting) return;
     watch.disconnect();
-    act();
+    const all = await load().catch(() => {});
+    if (all) act(all);
+    else setTimeout(() => near(part, load, act, wait * 2), wait);
   }, { rootMargin: '80%' }).observe(part);
 
 // The Earth is on the first screen. Every other element is further down, so all of them come once somebody goes there, and the font on
 // their keys is asked for in the same round. Somebody who leaves in the middle of it stops it, and that is no error.
 const elements = () => (document.fonts.load('600 1em Barlow').catch(() => {}), import('../../dist/index.js'));
 // The screens are a file of their own, so the page is up before anybody has paid for a cockpit.
+const { cabin: file } = document.querySelector('[data-cabin]').dataset;
 let asked;
-const screens = () => (asked ??= fetch(document.querySelector('[data-cabin]').dataset.cabin).then((answer) => answer.json()));
-near(document.querySelector('[data-draft]'), async () => {
-  const [{ orbit }] = await Promise.all([screens(), elements()]);
+const screens = () =>
+  (asked ??= fetch(file).then((answer) => answer.json()).catch((lost) => {
+    asked = undefined;
+    throw lost;
+  }));
+near(document.querySelector('[data-draft]'), () => Promise.all([screens(), elements()]), ([{ orbit }]) => {
   document.querySelectorAll('[data-draft]').forEach((root) => draft(root, drawn(orbit)));
   document.documentElement.dataset.drawn = '';
 });
 // The flight on its displays comes with it, so the first screen doesn't wait for a launch and a docking.
-document.querySelectorAll('[data-cabin]').forEach((root) => near(root, () => Promise.all([import('./cabin.js'), screens(), elements(), craft()]).then(([{ cabin }, all]) => cabin(root, all))));
+document.querySelectorAll('[data-cabin]').forEach((root) => near(root, () => Promise.all([screens(), import('./cabin.js'), elements(), craft()]), ([all, { cabin }]) => cabin(root, all)));
 lineUp();
 
 // The trial on the home page: a trim, the gauge that follows it, and the alert it raises.

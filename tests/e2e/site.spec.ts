@@ -199,6 +199,15 @@ for (const width of [1920, 1440, 1024]) {
   });
 }
 
+test('the cockpit comes after all when its screens did not arrive the first time', async ({ page }) => {
+  let asked = 0;
+  // The first answer is what a hotel's Wi-Fi sends until somebody has signed in.
+  await page.route('**/assets/screens-*.json', (route) => (asked++ ? route.fallback() : route.fulfill({ contentType: 'text/html', body: '<h1>Sign in</h1>' })));
+  await openCockpit(page);
+  await expect(page.locator('[data-cabin] spx-dock').first()).toBeVisible();
+  expect(asked).toBeGreaterThan(1);
+});
+
 test('one link skips the cockpit', async ({ page }) => {
   await openCockpit(page);
   await page.getByRole('link', { name: 'Skip the cockpit' }).focus();
