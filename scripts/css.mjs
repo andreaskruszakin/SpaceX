@@ -29,6 +29,7 @@ export const tokensCss = ({ tokens, scaled }) => {
   const color = Object.entries(tokens.color);
   const dark = color.map(([key, token]) => `  ${name('color', key)}: ${token.value};`);
   const white = color.filter(([, token]) => token.white).map(([key, token]) => `  ${name('color', key)}: ${token.white};`);
+  const whiteMode = [...white, '  --spx-scheme: light;', '  /* Red words on a control that is picked, which is dark here. */', `  --spx-halt-on: ${tokens.color['warning-text'].value};`];
   const rest = Object.entries(tokens).filter(([category]) => category !== 'color').flatMap(([category, group]) => [
     `  /* ${category}${scaled.includes(category) ? ': display px, multiply by var(--spx-u)' : ''} */`,
     ...Object.entries(group).map(([key, token]) => `  ${name(category, key)}: ${token.value};`),
@@ -38,26 +39,33 @@ export const tokensCss = ({ tokens, scaled }) => {
 ${rest.join('\n')}
 }
 
-/* The colors of the displays. \`spx-dark\` brings them back inside something white. */
+/* The colors of the displays. \`spx-dark\` brings them back inside something white, and hardware keeps them everywhere. */
 :root,
 .spx-dark,
-.spx-white :is(${HARDWARE.join(', ')}) {
+.spx-system,
+:is(.spx-white, .spx-system) :is(${HARDWARE.join(', ')}) {
 ${dark.join('\n')}
   --spx-scheme: dark;
+}
+.spx-dark,
+.spx-system {
+  --spx-halt-on: initial;
 }
 
 /* The white mode: the same roles on a white ground. */
 .spx-white {
-${white.join('\n')}
-  --spx-scheme: light;
-  /* Red words on a control that is picked, which is dark here. */
-  --spx-halt-on: ${tokens.color['warning-text'].value};
+${whiteMode.join('\n')}
 }
-.spx-dark {
-  --spx-halt-on: initial;
+
+/* \`spx-system\` follows the reader's own setting: white where the system is light, the colors of the displays where it is dark. */
+@media (prefers-color-scheme: light) {
+  .spx-system {
+${whiteMode.map((line) => `  ${line}`).join('\n')}
+  }
 }
 .spx-dark,
-.spx-white {
+.spx-white,
+.spx-system {
   color: var(--spx-color-text);
   color-scheme: var(--spx-scheme);
 }

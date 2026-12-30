@@ -1,4 +1,5 @@
-/* The site is the white mode of the system it documents: its colors are the system's variables, and its shapes are the displays' own. A
+/* The site is drawn with the system it documents. Its colors are the system's variables, white where the reader's system is light and the
+   displays' own where it is dark (`spx-system` on the page), and its shapes are the displays' own. A
    strip on top, the bar along the bottom, a frame with two cut corners between them, panels with a rule under their title, square
    controls with an outline, and capitals for labels. The layout inside the frame follows Porsche Design System's site. */
 :root {
@@ -28,6 +29,11 @@
   --section: clamp(56px, 7cqi, 96px);
   --side-gap: clamp(20px, 4vw, 72px);
   --float: 0 0 0 1px var(--edge), 0 12px 32px -8px rgb(10 16 41 / 0.14);
+  /* What lies over the page while a panel or the search is open. */
+  --scrim: rgb(10 16 41 / 0.32);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --float: 0 0 0 1px var(--edge), 0 12px 32px -8px rgb(4 7 20 / 0.6); --scrim: rgb(4 7 20 / 0.62); }
 }
 :root[data-start='closed'] { --start: 0px; }
 :root[data-end='open'] { --end: calc(var(--panel-wide) + var(--rim) + 2px); }
@@ -253,8 +259,9 @@ html:not([data-drawn]) .stage > * { visibility: hidden; }
 .show .answer { display: flex; justify-content: center; padding-block: 24px 8px; --spx-u: 0.75px; }
 /* What the displays hang on. It is part of the cabin, so it stays black in both modes. */
 :root { --rack: #050608; }
-/* A white display on a white page needs an edge. */
+/* A white display on a white page needs an edge, and so does a dark one on a dark page. */
 html[data-mode='white'] :is(.tile, .cards > li:has(> .face), .case .stage, .benefit .picture:has(.stage)) { box-shadow: 0 0 0 1px var(--line); }
+@media (prefers-color-scheme: dark) { :is(.tile, .cards > li:has(> .face), .case .stage, .benefit .picture:has(.stage)) { box-shadow: 0 0 0 1px var(--line); } }
 
 /* Right and wrong */
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin-top: 16px; }
@@ -336,7 +343,8 @@ td:first-child { min-width: 9ch; }
 /* A color twice, as the displays have it and as the white mode does, each over its value. */
 .both { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; font-size: 0.875rem; line-height: 1.4; }
 .chip { display: grid; place-items: center; height: 76px; margin-bottom: 8px; font-size: 22px; }
-.chip.pale { box-shadow: inset 0 0 0 1px var(--line); }
+@media (prefers-color-scheme: light) { .chip.pale { box-shadow: inset 0 0 0 1px var(--line); } }
+@media (prefers-color-scheme: dark) { .chip.deep { box-shadow: inset 0 0 0 1px var(--line); } }
 .chip:has(b) { grid-auto-flow: column; justify-content: center; gap: 10px; }
 .chip .dot { width: 20px; height: 20px; border-radius: 50%; background: currentColor; }
 .chip .stroke { width: 60px; height: 32px; border: 2px solid; }
@@ -432,9 +440,11 @@ button.draw { width: 100%; cursor: pointer; }
 .plan .dim[data-on] { opacity: 1; }
 .plan .dim :is(path, line) { stroke: var(--accent); stroke-width: 1.5; }
 
-/* A photograph over the whole width, with the words low on the left */
-.flown { position: relative; display: grid; align-content: end; min-height: min(86svh, 62cqi); overflow: hidden; background: var(--spx-color-sky); }
-.flown img { filter: brightness(1.16); position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 68% 40%; }
+/* A photograph over the whole width, with the words low on the left. They are white on every page, so the picture darkens under them. */
+.flown { --ink: #fff; --paper: #0a1029; --frame: #d3dcf6; --accent: #8cd4ff; position: relative; display: grid; align-content: end; min-height: min(86svh, 62cqi); overflow: hidden; background: #141d40; color: var(--ink); }
+.flown picture { position: absolute; inset: 0; }
+.flown img { width: 100%; height: 100%; object-fit: cover; object-position: 68% 40%; }
+.flown picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(10 16 41 / 0.86), rgb(10 16 41 / 0.62) 32%, transparent 72%), linear-gradient(to right, rgb(10 16 41 / 0.5), transparent 62%); }
 .flown > div { position: relative; display: grid; justify-items: start; gap: 16px; max-width: calc(568px + 2 * var(--from)); padding: clamp(24px, 5cqi, 72px) var(--from) clamp(40px, 6cqi, 72px); }
 .flown p { font-size: 1.125rem; line-height: 1.5; }
 .flown .button { margin-top: 12px; }
@@ -575,7 +585,7 @@ html[data-end='open'] .c-end { translate: 0 0; visibility: visible; transition: 
 /* Search */
 .search { width: min(680px, 100vw - 32px); max-height: min(680px, 100dvh - 96px); margin: 72px auto auto; padding: 0; border: 1.5px solid var(--frame); border-radius: var(--round); color: var(--ink); background: var(--paper); overflow: hidden; }
 .search[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); animation: arrive 220ms var(--ease); }
-.search::backdrop { background: rgb(10 16 41 / 0.32); }
+.search::backdrop { background: var(--scrim); }
 .search-top { display: flex; gap: 8px; padding: 12px 12px 0; }
 .search-top .entry { height: 44px; }
 .search-top .tool { width: 44px; height: 44px; }
@@ -588,7 +598,7 @@ html[data-end='open'] .c-end { translate: 0 0; visibility: visible; transition: 
 .found a[data-at] { background: var(--panel); }
 .found mark { background: none; color: inherit; font-weight: 700; }
 .found .empty { display: grid; justify-items: start; gap: 12px; padding: 24px 8px 12px; color: var(--soft); overflow-wrap: anywhere; }
-.shade { position: fixed; z-index: 45; inset: 0; background: rgb(10 16 41 / 0.32); }
+.shade { position: fixed; z-index: 45; inset: 0; background: var(--scrim); }
 
 @container bar (max-width: 819.98px) {
   .tool.find { padding: 0; }

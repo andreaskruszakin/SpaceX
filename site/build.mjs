@@ -34,7 +34,7 @@ const write = (file, text) => {
   mkdirSync(dirname(`${out}${file}`), { recursive: true });
   writeFileSync(`${out}${file}`, text);
 };
-const draw = shell({ base, version: meta.version, versions, map, ground: meta.tokens.color.bar.white });
+const draw = shell({ base, version: meta.version, versions, map, ground: meta.tokens.color.bar });
 const found = [];
 const text = (html) => html.replace(/<(style|script|template)[\s\S]*?<\/\1>/g, ' ').replace(/<button[\s\S]*?<\/button>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 /** How tall each live example will be, for the page to hold until it has drawn. */

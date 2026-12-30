@@ -46,7 +46,7 @@ export const tokensPage = (tokens, category) => {
     const isGround = GROUND.includes(key) || KEYS.includes(key) || key === 'text-invert';
     // Words and lines are shown where they stand, on the ground of a screen. A ground is shown as itself.
     const chip = isGround ? '' : key.startsWith('line') ? '<i class="stroke"></i>' : '<i class="dot"></i><b>Aa</b>';
-    const mode = (words, value, ground) => `<div><span class="chip${contrast(isGround ? value : ground, '#ffffff') < 1.3 ? ' pale' : ''}" style="${isGround ? `background:${value}` : `background:${ground};color:${value}`}">${chip}</span><span>${words} ${value}</span>${isGround ? '' : `<span>${contrast(value, ground).toFixed(1)} to 1</span>`}</div>`;
+    const mode = (words, value, ground) => `<div><span class="chip${contrast(isGround ? value : ground, tokens.color.canvas.white) < 1.3 ? ' pale' : ''}${contrast(isGround ? value : ground, tokens.color.canvas.value) < 1.3 ? ' deep' : ''}" style="${isGround ? `background:${value}` : `background:${ground};color:${value}`}">${chip}</span><span>${words} ${value}</span>${isGround ? '' : `<span>${contrast(value, ground).toFixed(1)} to 1</span>`}</div>`;
     return `<li class="swatch"><div class="both">${mode(token.white ? 'Dark' : 'Both', token.value, tokens.color.canvas.value)}${token.white ? mode('White', token.white, tokens.color.canvas.white) : ''}</div><div><button class="name" type="button" data-copy="var(--spx-color-${key})">--spx-color-${key}</button><p>${escape(token.use)}</p>${from(token)}</div></li>`;
   };
   const colors = [

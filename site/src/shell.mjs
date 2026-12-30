@@ -46,7 +46,7 @@ export const shell = ({ base, version, versions, map, ground }) => {
       ? `<nav class="tabs" aria-label="Pages about ${escape(title.split(':')[0])}">${TABS.map(([slug, words]) => `<a href="${href(`components/${at[1]}${slug ? `/${slug}` : ''}`)}"${slug === at[2] ? ' aria-current="page"' : ''}>${words}</a>`).join('')}</nav>`
       : '';
     return `<!doctype html>
-<html lang="en" class="spx-white"${settings ? ' data-end="open"' : ''}${home ? ' data-start="closed"' : ''}>
+<html lang="en" class="spx-system"${settings ? ' data-end="open"' : ''}${home ? ' data-start="closed"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,7 +56,8 @@ export const shell = ({ base, version, versions, map, ground }) => {
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website">
 ${process.env.SITE_URL ? `<link rel="canonical" href="${process.env.SITE_URL}${href(path)}">\n<meta property="og:url" content="${process.env.SITE_URL}${href(path)}">\n<meta property="og:image" content="${process.env.SITE_URL}${base}/social.png">\n<meta name="twitter:card" content="summary_large_image">` : ''}
-<meta name="theme-color" content="${ground}">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="${ground.white}">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="${ground.value}">
 <script>${EARLY}</script>
 <link rel="icon" href="${base}/icon.svg" type="image/svg+xml">
 <link rel="preload" href="${base}/dist/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -94,7 +95,7 @@ ${process.env.SITE_URL ? `<link rel="canonical" href="${process.env.SITE_URL}${h
   <footer class="c-end-note">
     ${source ? `<p class="acts"><a class="button" href="${REPO}/edit/main/${source}">Edit this page</a>${markdown ? `<a class="button" href="${base}/${markdown}">Read it as Markdown</a>` : ''}</p>` : ''}
     <p>This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo, Dragon and Crew Dragon are trademarks of Space Exploration Technologies Corp.</p>
-    <p>The code is under Apache 2.0. The page is the system's own white mode. The structure and the layout of these pages follow <a href="https://designsystem.porsche.com">Porsche Design System</a>, and the typeface is <a href="https://www.latofonts.com">Lato</a>.</p>
+    <p>The code is under Apache 2.0. The structure and the layout of these pages follow <a href="https://designsystem.porsche.com">Porsche Design System</a>, and the typeface is <a href="https://www.latofonts.com">Lato</a>.</p>
   </footer>
 </div>
 <aside class="c-end" id="settings" aria-label="Settings"><button class="tool shut" type="button" data-toggle="end" aria-label="Close the settings">${ICONS.close}</button><section><h2>Global settings</h2><div data-global></div></section></aside>
