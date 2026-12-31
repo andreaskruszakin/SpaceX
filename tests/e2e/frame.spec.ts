@@ -124,6 +124,8 @@ test.describe('on a desk', () => {
     };
     await open(page, '/components/gauge/');
     await expect.poll(() => asked).toBe(1);
+    // The page keeps the answer, and it must not do that after `again` has emptied its memory.
+    await page.waitForLoadState('networkidle');
     await expect(link.locator('b'), 'none yet, so no number').toBeHidden();
     await expect(link).toHaveAttribute('href', 'https://github.com/andreaskruszakin/SpaceX');
     for (const [count, words] of [[999, '999'], [1000, '1k'], [204000, '204k']] as const) {
