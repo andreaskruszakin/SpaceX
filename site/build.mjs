@@ -191,7 +191,7 @@ for (const page of meta.pages) {
     md(`## Accessibility\n\n${part('Accessibility')}\n\n| Tested | How |\n| --- | --- |\n| Roles, names and contrast | axe-core on ${count === 1 ? 'the example' : `each of the ${count} examples`} of this component, in Chromium, Firefox and WebKit |\n| Target size | Everything that can be pressed measures 60 display px or more |\n| Long words | Each example filled with a very long name, one unbroken word and right-to-left text |\n\n[How the whole package is tested](../ACCESSIBILITY.md), and what nobody has checked yet.`),
     md(`## API\n\n${elements.map((element) => api(element).replace(/^\*\*(.+)\*\*$/gm, '#### $1')).join('\n')}`, { live: false, wide: 'props' }),
     md(`## Where it comes from\n\n${part('Where it comes from')}`),
-    ...(related ? [{ heads: [{ id: 'related', words: 'Related' }], html: `<h2 id="related">Related</h2><dl class="links">${related}</dl>` }] : []),
+    ...(related ? [{ heads: [{ id: 'related', words: 'Related' }], html: `<h2 id="related">Related</h2><dl class="links strips">${related}</dl>` }] : []),
   ];
   put(`components/${page.slug}`, {
     title: page.title, name: `${page.title} component`, description: describe(page.summary), heads: sections.flatMap(({ heads }) => heads), source: file, markdown: file, scripts: ['docs'],
@@ -274,7 +274,7 @@ const origin = (name) => {
   const parts = found.reduce((sum, one) => sum + one.parts, 0);
   const close = `<p>${parts} parts compared with the ${found.length > 1 ? 'photographs' : 'photograph'}, ${(found.reduce((sum, one) => sum + one.parts * one.mean, 0) / parts).toFixed(1)} px off on average and ${Math.max(...found.map(({ worst }) => worst))} px at worst. <a href="${base}/evidence/closeness/">How it was measured</a></p>`;
   const rows = [['Seen in', seen], ...(parts ? [['How close it is', close]] : []), ['Read from it', taken], ['Ours', ours]];
-  return `<h2 id="where-it-comes-from">Where it comes from</h2><dl class="links">${rows.map(([label, html]) => `<div><dt>${label}</dt><dd>${html}</dd></div>`).join('')}</dl>`;
+  return `<h2 id="where-it-comes-from">Where it comes from</h2><dl class="links strips">${rows.map(([label, html]) => `<div><dt>${label}</dt><dd>${html}</dd></div>`).join('')}</dl>`;
 };
 /** Turns the screen into the one of the photograph, with a ring on every part that was measured. */
 const measured = (name) => (results?.rows.some(([screen]) => screen === name) ? `<span class="pick" role="group" aria-label="Show the screen" data-measured='${data(spots(name))}'><button type="button" aria-pressed="true">Live</button><button type="button" aria-pressed="false">Measured</button></span>` : '');

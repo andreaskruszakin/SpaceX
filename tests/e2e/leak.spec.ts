@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, open, problems, test } from './helpers.ts';
+import { expect, needsCard, open, problems, test } from './helpers.ts';
 
 /** Scrolls until a part of the story is at the middle of the stage: 1.5 is halfway from the second to the third. */
 const go = async (page: Page, at: number) => {
@@ -77,6 +77,35 @@ test('the key under the cover ends the leak, by hand and from the keyboard', asy
     await press();
     await expect.poll(() => said(page)).toEqual(['neutral', 'neutral', 'neutral']);
     await expect(page.locator('.leak > ol > li').last()).toBeInViewport();
+  }
+});
+
+type Craft = HTMLElement & { yaw: number };
+const yaw = (page: Page) => page.evaluate(() => document.querySelector<Craft>('.leak .craft')!.yaw);
+
+test('the craft on the screen is the 3D one, and goes round once while the story is told', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await start(page);
+  await needsCard(page);
+  await expect(page.locator('.leak spx-model.craft[name="dragon"]')).toHaveAttribute('ready', '');
+  await go(page, 0);
+  await expect.poll(async () => Math.round(await yaw(page))).toBe(0);
+  const first = await page.locator('.leak .craft canvas').evaluate((node: HTMLCanvasElement) => node.toDataURL().length);
+  expect(first, 'it has drawn itself').toBeGreaterThan(5000);
+  await go(page, 1);
+  await expect.poll(async () => Math.round(await yaw(page))).toBe(90);
+});
+
+test('the craft stands still for someone who asks for less motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page);
+  await needsCard(page);
+  await expect(page.locator('.leak spx-model.craft')).toHaveAttribute('ready', '');
+  const first = await yaw(page);
+  for (const at of [1, 2]) {
+    await go(page, at);
+    expect(await yaw(page)).toBe(first);
   }
 });
 

@@ -188,7 +188,7 @@ test.describe('on a desk', () => {
     await expect(page.locator('h1')).toHaveText('Gauge');
   });
 
-  test('a page at rest runs nothing: no frame is asked for while no display is in the window', async ({ page }) => {
+  test('a page at rest runs nothing: no frame is asked for while no display and no Earth is in the window', async ({ page }) => {
     await page.addInitScript(() => {
       const real = window.requestAnimationFrame.bind(window);
       Object.assign(window, { frames: 0 });
@@ -206,8 +206,9 @@ test.describe('on a desk', () => {
     await open(page, '/developing/introduction/');
     await expect.poll(frames).toBe(0);
     await open(page, '/');
-    await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
-    await expect.poll(frames, 'the foot of the home page').toBe(0);
+    await expect.poll(frames, 'the Earth on the home page').toBeGreaterThan(0);
+    await page.evaluate(() => document.querySelector('.line-up')!.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect.poll(frames, 'the vehicles on the home page, which stand still').toBe(0);
     await open(page, '/templates/orbit/');
     await expect.poll(frames, 'a screen in the window').toBeGreaterThan(0);
     await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
@@ -591,10 +592,10 @@ test('nothing moves by itself when a person asked for less motion', async ({ pag
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, '/');
-  const along = () => page.evaluate(() => (document.querySelector('[data-earth] spx-globe') as unknown as { along: number }).along);
-  const first = await along();
+  const earth = () => page.evaluate(() => (({ along, longitude }) => ({ along, longitude }))(document.querySelector('[data-earth] spx-globe') as unknown as { along: number; longitude: number }));
+  const first = await earth();
   await page.waitForTimeout(1300);
-  expect(await along()).toBe(first);
+  expect(await earth()).toEqual(first);
   await open(page, '/components/gauge/');
   const value = () => page.locator('.config spx-gauge').getAttribute('value');
   const before = await value();

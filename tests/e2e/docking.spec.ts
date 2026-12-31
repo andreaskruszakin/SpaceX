@@ -1,7 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, heard, listen, mount, open, test } from './helpers.ts';
+import { expect, heard, listen, mount, needsCard, open, test } from './helpers.ts';
 
-const needsCard = async (page: Page) => test.skip(!(await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')))), 'no WebGL2 here');
 const pulses = async (page: Page) => (await heard(page)).filter((line) => line.startsWith('pulse')).map((line) => Object.values(JSON.parse(line.slice(6)) as object).join(' '));
 /** The middle of what is drawn of an arm. The box of one also covers the corners of the two beside it. */
 const spot = async (page: Page, kind: string, x: number, y: number) => {

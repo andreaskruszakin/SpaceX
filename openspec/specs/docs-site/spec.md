@@ -156,6 +156,20 @@ A table SHALL be drawn by its columns: sizes in groups by how sure they are with
 - **WHEN** the window is 390 px wide
 - **THEN** each row is a block with every value beside the name of its column, and nothing scrolls sideways
 
+### Requirement: Every table and list of values has one look
+
+Every table, and every list with a name on one side and a value on the other, SHALL be drawn as light rows on a tinted ground, a decision tree included. A list inside a screen of the spacecraft keeps the look of that screen.
+
+#### Scenario: A table inside another part of a page
+
+- **WHEN** someone opens the changelog, where a table stands inside a list
+- **THEN** it has the same rows and the same ground as the table of a component
+
+#### Scenario: Someone follows a decision tree on a phone
+
+- **WHEN** the window is 390 px wide
+- **THEN** each answer stands under its question, further in than the question, and nothing is cut off
+
 ### Requirement: Words on a photograph can be read
 
 Words that stand on a photograph SHALL be white, and MUST measure 4.5 to 1 or more against the lightest pixel behind them at every width.
@@ -202,6 +216,11 @@ The home page SHALL tell of a cabin that loses its air in five parts: a quiet sc
 - **WHEN** the cover is open and they press "Depress response", with a pointer or from the keyboard
 - **THEN** the page goes on to the last part, where the pressure is back and the alert is gone
 
+#### Scenario: Someone looks at the craft on the screen
+
+- **WHEN** the story goes from its first part to its last
+- **THEN** the 3D Dragon goes round once with the scroll, and it stands still for a reader who asked for less motion or on a machine that needs too long to draw it
+
 #### Scenario: Someone is in another part of the story
 
 - **WHEN** the keys are not what the part is about
@@ -211,6 +230,30 @@ The home page SHALL tell of a cabin that loses its air in five parts: a quiet sc
 
 - **WHEN** the reader asked for less motion
 - **THEN** the picture changes from one part to the next at once, and without a script the five parts are there to read with no empty box beside them
+
+### Requirement: The Earth on the home page turns, with craft round it
+
+The Earth on the first screen and the one at the foot of the page SHALL turn by themselves, with a Dragon, the space station, Fram2, a Starship on its way and the first shell of Starlink round them. The ground and the craft MUST run at one speed, so that each keeps its real pace against the others.
+
+#### Scenario: Someone takes hold of it
+
+- **WHEN** they drag the Earth or turn it with the arrow keys
+- **THEN** the ground follows them, everything round it turns along, and once they let go it turns on from there
+
+#### Scenario: Someone asked for less motion
+
+- **WHEN** the page opens
+- **THEN** one still picture shows the Earth with the craft in their places
+
+#### Scenario: Nobody can see it, or the machine is slow
+
+- **WHEN** the Earth is out of the window
+- **THEN** nothing is drawn, and on a machine that falls behind the ground stands still for a while and the craft fly on
+
+#### Scenario: The words beside it
+
+- **WHEN** the window is wider than it is high
+- **THEN** the title, the sentence and the buttons are clear of everything that flies round the Earth
 
 ### Requirement: The first screen of the home page pays for itself alone
 

@@ -79,6 +79,28 @@ for (const path of ['components/cockpit', 'components/alert', 'templates/cockpit
   });
 }
 
+test('every table and every list with names and values is strips on the tinted ground', async ({ page }) => {
+  const bare = pages.flatMap((file) => {
+    // A screen of the spacecraft and the reading test have lists of their own.
+    const html = readFileSync(new URL(file, out), 'utf8').replace(/<spx-display\b[\s\S]*?<\/spx-display>|<figure class="shake\b[\s\S]*?<\/figure>/g, '');
+    const lists = [...html.matchAll(/<(?:dl|ul)\b[^>]*>/g)].map(([tag]) => tag).filter((tag) => /^<dl|class="(?:tree|key)\b/.test(tag) && !/\bstrips\b|\bfigures\b/.test(tag));
+    const tables = [...html.matchAll(/(.{0,160})<table\b/gs)].filter(([, before]) => !/<div class="table\b[^>]*>\s*(?:<[^>]+>\s*)*$/.test(before!)).map(([, before]) => `table after ${before!.slice(-60)}`);
+    return [...lists, ...tables].map((one) => `${file}: ${one}`);
+  });
+  expect(bare).toEqual([]);
+  // One of each kind, as it is drawn: the table of a component, its tree, its links, the table in the changelog, the key of the tokens and the measures on the home page.
+  for (const [path, ground, strip] of [['/components/button/', '.table', '.table tbody td'], ['/components/button/', '.tree', '.tree > .leaf'], ['/components/button/', '.links', '.links > div'], ['/news/changelog/', 'li .table', 'li .table tbody td'], ['/tokens/introduction/', '.key', '.key > li'], ['/', '.spec', '.spec > div']] as const) {
+    await open(page, path);
+    const [under, on, wanted] = await page.evaluate((names) => {
+      const color = (name: string) => getComputedStyle(document.querySelector(name)!).backgroundColor;
+      const probe = document.body.appendChild(document.createElement('i'));
+      const [panel, paper] = ['--panel', '--paper'].map((name) => ((probe.style.background = `var(${name})`), getComputedStyle(probe).backgroundColor));
+      return [color(names[0]!), color(names[1]!), [panel, paper]] as const;
+    }, [ground, strip]);
+    expect([under, on], `${strip} on ${path}`).toEqual(wanted);
+  }
+});
+
 test('the settings and the code of an example stand on a ground of their own', async ({ page }) => {
   await open(page, '/components/alert/');
   const [block, card, paper] = await page.evaluate(() => ['.play.config', '.table', 'body'].map((one) => getComputedStyle(document.querySelector(one)!).backgroundColor));

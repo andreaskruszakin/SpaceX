@@ -40,7 +40,7 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
   const spec = [['screen', 'Screen', '1920 × 1080'], ['strip', 'Strip on top', `${shape.top.value} px`], ['readout', 'Readouts', `${size.readout.value} px`], ['rail', 'Phase rail', `${shape.rail.value} px`], ['earth', 'Radius of the Earth', '379 px'], ['corner', 'Cut corner', `${shape.chamfer.value} px`], ['bar', 'Bar', `${shape.bar.value} px`]];
 
   return `<section class="intro wide">
-  <div class="earth" data-earth><spx-globe turnable latitude="24" longitude="-38" tilt="-13.9" inclination="51.64" node="-96" along="40" near="120" ahead="360" sun-latitude="8" sun-longitude="-70" tag="A2" events='[{"at":48}]'></spx-globe></div>
+  <div class="earth" data-earth><spx-globe turnable latitude="24" longitude="-38" tilt="-13.9" inclination="51.64" node="-96" along="40" near="120" ahead="360" sun-latitude="8" sun-longitude="-70" tag="A2"></spx-globe></div>
   <div>
     <h1>${NAME}</h1>
     <p>Crew Dragon's flight displays, rebuilt from photographs as web components. A fan project, not made by SpaceX.</p>
@@ -76,7 +76,7 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
     <div>
       <h2 id="draft">Measured before it was drawn</h2>
       <p>The strip, the rail, the cut corners and the Earth stand where they stand in the photographs of the cabin.</p>
-      <dl class="spec">${spec.map(([key, words, value]) => `<div data-row="${key}"><dt>${words}</dt><dd>${value}</dd></div>`).join('')}</dl>
+      <dl class="spec strips">${spec.map(([key, words, value]) => `<div data-row="${key}"><dt>${words}</dt><dd>${value}</dd></div>`).join('')}</dl>
     </div>
     <div class="sheet">${DRAFT}<div class="real spx-dark" role="img" aria-label="The orbit screen of Crew Dragon"></div></div>
   </div>

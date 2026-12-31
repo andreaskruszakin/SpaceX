@@ -3,6 +3,7 @@ import { craft, lineUp } from './craft.js';
 import { drawn, el } from './dom.js';
 import { draft } from './draft.js';
 import { leak } from './leak.js';
+import { fly } from './traffic.js';
 
 /** The first sign of a person: a move, a touch, a key or a scroll. Until then a phone on a slow line pays for the first screen alone. */
 const somebody = new Promise((come) => {
@@ -38,32 +39,23 @@ const screens = () =>
   }));
 // The flight on its displays comes with the cockpit, so nobody waits for a launch and a docking who doesn't go there.
 near(cockpit, () => Promise.all([screens(), import('./cabin.js'), elements(), craft()]), ([all, { cabin }]) => cabin(cockpit, all));
-near(story, () => Promise.all([screens(), elements()]), ([all]) => leak(story, all));
+near(story, () => Promise.all([screens(), elements(), craft()]), ([all]) => leak(story, all));
 near(sheet, () => Promise.all([screens(), elements()]), ([{ orbit }]) => draft(sheet, drawn(orbit)));
 lineUp();
 // The Earth the page ends over.
-near(foot, elements, () => foot.append(el('spx-globe', { latitude: 8, longitude: 5, 'sun-latitude': 20, 'sun-longitude': -60, inclination: 51.64, node: -60, along: 75, near: 0 })));
+near(foot, elements, async () => {
+  const globe = el('spx-globe', { latitude: 8, longitude: 5, 'sun-latitude': 20, 'sun-longitude': -60, inclination: 51.64, node: -60, along: 75, near: 0 });
+  foot.append(globe);
+  await customElements.whenDefined('spx-globe');
+  fly(globe);
+});
 
 // The gauge to try. It has its limits, so a new number is all it needs.
 const trial = document.querySelector('[data-trial]');
 trial.addEventListener('update', ({ detail }) => (trial.querySelector('spx-gauge').value = detail.value));
 
-// The Earth on the home page turns to its place once, and then the craft goes round it at the speed the station does.
 const earth = document.querySelector('[data-earth] spx-globe');
-customElements.whenDefined('spx-globe').then(() => (document.documentElement.dataset.drawn = ''));
-if (earth) {
-  const DEGREES_A_SECOND = 360 / 5560;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const start = { longitude: earth.longitude, along: earth.along };
-  if (!calm.matches) {
-    const began = performance.now();
-    const turn = (now) => {
-      const left = (1 - Math.min(1, (now - began) / 1800)) ** 4;
-      earth.longitude = start.longitude - 50 * left;
-      earth.along = start.along - 70 * left;
-      if (left && !earth.matches(':active')) requestAnimationFrame(turn);
-    };
-    requestAnimationFrame(turn);
-    setInterval(() => !document.hidden && earth.getBoundingClientRect().bottom > 0 && (earth.along += DEGREES_A_SECOND), 1000);
-  }
-}
+customElements.whenDefined('spx-globe').then(() => {
+  document.documentElement.dataset.drawn = '';
+  fly(earth);
+});

@@ -24,7 +24,7 @@ const INTRO = {
   font: 'One family in three weights.',
   motion: 'Every duration, and the one curve that things move on.',
 };
-const KEY = '<ul class="key"><li><b class="basis measured">Measured</b> read off a photograph</li><li><b class="basis inferred">Inferred</b> visible, but glare made it a judgment</li><li><b class="basis standard">Standard</b> from NASA-STD-3001</li><li><b class="basis ours">Ours</b> nothing shows it</li></ul>';
+const KEY = '<ul class="key strips"><li><b class="basis measured">Measured</b> read off a photograph</li><li><b class="basis inferred">Inferred</b> visible, but glare made it a judgment</li><li><b class="basis standard">Standard</b> from NASA-STD-3001</li><li><b class="basis ours">Ours</b> nothing shows it</li></ul>';
 
 const drawing = (category, key, token) => {
   const px = Number(token.value);

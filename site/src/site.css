@@ -315,7 +315,7 @@ html:not([data-drawn]) .stage > * { visibility: hidden; }
 .when h3 { margin-bottom: 4px; font-size: 1rem; font-weight: 700; line-height: 1.5; letter-spacing: 0; }
 .when li { position: relative; margin-top: 8px; padding-left: 24px; }
 .when li::before { content: ''; position: absolute; left: 0; top: calc(0.775em - 0.75px); width: 10px; height: 1.5px; background: var(--ink); }
-.links > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.links > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; }
 .links dt { color: var(--soft); }
 .links dd { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .code { position: relative; margin-block: 16px; padding: 14px 84px 14px 16px; border-radius: var(--round); background: var(--panel); font-size: 0.9375rem; line-height: 1.6; }
@@ -400,8 +400,11 @@ spx-model > img { display: block; width: 100%; height: 100%; object-fit: contain
 .wrong .verdict { color: var(--spx-color-warning-text); } .wrong .verdict circle { fill: currentColor; }
 .why { padding-top: 12px; color: var(--soft); }
 
-/* Tables: strips on a tinted ground, like the settings beside an element. Every kind has this, and what follows is what one kind needs more. */
+/* Tables: strips on a tinted ground, like the settings beside an element. Every kind has this, and what follows is what one kind needs more.
+   A list with names on one side and values on the other is one of them, whatever it is written in. */
 .table { margin-block: 16px; padding: 0 10px 7px; overflow-x: auto; border-radius: var(--round); background: var(--panel); scrollbar-width: none; }
+.strips { display: grid; gap: 3px; margin-block: 16px; padding: 10px; border-radius: var(--round); background: var(--panel); font-size: 0.9375rem; line-height: 1.5; }
+.strips > * { padding: 11px 12px; border-radius: var(--round); background: var(--paper); }
 table { width: 100%; border-collapse: separate; border-spacing: 0 3px; font-size: 0.9375rem; line-height: 1.5; }
 :is(th, td) { padding: 11px 12px; text-align: left; vertical-align: baseline; font-weight: 400; }
 thead th { padding-block: 10px 6px; font-size: 0.8125rem; color: var(--soft); white-space: nowrap; }
@@ -446,13 +449,14 @@ tbody th:not(.group)::before { content: ''; position: absolute; inset: 0 auto 0 
 .sizing .figure { width: 33%; }
 .figure b { font-size: 1.375rem; font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); } .figure small { font-size: 0.72em; }
 .sizing .source { font-size: 0.875rem; }
-.tree { margin-block: 20px; padding: 16px 24px; border-radius: var(--round); background: var(--panel); }
-.tree li { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 8px 0 8px calc(var(--depth) * 24px); }
-.tree li::before { content: ''; position: absolute; left: calc(var(--depth) * 24px - 16px); top: 0; height: 1.35em; width: 8px; border: solid var(--edge); border-width: 0 0 1.5px 1.5px; }
-.tree li[style='--depth:0']::before { display: none; }
-.tree li[style='--depth:0'], .tree li:not(.leaf) span { font-weight: 700; }
-.tree li.leaf span { font-weight: 400; }
-.tree b { font-weight: 400; text-align: right; max-width: 60%; }
+/* A decision tree. A question stands on the ground, and what it leads to is a strip, further in than the question. All ends line up. */
+.tree { grid-template-columns: minmax(0, 1fr) minmax(0, 44%); }
+.tree > li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; margin: 0 0 0 calc((var(--depth) - 1) * 28px); padding: 11px 12px; font-weight: 700; }
+.tree > li:not(.leaf) { padding-block: 9px 5px; background: none; }
+.tree > li:not(.leaf) > span { grid-column: 1 / -1; }
+.tree > li[style='--depth:0'] { margin-left: 0; padding-top: 4px; }
+.tree > li::before { content: none; }
+.tree b { font-weight: 400; }
 
 /* The reading test on the page about space */
 .shake { margin: 24px 0 0; }
@@ -526,8 +530,8 @@ tbody th:not(.group)::before { content: ''; position: absolute; inset: 0 auto 0 
 li:focus-within > .face .track i { translate: 134px 0; }
 
 /* Tokens */
-.key { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 24px; margin-top: 16px; color: var(--soft); }
-.key li { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.key { color: var(--soft); }
+.key li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; align-items: baseline; }
 .basis { justify-self: start; padding-inline: 8px; border-radius: 2px; font-style: normal; font-weight: 700; font-size: 0.8125rem; line-height: 1.7; white-space: nowrap; }
 .basis.measured { background: color-mix(in srgb, var(--spx-color-nominal) 14%, var(--paper)); color: color-mix(in srgb, var(--spx-color-nominal) 80%, var(--ink)); }
 .basis.inferred { background: color-mix(in srgb, var(--spx-color-caution) 16%, var(--paper)); color: color-mix(in srgb, var(--spx-color-caution) 70%, var(--ink)); }
@@ -587,10 +591,14 @@ button.draw { width: 100%; cursor: pointer; }
 .intro > div:not(.earth) { position: relative; z-index: 1; pointer-events: none; }
 .intro > div:not(.earth) > * { pointer-events: auto; }
 .intro h1 { width: fit-content; max-width: 9.6em; font-size: clamp(42px, 5.5cqi, 84px); line-height: 1; letter-spacing: -0.02em; }
-.intro p { max-width: 34em; margin-top: 20px; font-size: clamp(1.0625rem, 1.5cqi, 1.25rem); line-height: 1.5; }
+.intro p { max-width: 27em; margin-top: 20px; font-size: clamp(1.0625rem, 1.5cqi, 1.25rem); line-height: 1.5; }
+/* The words keep clear of what flies past them. */
+@media (orientation: landscape) { .intro p { max-width: min(27em, 40cqi); } }
 .intro .acts { margin-top: 28px; }
 .intro .button { height: 48px; padding-inline: 24px; }
-.intro .earth { position: absolute; right: -8cqi; top: 50%; translate: 0 -50%; width: min(104svh, 72cqi, 1080px); aspect-ratio: 1; }
+/* Past 1700px the words stop at a margin, and the Earth stays beside them. */
+.intro .earth { position: absolute; right: max(-8cqi, 50cqi - 986px); top: 50%; translate: 0 -50%; width: min(104svh, 64cqi, 1080px); aspect-ratio: 1; }
+.earth > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* An air leak. The words run down the page, and beside them stays a window onto one screen and the keys under it. */
 .leak { --room: calc(100svh - var(--top) - var(--foot)); display: grid; }
@@ -607,6 +615,10 @@ button.draw { width: 100%; cursor: pointer; }
 .leak .keys { position: absolute; left: -400px; top: 1112px; display: flex; gap: 12px; width: 2720px; height: 2400px; padding: 32px 400px 0 440px; box-sizing: border-box; background: linear-gradient(#24262b, #1d1f23 54px, #131417 630px); }
 .leak .keys > spx-keys { align-self: start; }
 .leak .vehicle .alerts { left: 440px; right: auto; top: 796px; }
+/* The camera goes close, and a model has as many dots as its box. So the box is larger than its place and shown smaller. */
+.leak .vehicle .craft { --larger: 2; width: calc(640px * var(--larger)); height: calc(640px * var(--larger)); scale: calc(1 / var(--larger)); transform-origin: 0 0; }
+@media (min-resolution: 1.5dppx) { .leak .vehicle .craft { --larger: 1.4; } }
+@media (max-width: 759.98px) { .leak .vehicle .craft { --larger: 1; } }
 @media (min-width: 760px) {
   .leak { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 8fr); column-gap: clamp(24px, 4cqi, 64px); }
   .leak > .scene { grid-area: 1 / 2 / span 2; height: var(--room); margin-top: 0; }
@@ -627,10 +639,11 @@ button.draw { width: 100%; cursor: pointer; }
 .draft > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: clamp(32px, 5cqi, 80px); padding-inline: var(--from); }
 .draft p { margin-top: 16px; color: var(--soft); }
 .spec { margin-top: 32px; }
-.spec > div { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-block: 13px; border-bottom: 1px solid var(--line); }
-.spec > div::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); scale: 0 1; transform-origin: 0 0; transition: scale 420ms var(--ease); }
+.spec > div { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+/* A row that has its measure on the drawing gets the mark a table's row has under the pointer. */
+.spec > div::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; border-radius: var(--round) 0 0 var(--round); background: var(--accent); scale: 1 0; transition: scale 420ms var(--ease); }
 .spec > div[data-on]::after { scale: 1; }
-.spec dt { font-size: 0.8125rem; color: var(--soft); }
+.spec dt { color: var(--soft); }
 .spec dd { font-weight: 700; white-space: nowrap; }
 .sheet { position: relative; aspect-ratio: 16 / 9; }
 .sheet > * { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -855,8 +868,8 @@ button.draw { width: 100%; cursor: pointer; }
   .tokens li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .tokens li > :nth-child(2) { grid-area: 2 / 1 / auto / -1; }
   .draw { min-height: 32px; padding-block: 6px; }
-  .tree li { flex-direction: column; gap: 2px; }
-  .tree b { max-width: none; text-align: left; }
+  .tree { grid-template-columns: minmax(0, 1fr); }
+  .tree > li { row-gap: 2px; margin-left: calc((var(--depth) - 1) * 16px); }
 }
 @container (max-width: 560px) {
   .doc { padding-top: 24px; }
@@ -925,7 +938,7 @@ button.draw { width: 100%; cursor: pointer; }
   .c-foot > ul a { padding-block: 14px; }
   .c-name { min-height: 44px; }
   .links dd { row-gap: 0; }
-  .links a { padding-block: 10px; }
+  .links a { padding-block: 11px; }
   .config .code { min-height: 52px; }
   .row .entry { font-size: 16px; }
   :root { --row: 44px; }
