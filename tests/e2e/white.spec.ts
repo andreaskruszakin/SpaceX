@@ -107,7 +107,7 @@ test.describe('on the website', () => {
       await open(page, '/');
       await page.locator('.flown').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => document.querySelector<HTMLImageElement>('.flown img')!.complete);
-      const words = page.locator('.flown h2, .flown > div > p, .flown .credit a');
+      const words = page.locator('.flown h2, .flown > div > p, .flown .numbers :is(b, p), .flown .credit a');
       expect(new Set(await words.evaluateAll((all) => all.map((one) => getComputedStyle(one).color)))).toEqual(new Set(['rgb(255, 255, 255)']));
       const boxes = await words.evaluateAll((all) =>
         all.map((one) => {
@@ -118,7 +118,7 @@ test.describe('on the website', () => {
         }),
       );
       // The same page without the words, so that what is measured is what is behind them.
-      await page.addStyleTag({ content: '.flown :is(h2, p, a) { color: transparent !important }' });
+      await page.addStyleTag({ content: '.flown :is(h2, p, a, b) { color: transparent !important }' });
       const picture = (await page.screenshot({ fullPage: true })).toString('base64');
       const lowest = await page.evaluate(
         async ({ data, places }) => {
@@ -163,26 +163,13 @@ test.describe('on the website', () => {
     await expect.poll(shown, 'and back').toBe(0);
   });
 
-  test('with less motion the screen and its measures stand there from the start, and no number counts', async ({ page }) => {
+  test('with less motion the screen and its measures stand there from the start', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/');
-    expect(await page.locator('[data-count]').allTextContents()).toEqual(await page.evaluate(async () => [...new DOMParser().parseFromString(await (await fetch('/')).text(), 'text/html').querySelectorAll('[data-count]')].map((node) => node.textContent)));
     await page.locator('[data-draft]').scrollIntoViewIfNeeded();
     await expect(page.locator('[data-draft] [data-row][data-on]')).toHaveCount(7);
     await expect.poll(() => page.locator('.real').evaluate((node) => getComputedStyle(node).opacity)).toBe('1');
     expect(await page.locator('[data-draft]').evaluate((node) => node.clientHeight), 'nothing to scroll through').toBeLessThan(1000);
-  });
-
-  test('a number that counts says the real one to a screen reader, keeps its width and ends on it', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 700 });
-    await open(page, '/');
-    const parts = page.locator('[data-count]').nth(1);
-    const measured = String(JSON.parse(readFileSync('fidelity/results.json', 'utf8')).all.parts);
-    await expect(parts.locator('span:not([aria-hidden])')).toHaveText(measured);
-    const width = (await parts.boundingBox())!.width;
-    await parts.scrollIntoViewIfNeeded();
-    await expect(parts.locator('[aria-hidden]')).toHaveText(measured);
-    expect(Math.abs((await parts.boundingBox())!.width - width)).toBeLessThan(0.5);
   });
 });

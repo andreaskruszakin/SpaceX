@@ -188,6 +188,39 @@ The live elements SHALL be dark at first, as they are on the craft. A control un
 - **WHEN** they press "White" and open another page
 - **THEN** its elements are white from the first frame, with no flash of the dark ones
 
+### Requirement: The home page shows an air leak from the first sign to the end
+
+The home page SHALL tell of a cabin that loses its air in five parts: a quiet screen, a lower pressure, an alert, the key that answers it, and a quiet screen again. The pressure and what the camera shows MUST follow the scroll alone, in both directions. What a part speaks of MUST be in the picture beside its words, on a phone as on a desk. The page MUST say that the leak is made up.
+
+#### Scenario: Someone scrolls down and up again
+
+- **WHEN** the pressure falls under 14.1 psia, and then under 13.55
+- **THEN** the gauge, the tabs that lead to it and the alert turn yellow, then red, and on the way up they go back the same way
+
+#### Scenario: Someone presses the key
+
+- **WHEN** the cover is open and they press "Depress response", with a pointer or from the keyboard
+- **THEN** the page goes on to the last part, where the pressure is back and the alert is gone
+
+#### Scenario: Someone is in another part of the story
+
+- **WHEN** the keys are not what the part is about
+- **THEN** they are `inert`, so Tab goes past them
+
+#### Scenario: Nothing may move
+
+- **WHEN** the reader asked for less motion
+- **THEN** the picture changes from one part to the next at once, and without a script the five parts are there to read with no empty box beside them
+
+### Requirement: The first screen of the home page pays for itself alone
+
+The home page SHALL load the screens below its first one only after a scroll, a key or a pointer that moves.
+
+#### Scenario: Nobody is there yet
+
+- **WHEN** the page has loaded and nothing has been touched
+- **THEN** no file with screens has been asked for, and the first sign of a person asks for it
+
 ### Requirement: The home page shows the measuring before the screen
 
 The home page SHALL draw the orbit screen as lines with its measurements, and turn that drawing into the live screen while the reader scrolls. The drawing MUST be written from the real screen, so that the two match.
@@ -210,6 +243,11 @@ The home page SHALL draw the orbit screen as lines with its measurements, and tu
 ### Requirement: The home page has a cockpit you can use
 
 The home page SHALL hold the cabin with three working displays and the whole row of keys. Three phases of the flight, launch, orbit and docking, put their screens on the displays. A command that is armed on a display MUST take the camera to the keys that answer it, and back once they have. What is too small to press MUST be `inert`: a display seen narrower than 1056 px and the keys in a picture narrower than 720 px. The camera goes there all the same.
+
+#### Scenario: There is no graphics card
+
+- **WHEN** the browser can't draw the cabin
+- **THEN** the displays and the keys are there within two seconds and work, on a dark ground
 
 #### Scenario: Someone sends a command
 

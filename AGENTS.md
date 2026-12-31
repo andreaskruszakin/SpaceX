@@ -57,8 +57,12 @@ second one under it.
   White. `site/src/site.css` takes every color and size from the tokens
 - A table in the docs is plain Markdown. `site/src/table.mjs` picks how it is drawn from the names of its columns and from what they hold, so
   write `What | Size | Basis | Source` for sizes and `Key | What it does` for keys, and put only the number and its unit in a column of numbers
-- `moves.js` holds the numbers that count and the drawing on the home page. `node site/draft.mjs` writes that drawing again from the live orbit
+- `draft.js` turns the drawing on the home page into the live screen. `node site/draft.mjs` writes that drawing again from the live orbit
   screen, so run it when that screen changes
+- `leak.js` is the air leak on the home page: `AIR` is the pressure for each place in the story and `shots` is what the camera shows there.
+  Change a line of the story in `home.mjs` and look at what the camera shows beside it, on a phone too. `leak.spec.ts` checks the pairs
+- Write a number that changes with the scroll as a property (`gauge.value = 14`). As an attribute it costs Chromium 10 ms each time, because
+  rules like `:has([value])` make it look at the whole page again
 - `site/src/flight.js` moves the screens on the site, while one is in the window. The package itself has no simulation in it
 - `src/cli/` reads `dist/meta.json` only, so a new element needs no change there
 

@@ -1,6 +1,7 @@
 // The home page. What it holds follows Porsche Design System's: the name, where to start, what is inside, why use it, and the questions
 // people ask. How it tells it follows spacex.com: one thing to a screen with the words low on the left, large numbers with a small label
-// under each, and a drawing that turns into the real thing while the page moves.
+// under each, and a drawing that turns into the real thing while the page moves. The order is a visit: sit down in the cockpit, live through
+// an air leak on its screen, see how close that screen is to the photographs, and take it home.
 import { readFileSync } from 'node:fs';
 import { code } from './code.mjs';
 import { ICONS, NAME } from './shell.mjs';
@@ -19,6 +20,9 @@ const DRAFT = readFileSync(new URL('draft.svg', import.meta.url), 'utf8').trim()
 
 export const INSTALL = 'npm install spacex-unofficial-design-system';
 
+/** The gauge from the air leak, as somebody would write it. */
+const GAUGE = '<spx-gauge label="Cabin pressure" value="14.7" unit="psia" min="13" max="19" caution-low="14.1" warning-low="13.55"></spx-gauge>';
+
 // A slow line can take seconds to bring the cockpit. A press on one of its buttons counts from the start, and the cockpit opens there.
 const PICK = `document.currentScript.parentElement.addEventListener('click',({target,currentTarget:root})=>{const on=target.closest('button[data-phase]');if(!on||'ready'in root.dataset)return;root.dataset.phase=on.dataset.phase;for(const each of on.parentElement.children)each.ariaPressed=each===on})`;
 
@@ -31,7 +35,7 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
   const tile = ({ href, title, words, picture }) => `<li class="tile"><div class="picture" aria-hidden="true">${picture}</div><a href="${base}/${href}/"><b>${title}</b><span>${words}</span>${go()}</a></li>`;
   const benefit = (label, words, picture, [href, more]) => `<li class="benefit"><div class="picture">${picture}</div><div><h3>${label}</h3><p>${words}</p><p><a href="${base}/${href}/">${more}</a></p></div></li>`;
   const swatches = ['rate', 'nominal', 'caution', 'warning', 'text', 'line-strong', 'raised', 'surface', 'canvas'].map((key) => `<i style="background:${meta.tokens.color[key].value}"></i>`).join('');
-  const number = (value, words, unit = '') => `<li><b><span data-count>${value}</span>${unit ? `<small>${unit}</small>` : ''}</b><p>${words}</p></li>`;
+  const number = (value, words, unit = '') => `<li><b>${value}${unit ? `<small>${unit}</small>` : ''}</b><p>${words}</p></li>`;
   const { size, shape } = meta.tokens;
   const spec = [['screen', 'Screen', '1920 × 1080'], ['strip', 'Strip on top', `${shape.top.value} px`], ['readout', 'Readouts', `${size.readout.value} px`], ['rail', 'Phase rail', `${shape.rail.value} px`], ['earth', 'Radius of the Earth', '379 px'], ['corner', 'Cut corner', `${shape.chamfer.value} px`], ['bar', 'Bar', `${shape.bar.value} px`]];
 
@@ -44,13 +48,29 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
   </div>
 </section>
 
-<section aria-label="In numbers"><ul class="numbers">
-  ${number(meta.elements.length, 'Web components')}
-  ${results ? number(results.all.parts, 'Parts compared with photographs') : ''}
-  ${results ? number(results.all.mean, 'Off the photographs, on average', 'px') : ''}
-</ul></section>
-
 <style>${styles}</style>
+<section class="flight wide" data-cabin="${cabin}" aria-labelledby="cockpit">
+  <a class="skip" href="#leak">Skip the cockpit</a>
+  <div class="flight-top">
+    <div><h2 id="cockpit">Sit in the cockpit</h2><p>Three displays over one row of keys, where they are in the capsule. Every one of them works, and a command on a screen waits for a key under it.</p></div>
+    <div class="picks"><div class="pick" role="group" aria-label="What the craft is doing"><button type="button" data-phase="launch" aria-pressed="false">Launch</button><button type="button" data-phase="coast" aria-pressed="true">In orbit</button><button type="button" data-phase="docking" aria-pressed="false">Docking</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
+  </div>
+  <script>${PICK}</script>
+  <div class="window spx-dark"></div>
+</section>
+
+<section class="leak wide" data-leak aria-labelledby="leak">
+  <div class="opening"><h2 id="leak">An air leak, as the crew would see it</h2><p>A screen in the cabin is quiet until something is wrong. Here the cabin slowly loses its air.</p></div>
+  <div class="scene spx-dark" role="group" aria-label="The vehicle screen, and the keys under it"></div>
+  <ol>
+    <li><h3>All is quiet</h3><p>The cabin holds 14.7 psia, the pressure at sea level. The arcs are blue, and nothing on the screen asks for anybody.</p></li>
+    <li><h3>The pressure drops</h3><p>Under 14.1 the arc turns yellow. The number stays white, so it is as easy to read as before.</p></li>
+    <li><h3>Three places turn red</h3><p>The gauge, the tabs that lead to it, and a line that says it in words. Whoever is looking elsewhere still catches one of them.</p><p><a href="${base}/patterns/alerts/">How an alert works</a></p></li>
+    <li><h3>The answer is under a cover</h3><p>Depress response is a key on the panel under the screens. Its clear cover keeps a loose hand off it.</p><p><a href="${base}/patterns/command/">How a command works</a></p></li>
+    <li><h3>Quiet again</h3><p>The pressure is back, and the screen asks for nothing.</p><p class="aside">The leak and its end are made up. The screen and the keys are drawn from photographs.</p></li>
+  </ol>
+</section>
+
 <section class="draft wide" data-draft aria-labelledby="draft">
   <div>
     <div>
@@ -67,19 +87,10 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
   <div>
     <h2 id="flown">Every value names its photograph</h2>
     <p>Each color, size and line says which picture it was read from. A guess says that it is one.</p>
+    ${results ? `<ul class="numbers">${number(results.all.parts, 'parts compared')}${number(results.all.mean, 'off on average', 'px')}${number(results.all.worst, 'off at the worst', 'px')}</ul>` : ''}
     <a class="button first" href="${base}/evidence/closeness/">See the evidence</a>
   </div>
   <p class="credit"><a href="https://images.nasa.gov/details/iss064e004635">Crew Dragon Resilience, 17 November 2020. Photo: NASA</a></p>
-</section>
-
-<section class="flight wide" data-cabin="${cabin}" aria-labelledby="cockpit">
-  <a class="skip" href="#inside">Skip the cockpit</a>
-  <div class="flight-top">
-    <div><h2 id="cockpit">Sit in the cockpit</h2><p>Three displays over one row of keys, where they are in the capsule. Every one of them works, and a command on a screen waits for a key under it.</p></div>
-    <div class="picks"><div class="pick" role="group" aria-label="What the craft is doing"><button type="button" data-phase="launch" aria-pressed="false">Launch</button><button type="button" data-phase="coast" aria-pressed="true">In orbit</button><button type="button" data-phase="docking" aria-pressed="false">Docking</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
-  </div>
-  <script>${PICK}</script>
-  <div class="window spx-dark"></div>
 </section>
 
 <section class="fleet" data-fleet aria-labelledby="fleet">
@@ -97,10 +108,9 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
 </ul></section>
 
 <section class="benefits" aria-labelledby="benefits">
-  <h2 id="benefits">What a dark theme doesn't give you</h2>
+  <h2 id="benefits">Put it on your page</h2>
   <ul>
-    ${benefit('Color means something', 'The number never changes color. Take the cabin under 13.9 psia and the arc around it turns yellow, and under 12 it turns red. Both times an alert says what is wrong in words, so the color is never alone.', '<div class="stage spx spx-dark" data-trial><spx-gauge label="Cabin pressure" unit="psia" value="14.7" min="0" max="20" caution-low="13.9" warning-low="12" digits="1"></spx-gauge><spx-stepper label="Trim" value="14.7" min="8" max="20" step="0.7" unit="psia"></spx-stepper><div class="alerts"></div></div>', ['designing/color', 'How color works'])}
-    ${benefit('A command takes two presses', 'A finger on the screen arms it. A finger on a key sends it. SpaceX puts Execute and Cancel on the panel under the displays, because one touch can be an accident.', '<div class="stage spx spx-dark" data-pair><spx-button kind="command">Far field pointing</spx-button><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel" action="cancel"></spx-key><spx-key label="Execute" icon="execute" action="execute"></spx-key></spx-keys><p class="log" role="status">Nothing is waiting.</p></div>', ['patterns/command', 'How a command works'])}
+    ${benefit('The gauge from the leak is one element', 'Give it the numbers where it should worry, and it changes color by itself.', `<div class="stage spx spx-dark" data-trial>${GAUGE}<spx-stepper label="Pressure" value="14.7" min="13.3" max="16.1" step="0.35" unit="psia"></spx-stepper></div>${code(GAUGE, 'html')}`, ['components/gauge', 'Everything a gauge can do'])}
     ${benefit('Your agent can read all of it', 'One command tells the agents in a project how the system works. They look an element up before they write it, and a checker catches an attribute that doesn\'t exist.', `<div class="talk">${code('npx spacex-unofficial-design-system check src', 'sh')}<p>src/cabin.html:4:8 kind="danger" doesn't exist on &lt;spx-button&gt;. It takes outline, command, halt, pill.</p></div>`, ['agents/introduction', 'Set it up'])}
     ${benefit('Works where you already work', 'Web components run in plain HTML, React 19, Vue and every other framework. TypeScript knows each attribute, and Tailwind gets the tokens as a theme.', `<ul class="frameworks">${[['developing/html', 'HTML'], ['developing/react', 'React'], ['developing/vue', 'Vue'], ['developing/tailwind', 'Tailwind CSS']].map(([href, words]) => `<li><a href="${base}/${href}/"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[words]}"/></svg>${words}</a></li>`).join('')}</ul>`, ['developing/speed', 'How fast it loads'])}
   </ul>
@@ -111,8 +121,8 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
   ${questions.map(({ title, html }) => `<details name="faq"><summary>${title}${ICONS.down}</summary><div>${html}</div></details>`).join('')}
 </section>
 
-<section class="last" aria-labelledby="last">
-  <spx-display class="spx-dark" label="Get started"><div class="ready"><p>Ready</p><h2 id="last">Build a screen</h2><spx-button data-copy="${INSTALL}">Copy the install line</spx-button></div></spx-display>
-  <p class="line">${INSTALL}</p>
+<section class="last wide spx-dark" aria-labelledby="last">
+  <div class="earth" data-below></div>
+  <div><h2 id="last">Build your first screen</h2><p class="line">${INSTALL.replace(/\S+$/, '<span>$&</span>')}</p><div class="acts"><button class="button first" type="button" data-copy="${INSTALL}">Copy</button><a class="button" href="${base}/developing/introduction/">Get started</a></div></div>
 </section>`;
 };
