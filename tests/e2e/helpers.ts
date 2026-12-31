@@ -51,6 +51,9 @@ export const open = async (page: Page, path: string) => {
   await page.evaluate(() => document.fonts.ready);
 };
 
+/** Firefox has no WebGL2 on a machine without a graphics card. It keeps the still, and the tests of the still cover that. */
+export const needsCard = async (page: Page) => test.skip(!(await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')))), 'no WebGL2 here');
+
 /** Puts markup on an empty page that has the package loaded, and waits until every element has drawn itself. */
 export const mount = async (page: Page, html: string) => {
   if (!page.url().endsWith('/tests/e2e/blank.html')) await page.goto('/tests/e2e/blank.html');

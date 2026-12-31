@@ -1,14 +1,11 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, heard, listen, mount, problems, test } from './helpers.ts';
+import { expect, heard, listen, mount, needsCard, problems, test } from './helpers.ts';
 
 type Model = HTMLElement & Record<'yaw' | 'pitch' | 'legs' | 'scale', number> & { name: string };
 
 const NAMES = ['dragon', 'falcon-9', 'super-heavy', 'starship', 'starship-stack', 'seat'];
 const STILL = `<img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="30" height="60"><rect width="30" height="60" fill="red"/></svg>')}">`;
 const model = (rest: string, side = 400, inside = '') => `<div style="width:${side}px;height:${side}px"><spx-model ${rest}>${inside}</spx-model></div>`;
-
-/** Firefox has no WebGL2 on a machine without a graphics card. It keeps the still, and the tests of the still cover that. */
-const needsCard = async (page: Page) => test.skip(!(await page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2')))), 'no WebGL2 here');
 
 /** Counts the graphics contexts and the draw calls of a page. Every model draws from one canvas that isn't on it. */
 const count = (page: Page) =>

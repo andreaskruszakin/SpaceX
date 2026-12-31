@@ -7,7 +7,7 @@ export { code, escape };
 
 export const slug = (text) => text.toLowerCase().replace(/<[^>]+>|`|&\w+;/g, '').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
 
-/** A tree drawn with box characters becomes nested rows, so it reads in any typeface and by a screen reader. */
+/** A tree drawn with box characters becomes strips, each further in than the one it hangs on, so it reads in any typeface and by a screen reader. */
 const tree = (source) => {
   const rows = source.split('\n').filter((line) => line.trim() && !/^[│\s]+$/.test(line));
   const items = rows.map((line) => {
@@ -15,11 +15,11 @@ const tree = (source) => {
     const [words, answer] = line.replace(/^[│\s├└─]+/, '').split('→').map((part) => part.trim());
     return { depth: mark < 0 ? 0 : mark / 4 + 1, words, answer };
   });
-  return `<ul class="tree">${items.map(({ depth, words, answer }) => `<li style="--depth:${depth}"${answer ? ' class="leaf"' : ''}><span>${marked.parseInline(words)}</span>${answer ? `<b>${marked.parseInline(answer.includes('`') ? answer : answer.replace(/(spx-[\w-]+|kind="[\w-]+"|class="[^"]+"|[\w]+=(?:"[^"]*"))/g, '`$1`'))}</b>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="tree strips">${items.map(({ depth, words, answer }) => `<li style="--depth:${depth}"${answer ? ' class="leaf"' : ''}><span>${marked.parseInline(words)}</span>${answer ? `<b>${marked.parseInline(answer.includes('`') ? answer : answer.replace(/(spx-[\w-]+|kind="[\w-]+"|class="[^"]+"|[\w]+=(?:"[^"]*"))/g, '`$1`'))}</b>` : ''}</li>`).join('')}</ul>`;
 };
 
-// A short piece of code never breaks in the middle. A long one has to, on a phone.
-marked.use({ renderer: { codespan: ({ text }) => `<code${text.length <= 30 ? ' class="short"' : ''}>${escape(text)}</code>` } });
+// A short piece of code never breaks in the middle. A long one has to, on a phone. A table inside a list is drawn like every other one.
+marked.use({ renderer: { table, codespan: ({ text }) => `<code${text.length <= 30 ? ' class="short"' : ''}>${escape(text)}</code>` } });
 
 /** The name of a photograph leads to that photograph, on the site of whoever made it. What is a link already stays as it is. */
 const FRAME = /\b(?:(discovery\d+|ui1|crew2_2|inspiration4_2|demo1_3)|(jsc\d+e\d+))\b/g;

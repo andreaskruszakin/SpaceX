@@ -1,5 +1,5 @@
 // The air leak on the home page. The words stand on the page and scroll. Beside them stays a window onto one screen and the keys under
-// it, and both the camera over them and the air in the cabin follow the scroll, so going back up the page puts the air back.
+// it. The camera over them, the air in the cabin and the side the craft shows all follow the scroll, so going back up the page puts the air back.
 import { drawn } from './dom.js';
 
 /** Where the pressure is while the page is between two parts of the story, in psia. */
@@ -39,8 +39,6 @@ const build = ({ vehicle, cockpit }) => {
     icon.closest('li').querySelector('small').textContent = 'On';
   }
   screen.querySelector('.mics').remove();
-  // The drawing under the model has the same outline, and a page has only so many WebGL pictures in it.
-  screen.querySelector('.craft').replaceWith(Object.assign(document.createElement('div'), { className: 'craft', innerHTML: screen.querySelector('.craft svg').outerHTML }));
   screen.querySelector('.alerts').replaceChildren(drawn('<spx-alert hidden></spx-alert>'));
   const keys = [...drawn(cockpit).querySelectorAll('.ledge spx-keys')].slice(0, 2);
   for (const key of keys[0].querySelectorAll('[action]')) key.removeAttribute('action');
@@ -60,6 +58,7 @@ export const leak = (root, screens) => {
   const gauge = screen.querySelector('[label="Cabin pressure"]');
   const marks = ['overview', 'air'].map((name) => screen.querySelector(`spx-dock-item[value="${name}"]`));
   const alert = screen.querySelector('spx-alert');
+  const craft = screen.querySelector('spx-model');
   const guard = ledge.querySelector('spx-guard');
   const key = ledge.querySelector('[label="Depress response"]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -113,11 +112,17 @@ export const leak = (root, screens) => {
     return next - 1 + between(middle, middles[next - 1], middles[next]);
   };
   let waiting = false;
-  const say = () => {
+  /** Pictures in a row that took far too long. A machine without a graphics card needs half a second for one of the craft, and there it stands still. */
+  let slow = 0;
+  const say = (now) => {
     waiting = false;
     const at = where();
     look(at);
     tell(at);
+    // The craft goes round once while the story is told, and stands at the end as it did at the start.
+    if (calm.matches || slow > 2 || !craft.hasAttribute('ready')) return;
+    craft.yaw = (at / (parts.length - 1)) * 360;
+    requestAnimationFrame((next) => (slow = slow > 2 || next - now > 70 ? slow + 1 : 0));
   };
   const soon = () => {
     if (!waiting) requestAnimationFrame(say);
