@@ -592,15 +592,36 @@ button.draw { width: 100%; cursor: pointer; }
 .intro .button { height: 48px; padding-inline: 24px; }
 .intro .earth { position: absolute; right: -8cqi; top: 50%; translate: 0 -50%; width: min(104svh, 72cqi, 1080px); aspect-ratio: 1; }
 
-/* Large numbers with their labels under them, as on the page of a spacecraft */
-.numbers { display: grid; grid-template-columns: repeat(3, 1fr); }
-.numbers li { display: grid; align-content: start; justify-items: center; gap: 12px; text-align: center; }
-.numbers b { font-size: clamp(56px, 10cqi, 128px); font-weight: 300; line-height: 1; letter-spacing: -0.03em; }
-.counts { display: inline-grid; }
-.counts > * { grid-area: 1 / 1; }
-.counts > :last-child { opacity: 0; }
-.numbers small { margin-left: 0.12em; font-size: 0.36em; letter-spacing: 0; }
-.numbers p { max-width: 18em; font-size: clamp(0.8125rem, 1.3cqi, 0.9375rem); line-height: 1.4; color: var(--soft); }
+/* An air leak. The words run down the page, and beside them stays a window onto one screen and the keys under it. */
+.leak { --room: calc(100svh - var(--top) - var(--foot)); display: grid; }
+.leak .opening { padding-inline: var(--from); }
+.leak .opening p { max-width: 30em; margin-top: 16px; font-size: 1.125rem; line-height: 1.5; color: var(--soft); }
+.leak > ol { padding-inline: var(--from); }
+.leak > ol > li { display: grid; align-content: center; justify-items: start; gap: 12px; min-height: 52svh; }
+.leak > ol h3 { font-size: clamp(1.5rem, 2.8cqi, 2rem); line-height: 1.15; }
+.leak > ol > li p { max-width: 26em; font-size: 1.125rem; line-height: 1.5; color: var(--soft); }
+.leak > ol > li .aside { font-size: 0.875rem; }
+.leak > .scene { position: sticky; z-index: 1; top: var(--top); height: 44svh; margin-top: 32px; overflow: clip; contain: strict; background: var(--rack); }
+/* One px of a display is one px here, and the camera is a transform, so nothing inside is laid out again while it moves. */
+.leak .world { --spx-u: 1px; position: absolute; left: 0; top: 0; width: 1920px; transform-origin: 0 0; }
+.leak .keys { position: absolute; left: -400px; top: 1112px; display: flex; gap: 12px; width: 2720px; height: 2400px; padding: 32px 400px 0 440px; box-sizing: border-box; background: linear-gradient(#24262b, #1d1f23 54px, #131417 630px); }
+.leak .keys > spx-keys { align-self: start; }
+.leak .vehicle .alerts { left: 440px; right: auto; top: 796px; }
+@media (min-width: 760px) {
+  .leak { grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 8fr); column-gap: clamp(24px, 4cqi, 64px); }
+  .leak > .scene { grid-area: 1 / 2 / span 2; height: var(--room); margin-top: 0; }
+  .leak > :is(.opening, ol) { padding-right: 0; }
+  .leak .opening { padding-top: clamp(24px, 6svh, 72px); }
+  .leak > ol > li { min-height: calc(0.78 * var(--room)); }
+  .leak > ol > li:last-child { min-height: var(--room); }
+}
+@media (scripting: none) {
+  /* What only a script can fill leaves no empty box behind. */
+  .flight, .benefit [data-trial], .home [data-copy] { display: none; }
+  .leak { display: block; }
+  .leak > .scene { display: none; }
+  .leak > ol > li { min-height: 0; margin-top: 32px; }
+}
 
 /* A drawing of a screen that turns into the screen while the page scrolls */
 .draft > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: clamp(32px, 5cqi, 80px); padding-inline: var(--from); }
@@ -621,7 +642,7 @@ button.draw { width: 100%; cursor: pointer; }
 .plan .slim { stroke-width: 6px; }
 /* It stays in place while the page moves past it: first the measures come in one after another, then the drawing gives way. */
 @media (min-width: 1000px) and (min-height: 640px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .draft { --room: calc(100svh - var(--top) - var(--foot)); height: 320svh; }
+  .draft { --room: calc(100svh - var(--top) - var(--foot)); height: 260svh; }
   .draft > div { position: sticky; top: var(--top); height: var(--room); overflow: hidden; }
   .sheet { justify-self: end; width: min(100%, (var(--room) - 72px) * 16 / 9); }
 }
@@ -637,13 +658,20 @@ button.draw { width: 100%; cursor: pointer; }
 .plan .dim :is(path, line) { stroke: var(--accent); stroke-width: 1.5; }
 
 /* A photograph over the whole width, with the words low on the left. They are white on every page, so the picture darkens under them. */
-.flown { --ink: #fff; --paper: #060a0e; --frame: #d9dfe4; --accent: #24d2fd; position: relative; display: grid; align-content: end; min-height: min(86svh, 62cqi); overflow: hidden; background: #10161d; color: var(--ink); }
+.flown, .home > .last { --ink: #fff; --paper: #060a0e; --panel: #10161d; --press: #1b232c; --edge: #5c6771; --frame: #d9dfe4; --accent: #24d2fd; }
+.flown { position: relative; display: grid; align-content: end; min-height: min(86svh, 62cqi); overflow: hidden; background: #10161d; color: var(--ink); }
 .flown picture { position: absolute; inset: 0; }
 .flown img { width: 100%; height: 100%; object-fit: cover; object-position: 68% 40%; }
 .flown picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(6 10 14 / 0.86), rgb(6 10 14 / 0.62) 32%, transparent 72%), linear-gradient(to right, rgb(6 10 14 / 0.5), transparent 62%); }
 .flown > div { position: relative; display: grid; justify-items: start; gap: 16px; max-width: calc(568px + 2 * var(--from)); padding: clamp(24px, 5cqi, 72px) var(--from) clamp(40px, 6cqi, 72px); }
 .flown p { font-size: 1.125rem; line-height: 1.5; }
 .flown .button { margin-top: 12px; }
+/* Large numbers with a small label under each, as on the page of a spacecraft */
+.numbers { display: flex; gap: clamp(20px, 4cqi, 56px); margin-top: 12px; }
+.numbers li { display: grid; align-content: start; gap: 4px; }
+.numbers b { font-size: clamp(40px, 5.4cqi, 72px); font-weight: 300; line-height: 1; letter-spacing: -0.03em; margin-left: -0.06em; }
+.numbers small { margin-left: 0.12em; font-size: 0.36em; font-weight: 400; letter-spacing: 0; }
+.numbers p { max-width: 9em; font-size: 0.9375rem; line-height: 1.35; }
 .flown .credit a { color: inherit; font-weight: 400; }
 .flown .credit { position: absolute; right: var(--from); bottom: 20px; font-size: 11px; line-height: 16px; color: var(--ink); font-weight: 400; }
 
@@ -658,8 +686,10 @@ button.draw { width: 100%; cursor: pointer; }
 .flight .skip { position: absolute; left: 12px; top: 12px; transition: none; }
 .flight .skip:not(:focus) { opacity: 0; pointer-events: none; }
 .flight .window { position: relative; height: min(92svh, 62cqi); overflow: hidden; background: #08090b; }
-.flight .cockpit { opacity: 0; }
-.flight .cockpit:has(> [ready]) { opacity: 1; transition: opacity 420ms ease-out; }
+/* It waits for the picture of the cabin, but not for long: without a graphics card that never comes, and the displays and keys work without it. */
+.flight .cockpit { opacity: 0; animation: appear 420ms ease-out 1.2s forwards; }
+.flight .cockpit:has(> [ready]) { opacity: 1; transition: opacity 420ms ease-out; animation: none; }
+@keyframes appear { to { opacity: 1; } }
 
 .fleet > :first-child { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; }
 .fleet p { max-width: 34em; margin-top: 12px; color: var(--soft); }
@@ -700,18 +730,17 @@ button.draw { width: 100%; cursor: pointer; }
 .benefit { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(24px, 5cqi, 72px); }
 .benefit:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .benefit:nth-child(even) .picture { order: 1; }
-.benefit .picture { display: grid; align-items: center; min-height: 400px; border-radius: var(--round); background: var(--panel); overflow: hidden; }
+.benefit .picture { display: grid; align-items: center; min-height: 340px; border-radius: var(--round); background: var(--panel); overflow: hidden; }
 .benefit h3 { margin-bottom: 12px; font-size: clamp(24px, 2.8cqi, 32px); line-height: 1.15; }
 .benefit p { color: var(--soft); }
 .benefit p + p { margin-top: 16px; }
 .benefit .stage { height: 100%; gap: 48px; padding: 32px 24px; --spx-u: 0.85px; }
-/* The alert has a row of its own, held open, so nothing moves when it arrives and it never lies over the gauge. */
-.benefit [data-trial] { gap: 20px 48px; }
-[data-trial] .alerts { order: -1; flex-basis: 100%; display: flex; justify-content: center; min-height: calc(64 * var(--spx-u)); }
-[data-pair] { flex-direction: column; gap: 24px !important; }
-.benefit [data-pair] .log { color: var(--spx-color-text-soft); }
-.talk { padding-inline: clamp(16px, 3cqi, 40px); }
-.talk .code { background: var(--paper); margin: 0 0 12px; }
+.benefit .picture:has(> [data-trial]) { grid-template-rows: 1fr auto; }
+.benefit [data-trial] { gap: 32px clamp(32px, 5cqi, 72px); --spx-u: 0.75px; }
+[data-trial] spx-gauge { --spx-u: 1.35px; }
+[data-trial] + .code { margin: 0; padding-block: 24px; border-radius: 0; }
+.talk { padding: 24px clamp(16px, 3cqi, 40px); font-size: 1.0625rem; }
+.talk .code { background: var(--paper); margin: 0 0 16px; font-size: inherit; }
 .frameworks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; height: 100%; background: var(--line); border: 1px solid var(--line); }
 .frameworks a { display: grid; place-content: center; justify-items: center; gap: 12px; height: 100%; min-height: 120px; border-radius: 0; background: var(--paper); color: var(--ink); font-weight: 400; transition: background-color 140ms; }
 .frameworks a:focus-visible { outline-offset: -3px; }
@@ -725,12 +754,13 @@ button.draw { width: 100%; cursor: pointer; }
 .faq details > div { max-width: 70ch; padding-bottom: 24px; color: var(--soft); }
 .faq details[open] > div { animation: sharpen 180ms ease-out; }
 @keyframes sharpen { from { opacity: 0; filter: blur(2px); } }
-.home > .last { margin-bottom: var(--section); }
-.ready { height: 100%; display: grid; place-content: center; justify-items: center; gap: max(12px, 34 * var(--spx-u)); }
-.ready p { font-size: max(16px, 36 * var(--spx-u)); color: var(--spx-color-rate); }
-.home .ready h2 { font-size: max(24px, 110 * var(--spx-u)); font-weight: 400; line-height: 1.1; }
-.ready spx-button { --spx-u: 0.8px; }
-.last .line { margin-top: 16px; font-size: 0.875rem; line-height: 1.5; text-align: center; text-wrap: balance; overflow-wrap: anywhere; color: var(--soft); }
+/* The page ends high over the Earth, with the one line that starts it. */
+.home > .last { position: relative; min-height: min(100svh, max(640px, 74cqi)); overflow: hidden; background: var(--rack); color: var(--ink); }
+.last > div:not(.earth) { position: relative; display: grid; justify-items: start; gap: 24px; padding: clamp(48px, 7cqi, 104px) var(--from); pointer-events: none; }
+.last > div:not(.earth) > * { pointer-events: auto; }
+.last .line { font-size: clamp(22px, 3.4cqi, 48px); font-weight: 300; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.last .line span { display: inline-block; max-width: 100%; }
+.last .earth { position: absolute; left: 50%; top: clamp(250px, 17cqi, 300px); width: max(150cqi, 900px); translate: -50%; aspect-ratio: 1; }
 
 /* Fields, switches and lists */
 .entry { width: 100%; min-width: 0; height: 40px; padding-inline: 12px; border: 1.5px solid var(--edge); border-radius: var(--round); background: var(--paper); font: inherit; font-size: 16px; color: inherit; }
@@ -799,7 +829,8 @@ button.draw { width: 100%; cursor: pointer; }
 
 @container (max-width: 900px) {
   /* The words need sky over them, and a low picture has the craft there. */
-  .flown { min-height: 640px; }
+  .flown { min-height: 47.5rem; }
+  .flown picture::after { background: linear-gradient(to top, rgb(6 10 14 / 0.86), rgb(6 10 14 / 0.7) 48%, transparent 88%); }
 }
 @container (max-width: 860px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -832,8 +863,6 @@ button.draw { width: 100%; cursor: pointer; }
   .when { grid-template-columns: minmax(0, 1fr); }
   .links > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .intro .earth { right: -34cqi; top: min(33%, 100% - 520px); width: 134cqi; }
-  .numbers { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .numbers b { font-size: 88px; }
   .tiles { grid-template-columns: minmax(0, 1fr); }
   .flown .credit { inset-inline: 20px; }
   .flown > div { padding-bottom: 64px; }

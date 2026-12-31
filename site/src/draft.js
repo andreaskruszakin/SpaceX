@@ -1,28 +1,3 @@
-// What moves by itself on the home page: the numbers, and the drawing that becomes a screen.
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-/** A number that counts up the first time it comes into view. The finished one lies unseen under it, holds the room, and is what a screen reader says. */
-export const count = (node) => {
-  const words = node.textContent;
-  const places = words.split('.')[1]?.length ?? 0;
-  if (calm.matches || node.getBoundingClientRect().top < innerHeight) return;
-  const shown = Object.assign(document.createElement('span'), { textContent: (0).toFixed(places), ariaHidden: 'true' });
-  const said = Object.assign(document.createElement('span'), { textContent: words });
-  node.classList.add('counts');
-  node.replaceChildren(shown, said);
-  new IntersectionObserver(([entry], watch) => {
-    if (!entry.isIntersecting) return;
-    watch.disconnect();
-    const began = performance.now();
-    const step = (now) => {
-      const left = (1 - Math.min(1, (now - began) / 1100)) ** 4;
-      shown.textContent = (Number(words) * (1 - left)).toFixed(places);
-      if (left) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, { threshold: 1 }).observe(node);
-};
-
 /** The drawing of the orbit screen. Its measures come in one after another, then it gives way to the screen itself. */
 export const draft = (root, screen) => {
   const real = root.querySelector('.real');

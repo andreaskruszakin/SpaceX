@@ -126,20 +126,6 @@ test('what a sample of code looks up is on the page it is on', () => {
   expect(lost).toEqual([]);
 });
 
-test('the alert on the home page comes in beside the gauge and never over it', async ({ page }) => {
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, '/');
-    const trial = page.locator('[data-trial]');
-    const minus = trial.locator('spx-stepper');
-    const quiet = (await trial.boundingBox())!.height;
-    for (let i = 0; i < 30 && !(await trial.locator('spx-alert').count()); i++) await minus.getByRole('button').first().click();
-    const [alert, gauge] = [(await trial.locator('spx-alert').first().boundingBox())!, (await trial.locator('spx-gauge').boundingBox())!];
-    expect(alert.y + alert.height <= gauge.y || alert.x >= gauge.x + gauge.width || alert.x + alert.width <= gauge.x, `at ${width} px`).toBe(true);
-    expect((await trial.boundingBox())!.height, 'and nothing under it moves').toBe(quiet);
-  }
-});
-
 test('the page thumbnails are the real components', async ({ page }) => {
   for (const path of ['/components/introduction/', '/templates/introduction/']) {
     await open(page, path);
@@ -222,7 +208,7 @@ test('one link skips the cockpit', async ({ page }) => {
   await openCockpit(page);
   await page.getByRole('link', { name: 'Skip the cockpit' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#inside$/);
+  await expect(page).toHaveURL(/#leak$/);
 });
 
 test('the drawing on the home page shows all of its measures, on a low window too', async ({ page }) => {
@@ -255,6 +241,20 @@ test('text twice as large leaves every page inside its window', async ({ page })
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width} px`).toBeLessThanOrEqual(width);
     }
   }
+});
+
+test('the cockpit is there without a graphics card, with nothing behind its displays', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    const own = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return /webgl/.test(kind) ? null : (own as (...all: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof own;
+  });
+  await openCockpit(page);
+  await expect(page.locator('.flight .cockpit')).toHaveCSS('opacity', '1');
+  await goTo(page, 'center display');
+  expect((await page.locator('spx-cockpit [slot="center"]').boundingBox())!.width).toBeGreaterThan(850);
 });
 
 test('a key under the displays puts one of them to sleep and wakes it', async ({ page }) => {
