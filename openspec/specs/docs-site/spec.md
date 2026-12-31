@@ -233,7 +233,7 @@ The home page SHALL tell of a cabin that loses its air in five parts: a quiet sc
 
 ### Requirement: The Earth on the home page turns, with craft round it
 
-The Earth on the first screen and the one at the foot of the page SHALL turn by themselves, with a Dragon, the space station, Fram2, a Starship on its way and the first shell of Starlink round them. The ground and the craft MUST run at one speed, so that each keeps its real pace against the others.
+The Earth on the first screen and the one at the foot of the page SHALL turn by themselves, with a Dragon, the space station, Fram2, a Starship on its way and the first shell of Starlink round them. The ground and the craft MUST run at one speed, so that each keeps its real pace against the others. The ground is drawn 30 times a second, whatever the screen can show.
 
 #### Scenario: Someone takes hold of it
 
@@ -248,7 +248,12 @@ The Earth on the first screen and the one at the foot of the page SHALL turn by 
 #### Scenario: Nobody can see it, or the machine is slow
 
 - **WHEN** the Earth is out of the window
-- **THEN** nothing is drawn, and on a machine that falls behind the ground stands still for a while and the craft fly on
+- **THEN** nothing is drawn, and with fewer than 40 pictures in a second the ground stands still for a while and the craft fly on
+
+#### Scenario: The computer has no graphics card
+
+- **WHEN** the browser lets the processor draw the ground
+- **THEN** the ground stands still from the start, the craft fly round it, and it still follows a drag and the arrow keys
 
 #### Scenario: The words beside it
 

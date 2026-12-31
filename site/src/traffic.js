@@ -8,6 +8,10 @@ const RAD = Math.PI / 180;
 /** Degrees the Earth turns in a second here, and how many minutes that is. */
 const TURN = 1.5;
 const MINUTES = (1436 / 360) * TURN;
+/** Seconds between two pictures of the ground: every second one of 60 a second, every fourth of 120. It goes less than half a pixel in that time. */
+const GROUND = 0.03;
+/** With fewer pictures than this in a second the machine can't keep up, and the ground rests. */
+const ENOUGH = 40;
 
 const up = (km) => 1 + km / 6371;
 /** Degrees a craft at this height flies in a second here, from Kepler's third law. */
@@ -33,6 +37,19 @@ const DRAGON = new Path2D('M0 -9C4.2 -5.4 6.6 1 7 8H-7C-6.6 1 -4.2 -5.4 0 -9Z');
 const STARSHIP = new Path2D('M0 -14C2.6 -10.5 3.6 -8 3.6 -5L6.2 -2.4V0.6H3.6V4.5L7.4 8.5V13H-7.4V8.5L-3.6 4.5V0.6H-6.2V-2.4L-3.6 -5C-3.6 -8 -2.6 -10.5 0 -14Z');
 const PANELS = new Path2D('M-12.5 -1H12.5V1H-12.5ZM-2 -6H2V6H-2ZM-12.5 -8H-9.5V8H-12.5ZM-8 -8H-5V8H-8ZM5 -8H8V8H5ZM9.5 -8H12.5V8H9.5Z');
 
+/**
+ * Whether the processor has to do the work of a graphics card. It can draw 60 pictures a second and then has no time for anything else, so the
+ * frames don't say it. The name of the card does. Chromium has it under a number of its own, and Firefox gives it to whoever asks. With no
+ * WebGL at all the globe draws lines, and those are light enough to turn.
+ */
+const software = () => {
+  const gl = document.createElement('canvas').getContext('webgl');
+  const name = gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+  // A page has sixteen of these, and the models want theirs.
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return /swiftshader|llvmpipe|basic render|software/i.test(name);
+};
+
 export const fly = (earth) => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = Object.assign(document.createElement('canvas'), { ariaHidden: 'true' });
@@ -42,11 +59,13 @@ export const fly = (earth) => {
   let ink;
   // Seconds up here. Who asked for less motion gets one picture, with Starship on its way.
   let time = calm.matches ? 5.5 : 0;
+  // How many of them the ground still has to turn for.
+  let owed = 0;
 
   const draw = () => {
     if (!wide) return;
     // An orbit stands still while the Earth turns under it, so the eye turns back by as much as the Earth has turned.
-    const turned = TURN * time;
+    const turned = TURN * (time - owed);
     const see = facing(earth.latitude, earth.longitude + turned, earth.tilt);
     const [right, above, front] = [see([1, 0, 0]), see([0, 1, 0]), see([0, 0, 1])];
     const scale = Math.min(379, 390.7 * (wide / high)) * (high / 888);
@@ -136,29 +155,40 @@ export const fly = (earth) => {
     paper.globalAlpha = 1;
   };
 
+  /** Seconds the ground stands still for while the craft fly on. It is most of the work, so without a graphics card it never moves. */
+  let rest = !calm.matches && software() ? Infinity : 0;
   /** How far the eye still has to come round, in degrees. The page opens with it. */
-  let left = calm.matches ? 0 : 50;
+  let left = calm.matches || rest ? 0 : 50;
   earth.longitude += left;
   let frame = 0;
   let last;
   /**
-   * How many more frames were late than on time. The ground is most of the work, so on a machine that can't keep up it stands still for `rest`
-   * seconds while the craft fly on. Then it tries again, because a phone is often only busy while a page loads. Each `pause` is twice the last.
+   * On a machine that can't keep up the ground rests for a `pause`. Then it tries again, because a machine is often only busy for a while, and
+   * the next `pause` is twice as long. `count` is how many pictures there were in the `second` that is running.
    */
-  let late = 0;
-  let rest = 0;
   let pause = 8;
+  let [second, count] = [0, 0];
   const step = (now) => {
     const gone = Math.min(0.1, (now - (last ?? now)) / 1000);
     last = now;
     time += gone;
+    // The opening goes too fast to skip a picture, and the page is still loading then.
+    const opening = left > 0.5;
     if (rest > 0) rest -= gone;
-    else if ((late = Math.max(0, late + (gone > 0.06 ? 1 : -1))) === 20) [late, rest, pause] = [0, pause, pause * 2];
+    else if (!opening) {
+      [second, count] = [second + gone, count + 1];
+      if (second >= 1) {
+        if (count < ENOUGH) [rest, pause] = [pause, pause * 2];
+        [second, count] = [0, 0];
+      }
+    }
     // Who holds the globe has it. Once they let go it turns on from there.
-    if (rest <= 0 && !earth.matches(':active')) {
-      const come = left * (1 - Math.exp(-3.2 * gone));
+    if (rest > 0 || earth.matches(':active')) owed = 0;
+    else if ((owed += gone) >= GROUND || opening) {
+      const come = left * (1 - Math.exp(-3.2 * owed));
       left -= come;
-      earth.longitude -= come + TURN * gone;
+      earth.longitude -= come + TURN * owed;
+      owed = 0;
     }
     earth.along += pace(420) * gone;
     draw();
