@@ -64,7 +64,9 @@ second one under it.
 - `leak.js` is the air leak on the home page: `AIR` is the pressure for each place in the story and `shots` is what the camera shows there.
   Change a line of the story in `home.mjs` and look at what the camera shows beside it, on a phone too. `leak.spec.ts` checks the pairs
 - `traffic.js` turns the Earth on the home page and draws what flies round it, on a canvas over `spx-globe` with the camera of `src/ground.ts`.
-  Its comments say which numbers of a flight are published and which are judged
+  Its comments say which numbers of a flight are published and which are judged. The ground is most of the work: it is drawn 30 times a
+  second and stands still where a processor has to draw it. A test machine has no graphics card, so a test that needs the ground to turn
+  calls `card(page)` first (`orbit.spec.ts`)
 - Write a number that changes with the scroll as a property (`gauge.value = 14`). As an attribute it costs Chromium 10 ms each time, because
   rules like `:has([value])` make it look at the whole page again
 - `site/src/flight.js` moves the screens on the site, while one is in the window. The package itself has no simulation in it

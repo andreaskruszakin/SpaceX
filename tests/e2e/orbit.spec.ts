@@ -30,7 +30,40 @@ const settled = (page: Page) =>
     )
     .toBeLessThan(2.5);
 
+/** What the page is told about the card that draws. A test machine has none, and the ground would never move on it. */
+const card = (page: Page, name = 'Apple M5') =>
+  page.addInitScript((told) => {
+    const { prototype } = WebGLRenderingContext;
+    const ask = prototype.getParameter;
+    prototype.getParameter = function (what) {
+      const answer: unknown = ask.call(this, what);
+      return typeof answer === 'string' ? told : answer;
+    };
+  }, name);
+/** One picture every `gap` milliseconds for the page, however long the machine takes. The page can change it. */
+const every = (page: Page, gap: number) =>
+  page.addInitScript((first) => {
+    let [now, last] = [0, 0];
+    let waiting = new Map<number, FrameRequestCallback>();
+    let coming = false;
+    const picture = () => {
+      const acts = waiting;
+      [waiting, coming] = [new Map(), false];
+      now += (window as unknown as { gap: number }).gap;
+      for (const act of acts.values()) act(now);
+    };
+    Object.assign(window, { gap: first });
+    window.requestAnimationFrame = (act) => {
+      if (!coming) window.setTimeout(picture, 5);
+      coming = true;
+      waiting.set(++last, act);
+      return last;
+    };
+    window.cancelAnimationFrame = (id) => void waiting.delete(id);
+  }, gap);
+
 test('the Earth turns to the east, with a sky full of craft going round it', async ({ page }) => {
+  await card(page);
   await open(page, '/');
   const [first, before] = [await place(page), await picture(page)];
   expect(before.inked, 'something is drawn').toBeGreaterThan(1000);
@@ -41,13 +74,8 @@ test('the Earth turns to the east, with a sky full of craft going round it', asy
 });
 
 test('on a machine that is too slow the ground rests while the craft fly on, and then it tries again', async ({ page }) => {
-  // Every frame of this page takes a tenth of a second, until it is told that the machine has time again.
-  await page.addInitScript(() => {
-    let now = 0;
-    Object.assign(window, { gap: 100 });
-    window.requestAnimationFrame = (act) => window.setTimeout(() => act((now += (window as unknown as { gap: number }).gap)), 5);
-    window.cancelAnimationFrame = (id) => window.clearTimeout(id);
-  });
+  await card(page);
+  await every(page, 30);
   await open(page, '/');
   /** Whether the ground moves while Dragon flies two degrees. */
   const turning = () =>
@@ -58,8 +86,42 @@ test('on a machine that is too slow the ground rests while the craft fly on, and
       return earth.longitude !== from.longitude;
     }, GLOBE);
   await expect.poll(turning, 'the ground rests').toBe(false);
-  await page.evaluate(() => Object.assign(window, { gap: 40 }));
+  await page.evaluate(() => Object.assign(window, { gap: 1000 / 60 }));
   await expect.poll(turning, 'and turns once there is time').toBe(true);
+});
+
+for (const rate of [60, 120])
+  test(`at ${rate} pictures a second the ground is drawn 30 times and the craft every time`, async ({ page }) => {
+    await card(page);
+    await every(page, 1000 / rate);
+    await open(page, '/');
+    await expect
+      .poll(
+        () =>
+          page.evaluate(async ([globe, count]) => {
+            const earth = document.querySelector<Globe>(globe)!;
+            let [ground, craft] = [0, 0];
+            let { longitude, along } = earth;
+            for (let i = 0; i < count; i++) {
+              await new Promise(requestAnimationFrame);
+              if (earth.longitude !== longitude) ground++;
+              if (earth.along !== along) craft++;
+              ({ longitude, along } = earth);
+            }
+            return { ground, craft };
+          }, [GLOBE, rate / 2] as const),
+        'once the opening is over, in half a second',
+      )
+      .toEqual({ ground: 15, craft: rate / 2 });
+  });
+
+test('without a graphics card the ground stands still from the start and the craft fly on', async ({ page }) => {
+  await card(page, 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0)))');
+  await open(page, '/');
+  test.skip(await page.evaluate(() => !document.createElement('canvas').getContext('webgl')), 'this browser draws lines, and they turn');
+  const first = await place(page);
+  await expect.poll(async () => (await place(page)).along).toBeGreaterThan(first.along + 20);
+  expect((await place(page)).longitude).toBe(first.longitude);
 });
 
 test('nothing flies while nobody can see it', async ({ page }) => {
@@ -79,6 +141,7 @@ test('nothing flies while nobody can see it', async ({ page }) => {
 });
 
 test('who holds the Earth has it, and it stays where they leave it', async ({ page }) => {
+  await card(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, '/');
   await settled(page);
