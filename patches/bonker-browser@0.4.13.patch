@@ -1,0 +1,13 @@
+diff --git a/dist/chunk-R3MUG63V.js b/dist/chunk-R3MUG63V.js
+index e87ea1d17de90395d097abff43db385a71ac7aa8..3efbfcad71bcf022f4a4cac1cee3bf24cce96964 100644
+--- a/dist/chunk-R3MUG63V.js
++++ b/dist/chunk-R3MUG63V.js
+@@ -2710,7 +2710,7 @@ ${stackLines(stack)}` });
+ var gone2 = "Target page, context or browser has been closed";
+ var destroyed = "Execution context was destroyed, most likely because of a navigation";
+ var released2 = (error) => {
+-  if (!/Cannot find request|has been closed/.test(error.message)) throw error;
++  if (!/Cannot find request|has been closed|NS_BINDING_ABORTED|_interceptedChannel is undefined/.test(error.message)) throw error;
+ };
+ var headerList2 = (headers) => Object.entries(headers).map(([name, value]) => ({ name, value }));
+ var flat = (headers) => {

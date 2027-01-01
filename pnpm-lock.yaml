@@ -171,6 +171,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  bonker-browser@0.4.13: 1f551e852e17994ee4baa07ef6c2841c9f463fb74e38105675c2399dd6596c07
+
 importers:
 
   .:
@@ -205,7 +208,7 @@ importers:
         version: 4.14.1
       bonker-browser:
         specifier: 0.4.13
-        version: 0.4.13
+        version: 0.4.13(patch_hash=1f551e852e17994ee4baa07ef6c2841c9f463fb74e38105675c2399dd6596c07)
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -2147,7 +2150,7 @@ snapshots:
 
   binary-extensions@2.3.0: {}
 
-  bonker-browser@0.4.13:
+  bonker-browser@0.4.13(patch_hash=1f551e852e17994ee4baa07ef6c2841c9f463fb74e38105675c2399dd6596c07):
     dependencies:
       esbuild: 0.27.7
 

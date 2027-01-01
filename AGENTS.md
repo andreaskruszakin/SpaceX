@@ -19,6 +19,8 @@ second one under it.
   Pages: each old address, sending people on
 - browser tests: `pnpm e2e` (Bonker, in `chromium`, `firefox`, `webkit` and `touch`). They start a server of their own on port 4179 and read `dist/`
   and `site/out/`, so run `pnpm site` first
+- Bonker carries one patch, in `patches/`: in Firefox, a request that a page drops when it moves on no longer fails the test
+  (https://github.com/andreaskruszakin/Bonker/issues/98). Remove the patch and its line in `pnpm-workspace.yaml` at the first Bonker release after 0.4.13 that has the fix
 - closeness: `pnpm fidelity` prints how far each word, glyph and edge is from the photograph, and fails when one has moved more than 2 px
   further away than last time. With `--write` it saves `fidelity/results.json` and the numbers in the README and `docs/EVIDENCE.md`, so
   never type one there by hand. `python3 fidelity/read.py <folder>` reads the photographs again and needs numpy and opencv. Run it when a
