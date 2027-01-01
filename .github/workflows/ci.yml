@@ -26,12 +26,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build the package and the site
         run: pnpm site
+      # The build writes both from the tokens and the docs. A change to those has to bring them along.
+      - name: DESIGN.md and TOKENS.md are up to date
+        run: git diff --exit-code --stat DESIGN.md docs/TOKENS.md
       - name: Typecheck
         run: pnpm typecheck
       - name: Unit tests
         run: pnpm test
       - name: Spec
         run: npx --yes @fission-ai/openspec@1.14.3 validate --specs --strict
+      - name: DESIGN.md is in Google's format
+        run: npx --yes @google/design.md@0.5.0 lint DESIGN.md
       - run: pnpm exec playwright install --with-deps chromium
       - name: What a stranger gets
         run: node scripts/check-pack.mjs

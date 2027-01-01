@@ -97,4 +97,5 @@ What this system does a certain way, and why. Several of these had a wrong versi
 
 - **The checker is strict about names and quiet about taste.** It fails on a tag, an attribute, a value or a variable that doesn't exist, on a hex and on a number with its unit inside. It never says how a screen should look, because it can't see one.
 - **Docs, types, checker and tools are written from the source.** An agent that reads any of them reads the same thing. The build fails when a page and the source disagree.
+- **One file holds the look for an agent that can't install anything.** `DESIGN.md` is in Google's format. Its parts are plain HTML and CSS, and their classes have the names of the elements, so a change to the package later is a change of tags. A browser test holds each part against its element. To prove the file, we gave a new agent an empty folder with this file in it and asked for the status screen of a greenhouse. The screen on the page `agents/design-md` is what it built. The file has the dark values only.
 - **`init` refuses a broken `.mcp.json`.** It says what is wrong and changes nothing. That file often holds other tools' servers.

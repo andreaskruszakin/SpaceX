@@ -326,6 +326,25 @@ A docs page SHALL keep to the number of words its place allows, and MUST NOT hav
 - **WHEN** the code under an example has more than nine lines
 - **THEN** it is cut in the ninth and scrolls, by touch, wheel and keys, and Copy takes all of it
 
+### Requirement: An agent without the package gets the look in one file
+
+The site SHALL serve `/DESIGN.md`, in Google's DESIGN.md format, with every value, rule and part that a screen needs in plain HTML and CSS. Its first lines MUST say that it is unofficial and that it doesn't describe spacex.com. The file is written from the tokens and the docs, and its parts MUST draw what the elements draw.
+
+#### Scenario: An agent has this file and nothing else
+
+- **WHEN** it is asked for a screen about something that isn't a spacecraft
+- **THEN** it can build the frame, the bar, readouts, gauges, panels, commands and alerts without opening another page
+
+#### Scenario: Someone takes the file from its page
+
+- **WHEN** they press "Copy the file" or "Download"
+- **THEN** they have all of it, the same as at `/DESIGN.md`
+
+#### Scenario: A token changes
+
+- **WHEN** a value in `src/tokens` changes and the file isn't written again
+- **THEN** the unit tests fail
+
 ### Requirement: A control of the site is a solid fill
 
 A button, a field and a switch of the site SHALL be a solid fill in sentence case that stands out from what it lies on. It MUST have no line round it, except for the focus ring.

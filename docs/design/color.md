@@ -37,6 +37,8 @@ Fill it with `text` and set its words in `text-invert`. Blue already means a cha
 
 ## One panel deep
 
+A lighter ground lifts a panel. It has no shadow, no gradient and no blur.
+
 | Ground | For | Never for |
 | --- | --- | --- |
 | `void` | Behind a display | Anything inside one |

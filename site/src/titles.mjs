@@ -17,6 +17,7 @@ export const TITLES = {
   'designing/motion': ['Motion on a flight display'],
   'designing/words': ['Words on a flight display'],
   'agents/introduction': ['Design system for AI agents', 'One command gives the agents in your project the rules, an MCP server with seven tools, and a checker that finds tags and values that do not exist.'],
+  'agents/design-md': ['SpaceX DESIGN.md for AI coding agents', "An unofficial SpaceX DESIGN.md, read from photographs of Crew Dragon's displays: colors, type, sizes, and plain HTML and CSS an agent can build from."],
   'agents/tools': ['MCP server of the design system'],
   'agents/markdown': ['Design system docs in Markdown and llms.txt'],
   'news/limits': ["What it doesn't do", 'No approval by SpaceX, no certification for flight, and no text field, date picker or data table. What this design system leaves out.'],

@@ -14,6 +14,7 @@ import { bare, home, INSTALL, MARKS } from './src/home.mjs';
 import { siteMap, whereIs } from './src/map.mjs';
 import { TITLES } from './src/titles.mjs';
 import { code, configurable, escape, render, section, slug, verdict } from './src/render.mjs';
+import { designPage } from './src/design-md.mjs';
 import { FIGURES } from './src/figures.mjs';
 import { ICONS, MAKER, NAME, REPO, shell } from './src/shell.mjs';
 import { tokensIntroduction, tokensPage } from './src/tokens.mjs';
@@ -157,12 +158,20 @@ fromFile('developing/speed', 'Loading speed', 'README.md', { sections: ['How fas
 
 // Agents
 fromFile('agents/introduction', 'For agents', START, { sections: ['With an agent'], lead: false, before: '<p class="lead">One command tells the agents in your project how the system works.</p>', change: (html) => html.replace('</p>', `</p>${code(INSTALL, 'sh')}<p>Then:</p>`) });
+// The file for an agent without the package. It lies at the top of the site, where an agent looks for one.
+const DESIGN = read('DESIGN.md');
+const GREENHOUSE = 'photos/greenhouse-built-from-design-md';
+put('agents/design-md', {
+  title: 'DESIGN.md', source: 'scripts/design.mjs', picture: { file: `${GREENHOUSE}.webp`, says: 'A status screen for a greenhouse that an agent built from the file alone' },
+  ...designPage(DESIGN, { base, site, photo: GREENHOUSE }),
+});
+write('DESIGN.md', DESIGN);
 const tools = toolList(meta).map(({ name, description }) => `| \`${name}\` | ${description} |`).join('\n');
 const toolPage = render(`## The tools\n\n| Tool | What it answers |\n| --- | --- |\n${tools}\n\n## Without MCP\n\nThe command gives the same answers.\n\n\`\`\`sh\nnpx spacex-unofficial-design-system rules color\nnpx spacex-unofficial-design-system component spx-button\nnpx spacex-unofficial-design-system pattern alerts\nnpx spacex-unofficial-design-system screen orbit\nnpx spacex-unofficial-design-system check src\n\`\`\``);
 put('agents/tools', { title: 'Tools', description: `The tools an agent gets over the Model Context Protocol: ${toolList(meta).map(({ name }) => name).join(', ')}.`, heads: toolPage.heads, source: 'src/cli/mcp.ts', body: `<h1>Tools</h1><p class="lead">\`npx spacex-unofficial-design-system init\` adds them over <a href="https://modelcontextprotocol.io">MCP</a>. </p><!-- toc -->${toolPage.html}`.replace(/`([^`]+)`/, '<code class="short">$1</code>') });
 put('agents/markdown', {
   title: 'Markdown', description: 'Every component and pattern as a plain Markdown file, and one file that lists them.', heads: [{ id: 'start-here', words: 'Start here' }, { id: 'every-component', words: 'Every component' }, { id: 'every-pattern', words: 'Every pattern' }],
-  body: `<h1>Markdown</h1><p class="lead">Every component and pattern as a file, for an agent that can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">DESIGN.md</a> says which element to pick</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul><h2 id="every-pattern">Every pattern</h2><ul class="files">${patterns.map(({ slug }) => `<li><a href="${base}/docs/patterns/${slug}.md">${slug}.md</a></li>`).join('')}</ul>`,
+  body: `<h1>Markdown</h1><p class="lead">Every component and pattern as a file, for an agent that can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">docs/DESIGN.md</a> says which element to pick</li><li><a href="${base}/DESIGN.md">DESIGN.md</a> has the look in plain HTML and CSS, for an agent without the package</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul><h2 id="every-pattern">Every pattern</h2><ul class="files">${patterns.map(({ slug }) => `<li><a href="${base}/docs/patterns/${slug}.md">${slug}.md</a></li>`).join('')}</ul>`,
 });
 
 /** Pictures of the screens, for a link to one of them and for a search for images. */
