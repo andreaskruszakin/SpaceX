@@ -19,13 +19,14 @@ export const meta = JSON.parse(readFileSync(new URL('dist/meta.json', root), 'ut
 export const sheets: (typeof meta)['pages'] = [...meta.pages, ...readPatterns()];
 
 /**
- * Four things a browser logs as errors although nothing is wrong. WebKit refuses to fetch the next page ahead of time over plain HTTP,
+ * Five things a browser logs as errors although nothing is wrong. WebKit refuses to fetch the next page ahead of time over plain HTTP,
  * which only a test server uses. Firefox reports a font whose page was left while it loaded, with the code for a request that was
  * stopped, 0x804B0002. A font that is missing or broken has another code and still fails. It calls a picture of such a page corrupt, so
  * whether every picture can be drawn is asked for in Chromium. Firefox also reports that it didn't fade from
- * one page to the next because nobody can see the window, which is so for every window of a test.
+ * one page to the next because nobody can see the window, which is so for every window of a test. Chromium throws when a busy machine
+ * shows the next page before the picture of the last one is there: that page comes without the glide.
  */
-const HARMLESS = /^Prefetch request denied|Image corrupt or truncated|downloadable font: download failed .*status=2152398850 |Skipped ViewTransition due to document being hidden/;
+const HARMLESS = /^Prefetch request denied|Image corrupt or truncated|downloadable font: download failed .*status=2152398850 |Skipped ViewTransition due to document being hidden|Transition was aborted because of invalid state\. Page already revealed/;
 
 /** Fails a test when the page it opened logs an error or throws. The site asks GitHub for the stars, and no test does: the answer is always this one. */
 export const STARS = 12345;
@@ -34,7 +35,7 @@ export const test = base.extend<{ quiet: void }>({
     async ({ page }, use) => {
       await page.route('https://api.github.com/**', (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { stargazers_count: STARS } }));
       const errors: string[] = [];
-      page.on('pageerror', (error) => errors.push(String(error)));
+      page.on('pageerror', (error) => !HARMLESS.test(String(error)) && errors.push(String(error)));
       page.on('console', (message) => message.type() === 'error' && !HARMLESS.test(message.text()) && errors.push(`${message.text()} ${message.location().url}`));
       await use();
       expect(errors).toEqual([]);

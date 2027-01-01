@@ -39,7 +39,7 @@ Each photograph was laid flat at the size of our screens, 1920 by 1080. Then we 
 | [propulsion](../examples/propulsion.html) | demo1_3 | 20 | 1.9 px | 1.4 px | 5.3 px |
 | **All ten** |  | **1016** | **1.3 px** | **0.9 px** | **8.2 px** |
 
-825 of the 1016 parts are within 2 px. 306 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
+825 of the 1016 parts are within 2 px. Two photographs of one screen differ by 0.6 px themselves, over 306 parts.
 
 <!-- /fidelity -->
 

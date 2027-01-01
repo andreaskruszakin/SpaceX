@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import type { Page } from '@playwright/test';
+import { pages as counted } from '../../site/words.mjs';
 import { expect, open, problems, test } from './helpers.ts';
 
 const out = new URL('../../site/out/', import.meta.url);
@@ -287,6 +288,47 @@ test('what lies on a wide card works, and the card still leads to its page', asy
   await page.goBack();
   await page.locator('.use .tile > a', { hasText: 'Gauge' }).click();
   await expect(page).toHaveURL(/\/components\/gauge\/$/);
+});
+
+/** The places that keep to the limits so far. */
+const SHORT = ['templates', 'tokens'];
+test('a page says no more than its place allows', () => {
+  const wrong = counted().filter(({ page, over, long }) => SHORT.includes(page.split('/')[0]) && (over || long.length));
+  expect(wrong.map(({ page, words, most, long }) => `${page}: ${words} words of ${most}, ${long.map(({ text }) => text).join(' | ')}`)).toEqual([]);
+});
+
+test('a link to a folded part opens it', async ({ page }) => {
+  await open(page, '/components/gauge/#where-it-comes-from');
+  const fold = page.locator('details', { has: page.locator('#where-it-comes-from') });
+  await expect(fold).toHaveAttribute('open', '');
+  await open(page, '/components/gauge/');
+  await expect(fold).not.toHaveAttribute('open', '');
+  await page.locator('.toc').getByRole('link', { name: 'Accessibility' }).click();
+  await expect(page.locator('details', { has: page.locator('#accessibility') })).toHaveAttribute('open', '');
+});
+
+test('a color is shown in the middle of its ground, and the sources fill one bar', async ({ page }) => {
+  await open(page, '/tokens/color/');
+  const off = await page.locator('.chip').evaluateAll((chips) => chips.filter((chip) => chip.childElementCount).map((chip) => {
+    const [all, first, last] = [chip, chip.firstElementChild!, chip.lastElementChild!].map((part) => part.getBoundingClientRect());
+    return Math.abs(first!.left + last!.right - all!.left - all!.right) / 2 + Math.abs(first!.top + first!.bottom - all!.top - all!.bottom) / 2 + (first!.width < 20 ? 100 : 0);
+  }));
+  expect(off.length).toBeGreaterThan(20);
+  expect(Math.max(...off)).toBeLessThan(1.5);
+  await open(page, '/tokens/');
+  const [bar, table] = [await page.locator('.mix').boundingBox(), await page.locator('.key').boundingBox()];
+  expect(bar!.width).toBeCloseTo(table!.width, 0);
+});
+
+test('a component shows what to take instead, and the screens it is on', async ({ page }) => {
+  await open(page, '/components/gauge/');
+  await expect(page.locator('.choice > li')).toHaveCount(4);
+  await expect(page.locator('.choice .this')).toContainText('Gauge');
+  await page.locator('.choice').getByRole('link', { name: /^Level/ }).click();
+  await expect(page).toHaveURL(/\/components\/level\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-drawn', '');
+  await page.locator('.shots').getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/templates\//);
 });
 
 test('a control is a solid fill: no line round it, no capitals, and it stands out from what it lies on', async ({ page }) => {

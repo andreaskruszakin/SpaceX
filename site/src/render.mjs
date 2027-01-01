@@ -3,7 +3,7 @@ import { marked } from 'marked';
 import { code, copy, escape, verdict } from './code.mjs';
 import { table } from './table.mjs';
 
-export { code, escape };
+export { code, escape, verdict };
 
 export const slug = (text) => text.toLowerCase().replace(/<[^>]+>|`|&\w+;/g, '').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
 
