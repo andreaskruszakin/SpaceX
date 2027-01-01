@@ -23,7 +23,12 @@ const text = `| Library | Drawn after | Downloaded | Files | Typeface |
 | --- | --- | --- | --- | --- |
 ${table.map((row) => `| ${row.id === 'spacex-unofficial-design-system' ? `**${row.name}** ${setup.versions[row.id]}` : `${row.name} ${setup.versions[row.id]}`} | ${row.seconds.toFixed(1)} s | ${Math.round(row.kb)} KB | ${row.files} | ${FONTS[row.id]} |`).join('\n')}
 
-The middle of ${us.rounds} rounds, in turns, in ${setup.browser.replace(/\..*/, '')} on ${setup.machine.replace(/ \d+-Core Processor/, '')}.${lighter.map((row) => ` ${row.name} is lighter: it sends no typeface.`).join('')}`;
+${lighter.map((row) => `${row.name} is lighter, because it sends no typeface.\n\n`).join('')}<details>
+<summary>The browser and the machine</summary>
+
+The middle of ${us.rounds} rounds, in turns, in ${setup.browser.replace(/\..*/, '')} on ${setup.machine.replace(/ \d+-Core Processor/, '')}.
+
+</details>`;
 
 const readme = readFileSync(at('../README.md'), 'utf8');
 const marks = /<!-- bench -->[\s\S]*<!-- \/bench -->/;

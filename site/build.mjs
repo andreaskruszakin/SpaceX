@@ -349,11 +349,13 @@ const overlay = () => {
 };
 const RESULT = results ? `<p class="lead">${results.all.parts} parts sit ${results.all.mean} px from the photographs on average. The worst is ${results.all.worst} px off.</p>` : '';
 fromFile('evidence/closeness', 'How close it is', EVIDENCE, { sections: ['How close it is'], lead: false, before: `${RESULT}${overlay()}`, scripts: ['docs'] });
-fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'The screens', 'How a number was read'], lead: false });
+// What was read for a screen stands on its own page, so here a screen is its picture and the photographs it was read from.
+const readFrom = () => `<h2 id="the-screens">The screens</h2>${cards(screens.filter(({ name }) => origins[name]).map(({ name, title }) => ({ href: `templates/${name}`, title, words: origins[name][0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'), face: thumbnail(name) })), 'faces shots')}`;
+fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'The screens', 'How a number was read'], lead: false, change: (html) => html.replace(/<h2 id="the-screens">[\s\S]*?(?=<h2 )/, readFrom) });
 fromFile('evidence/color', 'Where the blue comes from', EVIDENCE, { sections: ['Where the blue comes from'] });
 fromFile('evidence/geometry', 'Cameras and orbits', EVIDENCE, { sections: ['The Forward View is a camera', 'The globe, the map and the orbit', 'The vehicle screen'], lead: false });
 fromFile('evidence/engineers', "What SpaceX's engineers said", EVIDENCE, { sections: ['What SpaceX has said', 'Where we used a standard'], lead: false });
-fromFile('evidence/guesses', 'What is a guess', EVIDENCE, { sections: ['What is a guess', 'Where we differ on purpose, and where we know we are off', 'What nobody has published'], lead: false });
+fromFile('evidence/guesses', 'Guesses', EVIDENCE, { sections: ['What is a guess', 'Where we differ on purpose, and where we know we are off', 'What nobody has published'], lead: false });
 
 // Resources
 fromFile('must-know/accessibility', 'Accessibility', 'docs/ACCESSIBILITY.md');

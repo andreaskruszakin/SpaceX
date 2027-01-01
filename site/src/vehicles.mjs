@@ -6,7 +6,7 @@ import { code, escape } from './code.mjs';
 export const VEHICLES = [
   {
     name: 'dragon', title: 'Dragon', height: 8.1, fit: 9.28, under: 1,
-    lead: 'The spacecraft these displays fly in. It takes a crew to the space station and brings it home under parachutes.',
+    lead: 'It takes a crew to the space station and comes home under parachutes. These displays are in it.',
     facts: ['Height with the trunk', 'Width of the capsule', 'Escape engines', 'Small thrusters'],
     views: [
       ['Standing', { yaw: -30, pitch: 14 }],
@@ -39,7 +39,7 @@ export const VEHICLES = [
   },
   {
     name: 'starship', title: 'Starship', height: 52.1, fit: 58.62, under: 4.77,
-    lead: 'The ship on top of Super Heavy, in steel on one side and in black tiles on the side that meets the air.',
+    lead: 'Steel on one side, black tiles on the side that meets the air. It rides on Super Heavy.',
     facts: ['Height', 'Width', 'Engines', 'Height on Super Heavy'],
     views: [
       ['Steel side', { yaw: 30, pitch: -35, roll: 24 }],

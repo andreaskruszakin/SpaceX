@@ -6,29 +6,36 @@ elements: spx-model
 related: globe, seat
 ---
 
-Dragon, Falcon 9, Super Heavy, Starship and a crew seat in three dimensions, drawn from published measurements in meters. They need an import of their own, `spacex-unofficial-design-system/models`, so a page that shows no vehicle never loads them.
+Dragon, Falcon 9, Super Heavy, Starship and a crew seat in three dimensions, drawn from published measurements.
+
+## Use it for
+
+- Showing which way the craft points, or what is open.
+- Showing how large it is.
+
+## Use something else when
+
+- You read the angle to 0.1°. Use `spx-attitude-ball` or `spx-forward-view`.
+- You need a part we didn't draw. [The sources](../VEHICLES.md) list every guess.
+
+## Examples
+
+### Load the models
 
 ```js
 import 'spacex-unofficial-design-system/models';
 ```
 
-Without a bundler, load `dist/models.js` in a second script tag. The craft carry no name, no logo and no flag. Leave them that way: those are [trademarks](../TRADEMARKS.md).
+Without a bundler, load `dist/models.js` in a second script tag.
 
-## Use it for
+<details>
+<summary>Names and logos</summary>
 
-- The craft on a screen about the craft: which way it points, what is open, which part is meant.
-- Telling somebody how large it is, with `measures` or two vehicles to scale.
+The craft carry no name, no logo and no flag. Leave them that way, because those are [trademarks](../TRADEMARKS.md).
 
-## Use something else when
-
-- The angle has to be read to a tenth of a degree. Use `spx-attitude-ball` or `spx-forward-view`.
-- You need a part we didn't draw. [How each vehicle was drawn](../VEHICLES.md) lists what is a guess.
-
-## Examples
+</details>
 
 ### A Dragon you can turn
-
-Drag it, or use the arrow keys. It runs on a little after you let go, and Home puts it back.
 
 ```html
 <div style="height: calc(440 * var(--spx-u)); width: 100%; max-width: calc(620 * var(--spx-u))">
@@ -38,7 +45,7 @@ Drag it, or use the arrow keys. It runs on a little after you let go, and Home p
 
 ### To scale
 
-`scale` says how many meters the height of the box stands for. One pixel is the same length in all three boxes here, because each box is as much taller as its `scale` is larger.
+Each box here is 5 display px high for each meter of `scale`.
 
 ```html
 <div style="display: flex; align-items: end; justify-content: center; gap: calc(40 * var(--spx-u)); width: 100%">
@@ -50,7 +57,7 @@ Drag it, or use the arrow keys. It runs on a little after you let go, and Home p
 
 ### Parts that move
 
-`nose` opens the cap on Dragon, `legs` and `fins` belong to Falcon 9, and `flaps` to Starship. Each goes from 0 to 1. Set another number and the part glides there in 0.4 s. A Falcon 9 lands without its second stage, so put `payload="none"` beside `legs="1"`.
+Each part goes from 0 to 1, and glides there in 0.4 s.
 
 ```html
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(30 * var(--spx-u)); height: calc(620 * var(--spx-u)); width: 100%">
@@ -62,8 +69,6 @@ Drag it, or use the arrow keys. It runs on a little after you let go, and Home p
 
 ### Measured
 
-`measures` draws the height and the width beside the craft, in words a reader can select and a screen reader says.
-
 ```html
 <div style="height: calc(620 * var(--spx-u)); width: 100%; max-width: calc(700 * var(--spx-u))">
   <spx-model name="starship" measures></spx-model>
@@ -71,8 +76,6 @@ Drag it, or use the arrow keys. It runs on a little after you let go, and Home p
 ```
 
 ### Engines from below
-
-A `pitch` under zero looks up at it.
 
 ```html
 <div style="height: calc(520 * var(--spx-u)); width: 100%; max-width: calc(700 * var(--spx-u))">
@@ -82,7 +85,7 @@ A `pitch` under zero looks up at it.
 
 ### A picture until it has drawn
 
-What stands inside the element is its still. It shows until the model has drawn with everything on its skin, and it stays where there is no WebGL or no script. Without a still the model shows a plain version of itself first, for about a tenth of a second. The package has one of every vehicle at its usual pose, for a dark ground and for a white one.
+The picture shows until the model has drawn, and without WebGL.
 
 ```xml
 <spx-model name="falcon-9">
@@ -90,7 +93,14 @@ What stands inside the element is its still. It shows until the model has drawn 
 </spx-model>
 ```
 
-A picture fits the box the way the model does, so nothing jumps when they change places. Leave `yaw`, `pitch` and `zoom` alone then, or draw a still of your own in that pose.
+<details>
+<summary>The pictures in the package</summary>
+
+There is one of each vehicle in its usual pose, for a dark ground and for a white one. It fits the box the way the model does, so nothing jumps.
+
+If you set `yaw`, `pitch` or `zoom`, make a picture of your own in that pose. Without a picture, a plain version of the model shows for about a tenth of a second.
+
+</details>
 
 ## Right and wrong
 
@@ -98,19 +108,19 @@ A picture fits the box the way the model does, so nothing jumps when they change
 <div style="height: calc(400 * var(--spx-u))"><spx-model name="dragon" pitch="10" turnable></spx-model></div>
 ```
 
-It fills the box it is in, so the box needs a height.
+It fills its box, so give the box a height.
 
 ```html wrong
 <div style="height: calc(400 * var(--spx-u))"><spx-model name="crew-dragon" legs="1" url="dragon.glb"></spx-model></div>
 ```
 
-It draws the six it knows and loads no model files. Dragon has no legs.
+It draws six vehicles and loads no model files. Dragon has no legs.
 
 ## Accessibility
 
-An image with the name of the craft, and with its height and width when it shows them. Say what matters in `label` when the name isn't enough: "Dragon with its nose cap open".
+An image with the name of the craft, and with its height and width when it shows them. If the name isn't enough, set `label`: "Dragon with its nose cap open".
 
-With `turnable` it takes focus and says that the arrow keys turn it. Nothing is shown by turning alone, so whatever a reader must know goes in words beside it. Under reduced motion it takes its new pose at once and stops where a finger leaves it.
+With `turnable` it takes focus and says that the arrow keys turn it. Write what a reader must know beside it, and never only on a side they have to turn to. After a drag it runs on a little. Under reduced motion it takes its new pose at once and stops where a finger leaves it.
 
 A swipe up or down on a phone still scrolls the page, and two fingers still zoom it.
 
