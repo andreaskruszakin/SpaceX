@@ -80,7 +80,7 @@ The vehicles stand on the page in three dimensions, needles glide to their value
 ### New
 
 - **`<spx-model>` draws Dragon, Falcon 9, Super Heavy, Starship and a crew seat in 3D**, in meters, from published sizes. Steel has its welds, Starship its tiles and a flown Falcon 9 its soot. Turn a craft, open its nose, show Falcon 9's first stage alone with its legs out, or stand two side by side to scale. It is its own import, `spacex-unofficial-design-system/models`, so a page without a vehicle loads nothing for it. There is no 3D library and no model file behind it. [How each one was drawn](VEHICLES.md) gives the source of every size and says which are a guess.
-- A page for each vehicle on [the website](https://spacex-unofficial-design-system.vercel.app/vehicles/introduction/), and one with all of them at one scale.
+- A page for each vehicle on [the website](https://spacexdesign.dev/vehicles/introduction/), and one with all of them at one scale.
 - **Shapes glide to a new value, and the number beside them is right at once.** That covers gauges, levels, the attitude ball, the Forward View, the docking ring and the craft on the globe. Values that come quicker than a glide are drawn where they are. Under reduced motion nothing glides.
 - `enter` on `spx-display` lets its instruments come up from empty once, one group after another.
 - Three tokens for time, `--spx-motion-glide`, `--spx-motion-arrive` and `--spx-motion-leave`, and [the rules for motion](design/motion.md). `npx spacex-unofficial-design-system rules motion` prints them.
@@ -107,7 +107,7 @@ The project has a new name, SpaceX Unofficial Design System, a white mode, and a
 
 ### New
 
-- [A website](https://spacex-unofficial-design-system.vercel.app/) laid out like Porsche's. Every element has a page to set it up on, and pages for its examples, how to use it, its API and its accessibility. The code beside it changes with the settings, in HTML, React or Vue. The site is drawn with this system: white where your device is light, the flight colors where it is dark, and the screens on it dark in both.
+- [A website](https://spacexdesign.dev/) laid out like Porsche's. Every element has a page to set it up on, and pages for its examples, how to use it, its API and its accessibility. The code beside it changes with the settings, in HTML, React or Vue. The site is drawn with this system: white where your device is light, the flight colors where it is dark, and the screens on it dark in both.
 - A white mode. `class="spx spx-white"` turns a page or a box white and every color keeps its job. `class="spx-dark"` keeps a screen inside it dark. `class="spx spx-system"` follows the light or dark of the reader's system. No photograph shows a white display, so these values are ours. The flight colors are what they were. [Color](design/color.md#the-white-mode) says when to use which.
 - Patterns. Seven pages on what several elements make together: a command that takes two presses, how an alert shows, how the parts of a screen share it. The first, [Design for space](patterns/space.md), says what a spacecraft changes about an interface and which nine rules hold anywhere, with NASA's clause for each. `npx spacex-unofficial-design-system pattern` prints them, and the agent's tools have `pattern` too.
 - The SpaceX logo, on the website, in its browser tab and at the top of the README. It is a trademark of SpaceX and not part of the package. [Trademarks](TRADEMARKS.md) says what is whose.
