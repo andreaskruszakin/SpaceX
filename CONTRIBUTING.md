@@ -59,6 +59,27 @@ A component's attributes are described once, in its source. The page, the React 
 4. Run `pnpm build`. If the page and the source disagree, it says so.
 5. Run the tests. Every example on the page is now tested in Chromium, Firefox and WebKit: it draws, it passes axe, and it holds a long name, one unbroken word and right-to-left text.
 
+## Write a page
+
+A page shows first and says little. `node site/words.mjs` counts the words of every page after `pnpm site`, and the tests hold the limits.
+
+| Text | Most words |
+| --- | --- |
+| The sentence under the title | 18 |
+| A paragraph | 24 |
+| A line of a list | 18 |
+| A component's page, without its code and tables | 130 |
+
+- Draw it before you write it. A live element, a pair of right and wrong, a bar or a drawing goes in the page or in `site/src/figures/`.
+- A heading that says it needs no sentence under it.
+- State the fact, the number or the action, once, in everyday words. Leave out what the picture beside it shows.
+- Leave out the reason, unless somebody would do it wrong without it.
+- No sayings, no pairs of sentences that mirror each other, and no closing line that sums up. "A limit is a line you stay behind. A target is one you want to reach." became "`target` adds a green mark to aim for."
+- A thing doesn't know, want or wait. A gauge has a number, and it never "knows where it has got to".
+- How something was measured goes in a `<details>` with a short `<summary>`, in the same file. GitHub folds it too.
+
+In "Use it for", write one line of at most 12 words. In "Use something else when", write the case in at most 8 words, then the element to use: "- No limits to show. Use `spx-readout`." The site draws that element beside the case.
+
 ## Change a value
 
 Say where the new one comes from. Each token has a `basis`: `measured`, `inferred`, `standard` or `ours`. Change it together with its `evidence`, then run `pnpm fidelity` and put the numbers before and after in the pull request.

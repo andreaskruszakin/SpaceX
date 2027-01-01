@@ -302,6 +302,30 @@ A section of the home page SHALL have a name and something to look at, and MUST 
 - **WHEN** they press the stepper beside the gauge, a copy button or the mark of a framework
 - **THEN** that control answers, and the rest of the card leads to its page
 
+### Requirement: A docs page shows before it explains
+
+A docs page SHALL keep to the number of words its place allows, and MUST NOT have a sentence under its title of more than 18 words or a paragraph of more than 24. Background stands in a part that is folded.
+
+#### Scenario: Someone asks whether an element is the right one
+
+- **WHEN** they read "When to use it" on its page
+- **THEN** the element stands there as a picture with its use, beside each element to take instead and the case for it
+
+#### Scenario: Someone follows a link to a folded part
+
+- **WHEN** a link, the search or the list of contents leads to it
+- **THEN** it opens and the page goes there
+
+#### Scenario: Someone asks where a value was read
+
+- **WHEN** they open the badge of a token
+- **THEN** its source and the link to the photograph show under it
+
+#### Scenario: The code of an example is long
+
+- **WHEN** the code under an example has more than nine lines
+- **THEN** it is cut in the ninth and scrolls, by touch, wheel and keys, and Copy takes all of it
+
 ### Requirement: A control of the site is a solid fill
 
 A button, a field and a switch of the site SHALL be a solid fill in sentence case that stands out from what it lies on. It MUST have no line round it, except for the focus ring.

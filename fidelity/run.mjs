@@ -115,7 +115,7 @@ const all = summary(rows);
 const count = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][screens.length];
 const results = {
   // The sentence the website and docs/QUESTIONS.md say.
-  said: `${all.parts} words, glyphs and edges on ${count} screens sit ${all.mean} px from the photographs on average, on a display 1920 px wide. The worst is ${all.worst} px off.`,
+  said: `${all.parts} words, glyphs and edges on ${count} screens sit ${all.mean} px from the photographs on average. The worst is ${all.worst} px off.`,
   all,
   twice: { parts: spread.length, mean: Number((spread.reduce((sum, value) => sum + value, 0) / spread.length).toFixed(1)) },
   screens: screens.flatMap((screen) => Object.keys(landmarks[screen]).map((photo) => ({ screen, photo, ...summary(rows.filter((row) => row.screen === screen && row.photo === photo)) }))),
@@ -136,7 +136,7 @@ if (process.argv.includes('--write')) {
     ...results.screens.map((row) => line([`[${row.screen}]({examples}/${row.screen}.html)`, row.photo, row.parts, `${row.mean} px`, `${row.median} px`, `${row.worst} px`])),
     line([`**All ${count}**`, '', `**${all.parts}**`, `**${all.mean} px**`, `**${all.median} px**`, `**${all.worst} px**`]),
   ].join('\n');
-  const text = `${table}\n\n${all.within2} of the ${all.parts} parts are within 2 px. ${twice.parts} of them show in two photographs of the same screen, and the two photographs differ from each other by ${twice.mean} px on average, so that much of the distance is the reading and not the design.`;
+  const text = `${table}\n\n${all.within2} of the ${all.parts} parts are within 2 px. Two photographs of one screen differ by ${twice.mean} px themselves, over ${twice.parts} parts.`;
   for (const [file, examples] of [['../README.md', 'examples'], ['../docs/EVIDENCE.md', '../examples']]) {
     const path = new URL(file, here);
     writeFileSync(path, readFileSync(path, 'utf8').replace(/(<!-- fidelity -->\n)[\s\S]*?(<!-- \/fidelity -->)/, `$1\n${text.replaceAll('{examples}', examples)}\n\n$2`));

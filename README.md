@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 56 web components. 63 tokens name the picture each value was read from, and the docs are written so a person or a coding agent can build from them. Made by a fan. SpaceX has nothing to do with it.</strong>
+  <strong>The flight displays of Crew Dragon, rebuilt from photographs as 56 web components. 63 tokens name the picture each value was read from. Made by a fan. SpaceX has nothing to do with it.</strong>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 npm install spacex-unofficial-design-system
 ```
 
-npm can be a version behind. The newest file is on [the releases page](https://github.com/andreaskruszakin/SpaceX/releases) and installs the same way, with its link in place of the name.
+npm can be a version behind. Install the newest file from [the releases page](https://github.com/andreaskruszakin/SpaceX/releases), with its link in place of the name.
 
 Then put this in a page:
 
@@ -53,7 +53,7 @@ Then put this in a page:
 </body>
 ```
 
-The gauge is yellow, because 13.2 is under its caution limit. It needs no build step and no framework. [Get started](docs/START.md) has bundlers, React, Vue and Tailwind.
+The gauge is yellow, because 13.2 is under its caution limit. [Get started](docs/START.md) has bundlers, React, Vue and Tailwind.
 
 Or start from a whole screen. Thirteen come with it:
 
@@ -62,7 +62,7 @@ npx spacex-unofficial-design-system screen orbit > orbit.html
 npx vite
 ```
 
-Vite prints a link. Add `/orbit.html` to it. Any server will do, but a browser doesn't load modules from a file you double-click.
+Vite prints a link. Add `/orbit.html` to it. A browser doesn't load modules from a file you double-click, so use a server.
 
 ## Give it to your agent
 
@@ -70,13 +70,13 @@ Vite prints a link. Add `/orbit.html` to it. Any server will do, but a browser d
 npx spacex-unofficial-design-system init
 ```
 
-That writes a short section into `AGENTS.md` and adds a server to `.mcp.json`. Start a new session with your agent in that folder and ask for a screen:
+This adds a section to `AGENTS.md` and a server to `.mcp.json`. Start a new session with your agent in that folder and ask:
 
 ```
 Build a screen for our water tanks with spacex-unofficial-design-system. Four tanks, each with a level and a pressure, and one of them is low.
 ```
 
-It gets seven tools over [MCP](https://modelcontextprotocol.io): the design rules, the list of elements, one element with its examples, the patterns several elements make together, a finished screen, the tokens, and a checker. The checker matters most, because a made-up attribute on a web component fails without a message:
+It gets seven tools over [MCP](https://modelcontextprotocol.io). One is a checker, because a made-up attribute on a web component fails without a message:
 
 ```text
 $ npx spacex-unofficial-design-system check src
@@ -85,13 +85,22 @@ src/cabin.html:4:7  kind="danger" doesn't exist on <spx-button>. It takes outlin
 1 problem in 1 file.
 ```
 
-An agent without MCP gets the same answers from the command, and there is a [skill](skills/spacex-unofficial-design-system/SKILL.md) in the package.
+<details>
+<summary>The seven tools, and agents without MCP</summary>
+
+They give the design rules, the list of elements, one element, one pattern, a finished screen, the tokens, and the checker.
+
+The command gives the same answers without MCP. The package also has a [skill](skills/spacex-unofficial-design-system/SKILL.md).
+
+</details>
 
 ## How close is it
 
 ![The orbit screen with a yellow ring at each place read off the photograph, and a white dot where this system drew that part. The dots sit inside the rings](docs/images/measured.webp)
 
-A yellow ring is where a part sits in the photograph. The white dot in it is where this system draws that part. `pnpm fidelity` opens every screen that has a photograph, at 1920 by 1080, and measures the distance for every word, glyph and edge the photographs show clearly enough:
+A yellow ring is where a part sits in the photograph, and a white dot is where we draw it.
+
+`pnpm fidelity` measures the distance, on screens of 1920 by 1080:
 
 <!-- fidelity -->
 
@@ -113,19 +122,32 @@ A yellow ring is where a part sits in the photograph. The white dot in it is whe
 | [propulsion](examples/propulsion.html) | demo1_3 | 20 | 1.9 px | 1.4 px | 5.3 px |
 | **All ten** |  | **1016** | **1.3 px** | **0.9 px** | **8.2 px** |
 
-825 of the 1016 parts are within 2 px. 306 of them show in two photographs of the same screen, and the two photographs differ from each other by 0.6 px on average, so that much of the distance is the reading and not the design.
+825 of the 1016 parts are within 2 px. Two photographs of one screen differ by 0.6 px themselves, over 306 parts.
 
 <!-- /fidelity -->
 
-The photographs were taken with a wide lens, some of them from the side. We worked out the bend of the lens and the angle of each screen first, and [both are in the repo](fidelity/cameras.json). The ascent scores worst because its photograph shows that screen at a quarter of its size, so 3.1 px here is less than one pixel there. The leak check in discovery2 comes next: that photograph shows another revision of it, with its rows 6 to 7 px lower.
+Of the 63 tokens, 30 were measured, 24 are judgments by eye, 4 come from a NASA standard and 5 are our own.
 
-SpaceX has never published this design, so there is no original to copy from. Every value here was read from eighteen pictures, a NASA video and a film on the designer's own site, or taken from what SpaceX's engineers wrote in public. Of the 63 tokens, 30 were measured, 24 are judgments because glare or blur hid the number, 4 come from a NASA standard and 5 are our own. Each token says which, and names the frame. [Evidence](docs/EVIDENCE.md) has all of it, with a link to every picture.
+[Evidence](docs/EVIDENCE.md) links to every picture.
+
+<details>
+<summary>What was measured, and why some screens score worse</summary>
+
+It counts every word, glyph and edge the photographs show clearly enough. They were taken with a wide lens, some from the side.
+
+We first worked out the bend of the lens and the angle of each screen, and [both are in the repo](fidelity/cameras.json).
+
+The ascent scores worst because its photograph shows that screen at a quarter of its size. 3.1 px here is less than one pixel there. The leak check in discovery2 is next, because that photograph shows another revision, with its rows 6 to 7 px lower.
+
+SpaceX has never published this design. The values come from eighteen pictures, a NASA video, a film on the designer's own site, and what SpaceX's engineers wrote in public. A token is a judgment where glare or blur hid the number. Each one says which it is and names the frame.
+
+</details>
 
 ## The website
 
 [![The page for the gauge on the website: the menu of elements on the left, a live gauge, a control for each of its attributes beside it, and its code underneath](docs/images/site.webp)](https://spacex-unofficial-design-system.vercel.app/components/gauge/)
 
-[Every element has a page](https://spacex-unofficial-design-system.vercel.app/components/introduction/) where you change what it shows and copy the code that comes out, in HTML, React or Vue. Under that are more examples, when to use it, its keys and names for a screen reader, and its API. `pnpm site` builds the same site on your own machine.
+[Every element has a page](https://spacex-unofficial-design-system.vercel.app/components/introduction/) where you change what it shows and copy the code, in HTML, React or Vue.
 
 ## What is in it
 
@@ -133,35 +155,64 @@ SpaceX has never published this design, so there is no original to copy from. Ev
 
 [![The cockpit of Crew Dragon in three dimensions: a dark panel with three lit displays, a row of physical keys under them, and the white cabin round it](docs/images/cockpit.webp)](https://spacex-unofficial-design-system.vercel.app/#cockpit)
 
-Three displays over one row of keys, where they are in the capsule. [Sit down](https://spacex-unofficial-design-system.vercel.app/#cockpit), press a display to go to it, arm a command, and the camera takes you to the key that sends it. `spx-cockpit` holds your own screens the same way. They stay elements, so a finger, the keyboard and a screen reader work on them.
+[Sit down](https://spacex-unofficial-design-system.vercel.app/#cockpit), press a display and arm a command. The camera takes you to the key that sends it.
+
+`spx-cockpit` holds your own screens too. A finger, the keyboard and a screen reader all work on them.
 
 ### Screens that stay quiet
 
-SpaceX's Asher Dunn [called the idea "quiet-dark"](https://web.archive.org/web/20210604070016/https://www.reddit.com/r/spacex/comments/ncj4vz/we_are_the_spacex_software_team_ask_us_anything/): while the vehicle is fine, the interface is minimal. So a healthy value is white. Blue is a rate or progress, green an error inside its limit, yellow asks for a look and red asks for action. A gauge knows its own limits and changes color by itself.
+SpaceX's Asher Dunn [called the idea "quiet-dark"](https://web.archive.org/web/20210604070016/https://www.reddit.com/r/spacex/comments/ncj4vz/we_are_the_spacex_software_team_ask_us_anything/): while the vehicle is fine, the interface is minimal.
+
+A gauge changes color at the limits you give it.
+
+| Color | Means |
+| --- | --- |
+| White | A healthy value |
+| Blue | A rate or progress |
+| Green | An error inside its limit |
+| Yellow | Look at this |
+| Red | Act on this |
 
 ![The vehicle screen: gauges, batteries and tanks, nearly all of it white on dark gray](docs/images/vehicle.webp)
 
 ### Commands that take two presses
 
-A button on the glass arms a command. A key on the panel sends it. One waits at a time, for 30 seconds, and there is no "Are you sure?" to press without reading. `spx-button`, `spx-key` and `spx-bar` arrange this between them. You listen for `execute` and send the command.
+A button on the glass arms a command, and a key on the panel sends it.
+
+One command at a time stays armed, for 30 seconds.
+
+`spx-button`, `spx-key` and `spx-bar` arrange this. You listen for `execute` and send the command.
 
 ![A procedure for a suit leak check, with its steps, their checks and the button that starts it](docs/images/procedure.webp)
 
 ### A Forward View with a camera in it
 
-The figures round the ring aren't placed by hand. They are directions in space, seen through a camera we worked out from the photograph. You give `spx-forward-view` an attitude in degrees and it draws the rest.
+You give `spx-forward-view` an attitude in degrees. It draws the figures round the ring through a camera we worked out from the photograph.
 
 ![The Forward View, with the ring, the attitude ball, the thrusters and the acceleration dial](docs/images/forward-view.webp)
 
 ### A launch you can leave
 
-The way up, second by second as Crew-2 flew it on 23 April 2021. The photograph of this screen shows it 2 minutes and 14 seconds after liftoff, and ours says the same then: 1256 m/s, 48.37 km, 3.25 g. `spx-tape` runs the speed and the altitude past the ring, and `spx-engines` has the nine engines. Pull the handle and Dragon leaves the rocket with 3.3 g and comes down under its parachutes. [Launch it](https://spacex-unofficial-design-system.vercel.app/templates/ascent/).
+The way up, second by second, as Crew-2 flew it on 23 April 2021. [Launch it](https://spacex-unofficial-design-system.vercel.app/templates/ascent/).
+
+Pull the handle, and Dragon leaves the rocket with 3.3 g and comes down under its parachutes.
+
+<details>
+<summary>Beside the photograph</summary>
+
+It shows this screen 2 minutes and 14 seconds after liftoff. Ours says the same then: 1256 m/s, 48.37 km, 3.25 g. `spx-tape` draws the speed and the altitude, and `spx-engines` the nine engines.
+
+</details>
 
 ![The ascent screen: the ring of the Forward View between a scale for the velocity and one for the altitude, with the acceleration and its target at the upper left and nine lit engines at the lower right](docs/images/ascent.webp)
 
 ### A docking you can fly
 
-The last twenty meters to the station. It flies itself in and docks after a minute and a half. Put a hand on one of the two controls and it is yours: every press is one pulse, and nothing takes it back. The limits for a contact are the ones of the [docking standard](https://ntrs.nasa.gov/citations/20220011643), so a craft that comes in too fast is refused. [Fly it](https://spacex-unofficial-design-system.vercel.app/templates/docking/).
+The last twenty meters to the station. [Fly it](https://spacex-unofficial-design-system.vercel.app/templates/docking/) by hand, or let it dock by itself in a minute and a half.
+
+Every press is one pulse, and nothing takes it back.
+
+The limits for a contact come from the [docking standard](https://ntrs.nasa.gov/citations/20220011643). A craft that comes in too fast is refused.
 
 ![The docking screen: the station's port in the ring of the Forward View, its guides marked in green, the limits for a contact on the left, and a hand control on each side](docs/images/docking.webp)
 
@@ -169,23 +220,29 @@ The last twenty meters to the station. It flies itself in and docks after a minu
 
 ### Twelve hooks, one by one
 
-After contact, twelve hooks, three latches and two umbilicals hold Dragon to the station, and this screen has a tile for each. A ring means no and a square means yes. Stripes are on their way. A tile turns amber when its switches disagree, as they did [on Crew-6](https://www.cbsnews.com/news/spacex-crew-dragon-docks-space-station-four-man-crew-six-month-stay/) in 2023. [Open the nosecone, close the hooks, fire the parachutes](https://spacex-unofficial-design-system.vercel.app/templates/mechanisms/).
+Twelve hooks, three latches and two umbilicals hold Dragon to the station, with a tile for each.
+
+[Open the nosecone, close the hooks, fire the parachutes](https://spacex-unofficial-design-system.vercel.app/templates/mechanisms/).
+
+A ring means no, a square yes, and stripes moving. Amber means the switches disagree, as they did [on Crew-6](https://www.cbsnews.com/news/spacex-crew-dragon-docks-space-station-four-man-crew-six-month-stay/) in 2023.
 
 ![The mechanisms screen: twelve hooks on a ring with three petals, a column of tiles for the nosecone and the capture ring, one for the parachutes, and the four seats](docs/images/mechanisms.webp)
 
 ### A valve that sticks
 
-Helium, six tanks and the valves between them: what feeds the thrusters. A bar along the pipe is an open valve, and a bar across it is a closed one. Press a part and the panel reads it out. Send it a command and Execute carries it out.
+Helium, six tanks and the valves that feed the thrusters. A bar along the pipe is an open valve. A bar across it is a closed one.
 
-One button takes you to 1 March 2013. The valves in front of an earlier Dragon's oxidizer tanks [were stuck](https://www.universetoday.com/articles/how-the-air-force-and-spacex-saved-dragon-from-doom), three tanks had lost their pressure, and new software sent pulses until the valves came free. [Send the pulses yourself](https://spacex-unofficial-design-system.vercel.app/templates/propulsion/).
+On 1 March 2013 the valves of an earlier Dragon [were stuck](https://www.universetoday.com/articles/how-the-air-force-and-spacex-saved-dragon-from-doom), and three tanks had lost their pressure. New software sent pulses until they came free. [Send the pulses yourself](https://spacex-unofficial-design-system.vercel.app/templates/propulsion/).
 
 ![The propulsion screen: two halves of a drawing that mirror each other, each with helium on the left, three tanks between green and blue valves, and a panel on the right that reads out the regulator](docs/images/propulsion.webp)
 
-The simulations behind the launch, the docking, the hooks and the pipes are on the website and not in the package, because your craft has its own.
+The simulations of the launch, the docking, the hooks and the pipes are on the website only.
 
 ### A globe and a flat map
 
-`spx-globe` draws the Earth, the craft, the path ahead of it and the stretches where a ground station can see it. The ground is NASA's Blue Marble in gray, 64 KB of it.
+`spx-globe` draws the craft, the path ahead and where a ground station can see it.
+
+The ground is NASA's Blue Marble in gray, 64 KB.
 
 ![The flat map of the world with the craft's path going round it more than once](docs/images/map.webp)
 
@@ -196,11 +253,13 @@ The simulations behind the launch, the docking, the hooks and the pipes are on t
   <img src="docs/images/vehicles-white.webp" alt="Dragon, Falcon 9, Super Heavy, Starship and Starship on Super Heavy side by side at one scale, from 8.1 to 124.4 meters">
 </picture>
 
-`spx-model` draws Dragon, Falcon 9, Super Heavy and Starship from published sizes, and you can turn them, open the nose or put the legs out. It is an import of its own, so a page without a vehicle doesn't pay for it. [Each has a page](https://spacex-unofficial-design-system.vercel.app/vehicles/introduction/), and [How each vehicle was drawn](docs/VEHICLES.md) says where every number comes from and which ones are a guess.
+`spx-model` draws the four vehicles from published sizes. You can turn them, open the nose or put the legs out. [Each has a page](https://spacex-unofficial-design-system.vercel.app/vehicles/introduction/).
+
+They are an import of their own. [How each vehicle was drawn](docs/VEHICLES.md) has the source of every number, and says which are a guess.
 
 ### A white mode for daylight
 
-`class="spx spx-white"` turns a page white and keeps every color's job. `spx-dark` keeps a screen inside it dark. With `spx-system` the page follows the light or dark of the reader's system.
+`spx-white` turns a page white, and `spx-dark` keeps a screen inside it dark. `spx-system` follows the light or dark of the reader's system.
 
 ```html
 <body class="spx spx-system">
@@ -208,15 +267,19 @@ The simulations behind the launch, the docking, the hooks and the pipes are on t
 
 ### What space does to an interface
 
-[Design for space](docs/patterns/space.md) lists twelve things a desk lets you count on that a spacecraft doesn't, from the arm to the undo, and nine rules that hold in both. Each has the clause of NASA's standard or the sentence of a SpaceX engineer behind it.
+[Design for space](docs/patterns/space.md) lists twelve things that change in a spacecraft and nine rules that don't. Each cites NASA's standard or a SpaceX engineer.
 
 ### The rest
 
-Clocks, levels, steppers, timelines, step lists with checks, alerts, dialogs, seats, a docking ring, signal passes and thruster maps. `npx spacex-unofficial-design-system components` lists them all, and [each has a page](docs/components) with when to use it, what to use instead, and one right and one wrong example.
+Clocks, levels, steppers, timelines, alerts, dialogs, seats and more. `npx spacex-unofficial-design-system components` lists them all, and [each has a page](docs/components).
 
 The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/TOKENS.md).
 
 ## How fast it loads
+
+A button, four tabs and a warning, on a cheap phone with one bar. [How it was measured](bench/README.md), and [every round](bench/rows.jsonl).
+
+![Seconds until the page is drawn and kilobytes downloaded, for four design systems](assets/weight.svg)
 
 <!-- bench/report.mjs writes everything between these two lines -->
 <!-- bench -->
@@ -227,23 +290,44 @@ The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/T
 | Porsche Design System 4.12.0 | 3.6 s | 125 KB | 13 | Porsche Next, from Porsche |
 | Astro UXDS 8.0.1 | 4.1 s | 125 KB | 12 | Roboto, from Google |
 
-The middle of 9 rounds, in turns, in Chromium 161 on AMD Ryzen 5 5600X, 12 threads, Linux. Web Awesome is lighter: it sends no typeface.
+Web Awesome is lighter, because it sends no typeface.
+
+<details>
+<summary>The browser and the machine</summary>
+
+The middle of 9 rounds, in turns, in Chromium 161 on AMD Ryzen 5 5600X, 12 threads, Linux.
+
+</details>
 <!-- /bench -->
 
-![Seconds until the page is drawn and kilobytes downloaded, for four design systems](assets/weight.svg)
+<details>
+<summary>The phone and the line</summary>
 
-A button, four tabs and a warning, on a cheap phone with one bar: 400 ms there and back, 50 KB a second, a processor slowed four times. [How it was measured](bench/README.md), and [every round](bench/rows.jsonl).
+400 ms there and back, 50 KB a second, and a processor slowed four times.
+
+</details>
 
 ## What it doesn't do
 
-- **It isn't SpaceX's design system.** Nobody there made it, checked it or gave us anything. Don't use it to look like them.
-- **It isn't for flying anything.** Nothing here is certified, and no part of it was tested for safety.
-- **Its white mode is a guess.** Every dark color was read off a photograph. No photograph shows a white display, so those values are ours, and they meet WCAG's 4.5 to 1 where the dark ones meet NASA's 6.
-- **It has no text field, date picker or data table.** Nothing we could find shows one on these displays. For a whole admin app in this mood, [Astro UXDS](https://github.com/RocketCommunicationsInc/astro) has them. It is made for space apps too, though its readme says nobody maintains it at the moment.
-- **Its 3D needs WebGL2.** Where there is none, a picture of the craft stays in its place. Some small parts are judged by eye, and [How each vehicle was drawn](docs/VEHICLES.md) says which.
-- **It has no simulation.** The elements draw the numbers you give them. The orbit and the attitude on the site move because the site has a small one of its own.
-- **SpaceX has never named its typeface.** Lato fits the letters in the photographs better than the nine others we tried, SpaceX's public [docking simulator](https://iss-sim.spacex.com) loads it, and someone who says they used to work there [names it](https://news.ycombinator.com/item?id=28157696). That is as sure as we can be.
-- **Nobody has tried it in Safari itself.** Every example runs in Chromium, Firefox and WebKit on Linux, and WebKit is the closest thing to Safari there.
+- **SpaceX's approval.** Nobody there made it, checked it or helped. Don't use it to look like them.
+- **Flight.** Nothing here is certified, and no part was tested for safety. Don't fly anything with it.
+- **A measured white mode.** No photograph shows a white display, so those colors are our guess.
+- **Text field, date picker, data table.** We found none on these displays. [Astro UXDS](https://github.com/RocketCommunicationsInc/astro) has them.
+- **3D without WebGL2.** A picture of the craft stays in its place.
+- **Simulation.** The elements draw the numbers you give them.
+- **A confirmed typeface.** SpaceX has never named it. Lato is [the best fit we found](docs/QUESTIONS.md#what-font-does-spacex-use).
+- **A test in Safari.** Every example runs in Chromium, Firefox and WebKit on Linux.
+
+<details>
+<summary>More about these limits</summary>
+
+- White text measures at least 4.5 to 1, as WCAG asks. Dark text measures 6, as NASA asks.
+- Astro UXDS is made for space apps too. Its readme says nobody maintains it at the moment.
+- Some small parts of the 3D vehicles are judged by eye. [How each vehicle was drawn](docs/VEHICLES.md) says which.
+- The orbit and the attitude on the site move because the site has a small simulation of its own.
+- WebKit is the closest thing to Safari on Linux.
+
+</details>
 
 ## How it is built
 
@@ -262,7 +346,9 @@ flowchart LR
   ELEMENTS --> FIT
 ```
 
-An element is described once, in its source. Its page, the types, the checker and the agent's tools are written from that, and the build stops when a page and the source disagree. This way of working comes from the [Porsche Design System](https://github.com/porsche-design-system/porsche-design-system), which is the base for how the repo is organized and for the layout of the website. None of its fonts, icons or marks are here.
+An element is described once, in its source. The build stops when its page and the source disagree.
+
+How the repo is organized and the website laid out follows the [Porsche Design System](https://github.com/porsche-design-system/porsche-design-system). None of its fonts, icons or marks are here.
 
 | Folder | What it holds |
 | --- | --- |
@@ -299,8 +385,12 @@ A better photograph is the most useful thing you can send. [Contributing](CONTRI
 
 ## Thanks
 
-To [Shane Mielke](https://shanemielke.com/work/spacex/crew-dragon-displays/), who led the design of the real displays and shows them on his site, and to the SpaceX engineers who answered questions about them on Reddit. To NASA for the videos and the Earth. [Notice](NOTICE) names the open-source work this is built on.
+To [Shane Mielke](https://shanemielke.com/work/spacex/crew-dragon-displays/), who led the design of the real displays, and to the SpaceX engineers who answered questions about them on Reddit.
+
+To NASA for the videos and the Earth. [Notice](NOTICE) names the open-source work this is built on.
 
 ## License
 
-[Apache License 2.0](LICENSE). This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it. SpaceX, the SpaceX logo and the names of its vehicles belong to Space Exploration Technologies Corp., and [the license doesn't cover them](docs/TRADEMARKS.md).
+[Apache License 2.0](LICENSE). This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it.
+
+SpaceX, the SpaceX logo and the names of its vehicles belong to Space Exploration Technologies Corp. [The license doesn't cover them](docs/TRADEMARKS.md).

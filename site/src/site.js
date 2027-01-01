@@ -24,7 +24,7 @@ narrow.addEventListener('change', () => root.hasAttribute('data-menu') && sheet(
 addEventListener('pageshow', ({ persisted }) => {
   if (!persisted) return;
   if (root.hasAttribute('data-menu')) sheet(false);
-  for (const face of document.querySelectorAll('.face')) face.style.removeProperty('view-transition-name');
+  for (const picture of document.querySelectorAll('.face, .stage, .show')) picture.style.removeProperty('view-transition-name');
 });
 // The menu keeps its place from page to page.
 addEventListener('pagehide', () => {
@@ -36,7 +36,10 @@ addEventListener('pagehide', () => {
 addEventListener('pageswap', ({ viewTransition, activation }) => {
   if (!viewTransition || !activation?.entry?.url) return;
   const card = [...document.querySelectorAll('.faces a')].find(({ href }) => href === activation.entry.url);
-  card?.closest('li').querySelector('.face').style.setProperty('view-transition-name', 'stage');
+  if (!card) return;
+  // Only one thing can carry the name, and the element this page is about had it.
+  for (const own of document.querySelectorAll('.config .stage, .show')) own.style.setProperty('view-transition-name', 'none');
+  card.closest('li').querySelector('.face')?.style.setProperty('view-transition-name', 'stage');
 });
 
 // The search comes when somebody is about to use it.
@@ -92,6 +95,15 @@ const follow = (toc) => {
   more(list);
 };
 document.querySelectorAll('.toc').forEach(follow);
+
+// A link to a part that is folded opens it.
+const unfold = () => {
+  const part = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!part) return;
+  for (let at = part.closest('details'); at; at = at.parentElement.closest('details')) at.open = true;
+};
+addEventListener('hashchange', unfold);
+unfold();
 
 // A row wider than its page says on which side there is more.
 document.querySelectorAll('.table, .pick').forEach(more);

@@ -9,10 +9,11 @@ import { ANSWER, examples, page as screenPage } from '../scripts/examples.mjs';
 import { llms } from '../scripts/meta.mjs';
 import { GROUPS, readPatterns } from '../scripts/pages.mjs';
 import { bundle } from './src/assets.mjs';
-import { ASKED, bare, home, INSTALL } from './src/home.mjs';
+import { ASKED, bare, home, INSTALL, MARKS } from './src/home.mjs';
 import { siteMap, whereIs } from './src/map.mjs';
-import { code, configurable, escape, render, section, slug } from './src/render.mjs';
-import { MAKER, NAME, REPO, shell } from './src/shell.mjs';
+import { code, configurable, escape, render, section, slug, verdict } from './src/render.mjs';
+import { FIGURES } from './src/figures.mjs';
+import { ICONS, MAKER, NAME, REPO, shell } from './src/shell.mjs';
 import { tokensIntroduction, tokensPage } from './src/tokens.mjs';
 import { hero, lineUp, VEHICLES } from './src/vehicles.mjs';
 
@@ -99,6 +100,14 @@ const describe = (markdown) => {
   return whole.length <= 160 ? whole : `${whole.slice(0, 156).replace(/\s+\S*$/, '')} …`;
 };
 
+/** Puts the pictures of a page right under the headings they belong to. */
+const pictured = (path, words) =>
+  Object.entries(FIGURES[path] ?? {}).reduce((all, [id, drawing]) => {
+    const at = new RegExp(`<h[2-4] id="${id}">.*?</h[2-4]>`);
+    if (!at.test(all)) throw new Error(`${path} has no heading #${id} for its picture`);
+    return all.replace(at, (head) => head + drawing);
+  }, words);
+
 /** A Markdown file, or some of its sections, as one page. */
 const fromFile = (path, title, file, { sections, live = false, change = (html) => html, before = '', after = '', markdown = file.startsWith('docs/') ? file : undefined, lead = true, ...more } = {}) => {
   const whole = read(file).replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^# .*\n+/, '');
@@ -109,12 +118,15 @@ const fromFile = (path, title, file, { sections, live = false, change = (html) =
   const opens = lead && prose(first);
   // A second one belongs to it, when the list of what is on the page would come between the two.
   const leads = opens ? [first, ...(prose(rest[0]) && /^## /.test(rest[1] ?? '') ? rest.splice(0, 1) : [])].join('\n\n') : '';
-  const { html, heads } = render((opens ? rest : [first, ...rest]).join('\n\n'), { live, link: linkFrom(file) });
-  put(path, { title, description: describe(source), heads, scripts: live ? ['docs'] : [], ...more, source: file, markdown, body: `<h1>${title}</h1>${opens ? `<div class="lead">${render(leads, { link: linkFrom(file) }).html}</div>` : ''}<!-- toc -->${before}${change(html)}${after}` });
+  const { html: words, heads } = render((opens ? rest : [first, ...rest]).join('\n\n'), { live, link: linkFrom(file) });
+  const html = pictured(path, words);
+  put(path, { title, description: describe(source), heads, scripts: live || Object.values(FIGURES[path] ?? {}).some((drawing) => drawing.includes('<spx-')) ? ['docs'] : [], ...more, source: file, markdown, body: `<h1>${title}</h1>${opens ? `<div class="lead">${render(leads, { link: linkFrom(file) }).html}</div>` : ''}<!-- toc -->${before}${change(html)}${after}` });
   if (markdown) write(markdown, read(markdown));
 };
-const cards = (items, kind = '') => `<ul class="cards ${kind}">${items.map(({ href, title, words = '', face = '' }) => `<li>${face}<a href="${base}/${href}/"><b>${title}</b><span>${words}</span></a></li>`).join('')}</ul>`;
-const firstSentence = (words) => escape(words.split(/(?<=\.) /)[0]);
+/** A card is a picture and a name. Where the picture can't say when to take it, a few words do. */
+const cards = (items, kind = '') => `<ul class="cards ${kind}">${items.map(({ href, title, words = '', face = '' }) => `<li>${face}<a href="${base}/${href}/"><b>${title}</b>${words && `<span>${words}</span>`}</a></li>`).join('')}</ul>`;
+/** What a reader only needs when they ask for it. The heading stays in the list beside the page, and a link to it opens it. */
+const fold = (title, html) => ({ heads: [{ id: slug(title), words: title }], html: `<details class="fold"><summary><h2 id="${slug(title)}">${title}</h2>${ICONS.down}</summary><div>${html}</div></details>` });
 
 // News
 fromFile('news/changelog', 'Changelog', 'docs/CHANGELOG.md');
@@ -126,30 +138,25 @@ fromFile('designing/introduction', 'Design rules', 'docs/DESIGN.md');
 for (const [topic, title] of Object.entries(TOPICS)) fromFile(`designing/${topic}`, title, `docs/design/${topic}.md`);
 
 // Developing
+/** A box, for the one way to install that has no mark of its own. */
+const BOX = 'M12 1 22 6.5v11L12 23 2 17.5v-11ZM12 3.3 5.2 7 12 10.8 18.8 7ZM4 8.7v7.6l7 3.9v-7.6ZM20 8.7l-7 3.9v7.6l7-3.9Z';
 const START = 'docs/START.md';
 fromFile('developing/introduction', 'Get started', START, {
   sections: ['Install'],
   lead: false,
-  after: `<h2 id="pick-yours">Pick yours</h2>${cards([
-    { href: 'developing/html', title: 'HTML', words: 'Two tags in a page, no build step' },
-    { href: 'developing/bundler', title: 'Bundler', words: 'All of it, or only the elements you use' },
-    { href: 'developing/react', title: 'React', words: 'Types for every element, no wrappers' },
-    { href: 'developing/vue', title: 'Vue', words: 'One line of settings' },
-    { href: 'developing/tailwind', title: 'Tailwind CSS', words: 'The tokens as a theme' },
-    { href: 'agents/introduction', title: 'An agent', words: 'Seven tools, one of which checks its work' },
-  ])}`,
+  after: `<h2 id="pick-yours">Pick yours</h2>${cards([['html', 'HTML'], ['bundler', 'Bundler'], ['react', 'React'], ['vue', 'Vue'], ['tailwind', 'Tailwind CSS']].map(([page, title]) => ({ href: `developing/${page}`, title, face: `<div class="face mark"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[title] ?? BOX}"/></svg></div>` })), 'faces marks')}`,
 });
 for (const [slug, title, name] of [['html', 'HTML', 'In a page'], ['bundler', 'Bundler', 'With a bundler'], ['react', 'React', 'React'], ['vue', 'Vue', 'Vue'], ['tailwind', 'Tailwind CSS', 'Tailwind']]) fromFile(`developing/${slug}`, title, START, { sections: [name] });
 fromFile('developing/speed', 'Loading speed', 'README.md', { sections: ['How fast it loads'], lead: false, change: (html) => html.replace(/<p><img[^>]*><\/p>/, '') });
 
 // Agents
-fromFile('agents/introduction', 'For agents', START, { sections: ['With an agent'], lead: false, before: '<p class="lead">One command tells the agents in a project how the system works. They look an element up before they write it, start from a finished screen, and check what they wrote.</p>', change: (html) => html.replace('</p>', `</p>${code(INSTALL, 'sh')}<p>Then:</p>`) });
+fromFile('agents/introduction', 'For agents', START, { sections: ['With an agent'], lead: false, before: '<p class="lead">One command tells the agents in your project how the system works.</p>', change: (html) => html.replace('</p>', `</p>${code(INSTALL, 'sh')}<p>Then:</p>`) });
 const tools = toolList(meta).map(({ name, description }) => `| \`${name}\` | ${description} |`).join('\n');
-const toolPage = render(`## The tools\n\n| Tool | What it answers |\n| --- | --- |\n${tools}\n\n## Without MCP\n\nThe same answers come from the command, so an agent that can only run a shell loses nothing.\n\n\`\`\`sh\nnpx spacex-unofficial-design-system rules color\nnpx spacex-unofficial-design-system component spx-button\nnpx spacex-unofficial-design-system pattern alerts\nnpx spacex-unofficial-design-system screen orbit\nnpx spacex-unofficial-design-system check src\n\`\`\``);
-put('agents/tools', { title: 'Tools', description: `The tools an agent gets over the Model Context Protocol: ${toolList(meta).map(({ name }) => name).join(', ')}.`, heads: toolPage.heads, source: 'src/cli/mcp.ts', body: `<h1>Tools</h1><p class="lead">\`npx spacex-unofficial-design-system init\` adds them to a project over <a href="https://modelcontextprotocol.io">MCP</a>. The checker matters most, because a made-up attribute on a web component fails without a message.</p><!-- toc -->${toolPage.html}`.replace(/`([^`]+)`/, '<code class="short">$1</code>') });
+const toolPage = render(`## The tools\n\n| Tool | What it answers |\n| --- | --- |\n${tools}\n\n## Without MCP\n\nThe command gives the same answers.\n\n\`\`\`sh\nnpx spacex-unofficial-design-system rules color\nnpx spacex-unofficial-design-system component spx-button\nnpx spacex-unofficial-design-system pattern alerts\nnpx spacex-unofficial-design-system screen orbit\nnpx spacex-unofficial-design-system check src\n\`\`\``);
+put('agents/tools', { title: 'Tools', description: `The tools an agent gets over the Model Context Protocol: ${toolList(meta).map(({ name }) => name).join(', ')}.`, heads: toolPage.heads, source: 'src/cli/mcp.ts', body: `<h1>Tools</h1><p class="lead">\`npx spacex-unofficial-design-system init\` adds them over <a href="https://modelcontextprotocol.io">MCP</a>. </p><!-- toc -->${toolPage.html}`.replace(/`([^`]+)`/, '<code class="short">$1</code>') });
 put('agents/markdown', {
   title: 'Markdown', description: 'Every component and pattern as a plain Markdown file, and one file that lists them.', heads: [{ id: 'start-here', words: 'Start here' }, { id: 'every-component', words: 'Every component' }, { id: 'every-pattern', words: 'Every pattern' }],
-  body: `<h1>Markdown</h1><p class="lead">Every component and every pattern is a Markdown file as well. Point an agent at one of these when it can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">DESIGN.md</a> says which element to pick</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul><h2 id="every-pattern">Every pattern</h2><ul class="files">${patterns.map(({ slug }) => `<li><a href="${base}/docs/patterns/${slug}.md">${slug}.md</a></li>`).join('')}</ul>`,
+  body: `<h1>Markdown</h1><p class="lead">Every component and pattern as a file, for an agent that can't run a command.</p><!-- toc --><h2 id="start-here">Start here</h2><ul><li><a href="${base}/llms.txt">llms.txt</a> has the rules that always hold and a line on every element</li><li><a href="${base}/docs/DESIGN.md">DESIGN.md</a> says which element to pick</li><li><a href="${base}/docs/TOKENS.md">TOKENS.md</a> lists every value with its source</li></ul><h2 id="every-component">Every component</h2><ul class="files">${meta.pages.map((page) => `<li><a href="${base}/docs/components/${page.slug}.md">${page.slug}.md</a></li>`).join('')}</ul><h2 id="every-pattern">Every pattern</h2><ul class="files">${patterns.map(({ slug }) => `<li><a href="${base}/docs/patterns/${slug}.md">${slug}.md</a></li>`).join('')}</ul>`,
 });
 
 /** Pictures of the screens, for a link to one of them and for a search for images. */
@@ -158,6 +165,19 @@ const SHOTS = Object.fromEntries(screens.filter(({ name }) => existsSync(`${root
 const SMALL = `${base}/photos/crew-dragon-cockpit-display-phone.webp`;
 const COCKPIT = `<img src="${SMALL}" width="900" height="506" loading="lazy" alt="">`;
 const LEADS = `<img src="${base}/${SHOTS.cockpit}" srcset="${SMALL} 900w, ${base}/${SHOTS.cockpit} 1920w" sizes="(max-width: 700px) 300px, 1100px" width="1920" height="1080" fetchpriority="high" alt="">`;
+
+/** The first example of a page, without ids or names, since the same page holds many of them. */
+const FACES = { icon: 5, chip: 1, level: 3, status: 1, clock: 1, button: 1 };
+const face = (page) => {
+  if (page.slug === 'display') return screens.find((screen) => screen.name === 'vehicle').html;
+  const { html } = page.examples.find((example) => example.kind === 'example');
+  return html.replace(/ id="[^"]*"/g, '').split(/\n(?=<)(?!<\/)/).slice(0, FACES[page.slug] ?? 1).join('');
+};
+const small = (html, name) => `<div class="face small spx spx-dark" inert aria-hidden="true"${name ? ` data-demo="${name}"` : ''}><div>${html}</div></div>`;
+/** An element as a picture of itself. The cabin is its photograph: a page of cards has no use for three displays and a camera. */
+const picture = (page) => (page.slug === 'cockpit' ? `<div class="face whole spx-dark" inert aria-hidden="true">${COCKPIT}</div>` : small(face(page), page.slug));
+/** A screen the size of a stamp. */
+const thumbnail = (name) => `<div class="face whole"><img src="${base}/photos/screens/${name}.webp" width="640" height="360" loading="lazy" alt=""></div>`;
 
 // Components: one page each, with the element to try on top. The API comes from the source.
 /** One element to set up. An example that shows several of a kind keeps the first, and the examples under it have them all. */
@@ -178,20 +198,30 @@ for (const page of meta.pages) {
   const parts = elements.map(({ tag, attributes }) => ({ tag, attributes: attributes.filter((item) => !item.managed && item.type !== 'json') }));
   const first = alone(page.examples.find((example) => example.kind === 'example').html);
   const has = (html) => page.elements.some((tag) => new RegExp(`<${tag}\\b`).test(html));
+  /** What to take instead: a picture of each, and when. A line that names no other element stays a line. */
+  const [list, tree = ''] = part('Use something else when').split(/\n\n(?=```)/);
+  const instead = list.split(/^- /m).slice(1).map((line) => {
+    const other = meta.pages.find((item) => item !== page && item.elements.some((tag) => line.includes(`\`${tag}\``)));
+    return { line, other, when: line.split(/(?<=\.)\s/)[0].replace(/\.$/, '') };
+  });
+  const chosen = instead.filter(({ other }, i, all) => other && all.findIndex((one) => one.other === other) === i);
+  const left = instead.filter((one) => !chosen.includes(one));
+  const choice = `<ul class="cards faces choice"><li class="this">${picture(page)}<div><b>${verdict('right')}${page.title}</b>${md(part('Use it for').replace(/^- /gm, '').replace(/\n/g, '\n\n')).html}</div></li>${chosen.map(({ other, when }) => `<li>${picture(other)}<a href="${base}/components/${other.slug}/"><b>${other.title}</b><span>${md(when).html.replace(/<\/?p>/g, '')}</span></a></li>`).join('')}</ul>${left.length ? md(left.map(({ line }) => `- ${line.trim()}`).join('\n')).html : ''}${md(tree).html}`;
+  const seen = screens.filter(({ html }) => has(html));
   const related = [
-    links('Components', page.related.map((name) => meta.pages.find((item) => item.slug === name)).filter(Boolean).map((item) => [`components/${item.slug}`, item.title])),
+    links('Components', page.related.map((name) => meta.pages.find((item) => item.slug === name)).filter((item) => item && !chosen.some(({ other }) => other === item)).map((item) => [`components/${item.slug}`, item.title])),
     links('Patterns', patterns.filter((pattern) => pattern.elements.some((tag) => page.elements.includes(tag))).map((pattern) => [`patterns/${pattern.slug}`, pattern.title])),
-    links('Screens', screens.filter(({ html }) => has(html)).map((screen) => [`templates/${screen.name}`, screen.title])),
   ].join('');
-  const count = page.examples.filter((example) => example.kind !== 'wrong').length;
   const sections = [
     md(`## Examples\n\n${part('Examples')}`),
-    { heads: [{ id: 'when', words: 'When to use it' }], html: `<h2 id="when">When to use it</h2><div class="when">${['Use it for', 'Use something else when'].map((name) => `<div><h3>${name}</h3>${md(part(name)).html}</div>`).join('')}</div>` },
+    { heads: [{ id: 'when', words: 'When to use it' }], html: `<h2 id="when">When to use it</h2>${choice}` },
     md(`## Right and wrong\n\n${part('Right and wrong')}`),
-    md(`## Accessibility\n\n${part('Accessibility')}\n\n| Tested | How |\n| --- | --- |\n| Roles, names and contrast | axe-core on ${count === 1 ? 'the example' : `each of the ${count} examples`} of this component, in Chromium, Firefox and WebKit |\n| Target size | Everything that can be pressed measures 60 display px or more |\n| Long words | Each example filled with a very long name, one unbroken word and right-to-left text |\n\n[How the whole package is tested](../ACCESSIBILITY.md), and what nobody has checked yet.`),
-    md(`## API\n\n${elements.map((element) => api(element).replace(/^\*\*(.+)\*\*$/gm, '#### $1')).join('\n')}`, { live: false, wide: 'props' }),
-    md(`## Where it comes from\n\n${part('Where it comes from')}`),
+    // One element on a page has its description on top of it already.
+    md(`## API\n\n${elements.map((element) => api(elements.length > 1 ? element : { ...element, description: '' }).replace(/^\*\*(.+)\*\*$/gm, '#### $1')).join('\n')}`, { live: false, wide: 'props' }),
+    ...(seen.length ? [{ heads: [{ id: 'screens', words: 'On these screens' }], html: `<h2 id="screens">On these screens</h2>${cards(seen.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, face: thumbnail(screen.name) })), 'faces shots')}` }] : []),
     ...(related ? [{ heads: [{ id: 'related', words: 'Related' }], html: `<h2 id="related">Related</h2><dl class="links strips">${related}</dl>` }] : []),
+    fold('Accessibility', `${md(part('Accessibility')).html}${md('[How all of it is tested](../ACCESSIBILITY.md)').html}`),
+    fold('Where it comes from', md(part('Where it comes from')).html),
   ];
   put(`components/${page.slug}`, {
     title: page.title, name: `${page.title} component`, description: describe(page.summary), heads: sections.flatMap(({ heads }) => heads), source: file, markdown: file, scripts: ['docs'],
@@ -199,53 +229,38 @@ for (const page of meta.pages) {
   });
   write(file, `# ${page.title}\n\n${page.body}\n\n## API\n\n${elements.map(api).join('\n')}`);
 }
-/** The first example of a page, without ids or names, since the same page holds many of them. */
-const FACES = { icon: 5, chip: 1, level: 3, status: 1, clock: 1, button: 1 };
-const face = (page) => {
-  if (page.slug === 'display') return screens.find((screen) => screen.name === 'vehicle').html;
-  const { html } = page.examples.find((example) => example.kind === 'example');
-  return html.replace(/ id="[^"]*"/g, '').split(/\n(?=<)(?!<\/)/).slice(0, FACES[page.slug] ?? 1).join('');
-};
-const small = (html, name) => `<div class="face small spx spx-dark" inert aria-hidden="true"${name ? ` data-demo="${name}"` : ''}><div>${html}</div></div>`;
 put('components/introduction', {
   title: 'Components', description: `${meta.elements.length} web components in ${GROUPS.length} groups, from gauges and clocks to a globe and a panel of physical keys.`,
   heads: GROUPS.map((group) => ({ id: slug(group), words: group })),
-  body: `<h1>Components</h1><p class="lead">${meta.elements.length} elements on ${meta.pages.length} pages. Each page has a live element to change, code for HTML, React and Vue, and the photograph it comes from.</p><!-- toc -->${GROUPS.map((group) => `<h2 id="${slug(group)}">${group}</h2>${cards(meta.pages.filter((page) => page.group === group).map((page) => ({ href: `components/${page.slug}`, title: page.title, words: firstSentence(page.summary), face: page.slug === 'cockpit' ? `<div class="face whole spx-dark" inert aria-hidden="true">${COCKPIT}</div>` : small(face(page), page.slug) })), 'faces')}`).join('')}`, scripts: ['docs'],
+  body: `<h1>Components</h1><p class="lead">${meta.elements.length} elements, each live on its own page.</p><!-- toc -->${GROUPS.map((group) => `<h2 id="${slug(group)}">${group}</h2>${cards(meta.pages.filter((page) => page.group === group).map((page) => ({ href: `components/${page.slug}`, title: page.title, face: picture(page) })), 'faces')}`).join('')}`, scripts: ['docs'],
 });
 
 // Patterns
 put('patterns/introduction', {
   title: 'Patterns', description: 'How the elements work together: commands, alerts, procedures, telemetry, time and navigation, and what space changes about all of it.',
-  body: `<h1>Patterns</h1><p class="lead">What several elements do together. Start here when you know the job and not yet the element.</p>${cards(patterns.map((item) => ({ href: `patterns/${item.slug}`, title: item.title, words: firstSentence(item.summary), face: small(item.examples[0].html.replace(/ id="[^"]*"/g, '')) })), 'faces')}`, scripts: ['docs'],
+  body: `<h1>Patterns</h1><p class="lead">Several elements doing one job.</p>${cards(patterns.map((item) => ({ href: `patterns/${item.slug}`, title: item.title, face: small(item.examples[0].html.replace(/ id="[^"]*"/g, '')) })), 'faces')}`, scripts: ['docs'],
 });
-/** NASA's reading test, drawn at its real size: 0.7 g at 12 Hz is 1.2 mm each way. The same two values in the two sizes of the test and in ours. */
-const values = [['Cabin pressure', '14.70', 'psia'], ['Loop A flow', '63.8', 'kg/h']];
-const print = (size) => `<dl style="font-size:${size}pt">${values.map(([label, value, unit]) => `<div><dt>${label}</dt><dd>${value} ${unit}</dd></div>`).join('')}</dl>`;
-const SHAKE = `<figure class="shake framed spx-dark"><div class="stage"><div class="shaken">
-<div><p>10 point</p>${print(10)}</div><div><p>14 point</p>${print(14)}</div><div class="spx"><p>40 px</p>${values.map(([label, value, unit]) => `<spx-readout label="${label}" value="${value}" unit="${unit}"></spx-readout>`).join('')}</div>
-</div></div><figcaption><button class="button" type="button" aria-pressed="false" data-shake>Shake the screen</button><span>12 Hz at 0.7 g is 1.2 mm each way. Here the words move. In the test the person did.</span></figcaption></figure>`;
-const FIGURES = { space: (html) => html.replace('<h2 id="what-changes-in-the-job">', `${SHAKE}$&`) };
 for (const pattern of patterns) {
   const file = `docs/patterns/${pattern.slug}.md`;
   const uses = pattern.elements.map((tag) => meta.elements.find((element) => element.tag === tag)).filter((element, i, all) => all.findIndex((other) => other.page === element.page) === i);
-  fromFile(`patterns/${pattern.slug}`, pattern.title, file, { live: true, change: FIGURES[pattern.slug], after: `<h2 id="elements-in-it">Elements in it</h2>${cards(uses.map((element) => { const page = meta.pages.find((item) => item.slug === element.page); return { href: `components/${page.slug}`, title: page.title, words: firstSentence(page.summary) }; }))}` });
+  fromFile(`patterns/${pattern.slug}`, pattern.title, file, { live: true, after: `<h2 id="elements-in-it">Elements in it</h2>${cards(uses.map((element) => { const page = meta.pages.find((item) => item.slug === element.page); return { href: `components/${page.slug}`, title: page.title, face: picture(page) }; }), 'faces')}` });
 }
 
 // Templates
 const SAID = {
-  orbit: 'The coast before the engines fire. Drag the Earth, or open the timeline with the button in the corner.',
-  map: 'The same orbit laid flat, with a pad for fingers in gloves.',
-  'forward-view': 'Out of the front window, with attitude and rates around it.',
-  ascent: 'From the pad to orbit, second by second the way Crew-2 flew it. It starts at the moment of the photograph, and the handle takes the craft off its rocket.',
-  docking: 'The last twenty meters to the station. It flies itself in until you put a hand on one of the two controls.',
+  orbit: 'The coast before the engines fire.',
+  map: 'The same orbit laid flat.',
+  'forward-view': 'Out of the front window, with attitude and rates.',
+  ascent: 'From the pad to orbit, second by second, as Crew-2 flew it.',
+  docking: 'The last twenty meters to the station, by itself or by hand.',
   procedure: 'A suit leak check with its commands and one caution.',
   audio: 'Sound for one seat at a time.',
   cabin: 'Light, and which displays are asleep.',
-  vehicle: 'Every system at once. Color marks what to look at.',
-  mechanisms: 'The hooks and latches that hold the craft to the station, and what fires on the way home. It goes from the photograph to a docking by itself, in seconds where the craft takes minutes.',
-  propulsion: 'Helium, six tanks and the valves between them. Press a part to read it, and send it a command. One of its moments is the stuck valve of CRS-2.',
+  vehicle: 'Every system at once.',
+  mechanisms: 'The hooks and latches that hold the craft to the station.',
+  propulsion: 'Helium, six tanks and the valves between them.',
   console: 'Three displays over their keys, laid flat.',
-  cockpit: 'The cabin in three dimensions. Every display and every key in it works.',
+  cockpit: 'The cabin in three dimensions, with every display and key at work.',
 };
 /** What stands under a screen on its page, on the same dark ground. */
 const UNDER = { 'forward-view': ANSWER, docking: ANSWER, procedure: ANSWER, propulsion: ANSWER, ascent: '<div class="answer"><spx-handle></spx-handle></div>' };
@@ -280,7 +295,7 @@ const origin = (name) => {
 const measured = (name) => (results?.rows.some(([screen]) => screen === name) ? `<span class="pick" role="group" aria-label="Show the screen" data-measured='${data(spots(name))}'><button type="button" aria-pressed="true">Live</button><button type="button" aria-pressed="false">Measured</button></span>` : '');
 put('templates/introduction', {
   title: 'Templates', description: 'Thirteen finished flight displays to start from.', scripts: ['docs'],
-  body: `<h1>Templates</h1><p class="lead">Thirteen finished screens. Each one works on its page, opens alone, and prints as a file you can change.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, words: SAID[screen.name], face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? LEADS : screen.html}</div>` })), 'faces screens')}`,
+  body: `<h1>Templates</h1><p class="lead">Thirteen finished screens, all of them live.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? LEADS : screen.html}</div>` })), 'faces screens')}`,
 });
 for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js', start: true });
@@ -296,12 +311,12 @@ const CRAFT = 'docs/VEHICLES.md';
 const drawing = render(['How sure each number is', 'The light', 'The cockpit', 'The docking port', 'The seat', 'If you know better'].map((name) => section(read(CRAFT), name, true)).join('\n\n'), { link: linkFrom(CRAFT) });
 put('vehicles/introduction', {
   title: 'Vehicles', name: 'SpaceX vehicles in 3D', description: 'Dragon, Falcon 9, Super Heavy and Starship as 3D models for the web, side by side at one scale and drawn from published measurements.', heads: drawing.heads, source: CRAFT, markdown: CRAFT, scripts: ['vehicles'],
-  body: `<h1>Vehicles</h1><p class="lead">Dragon, Falcon 9, Super Heavy and Starship at one scale, drawn in meters from published sizes.</p>${lineUp(base)}<!-- toc -->${drawing.html}`,
+  body: `<h1>Vehicles</h1><p class="lead">Four vehicles at one scale.</p>${lineUp(base)}<!-- toc -->${pictured('vehicles/introduction', drawing.html)}`,
 });
 for (const vehicle of VEHICLES) {
   const { name, title, lead, height } = vehicle;
   const sizes = section(read(CRAFT), title);
-  const page = render(`## Sizes\n\n${sizes}\n\n## Put it in a page\n\nThe models have an import of their own, so a page that shows none loads none.\n\n\`\`\`js\nimport 'spacex-unofficial-design-system/models';\n\`\`\`\n\nThen the element above draws it in the box you give it. [Vehicle models](components/model.md) has every attribute, and what to do where there is no WebGL.`, { link: linkFrom(CRAFT) });
+  const page = render(`## Sizes\n\n${sizes}\n\n## Put it in a page\n\n\`\`\`js\nimport 'spacex-unofficial-design-system/models';\n\`\`\`\n\n[Vehicle models](components/model.md) has every attribute, and what shows without WebGL.`, { link: linkFrom(CRAFT) });
   put(`vehicles/${name}`, {
     title, name: `${title} 3D model`, description: `${title} in three dimensions, ${height} m tall and drawn from published measurements. ${lead}`, heads: page.heads, source: CRAFT, markdown: CRAFT, scripts: ['vehicles'], picture: { file: `photos/vehicles/${name}-3d-model-white.webp`, says: `${title} in three dimensions` },
     body: `${hero(vehicle, { base, sizes })}<!-- toc -->${page.html}`,
@@ -325,13 +340,15 @@ const overlay = () => {
 <div class="plot framed spx-dark">${names.map((name, i) => `<div data-for="${name}" inert${i ? ' hidden' : ''}>${screens.find((screen) => screen.name === name).html}</div>`).join('')}<div class="spots"></div></div>
 <p class="said" role="status"></p></div>`;
 };
-const RESULT = results ? `<p class="lead">${results.said} Each ring below is one of them.</p>` : '';
+const RESULT = results ? `<p class="lead">${results.all.parts} parts sit ${results.all.mean} px from the photographs on average. The worst is ${results.all.worst} px off.</p>` : '';
 fromFile('evidence/closeness', 'How close it is', EVIDENCE, { sections: ['How close it is'], lead: false, before: `${RESULT}${overlay()}`, scripts: ['docs'] });
-fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'The screens', 'How a number was read'], lead: false });
+// What was read for a screen stands on its own page, so here a screen is its picture and the photographs it was read from.
+const readFrom = () => `<h2 id="the-screens">The screens</h2>${cards(screens.filter(({ name }) => origins[name]).map(({ name, title }) => ({ href: `templates/${name}`, title, words: origins[name][0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'), face: thumbnail(name) })), 'faces shots')}`;
+fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'The screens', 'How a number was read'], lead: false, change: (html) => html.replace(/<h2 id="the-screens">[\s\S]*?(?=<h2 )/, readFrom) });
 fromFile('evidence/color', 'Where the blue comes from', EVIDENCE, { sections: ['Where the blue comes from'] });
 fromFile('evidence/geometry', 'Cameras and orbits', EVIDENCE, { sections: ['The Forward View is a camera', 'The globe, the map and the orbit', 'The vehicle screen'], lead: false });
 fromFile('evidence/engineers', "What SpaceX's engineers said", EVIDENCE, { sections: ['What SpaceX has said', 'Where we used a standard'], lead: false });
-fromFile('evidence/guesses', 'What is a guess', EVIDENCE, { sections: ['What is a guess', 'Where we differ on purpose, and where we know we are off', 'What nobody has published'], lead: false });
+fromFile('evidence/guesses', 'Guesses', EVIDENCE, { sections: ['What is a guess', 'Where we differ on purpose, and where we know we are off', 'What nobody has published'], lead: false });
 
 // Resources
 fromFile('must-know/accessibility', 'Accessibility', 'docs/ACCESSIBILITY.md');
@@ -356,7 +373,7 @@ put('', {
   ],
   body: home({ base, meta, results, screens, questions, cabin: `${base}/${cabin}` }),
 });
-drawn.push(draw({ title: 'No page here', path: '404', index: false, description: 'No page here.', body: `<h1>No page here</h1><p class="lead">The address leads nowhere. The components are the most likely place.</p><p class="acts"><a class="button first" href="${base}/components/introduction/">See the components</a></p>` }).then((html) => write('404.html', html)));
+drawn.push(draw({ title: 'No page here', path: '404', index: false, description: 'No page here.', body: `<h1>No page here</h1><p class="lead">The address leads nowhere.</p><p class="acts"><a class="button first" href="${base}/components/introduction/">See the components</a></p>` }).then((html) => write('404.html', html)));
 await Promise.all(drawn);
 
 write('search.json', JSON.stringify(found));

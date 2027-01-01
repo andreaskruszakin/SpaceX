@@ -37,21 +37,30 @@ const open = async (screen, width = 1920, height = 1080) => {
   await page.waitForTimeout(400);
 };
 
-for (const screen of ['orbit', 'forward-view', 'ascent', 'docking', 'mechanisms', 'propulsion', 'vehicle', 'procedure', 'cabin', 'map']) {
+/** The same picture the size of a stamp, for the website's cards. */
+const stamp = (screen, png) => save(`../../site/photos/screens/${screen}`, png, { wide: 640, quality: 0.8 });
+mkdirSync(new URL('../../site/photos/screens/', out), { recursive: true });
+
+for (const screen of ['orbit', 'forward-view', 'ascent', 'docking', 'mechanisms', 'propulsion', 'vehicle', 'procedure', 'cabin', 'map', 'audio']) {
   await open(screen);
-  await save(screen, await page.screenshot());
+  const png = await page.screenshot();
+  await save(screen, png);
+  await stamp(screen, png);
 }
 
 // The cabin. Its three displays have a globe and two scales to draw before it is whole.
 await open('cockpit');
 const cabin = await page.screenshot();
 await save('cockpit', cabin);
+await stamp('cockpit', cabin);
 // The website shows it on a card, and a phone has no use for all 1920 pixels.
 await save('../../site/photos/crew-dragon-cockpit-display-phone', cabin, { wide: 900, quality: 0.8 });
 
 // The three screens over their keys, laid flat and as wide as they come.
 await open('console', 2560, 1440);
-await save('console', await page.locator('main > :not(h1)').first().screenshot());
+const laid = await page.locator('main > :not(h1)').first().screenshot();
+await save('console', laid);
+await stamp('console', laid);
 
 // Every place read off the photograph, as a ring on our own screen, and ours as the dot inside it.
 await open('orbit');

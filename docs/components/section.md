@@ -6,22 +6,22 @@ elements: spx-section
 related: panel, tray
 ---
 
-A capital heading with a rule under it, and whatever belongs to it. The column beside the Forward View is made of these.
+A heading in capitals, a rule under it, and whatever belongs to it.
 
 ## Use it for
 
-- Groups in a narrow side column, where a filled panel would be too heavy.
+- Groups in a narrow side column.
 
 ## Use something else when
 
-- The group is the main content of the screen. Use `spx-panel`.
-- The group is a set of controls along the bottom. Use `spx-tray`.
+- The group is the main content. Use `spx-panel`.
+- The controls sit along the bottom. Use `spx-tray`.
 
 ## Examples
 
 ### Commands and alerts
 
-An empty section stays with its heading. Nothing under "Alert activity" is good news, and hiding the section would hide that.
+Keep an empty section on the screen. Nothing under "Alert activity" means no alerts.
 
 ```html
 <div style="width: calc(298 * var(--spx-u)); display: grid; gap: calc(28 * var(--spx-u))">
@@ -40,11 +40,11 @@ An empty section stays with its heading. Nothing under "Alert activity" is good 
 <spx-section heading="Alert activity">No alerts right now, you're all set!</spx-section>
 ```
 
-A quiet screen says that by staying quiet.
+Leave it empty when there are no alerts.
 
 ## Accessibility
 
-The heading is announced at level 3. Set `heading-level` when your page needs another. CSS sets the capitals, so a screen reader hears words and not letters.
+The heading is announced at level 3. Set `heading-level` when your page needs another. CSS sets the capitals, so a screen reader says the words.
 
 ## Where it comes from
 

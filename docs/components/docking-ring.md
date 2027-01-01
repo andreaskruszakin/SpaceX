@@ -6,7 +6,7 @@ elements: spx-docking-ring
 related: forward-view, status
 ---
 
-The docking ring from the front: three petals that guide it in, twelve hooks that hold it.
+The docking ring from the front. Three petals guide it in, and twelve hooks hold it.
 
 ## Use it for
 
@@ -26,7 +26,7 @@ The docking ring from the front: three petals that guide it in, twelve hooks tha
 <spx-docking-ring state="latched" hooks="12"></spx-docking-ring>
 ```
 
-When `hooks` changes, the hooks close or open one after another. The count a screen reader hears is the new one at once.
+When `hooks` changes, they close or open one after another.
 
 ## Right and wrong
 
@@ -38,11 +38,11 @@ When `hooks` changes, the hooks close or open one after another. The count a scr
 <spx-docking-ring state="docked"></spx-docking-ring>
 ```
 
-`docked` is no state. The ring is `open`, in `contact` or `latched`.
+The states are `open`, `contact` and `latched`.
 
 ## Accessibility
 
-An image that says the state and how many of the twelve hooks are closed.
+An image that says the state and how many of the twelve hooks are closed. While the hooks move one after another, a screen reader already has the new count.
 
 ## Where it comes from
 

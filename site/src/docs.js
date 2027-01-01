@@ -29,8 +29,10 @@ if (moments) {
   });
 }
 
-/** The smallest a bar and a row of seats are drawn on their own. Under that nobody can read their words, so the rest scrolls into view. */
-const LEAST = { 'spx-bar': 0.5, 'spx-seats': 0.46 };
+/** The smallest a bar and a row of seats are drawn on a phone. Under that nobody can tell their glyphs, so the rest scrolls into view. On a
+ *  wider page they always fit. */
+const LEAST = { 'spx-bar': 0.4, 'spx-seats': 0.46 };
+const phone = matchMedia('(max-width: 600px)');
 // A bar is made for a screen 1920 wide. In a preview it is drawn smaller, the way a display would draw it, until it fits.
 const fit = (stage) => {
   stage.style.removeProperty('--spx-u');
@@ -39,14 +41,13 @@ const fit = (stage) => {
   const room = stage.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
   const unit = parseFloat(getComputedStyle(stage).getPropertyValue('--spx-u')) || 1;
   const wide = (child) => {
-    if (child.localName === 'spx-bar') return 1920 * unit;
     // A dock is as wide as its row, and what hangs out on the left of a row in the middle is in no scrollWidth.
     if (child.localName === 'spx-dock') return child.shadowRoot.querySelector('nav')?.offsetWidth ?? 0;
     return Math.max(child.offsetWidth, child.scrollWidth);
   };
   const widest = Math.max(0, ...[...stage.children].map(wide));
   if (widest <= room + 1) return;
-  const least = Math.max(0, ...[...stage.children].map(({ localName }) => LEAST[localName] ?? 0));
+  const least = phone.matches ? Math.max(0, ...[...stage.children].map(({ localName }) => LEAST[localName] ?? 0)) : 0;
   stage.style.setProperty('--spx-u', `${Math.max(Math.min(least, unit), (unit * room) / widest)}px`);
   stage.style.setProperty('--spx-type-floor', '0px');
 };

@@ -20,7 +20,7 @@ const at = (value: number) => `calc(${n(Number(value) || 0)} * var(--spx-u, 1px)
 const ARROWS: Record<string, readonly [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /**
- * A drawing of pipes, valves and tanks where a part is pressed to read it. It holds the parts and says which one is current.
+ * Holds the parts.
  *
  * @element spx-schematic
  * @slot - `spx-pipe`, `spx-fitting` and `spx-tank`, each at its own `x` and `y`. Write the parts in the order something flows through them.
@@ -128,8 +128,7 @@ const run = (points: Point[]) =>
 const picked = (list: string, i: number) => list.trim() === 'all' || list.split(/\s+/).includes(String(i + 1));
 
 /**
- * Pipes of a schematic that belong together. A full one is solid, an empty one is hollow, one nobody can vouch for is dotted, and in one
- * that flows the marks move the way it goes. A screen reader is told about the parts, so it isn't told about the pipes.
+ * Pipes that belong together: full, flowing, empty or unknown.
  *
  * @element spx-pipe
  */
@@ -329,8 +328,7 @@ const STANDS: Partial<Record<Kind, Record<Stands, string>>> = {
 };
 
 /**
- * One fitting in a pipe: a valve, a pump, a regulator, a check valve, a filter, a joint or an outlet. How it stands is a shape as well
- * as a color. The bar lies along the pipe while a valve is open, and across it while it is closed.
+ * One part in a pipe, such as a valve.
  *
  * @element spx-fitting
  */
@@ -526,7 +524,7 @@ const WALLS = [-1, 1].map((x) => `M${x * GAP} -${HIGH}H${x * SHOULDER}L${x * WID
 const RIM = HIGH + WALL;
 
 /**
- * A tank in a schematic. Its wall is lit as high as the tank is full.
+ * A tank. Its wall is lit as high as it is full.
  *
  * @element spx-tank
  */

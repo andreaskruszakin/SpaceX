@@ -6,27 +6,31 @@ elements: spx-docking-camera
 related: forward-view, hand-control, docking-ring, model
 ---
 
-What a camera in the nose of the craft sees of the station's docking port, drawn from where the craft is. It stands in the `camera` slot of the Forward View, and both take the same attitude and the same `zoom`, so the port is where the scales say it is.
+The station's docking port, drawn the way a camera in the nose of the craft sees it.
 
-It needs the import of the vehicles, `spacex-unofficial-design-system/models`, so a page without a docking never loads it.
+## Use it for
+
+- A docking, from about 40 m to contact.
+- Teaching how a crew lines up the two crosses.
+
+## Use something else when
+
+- There is a real picture. Put the `video` or the `img` in the `camera` slot.
+- You want the craft from outside. Use `spx-model`.
+
+## Examples
+
+### Load the models
 
 ```js
 import 'spacex-unofficial-design-system/models';
 ```
 
-## Use it for
-
-- A docking, from about 40 m to contact.
-- Teaching what a crew lines up: the small cross on its post against the large one behind it.
-
-## Use something else when
-
-- There is a real picture. Put the `video` or the `img` in the `camera` slot.
-- You want to show the craft from outside. Use `spx-model`.
-
-## Examples
+Without a bundler, load `dist/models.js` in a second script tag.
 
 ### In the Forward View, 19.82 m out
+
+Give both the same attitude and the same `zoom`.
 
 ```html
 <spx-forward-view zoom="2" pitch="-0.2" roll="0.1" pitch-error="0.2" roll-error="-0.1" pitch-rate="0.3" yaw-rate="1.6" roll-rate="-1.6"
@@ -37,7 +41,7 @@ import 'spacex-unofficial-design-system/models';
 
 ### Too far to the right
 
-The craft is 0.12 m to the right of the way in, 1.2 m out. The small cross stands in front of the large one, so it has moved off its middle. The green square is round what to aim at.
+The craft is 0.12 m off, so the small cross has left the middle of the large one behind it.
 
 ```html
 <div style="width: 100%; max-width: calc(960 * var(--spx-u)); aspect-ratio: 4 / 3">
@@ -51,13 +55,13 @@ The craft is 0.12 m to the right of the way in, 1.2 m out. The small cross stand
 <spx-forward-view zoom="2" yaw="0.6"><spx-docking-camera slot="camera" zoom="2" yaw="0.6" range="8"></spx-docking-camera></spx-forward-view>
 ```
 
-The same `zoom` and the same attitude on both.
+The same `zoom` and `yaw` on both.
 
 ```html wrong
 <spx-forward-view zoom="2" yaw="0.6"><spx-docking-camera slot="camera" distance="8"></spx-docking-camera></spx-forward-view>
 ```
 
-`distance` is no attribute, so the port stays 20 m away, and without `yaw` it stands 0.6° off the scale.
+`distance` is no attribute, so the port stays 20 m away. Without `yaw` it is 0.6° off.
 
 ## Accessibility
 

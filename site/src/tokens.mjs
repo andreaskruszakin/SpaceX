@@ -1,5 +1,6 @@
 // The tokens page: every value drawn, with what it was read from.
 import { escape, photographs } from './render.mjs';
+import { ICONS } from './shell.mjs';
 
 const title = (word) => word[0].toUpperCase() + word.slice(1);
 const luminance = (hex) => {
@@ -16,15 +17,21 @@ const KEYS = ['bezel', 'bezel-edge', 'key', 'legend', 'guard'];
 const STATES = ['rate', 'fill', 'nominal', 'caution', 'degraded', 'warning', 'warning-text'];
 
 const INTRO = {
-  color: 'Each color as the displays have it, and in the white mode, which is our own. Contrast is measured on the ground of a screen, <code>canvas</code>.',
-  size: 'In display px. On a page set for a desk they are drawn at three quarters.',
+  color: 'Each color on a dark display and on a white one, with its contrast.',
+  size: 'In display px, drawn here at three quarters.',
   space: 'Six distances, named for what they separate.',
   line: 'Four weights of line.',
   shape: 'Corners, cuts and the few fixed sizes.',
   font: 'One family in three weights.',
   motion: 'Every duration, and the one curve that things move on.',
 };
-const KEY = '<ul class="key strips"><li><b class="basis measured">Measured</b> read off a photograph</li><li><b class="basis inferred">Inferred</b> visible, but glare made it a judgment</li><li><b class="basis standard">Standard</b> from NASA-STD-3001</li><li><b class="basis ours">Ours</b> nothing shows it</li></ul>';
+const BASES = { measured: 'Read off a photograph', inferred: 'Visible, but blurred or in glare', standard: 'From NASA-STD-3001', ours: 'No source shows it' };
+/** How many values have which source: a bar with a part for each, and the words for the parts. */
+const sure = (tokens) => {
+  const all = Object.values(tokens).flatMap((group) => Object.values(group));
+  const counts = Object.entries(BASES).map(([basis, words]) => ({ basis, words, count: all.filter((token) => token.basis === basis).length }));
+  return `<div class="mix" aria-hidden="true">${counts.map(({ basis, count }) => `<i class="${basis}" style="flex:${count}"></i>`).join('')}</div><ul class="key strips">${counts.map(({ basis, words, count }) => `<li><b class="basis ${basis}">${title(basis)}</b><span>${words}</span><b>${count}</b></li>`).join('')}</ul>`;
+};
 
 const drawing = (category, key, token) => {
   const px = Number(token.value);
@@ -37,7 +44,8 @@ const drawing = (category, key, token) => {
   return '';
 };
 
-const from = (token) => `<p class="from"><b class="basis ${token.basis}">${title(token.basis)}</b> ${photographs(escape(token.evidence))}</p>`;
+/** How a value was found, and behind it what it was read from. */
+const from = (token) => `<details class="from"><summary><b class="basis ${token.basis}">${title(token.basis)}${ICONS.down}</b></summary><p>${photographs(escape(token.evidence))}</p></details>`;
 
 /** One category: every value drawn, what it is for, and where it was read. */
 export const tokensPage = (tokens, category) => {
@@ -67,12 +75,6 @@ export const tokensPage = (tokens, category) => {
   };
 };
 
-/** Says how many have another source than a photograph, so the page never claims more than the tokens do. */
-const sure = (tokens) => {
-  const all = Object.values(tokens).flatMap((group) => Object.values(group));
-  const count = (basis) => all.filter((token) => token.basis === basis).length;
-  return `Most come from a photograph, ${count('standard')} from a NASA standard, and ${count('ours')} are our own.`;
-};
 /** What a kind of token looks like, for its card. */
 const FACE = {
   color: ({ color }) => `<div class="swatchboard">${['rate', 'nominal', 'caution', 'warning', 'text', 'line-strong', 'raised', 'surface', 'field'].map((key) => `<i style="background:${color[key].value}"></i>`).join('')}</div>`,
@@ -85,8 +87,8 @@ const FACE = {
 };
 export const tokensIntroduction = (tokens, { cards, code }) => ({
   heads: [{ id: 'the-seven-kinds', words: 'The seven kinds' }, { id: 'how-sure-we-are', words: 'How sure we are' }, { id: 'use-them', words: 'Use them' }],
-  body: `<h1>Tokens</h1><p class="lead">${Object.values(tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values, what each is for, and where it was read. ${sure(tokens)}</p><!-- toc -->
+  body: `<h1>Tokens</h1><p class="lead">${Object.values(tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values, and where each was read.</p><!-- toc -->
 <h2 id="the-seven-kinds">The seven kinds</h2>${cards(Object.entries(tokens).map(([key, group]) => ({ href: `tokens/${key}`, title: title(key), words: `${Object.keys(group).length} values`, face: `<div class="face kind spx spx-dark" aria-hidden="true">${FACE[key](tokens)}</div>` })), 'faces')}
-<h2 id="how-sure-we-are">How sure we are</h2><p>Each value carries the word for how it was found, here and in <code>tokens.json</code>.</p>${KEY}
-<h2 id="use-them">Use them</h2><p>Colors are variables. Lengths are a number times <code>var(--spx-u)</code>, the size of one display px, so a screen scales like a picture. They also come as JSON, TypeScript and a Tailwind theme.</p>${code('.note {\n  color: var(--spx-color-text);\n  background: var(--spx-color-surface);\n  padding: calc(var(--spx-space-inset) * var(--spx-u));\n}', 'css')}${code("import { tokens } from 'spacex-unofficial-design-system/tokens';\n\ntokens.color.rate.value;", 'ts')}`,
+<h2 id="how-sure-we-are">How sure we are</h2>${sure(tokens)}
+<h2 id="use-them">Use them</h2><p>A length is a number times <code>var(--spx-u)</code>, the size of one display px.</p>${code('.note {\n  color: var(--spx-color-text);\n  background: var(--spx-color-surface);\n  padding: calc(var(--spx-space-inset) * var(--spx-u));\n}', 'css')}${code("import { tokens } from 'spacex-unofficial-design-system/tokens';\n\ntokens.color.rate.value;", 'ts')}`,
 });

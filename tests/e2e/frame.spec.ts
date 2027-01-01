@@ -186,6 +186,8 @@ test.describe('on a desk', () => {
     await open(page, '/components/gauge/');
     await page.locator('.pager .next').click();
     await expect(page.locator('h1')).toHaveText('Level');
+    // In Firefox a click while a page still loads fails the test: https://github.com/andreaskruszakin/Bonker/issues/98
+    await page.waitForSelector('html[data-drawn]');
     await page.locator('.pager .previous').click();
     await expect(page.locator('h1')).toHaveText('Gauge');
   });
