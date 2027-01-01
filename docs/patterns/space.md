@@ -178,7 +178,7 @@ Mark what is old. Keep the [procedure](procedure.md) on screen.
 
 - [NASA-STD-3001 Volume 2, Revision F][standard] has every rule numbered V2 or F, and the reach above 2 g and 3 g in V2 10158 and 10159.
 - [NASA's Human Integration Design Handbook][handbook] has the shaking text in 6.7.3.4.3, the eyes in 5.4, touch screens in 10.4.2.21, the push in 10.4.8 and the test of the reach in 10.4.9.
-- [Nielsen's ten heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), his [response times](https://www.nngroup.com/articles/response-times-3-important-limits/) and [WCAG 2.2](https://www.w3.org/TR/WCAG22/) are the web's side.
+- [Nielsen's ten heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), the article on [response times](https://www.nngroup.com/articles/response-times-3-important-limits/) and [WCAG 2.2](https://www.w3.org/TR/WCAG22/) are the web's side.
 - [A study on the space station][study] from 2026 has the finger and the stylus. It found no real difference between how well people pointed up there and on the ground.
 - [Adobe's article](https://blog.adobe.com/en/publish/2022/01/20/ux-in-space-the-role-of-human-centered-design-in-space-exploration) describes how SpaceX tested its screens on a table that shakes.
 - The targets, the bar at the bottom, the quiet colors and the keys come from [what SpaceX's engineers said][said]. SpaceX hasn't said which of NASA's rules it used, so what to do about each change is our reading.
