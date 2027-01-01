@@ -150,13 +150,13 @@ schematic.addEventListener('update', ({ detail: { value } }) => panel.show(craft
 ## Right and wrong
 
 ```html right
-<spx-schematic label="Oxidizer" width="560" height="100"><spx-fitting value="ox-supply" x="60" y="50" state="open" label="Oxidizer supply valve"></spx-fitting></spx-schematic>
+<spx-schematic label="Oxidizer" width="120" height="100"><spx-fitting value="ox-supply" x="60" y="50" state="open" label="Oxidizer supply valve"></spx-fitting></spx-schematic>
 ```
 
 `label` names the system and the part.
 
 ```html wrong
-<spx-schematic label="Oxidizer" width="560" height="100"><spx-fitting value="ox-supply" x="60" y="50" state="ok" label="Valve"></spx-fitting></spx-schematic>
+<spx-schematic label="Oxidizer" width="120" height="100"><spx-fitting value="ox-supply" x="60" y="50" state="ok" label="Valve"></spx-fitting></spx-schematic>
 ```
 
 A screen reader says only "Valve", and `ok` is no state.

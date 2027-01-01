@@ -254,7 +254,7 @@ a code, b code, strong code { font-weight: inherit; }
 .stage > spx-display, .stage > div:not([style*='width']) { width: 100%; }
 .stage > spx-bar { flex: none; width: calc(1920 * var(--spx-u)); max-width: none; }
 /* With nothing on its right a bar ends after its middle, so it can be drawn larger. */
-.stage > spx-bar:not(:has(> [slot])) { width: calc(1180 * var(--spx-u)); }
+.stage > spx-bar:not(:has(> [slot])) { width: calc(1200 * var(--spx-u)); }
 .stage > spx-panel { width: min(100%, 668 * var(--spx-u)); }
 /* Seats give way until their names break. Here they keep their size, and the whole row is drawn smaller or scrolls. */
 .stage > spx-seats { flex: none; width: max-content; }
@@ -795,6 +795,10 @@ button.draw { width: 100%; cursor: pointer; }
 /* A drawing in place of words, right under the heading it belongs to */
 .figure { margin: 16px 0 24px; }
 .figure .stage { overflow: hidden; border-radius: var(--round); }
+/* Four seats in a row, at the size that fits. */
+.figure:has(spx-seats) { container-type: inline-size; }
+.figure .stage:has(spx-seats) { max-height: 60cqi; }
+.figure spx-seats { --spx-u: min(0.55px, (100cqi - 48px) / 1300); --spx-type-floor: 9px; }
 .figure.drawn { padding: 24px; border-radius: var(--round); background: var(--panel); }
 .figure.drawn svg { display: block; width: 100%; height: auto; font: 400 15px var(--spx-font-family); fill: var(--ink); }
 .figure figcaption { padding-top: 10px; color: var(--soft); font-size: 0.9375rem; }

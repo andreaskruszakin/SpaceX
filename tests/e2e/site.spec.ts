@@ -290,11 +290,20 @@ test('what lies on a wide card works, and the card still leads to its page', asy
   await expect(page).toHaveURL(/\/components\/gauge\/$/);
 });
 
-/** The places that keep to the limits so far. */
-const SHORT = ['templates', 'tokens'];
 test('a page says no more than its place allows', () => {
-  const wrong = counted().filter(({ page, over, long }) => SHORT.includes(page.split('/')[0]) && (over || long.length));
+  const wrong = counted().filter(({ over, long }) => over || long.length);
   expect(wrong.map(({ page, words, most, long }) => `${page}: ${words} words of ${most}, ${long.map(({ text }) => text).join(' | ')}`)).toEqual([]);
+});
+
+test('a bar fits its box on a desk, and long code is cut and scrolls by keys', async ({ page }) => {
+  await open(page, '/components/bar/');
+  const cut = await page.locator('.stage').evaluateAll((all) => all.filter((stage) => stage.scrollWidth > stage.clientWidth + 1).map((stage) => stage.innerHTML.slice(0, 60)));
+  expect(cut).toEqual([]);
+  const code = page.locator('.play:not(.config) .code').first();
+  expect(await code.evaluate((box) => [box.clientHeight <= 216, box.scrollHeight > box.clientHeight])).toEqual([true, true]);
+  await code.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => code.evaluate((box) => box.scrollTop)).toBeGreaterThan(0);
 });
 
 test('a link to a folded part opens it', async ({ page }) => {
