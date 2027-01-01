@@ -6,22 +6,22 @@ elements: spx-forward-view
 related: docking-camera, attitude-ball, thrusters, docking-ring, engines, tape, gauge, chip
 ---
 
-The view out of the front, with the craft's attitude around it. Green is how far off you are, blue is how fast that is changing, white is where you are. When the green and the blue numbers are near zero there is nothing to do.
+The view out of the front. Green is the error, blue is its rate, white is the attitude.
 
 ## Use it for
 
-- Flying by hand, or watching the craft fly itself towards a target.
+- Flying by hand, or watching the craft fly itself.
 
 ## Use something else when
 
-- You need the attitude at a glance beside other things. Use `spx-attitude-ball`.
-- You need where the craft is over the Earth. Use `spx-globe`.
+- You need the attitude beside other things. Use `spx-attitude-ball`.
+- You need the place over the Earth. Use `spx-globe`.
 
 ## Examples
 
 ### Turning towards a burn
 
-The yaw error is 8° and closing at 123.4° a minute, which is past `caution-rate`, so the arc on the right is yellow.
+The arc beside the yaw is yellow, because 123.4° a minute is past `caution-rate`.
 
 ```html
 <spx-forward-view pitch="5.9" yaw="-48" roll="4.3" pitch-error="-1" yaw-error="8" roll-error="-0.6"
@@ -36,7 +36,7 @@ The yaw error is 8° and closing at 123.4° a minute, which is past `caution-rat
 
 ### At a docking
 
-`zoom="2"` is for the last meters: a degree is twice as long and there is a figure every 2°. `range` and `range-rate` stand at the foot of the ring, each with a second sensor under it. The sun gets a mark of its own, because it blinds a camera. [`spx-docking-camera`](docking-camera.md) draws the port behind it all.
+The port is an [`spx-docking-camera`](docking-camera.md).
 
 ```html
 <spx-forward-view zoom="2" pitch="-0.1" yaw="0.4" pitch-error="0.1" yaw-error="-0.4" pitch-rate="0.4" yaw-rate="-1.6"
@@ -47,7 +47,7 @@ The yaw error is 8° and closing at 123.4° a minute, which is past `caution-rat
 
 ### On the way up
 
-`waist` pulls the sides of the field in, and the slots `left` and `right` hold a [tape](tape.md) each: how fast, and how high.
+`waist` makes room for a [tape](tape.md) on each side.
 
 ```html
 <spx-forward-view waist pitch="41.7" yaw="-11.3" roll="-176.8" pitch-error="0.2" yaw-error="-0.1" roll-error="0.5"
@@ -60,7 +60,7 @@ The yaw error is 8° and closing at 123.4° a minute, which is past `caution-rat
 
 ### On target
 
-The blue ring is where you are going. At a docking it is the way the craft is moving, so you steer until it lies over the port.
+At a docking, steer until the blue ring lies over the port.
 
 ```html
 <spx-forward-view pitch="0.1" yaw="0" roll="-0.1" target-right="0" target-up="0"></spx-forward-view>
@@ -78,7 +78,7 @@ Errors are degrees. Rates are degrees a minute.
 <spx-forward-view yaw-error="8" yaw-rate="2.06" rate-unit="deg/s"></spx-forward-view>
 ```
 
-The unit can't be changed. The public docking simulator shows degrees a second, but the photographs of the flight display show °/m, and at a docking a tenth of a degree a second already matters.
+The unit can't be changed.
 
 ## Accessibility
 
@@ -87,3 +87,5 @@ One image with a full sentence for a name: the attitude, the errors and the rate
 ## Where it comes from
 
 `discovery9` and `discovery16`. The scales, the target and the green mark all fit one pinhole camera with a focal length of 1650 display px. The ring is 600 px across, and the field around it 1280 by 960. [EVIDENCE.md](../EVIDENCE.md#the-forward-view-is-a-camera) shows the readings and the errors. The distance, the sun and `zoom` come from Mielke's film of a docking. `waist` comes from [crew2_2](https://shanemielke.com/img/projects/spacex/crew-dragon-displays/crew2_2.jpg), where the field is 70 px narrower on each side. That photograph has a faint rounded diamond round the middle as well. We draw it and don't know what it means.
+
+The photographs show rates in °/m. The public docking simulator shows degrees a second.

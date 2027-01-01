@@ -7,23 +7,21 @@ children: spx-schematic > spx-pipe, spx-schematic > spx-fitting, spx-schematic >
 related: readout, button, state-tile
 ---
 
-Pipes, valves and tanks, drawn the way they are joined. A crew reads three things off it without a word: what is open, where something moves, and what is empty. A press picks a part, and the panel beside the drawing reads it out.
+Pipes, valves and tanks, drawn the way they are joined. A press picks a part.
 
 ## Use it for
 
-- A system where the order of the parts matters: propellant, helium, cooling, oxygen, power.
-- Finding out which valve has to close to cut something off.
+- A system where the order of the parts matters.
+- Finding the valve that cuts something off.
 
 ## Use something else when
 
 - The parts don't depend on each other. Use a column of `spx-state-tile`.
-- Someone needs the values and never touches the valves. Use `spx-gauge` and `spx-level`.
+- Only the values matter. Use `spx-gauge` and `spx-level`.
 
 ## Examples
 
 ### One line from the helium to a tank
-
-`x` and `y` are the middle of a part, in display px. A pipe is a list of corners, and a semicolon starts the next run. Leave a gap for each part, so the line stops where the part begins. Keep parts 60 px apart in every direction, because that is how much room a gloved finger needs, and 90 px on the side where a `caption` stands. A `caption` is cut at 160 px, so the full name belongs in `label`.
 
 ```html
 <spx-schematic value="supply" label="Helium to tank 1" width="560" height="150">
@@ -36,9 +34,20 @@ Pipes, valves and tanks, drawn the way they are joined. A crew reads three thing
 </spx-schematic>
 ```
 
-### What a valve says
+<details>
+<summary>Room between the parts</summary>
 
-The bar on it lies along the pipe while the valve is open and across the pipe while it is closed, so the drawing still reads without its colors. The stripes are a valve on its way. The cross is one that isn't where it was sent, and the outline can't be commanded from here.
+| Where | Room in display px |
+| --- | --- |
+| From one part to the next, for a gloved finger | 60 |
+| On the side where a `caption` stands | 90 |
+| The widest `caption`. The rest is cut, so put the full name in `label` | 160 |
+
+End a pipe where a part begins, and start the next run behind it.
+
+</details>
+
+### What a valve says
 
 ```html
 <spx-schematic label="Five valves" width="560" height="140">
@@ -50,11 +59,36 @@ The bar on it lies along the pipe while the valve is open and across the pipe wh
 </spx-schematic>
 ```
 
-Orange belongs to the part that failed. The [alert](alert.md) about it is a `caution`, or a `warning` when someone has to act now.
+<details>
+<summary>What each sign means</summary>
+
+| Sign | What it means |
+| --- | --- |
+| Bar along the pipe | Open |
+| Bar across the pipe | Closed |
+| Stripes | On its way |
+| Cross | Not where it was sent |
+| Outline | Can't be commanded from here |
+| Outlined triangle on a pump | Stopped |
+
+Orange marks the part that failed. The [alert](alert.md) about it is a `caution`, or a `warning` when someone has to act now.
+
+</details>
+
+### The other parts
+
+```html
+<spx-schematic label="Six other parts" width="560" height="110">
+  <spx-fitting kind="regulator" x="45" y="45" state="open" label="Helium regulator" caption="Regulator" side="below"></spx-fitting>
+  <spx-fitting kind="check" x="145" y="45" state="open" label="Check valve" caption="Check" side="below"></spx-fitting>
+  <spx-fitting kind="pump" x="236" y="45" state="open" label="Coolant pump" caption="Pump" side="below"></spx-fitting>
+  <spx-fitting kind="filter" x="327" y="45" label="Helium filter" caption="Filter" side="below"></spx-fitting>
+  <spx-fitting kind="joint" x="421" y="45" label="Joint" caption="Joint" side="below"></spx-fitting>
+  <spx-fitting kind="outlet" x="515" y="45" label="Outlet to the engines" caption="Outlet" side="below"></spx-fitting>
+</spx-schematic>
+```
 
 ### Pumps, and pipes that go up and down
-
-A pump that runs is `open`, and its triangle points the way the water goes. While it is stopped the triangle is an outline. In a pipe that goes up and down set `vertical`, and put the caption on the `left` or the `right`, or it lies on the pipe. `reversed` turns a pump or a check valve round.
 
 ```html
 <spx-schematic label="A cooling loop" width="560" height="220">
@@ -67,17 +101,19 @@ A pump that runs is `open`, and its triangle points the way the water goes. Whil
 
 ### What is in a pipe
 
-`flow`, `empty` and `unknown` take the numbers of the runs, counted from 1, or `all`. A run with none of them is full and still. The dashes move the way the corners were written. A valve whose switches disagree says nothing about the pipe behind it, so that one is `unknown`.
-
 ```html
 <spx-schematic label="Four pipes" width="560" height="160">
-  <spx-pipe points="20,20 540,20; 20,60 540,60; 20,100 540,100; 20,140 540,140" flow="2" empty="3" unknown="4"></spx-pipe>
+  <spx-pipe points="127,20 540,20; 127,60 540,60; 127,100 540,100; 127,140 540,140" flow="2" empty="3" unknown="4"></spx-pipe>
+  <spx-fitting kind="outlet" x="110" y="20" caption="Full" side="left"></spx-fitting>
+  <spx-fitting kind="outlet" x="110" y="60" caption="Flowing" side="left"></spx-fitting>
+  <spx-fitting kind="outlet" x="110" y="100" caption="Empty" side="left"></spx-fitting>
+  <spx-fitting kind="outlet" x="110" y="140" caption="Unknown" side="left"></spx-fitting>
 </spx-schematic>
 ```
 
 ### Tanks
 
-The wall is lit as high as the tank is full. A `caption` adds the name and the number under it. A tank has no limits of its own, so give it the `status` that its [level](level.md) has in the panel: with the usual limits yellow from 30% down and red from 15%.
+Give a tank the `status` of its [level](level.md).
 
 ```html
 <spx-schematic label="Three tanks" width="560" height="110">
@@ -89,7 +125,7 @@ The wall is lit as high as the tank is full. A `caption` adds the name and the n
 
 ### On a phone
 
-A drawing doesn't fold by itself, because the order of its parts is what it says. A small one fits as it is. For a wide one, write a second set of places and give it to the same parts, so what is picked stays picked.
+Move the same parts, and the picked one stays picked.
 
 ```js
 const narrow = matchMedia('(width < 700px)');
@@ -103,9 +139,9 @@ narrow.addEventListener('change', lay);
 lay();
 ```
 
-## When a part is pressed
+### Read the part somebody presses
 
-A press picks and never commands. The drawing sends `update` with the part's `value`. Put its numbers in a panel beside the drawing, and put what can be sent to it on an `spx-button` with `kind="command"`, which waits for Execute.
+A press sends no command. Put commands on an `spx-button`.
 
 ```js
 schematic.addEventListener('update', ({ detail: { value } }) => panel.show(craft.parts[value]));
@@ -117,17 +153,17 @@ schematic.addEventListener('update', ({ detail: { value } }) => panel.show(craft
 <spx-schematic label="Oxidizer" width="560" height="100"><spx-fitting value="ox-supply" x="60" y="50" state="open" label="Oxidizer supply valve"></spx-fitting></spx-schematic>
 ```
 
-The label says which system the valve is in. The drawing shows that to someone who sees it, and the label tells the rest.
+`label` names the system and the part.
 
 ```html wrong
 <spx-schematic label="Oxidizer" width="560" height="100"><spx-fitting value="ox-supply" x="60" y="50" state="ok" label="Valve"></spx-fitting></spx-schematic>
 ```
 
-Every valve is "Valve" in a screen reader then, and `ok` doesn't say whether it is open.
+A screen reader says only "Valve", and `ok` is no state.
 
 ## Accessibility
 
-A toolbar with one stop for Tab. Each part is a button with its name and its state: "Oxidizer supply valve, open", "Oxidizer tank 2, 94% full". The pipes are left out, because what they show follows from the parts. With reduced motion the dashes stand still and keep their color.
+A toolbar with one stop for Tab. Each part is a button with its name and its state: "Oxidizer supply valve, open", "Oxidizer tank 2, 94% full". A screen reader skips the pipes, because the parts say what flows. With reduced motion the dashes stand still and keep their color.
 
 ### Keyboard
 

@@ -6,16 +6,16 @@ elements: spx-globe
 related: readout, forward-view
 ---
 
-The Earth under the craft, as a ball or as a flat map: where the craft is, the path ahead of it, and who can see it. Land is gray and water is nearly the color of space, so the path is the brightest thing on it.
+The Earth under the craft, as a ball or a flat map, with the path ahead.
 
 ## Use it for
 
-- `view="globe"`: the next half orbit, and what it passes over.
-- `view="map"`: a path that goes round more than once, because the ball hides half of it.
+- `view="globe"`: the next half orbit.
+- `view="map"`: a path that goes round more than once.
 
 ## Use something else when
 
-- You need streets, borders or a place smaller than a country. This picture has 20 km to a pixel. Use a map library.
+- You need streets or borders. One pixel here is 20 km. Use a map library.
 
 ## Examples
 
@@ -30,7 +30,7 @@ The Earth under the craft, as a ball or as a flat map: where the craft is, the p
 
 ### The whole Earth, flat
 
-`pad` adds arrows, a button that goes back to the craft, and plus and minus. `events` marks what happens on the path, in degrees ahead of the craft.
+In `events`, `at` is degrees ahead of the craft.
 
 ```html
 <div style="height: calc(700 * var(--spx-u)); width: calc(900 * var(--spx-u))">
@@ -45,13 +45,13 @@ The Earth under the craft, as a ball or as a flat map: where the craft is, the p
 <div style="height: calc(400 * var(--spx-u))"><spx-globe view="map" turnable pad></spx-globe></div>
 ```
 
-It fills the box it is in, so the box needs a height.
+It fills its box, so give the box a height.
 
 ```html wrong
 <div style="height: calc(400 * var(--spx-u))"><spx-globe view="flat" projection="mercator"></spx-globe></div>
 ```
 
-The views are `globe` and `map`. The map is equirectangular, a degree the same size everywhere, and it can't be changed.
+The views are `globe` and `map`. The map's projection can't be changed.
 
 ## Accessibility
 
@@ -69,4 +69,4 @@ The ground is drawn on the graphics card. A browser that has none, or a page whe
 
 ## Where it comes from
 
-The ball in `discovery7`: its coasts put the camera 3.6 Earth radii from the center, facing 20° N 20.5° E, and six stretches of coast sit within 5 px of the photograph. The map in `discovery10`: 4.6 px for a degree both ways. The Earth is NASA's Blue Marble with its sea ice taken off. [EVIDENCE.md](../EVIDENCE.md#the-globe-the-map-and-the-orbit) has the orbit too.
+The ball in `discovery7`: its coasts put the camera 3.6 Earth radii from the center, facing 20° N 20.5° E, and six stretches of coast sit within 5 px of the photograph. The map in `discovery10`: 4.6 px for a degree both ways, which makes it equirectangular. The Earth is NASA's Blue Marble with its sea ice taken off. [EVIDENCE.md](../EVIDENCE.md#the-globe-the-map-and-the-orbit) has the orbit too.
