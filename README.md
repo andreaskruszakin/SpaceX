@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://spacex-unofficial-design-system.vercel.app/"><b>Website</b></a> |
+  <a href="https://spacexdesign.dev/"><b>Website</b></a> |
   <a href="#install">Install</a> |
   <a href="#give-it-to-your-agent">For agents</a> |
   <a href="#how-close-is-it">How close is it</a> |
@@ -145,17 +145,17 @@ SpaceX has never published this design. The values come from eighteen pictures, 
 
 ## The website
 
-[![The page for the gauge on the website: the menu of elements on the left, a live gauge, a control for each of its attributes beside it, and its code underneath](docs/images/site.webp)](https://spacex-unofficial-design-system.vercel.app/components/gauge/)
+[![The page for the gauge on the website: the menu of elements on the left, a live gauge, a control for each of its attributes beside it, and its code underneath](docs/images/site.webp)](https://spacexdesign.dev/components/gauge/)
 
-[Every element has a page](https://spacex-unofficial-design-system.vercel.app/components/introduction/) where you change what it shows and copy the code, in HTML, React or Vue.
+[Every element has a page](https://spacexdesign.dev/components/introduction/) where you change what it shows and copy the code, in HTML, React or Vue.
 
 ## What is in it
 
 ### A cockpit you can sit in
 
-[![The cockpit of Crew Dragon in three dimensions: a dark panel with three lit displays, a row of physical keys under them, and the white cabin round it](docs/images/cockpit.webp)](https://spacex-unofficial-design-system.vercel.app/#cockpit)
+[![The cockpit of Crew Dragon in three dimensions: a dark panel with three lit displays, a row of physical keys under them, and the white cabin round it](docs/images/cockpit.webp)](https://spacexdesign.dev/#cockpit)
 
-[Sit down](https://spacex-unofficial-design-system.vercel.app/#cockpit), press a display and arm a command. The camera takes you to the key that sends it.
+[Sit down](https://spacexdesign.dev/#cockpit), press a display and arm a command. The camera takes you to the key that sends it.
 
 `spx-cockpit` holds your own screens too. A finger, the keyboard and a screen reader all work on them.
 
@@ -193,7 +193,7 @@ You give `spx-forward-view` an attitude in degrees. It draws the figures round t
 
 ### A launch you can leave
 
-The way up, second by second, as Crew-2 flew it on 23 April 2021. [Launch it](https://spacex-unofficial-design-system.vercel.app/templates/ascent/).
+The way up, second by second, as Crew-2 flew it on 23 April 2021. [Launch it](https://spacexdesign.dev/templates/ascent/).
 
 Pull the handle, and Dragon leaves the rocket with 3.3 g and comes down under its parachutes.
 
@@ -208,7 +208,7 @@ It shows this screen 2 minutes and 14 seconds after liftoff. Ours says the same 
 
 ### A docking you can fly
 
-The last twenty meters to the station. [Fly it](https://spacex-unofficial-design-system.vercel.app/templates/docking/) by hand, or let it dock by itself in a minute and a half.
+The last twenty meters to the station. [Fly it](https://spacexdesign.dev/templates/docking/) by hand, or let it dock by itself in a minute and a half.
 
 Every press is one pulse, and nothing takes it back.
 
@@ -222,7 +222,7 @@ The limits for a contact come from the [docking standard](https://ntrs.nasa.gov/
 
 Twelve hooks, three latches and two umbilicals hold Dragon to the station, with a tile for each.
 
-[Open the nosecone, close the hooks, fire the parachutes](https://spacex-unofficial-design-system.vercel.app/templates/mechanisms/).
+[Open the nosecone, close the hooks, fire the parachutes](https://spacexdesign.dev/templates/mechanisms/).
 
 A ring means no, a square yes, and stripes moving. Amber means the switches disagree, as they did [on Crew-6](https://www.cbsnews.com/news/spacex-crew-dragon-docks-space-station-four-man-crew-six-month-stay/) in 2023.
 
@@ -232,7 +232,7 @@ A ring means no, a square yes, and stripes moving. Amber means the switches disa
 
 Helium, six tanks and the valves that feed the thrusters. A bar along the pipe is an open valve. A bar across it is a closed one.
 
-On 1 March 2013 the valves of an earlier Dragon [were stuck](https://www.universetoday.com/articles/how-the-air-force-and-spacex-saved-dragon-from-doom), and three tanks had lost their pressure. New software sent pulses until they came free. [Send the pulses yourself](https://spacex-unofficial-design-system.vercel.app/templates/propulsion/).
+On 1 March 2013 the valves of an earlier Dragon [were stuck](https://www.universetoday.com/articles/how-the-air-force-and-spacex-saved-dragon-from-doom), and three tanks had lost their pressure. New software sent pulses until they came free. [Send the pulses yourself](https://spacexdesign.dev/templates/propulsion/).
 
 ![The propulsion screen: two halves of a drawing that mirror each other, each with helium on the left, three tanks between green and blue valves, and a panel on the right that reads out the regulator](docs/images/propulsion.webp)
 
@@ -253,7 +253,7 @@ The ground is NASA's Blue Marble in gray, 64 KB.
   <img src="docs/images/vehicles-white.webp" alt="Dragon, Falcon 9, Super Heavy, Starship and Starship on Super Heavy side by side at one scale, from 8.1 to 124.4 meters">
 </picture>
 
-`spx-model` draws the four vehicles from published sizes. You can turn them, open the nose or put the legs out. [Each has a page](https://spacex-unofficial-design-system.vercel.app/vehicles/introduction/).
+`spx-model` draws the four vehicles from published sizes. You can turn them, open the nose or put the legs out. [Each has a page](https://spacexdesign.dev/vehicles/introduction/).
 
 They are an import of their own. [How each vehicle was drawn](docs/VEHICLES.md) has the source of every number, and says which are a guess.
 
@@ -360,7 +360,7 @@ How the repo is organized and the website laid out follows the [Porsche Design S
 | [`examples/`](examples) | Thirteen whole screens |
 | [`fidelity/`](fidelity) | The positions in the photographs, the script that read them and the one that compares |
 | [`bench/`](bench) | How fast a page with it loads, with the raw rows |
-| [`site/`](site) | [The website](https://spacex-unofficial-design-system.vercel.app/): plain HTML written from the docs and the source |
+| [`site/`](site) | [The website](https://spacexdesign.dev/): plain HTML written from the docs and the source |
 | [`tests/`](tests) | Unit tests, and every example in three browsers |
 
 ## Build it yourself

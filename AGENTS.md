@@ -14,7 +14,7 @@ second one under it.
 - build: `pnpm build`; checks: `pnpm typecheck`, `pnpm test`. The unit tests read `dist/`, so build first
 - site: `pnpm site` builds the package and the site, `pnpm dev` serves both on http://127.0.0.1:4177 without a reload. Run `pnpm site` again
   after a change, or `node site/build.mjs` when only the site changed. `/examples/orbit` is one screen alone. The build stops at a link that
-  leads nowhere. Vercel builds `main` and puts it on https://spacex-unofficial-design-system.vercel.app/, and every branch on an address
+  leads nowhere. Vercel builds `main` and puts it on https://spacexdesign.dev/, and every branch on an address
   of its own. `vercel.json` has the headers and the redirects, which `pnpm dev` reads too. `site/moved.mjs` writes what is left on GitHub
   Pages: each old address, sending people on
 - browser tests: `pnpm e2e` (Bonker, in `chromium`, `firefox`, `webkit` and `touch`). They start a server of their own on port 4179 and read `dist/`

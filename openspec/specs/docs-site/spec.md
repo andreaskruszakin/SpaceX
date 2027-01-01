@@ -492,8 +492,8 @@ Every page SHALL have a title and a description of its own, its address on the s
 
 #### Scenario: A link to the old site
 
-- **WHEN** someone opens a page on `andreaskruszakin.github.io/SpaceX`
-- **THEN** the same page on the new address opens
+- **WHEN** someone opens a page on `andreaskruszakin.github.io/SpaceX` or on `spacex-unofficial-design-system.vercel.app`
+- **THEN** the same page on `spacexdesign.dev` opens
 
 ### Requirement: Text follows the size a reader has set
 
