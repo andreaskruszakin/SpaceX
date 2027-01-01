@@ -285,7 +285,10 @@ test('what lies on a wide card works, and the card still leads to its page', asy
   expect(new URL(page.url()).pathname).toBe('/');
   await page.locator('.frameworks').getByRole('link', { name: 'Vue' }).click();
   await expect(page).toHaveURL(/\/developing\/vue\/$/);
+  // Back before the page is there goes one step too far: https://github.com/andreaskruszakin/Bonker/issues/99
+  await page.waitForSelector('html[data-drawn]');
   await page.goBack();
+  await page.waitForSelector('html[data-drawn]');
   await page.locator('.use .tile > a', { hasText: 'Gauge' }).click();
   await expect(page).toHaveURL(/\/components\/gauge\/$/);
 });
