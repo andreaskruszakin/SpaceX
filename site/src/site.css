@@ -252,7 +252,9 @@ a code, b code, strong code { font-weight: inherit; }
 .stage.wide { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: 32px; }
 .stage.wide > [style*='width:'] { justify-self: center; }
 .stage > spx-display, .stage > div:not([style*='width']) { width: 100%; }
-.stage > spx-bar { width: calc(1920 * var(--spx-u)); max-width: none; }
+.stage > spx-bar { flex: none; width: calc(1920 * var(--spx-u)); max-width: none; }
+/* With nothing on its right a bar ends after its middle, so it can be drawn larger. */
+.stage > spx-bar:not(:has(> [slot])) { width: calc(1180 * var(--spx-u)); }
 .stage > spx-panel { width: min(100%, 668 * var(--spx-u)); }
 /* Seats give way until their names break. Here they keep their size, and the whole row is drawn smaller or scrolls. */
 .stage > spx-seats { flex: none; width: max-content; }
@@ -263,13 +265,13 @@ html:not([data-drawn]) .stage > * { visibility: hidden; }
 @media (min-width: 1000px) { html:not([data-drawn]) .stage[style*='--tall'] { height: var(--tall-desk); } }
 /* Under it the languages and Copy on one line, and the code on a strip of its own, the way the rows beside it stand. */
 :is(.play-bar, .panel-top) { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 52px; padding-inline: 16px 10px; }
-.play .code { margin: 0 10px 10px; padding: 12px 14px; background: var(--paper); }
+.play .code { max-height: 216px; margin: 0 10px 10px; padding: 12px 14px; background: var(--paper); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 /* The element a page is about: larger than life, with a row for each of its attributes beside it and its code under it. */
 .config { display: grid; grid-template: 'stage panel' auto 'bar panel' auto 'code panel' 142px / minmax(0, 1fr) 344px; margin-block: 40px 0; }
 .config .stage { grid-area: stage; min-height: 420px; }
 .config .stage:not(.wide) { --spx-u: 1.35px; }
 .config .play-bar { grid-area: bar; }
-.config .code { grid-area: code; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.config .code { grid-area: code; max-height: none; }
 .config.wide .stage { min-height: 260px; }
 .config.wide { grid-template: 'stage stage' auto 'bar panel' auto 'code panel' 290px / minmax(0, 1fr) 344px; }
 /* The rows, what the marked one does, and at the foot the one row that isn't an attribute. What is left over is above it. */

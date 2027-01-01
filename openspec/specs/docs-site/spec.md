@@ -321,6 +321,11 @@ A docs page SHALL keep to the number of words its place allows, and MUST NOT hav
 - **WHEN** they open the badge of a token
 - **THEN** its source and the link to the photograph show under it
 
+#### Scenario: The code of an example is long
+
+- **WHEN** the code under an example has more than nine lines
+- **THEN** it is cut in the ninth and scrolls, by touch, wheel and keys, and Copy takes all of it
+
 ### Requirement: A control of the site is a solid fill
 
 A button, a field and a switch of the site SHALL be a solid fill in sentence case that stands out from what it lies on. It MUST have no line round it, except for the focus ring.

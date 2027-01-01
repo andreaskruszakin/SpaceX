@@ -29,8 +29,8 @@ if (moments) {
   });
 }
 
-/** The smallest a bar and a row of seats are drawn on their own. Under that nobody can read their words, so the rest scrolls into view. */
-const LEAST = { 'spx-bar': 0.5, 'spx-seats': 0.46 };
+/** The smallest a bar and a row of seats are drawn on their own. A whole bar fits a page on a desk at this size, and scrolls on a phone. */
+const LEAST = { 'spx-bar': 0.4, 'spx-seats': 0.46 };
 // A bar is made for a screen 1920 wide. In a preview it is drawn smaller, the way a display would draw it, until it fits.
 const fit = (stage) => {
   stage.style.removeProperty('--spx-u');
@@ -39,7 +39,6 @@ const fit = (stage) => {
   const room = stage.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
   const unit = parseFloat(getComputedStyle(stage).getPropertyValue('--spx-u')) || 1;
   const wide = (child) => {
-    if (child.localName === 'spx-bar') return 1920 * unit;
     // A dock is as wide as its row, and what hangs out on the left of a row in the middle is in no scrollWidth.
     if (child.localName === 'spx-dock') return child.shadowRoot.querySelector('nav')?.offsetWidth ?? 0;
     return Math.max(child.offsetWidth, child.scrollWidth);

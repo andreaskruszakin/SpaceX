@@ -39,7 +39,7 @@ The phases of a flight from top to bottom: done, running and next.
 `expanded` shows the times.
 
 ```html
-<div style="width: calc(520 * var(--spx-u))">
+<div style="width: calc(360 * var(--spx-u))">
   <spx-timeline value="coast" expanded>
     <spx-phase-group label="Nominal Timeline">
       <spx-phase value="depart" label="Depart 3 Burn" state="done"></spx-phase>
