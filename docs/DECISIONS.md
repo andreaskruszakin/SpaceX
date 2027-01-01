@@ -92,7 +92,7 @@ What this system does a certain way, and why. Several of these had a wrong versi
 
 - **A page has a second name for search results.** In the menu "Docking" is enough, because everything round it says the rest. In a list of results it stands alone, so there it is "Crew Dragon docking simulator". `site/src/titles.mjs` has these names in the words people type, and the build stops at one that is missing, too long or used twice. A title promises nothing the page doesn't have. The docking page says simulator because you can fly it by hand.
 - **The questions on the home page carry no markup of their own.** They had some, as a list of questions and answers for search engines. The same words stand on the page, where a search engine and an assistant both read them, and two copies can come to differ.
-- **Search engines are told which pages changed.** After a merge `site/indexnow.mjs` compares the new search index with the one that was live, and sends the pages that differ. Bing and five others take part. Sending every page each time is what their rules ask people not to do.
+- **Search engines are told which pages changed.** After a merge `site/indexnow.mjs` compares the title, the description and the words of each page with those it sent last time, and sends the pages that differ. Bing and five others take part. It compared with the live site at first and found nothing changed, because Vercel had the new pages up before GitHub started the job. So the last list stands on GitHub Pages, which only this job writes. Sending every page each time is what their rules ask people not to do.
 
 ## For agents
 

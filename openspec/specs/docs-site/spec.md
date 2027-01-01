@@ -554,12 +554,17 @@ The title of a page in a search result SHALL name its subject to somebody who ha
 
 ### Requirement: Search engines hear about a changed page
 
-After a merge, the search engines that take part in IndexNow SHALL be told the address of each page whose words changed, once the new page is live. A merge that changed no words MUST NOT send any.
+After a merge, the search engines that take part in IndexNow SHALL be told the address of each page whose title, description or words changed, once the new page is live. A merge that changed none of them MUST NOT send any.
 
 #### Scenario: A merge changes one pattern
 
 - **WHEN** the site with the change is live
-- **THEN** the address of that pattern and of the home page is sent, and no other
+- **THEN** the address of that pattern is sent, and no other
+
+#### Scenario: A search engine doesn't answer
+
+- **WHEN** the addresses can't be sent
+- **THEN** the same pages are sent after the next merge
 
 ### Requirement: Text follows the size a reader has set
 
