@@ -115,7 +115,7 @@ const all = summary(rows);
 const count = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][screens.length];
 const results = {
   // The sentence the website and docs/QUESTIONS.md say.
-  said: `${all.parts} words, glyphs and edges on ${count} screens sit ${all.mean} px from the photographs on average, on a display 1920 px wide. The worst is ${all.worst} px off.`,
+  said: `${all.parts} words, glyphs and edges on ${count} screens sit ${all.mean} px from the photographs on average. The worst is ${all.worst} px off.`,
   all,
   twice: { parts: spread.length, mean: Number((spread.reduce((sum, value) => sum + value, 0) / spread.length).toFixed(1)) },
   screens: screens.flatMap((screen) => Object.keys(landmarks[screen]).map((photo) => ({ screen, photo, ...summary(rows.filter((row) => row.screen === screen && row.photo === photo)) }))),
