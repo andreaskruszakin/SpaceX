@@ -6,11 +6,11 @@ elements: spx-status
 related: column, timeline, alert
 ---
 
-What a phase or a procedure is doing, in one word with its glyph, and the time it has left.
+What a phase or a procedure is doing, in one word, and the time it has left.
 
 ## Use it for
 
-- The state in the corner of a `spx-column`, or the line over a procedure's title.
+- The state of a `spx-column`, or a line over a procedure's title.
 
 ## Use something else when
 
@@ -37,7 +37,7 @@ What a phase or a procedure is doing, in one word with its glyph, and the time i
 <spx-status state="loading"></spx-status>
 ```
 
-`loading` is no state. A phase is `running`, `waiting`, `manual`, `done` or `pending`.
+There is no `loading`. Use `running`, `waiting`, `manual`, `done` or `pending`.
 
 ## Accessibility
 

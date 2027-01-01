@@ -6,12 +6,12 @@ elements: spx-clock
 related: readout, status, timeline
 ---
 
-Time to an event, time since one, or how long something has left. It counts by itself while `running` is set.
+Time to an event, time since one, or time left. Set `running` and it counts.
 
 ## Use it for
 
-- A countdown with T− in front, or T+ once the event has passed.
-- A length of time under a state.
+- A countdown with T−, or T+ once the event has passed.
+- The time left in a state.
 
 ## Use something else when
 
@@ -33,13 +33,13 @@ Time to an event, time since one, or how long something has left. It counts by i
 <spx-clock label="Splashdown time" seconds="-5091"></spx-clock>
 ```
 
-Leave `running` off when your own telemetry sets `seconds`. Two clocks counting the same second drift apart.
+Leave `running` off when your telemetry sets `seconds`. Two counts drift apart.
 
 ```html wrong
 <spx-readout label="Splashdown time" value="T-01:24:51"></spx-readout>
 ```
 
-A readout sets the T− bold and gives a screen reader "T hyphen zero one colon". The clock says "1 hour 24 minutes 51 seconds to go".
+A screen reader says "T hyphen zero one colon". The clock says "1 hour 24 minutes 51 seconds to go".
 
 ## Accessibility
 

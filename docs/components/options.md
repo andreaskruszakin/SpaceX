@@ -7,17 +7,17 @@ children: spx-options > spx-option 2-6
 related: stepper, tray
 ---
 
-Pick one of a few, all of them in view. The one that is on turns white, so the setting reads from across the cabin.
+One setting with all its choices in view. The chosen one is white.
 
 ## Use it for
 
-- Two to six choices where exactly one is on: high, medium, low, off.
+- One setting with two to six fixed choices.
 
 ## Use something else when
 
 - The choice is a number on a scale. Use `spx-stepper`.
 - It moves to another section. Use `spx-dock`.
-- There are seven choices or more. Split them, because a list that scrolls hides its own answer.
+- There are seven choices or more. Split them.
 
 ## Examples
 
@@ -46,7 +46,7 @@ Pick one of a few, all of them in view. The one that is on turns white, so the s
 <spx-options label="Lower area"><spx-option value="low">Low</spx-option></spx-options>
 ```
 
-One option is no choice. For something that is on or off, write both.
+A setting that is on or off needs both options.
 
 ## Accessibility
 
@@ -63,4 +63,4 @@ A radio group. Tab reaches the picked option, the arrow keys move and pick, Home
 
 ## Where it comes from
 
-The cabin screen in `discovery7`: a box 200 px wide with rows 72 px high, the picked one white with dark text.
+The cabin screen in `discovery7`: a box 200 px wide with rows 72 px high, the picked one white with dark text. A list of seven or more would have to scroll, and the chosen one could be out of view.

@@ -7,11 +7,11 @@ children: spx-signal > spx-pass 0-3
 related: bar
 ---
 
-One radio link: who is at the other end, whether video and data are flowing, and the passes it runs over with the time each has left.
+One radio link: its name, whether it is up, and the time left on each pass.
 
 ## Use it for
 
-- The links in the bar. Both stay visible when one is down, so its absence is a fact and no surprise.
+- The links in the bar, also while one is down.
 
 ## Use something else when
 

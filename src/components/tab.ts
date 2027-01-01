@@ -6,7 +6,7 @@ import { line } from '../tokens/index.ts';
 import './icon.ts';
 
 /**
- * One place in the bar: a glyph, with a white line under the one you are on.
+ * One place in the bar, with a white line under the current one.
  *
  * @element spx-tab
  */
