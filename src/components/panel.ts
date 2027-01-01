@@ -9,7 +9,7 @@ export const PANEL_KINDS = { interrupt: 'caution', preparation: 'rate', emergenc
 export type PanelKind = keyof typeof PANEL_KINDS;
 
 /**
- * A lighter ground that holds rows, steps or notes that belong together.
+ * A lighter ground for rows, steps or notes.
  *
  * @element spx-panel
  * @slot - `spx-row`, `spx-step` or your own content.
@@ -74,8 +74,7 @@ export class SpxPanel extends SpxElement {
 define('spx-panel', SpxPanel);
 
 /**
- * A condition and its answer on one line, joined by a dotted leader so the eye crosses the gap without slipping a row.
- * An answer that doesn't fit takes the line below, still against the right edge.
+ * A condition and its answer, joined by dots.
  *
  * @element spx-row
  * @slot - Replaces `value`, for markup.

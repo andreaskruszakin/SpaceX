@@ -6,15 +6,15 @@ elements: spx-guard
 related: keys, handle
 ---
 
-A clear cover over keys nobody should brush by accident. The keys under it don't answer until it is lifted.
+A clear cover over keys. They don't answer until someone lifts it.
 
 ## Use it for
 
-- Emergency keys, which are pressed in a hurry and never by chance.
+- Emergency keys that nobody may press by accident.
 
 ## Use something else when
 
-- The mistake can be taken back. A plain `spx-key` is enough.
+- The mistake can be taken back. Use a plain `spx-key`.
 - It is the last resort. Use `spx-handle`.
 
 ## Examples
@@ -34,7 +34,7 @@ A clear cover over keys nobody should brush by accident. The keys under it don't
 
 ### With Cancel and Execute in its corners
 
-The slots `start` and `end` hold a key the cover leaves free, so a command on a screen can be answered while the rest stays covered.
+The slots `start` and `end` each hold a key that the cover leaves free.
 
 ```html
 <spx-keys label="Commander's emergency keys" lip="red" mark="Emergency">
@@ -53,7 +53,7 @@ The slots `start` and `end` hold a key the cover leaves free, so a command on a 
 
 ### Only the cover
 
-`outline="none"` leaves out the red line and the words, for keys that name themselves.
+`outline="none"` leaves out the red line and the words.
 
 ```html
 <spx-keys label="Pyrotechnics" lip="red" mark="Pyros">
@@ -65,7 +65,7 @@ The slots `start` and `end` hold a key the cover leaves free, so a command on a 
 </spx-keys>
 ```
 
-An open cover hangs from the lip and stands out under the plate, so leave room there.
+Leave room under the plate. The open cover hangs there.
 
 ## Right and wrong
 
@@ -77,7 +77,7 @@ An open cover hangs from the lip and stands out under the plate, so leave room t
 <spx-guard label="Lights"><spx-key label="Cabin light"></spx-key></spx-guard>
 ```
 
-A cover over a light switch teaches people to lift covers without thinking.
+Leave everyday keys open, or people learn to lift a cover without thinking.
 
 ## Accessibility
 

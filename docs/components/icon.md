@@ -6,11 +6,11 @@ elements: spx-icon
 related: button, dock
 ---
 
-One glyph from the set, in the color of the text around it. Every path was drawn for this package on a 32 px grid. None was traced.
+One glyph from the set, in the color of the text around it.
 
 ## Use it for
 
-- A glyph beside a word, or a state that a word next to it already names.
+- A glyph or a state, beside the word that names it.
 
 ## Use something else when
 
@@ -42,7 +42,7 @@ One glyph from the set, in the color of the text around it. Every path was drawn
 <spx-icon name="air" status="caution"></spx-icon>
 ```
 
-A color alone tells a colorblind crew member nothing. Put the word beside it, or in `label`.
+A colorblind person can't read this state. Put the word beside it.
 
 ## Accessibility
 
@@ -50,4 +50,4 @@ Without `label` the glyph is hidden from screen readers. With one it is an image
 
 ## Where it comes from
 
-Shapes follow the bar in `discovery7`, the dock in `ui1` and the keys in the NASA photograph `jsc2022e068617`. `rest` stands over a seat that has stopped turning, in `inspiration4_2`.
+Every path was drawn for this package on a 32 px grid. None was traced. Shapes follow the bar in `discovery7`, the dock in `ui1` and the keys in the NASA photograph `jsc2022e068617`. `rest` stands over a seat that has stopped turning, in `inspiration4_2`.
