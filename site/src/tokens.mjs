@@ -17,7 +17,7 @@ const KEYS = ['bezel', 'bezel-edge', 'key', 'legend', 'guard'];
 const STATES = ['rate', 'fill', 'nominal', 'caution', 'degraded', 'warning', 'warning-text'];
 
 const INTRO = {
-  color: 'Each color on a dark display and on a white one, with its contrast.',
+  color: "Crew Dragon's colors on a dark display and on a white one, with their contrast.",
   size: 'In display px, drawn here at three quarters.',
   space: 'Six distances, named for what they separate.',
   line: 'Four weights of line.',
@@ -69,6 +69,7 @@ export const tokensPage = (tokens, category) => {
   const heads = category === 'color' ? colors.map(([words]) => ({ id: words.toLowerCase().replaceAll(' ', '-'), words })) : [];
   return {
     title: title(category),
+    name: `${title(category)} tokens of a flight display`,
     description: `Every ${category} token of the flight displays, with its value, its use and the photograph it was read from.`,
     heads,
     body: `<h1>${title(category)}</h1><p class="lead">${INTRO[category]}</p><!-- toc -->${category === 'color' ? colors.map(([words, keys], i) => `<h2 id="${heads[i].id}">${words}</h2><ul class="swatches">${keys.map(swatch).join('')}</ul>`).join('') : `<ul class="tokens ${category}">${Object.entries(tokens[category]).map(row).join('')}</ul>`}`,

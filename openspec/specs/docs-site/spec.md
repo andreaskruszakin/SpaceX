@@ -495,6 +495,29 @@ Every page SHALL have a title and a description of its own, its address on the s
 - **WHEN** someone opens a page on `andreaskruszakin.github.io/SpaceX`
 - **THEN** the same page on the new address opens
 
+### Requirement: A search result says what the page is
+
+The title of a page in a search result SHALL name its subject to somebody who has never seen the site, in at most 52 characters before the name of the system. It MUST NOT promise what the page doesn't show. The build stops at a title or a description that is missing, too long or the same on two pages.
+
+#### Scenario: Someone looks for the cabin
+
+- **WHEN** they read the result for the cockpit's page
+- **THEN** it says "Crew Dragon cockpit and interior in 3D", and the cabin is the first thing on the page
+
+#### Scenario: An agent reads a page
+
+- **WHEN** a page is written from a Markdown file
+- **THEN** its head names that file, so an agent can read it without the frame around it
+
+### Requirement: Search engines hear about a changed page
+
+After a merge, the search engines that take part in IndexNow SHALL be told the address of each page whose words changed, once the new page is live. A merge that changed no words MUST NOT send any.
+
+#### Scenario: A merge changes one pattern
+
+- **WHEN** the site with the change is live
+- **THEN** the address of that pattern and of the home page is sent, and no other
+
 ### Requirement: Text follows the size a reader has set
 
 What people read on a page SHALL grow with the text size of their browser. At twice the usual size nothing MUST be wider than the window.

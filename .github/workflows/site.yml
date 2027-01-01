@@ -1,6 +1,7 @@
 name: Old address of the website
 
 # Vercel builds the site from main. GitHub Pages had it before, and each page there now sends people to the same page on the new address.
+# The site is built here for that, so this also tells search engines which of its pages changed.
 on:
   push:
     branches: [main]
@@ -20,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
+      # What the site says now. Vercel puts the new one in its place about a minute from here.
+      - run: curl -sf "$(node -p "require('./package.json').homepage")/search.json" -o "$RUNNER_TEMP/before.json"
+        continue-on-error: true
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm }
@@ -27,6 +31,9 @@ jobs:
       - run: pnpm site && node site/moved.mjs
       - uses: actions/upload-pages-artifact@v3
         with: { path: out/moved }
+      # The old addresses still have to go out when a search engine doesn't answer.
+      - run: node site/indexnow.mjs "$RUNNER_TEMP/before.json"
+        continue-on-error: true
   publish:
     needs: build
     runs-on: ubuntu-latest

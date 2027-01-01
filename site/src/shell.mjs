@@ -68,7 +68,7 @@ export const shell = ({ base, site, version, map, ground, assets, stars }) => {
 <title>${escape(full)}</title>
 <meta name="description" content="${escape(description)}">
 <meta name="author" content="${MAKER.name}">
-${index ? `<link rel="canonical" href="${here}">` : '<meta name="robots" content="noindex">'}
+${index ? `<link rel="canonical" href="${here}">` : '<meta name="robots" content="noindex">'}${markdown ? `\n<link rel="alternate" type="text/markdown" href="${base}/${markdown}">` : ''}
 <meta property="og:title" content="${escape(full)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website">
