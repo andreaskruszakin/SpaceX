@@ -6,16 +6,16 @@ elements: spx-handle
 related: guard, keys
 ---
 
-The last resort: a handle that is pulled, then twisted. Two different movements in a row, so neither a knock nor a reflex can set it off.
+The last resort. Someone pulls it, then twists it, so a knock can't set it off.
 
 ## Use it for
 
-- One action per console, the one that can't be taken back.
+- The one action on a console that can't be taken back.
 
 ## Use something else when
 
-- There is a second one. Two last resorts means neither is.
-- Execute and Cancel are enough. Use `kind="command"`.
+- The console already has a handle. Use `spx-guard`.
+- Execute and Cancel are enough. Use `spx-button` with `kind="command"`.
 
 ## Examples
 
@@ -31,13 +31,13 @@ The last resort: a handle that is pulled, then twisted. Two different movements 
 <spx-handle label="Eject"></spx-handle>
 ```
 
-Listen for `release`. `pull` only says that it is out.
+Act on `release`. `pull` comes before it, when the handle is out.
 
 ```html wrong
 <spx-handle label="Eject" confirm></spx-handle>
 ```
 
-Two movements already are the confirmation, and there is no `confirm`.
+There is no `confirm`. The pull and the twist confirm it.
 
 ## Accessibility
 

@@ -75,11 +75,7 @@ const FLOOR = svg`<radialGradient id="cast"><stop stop-color="var(--cast)" stop-
   <path class="floor" fill-rule="evenodd" d="M5.5 464a145.5 30 0 1 0 291 0a145.5 30 0 1 0-291 0ZM23 461.5a128 22.5 0 1 1 256 0a128 22.5 0 1 1-256 0Z"/>`;
 
 /**
- * One place in the cabin that sound goes to: a crew seat, or the loudspeakers. A ring on the floor marks the one the
- * controls below are about.
- *
- * It is a drawing. On a page that has loaded `spacex-unofficial-design-system/models` the seat stands there in three
- * dimensions instead, and the picked one turns a little toward you.
+ * One place in the cabin: a crew seat, or the loudspeakers. The picked one stands on a ring.
  *
  * @element spx-seat
  */
@@ -198,8 +194,7 @@ export class SpxSeat extends SpxElement {
 define('spx-seat', SpxSeat);
 
 /**
- * The places in the cabin side by side, in the order they stand in the craft. One is picked, and the controls under it
- * are about that one.
+ * The places in the cabin, side by side in the order they have in the craft. One is picked.
  *
  * @element spx-seats
  * @slot - `spx-seat` elements, five at most.

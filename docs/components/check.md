@@ -6,11 +6,11 @@ elements: spx-check
 related: step, panel
 ---
 
-One value to verify: what it is, what it should be, what it is now, and a dot that fills when the two agree. Without `expected` the name turns bold, because the sentence above it already says what the value should be.
+One value to verify. The dot fills when the value is what it should be.
 
 ## Use it for
 
-- A condition inside a step that the craft can read by itself.
+- A condition in a step that the craft can read.
 
 ## Use something else when
 
@@ -19,7 +19,9 @@ One value to verify: what it is, what it should be, what it is now, and a dot th
 
 ## Examples
 
-### Waiting, then met
+### Not met, then met
+
+Leave out `expected` when the sentence above already says it. The name is then bold.
 
 ```html
 <spx-check label="Entry enabled" expected="True" value="False"></spx-check>
@@ -44,13 +46,13 @@ One value to verify: what it is, what it should be, what it is now, and a dot th
 <spx-check label="Entry enabled" expected="True" value="False"></spx-check>
 ```
 
-A value that isn't there yet keeps the color of the text. It is early, and early isn't wrong.
+A value that isn't met yet keeps the color of the text.
 
 ```html wrong
 <spx-check label="Entry enabled" expected="True" value="False" status="warning"></spx-check>
 ```
 
-A check has no `status`. When a value stays wrong past its time, raise a `spx-alert`.
+There is no `status`. If a value is still wrong after its time, raise a `spx-alert`.
 
 ## Accessibility
 
