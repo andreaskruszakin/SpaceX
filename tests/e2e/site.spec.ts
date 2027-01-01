@@ -82,8 +82,8 @@ for (const path of ['components/cockpit', 'components/alert', 'templates/cockpit
 
 test('every table and every list with names and values is strips on the tinted ground', async ({ page }) => {
   const bare = pages.flatMap((file) => {
-    // A screen of the spacecraft and the reading test have lists of their own.
-    const html = readFileSync(new URL(file, out), 'utf8').replace(/<spx-display\b[\s\S]*?<\/spx-display>|<figure class="shake\b[\s\S]*?<\/figure>/g, '');
+    // A screen of the spacecraft, the reading test and the picture of DESIGN.md have lists of their own.
+    const html = readFileSync(new URL(file, out), 'utf8').replace(/<spx-display\b[\s\S]*?<\/spx-display>|<figure class="shake\b[\s\S]*?<\/figure>|<template shadowrootmode[\s\S]*?<\/template>/g, '');
     const lists = [...html.matchAll(/<(?:dl|ul)\b[^>]*>/g)].map(([tag]) => tag).filter((tag) => /^<dl|class="(?:tree|key)\b/.test(tag) && !/\bstrips\b|\bfigures\b/.test(tag));
     const tables = [...html.matchAll(/(.{0,160})<table\b/gs)].filter(([, before]) => !/<div class="table\b[^>]*>\s*(?:<[^>]+>\s*)*$/.test(before!)).map(([, before]) => `table after ${before!.slice(-60)}`);
     return [...lists, ...tables].map((one) => `${file}: ${one}`);

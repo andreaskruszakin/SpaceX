@@ -125,14 +125,21 @@ for (const button of turns) button.addEventListener('click', () => turn(button.d
 if (root.dataset.mode) turn(root.dataset.mode);
 
 document.addEventListener('click', async ({ target }) => {
-  const button = target.closest?.('[data-copy]');
+  const button = target.closest?.('[data-copy], [data-copy-file]');
   if (!button) return;
   const words = button.dataset.words ?? (button.dataset.words = button.textContent);
   try {
-    await navigator.clipboard.writeText(button.dataset.copy);
+    // Safari lets a page write only inside the press, so the clipboard gets the promise of a file and waits for it.
+    const file = button.dataset.copyFile;
+    const read = async () => {
+      const answer = await fetch(file);
+      if (!answer.ok) throw new Error(`${file} answered ${answer.status}`);
+      return new Blob([await answer.text()], { type: 'text/plain' });
+    };
+    await (file ? navigator.clipboard.write([new ClipboardItem({ 'text/plain': read() })]) : navigator.clipboard.writeText(button.dataset.copy));
     button.textContent = 'Copied';
   } catch {
-    button.textContent = 'Select it and copy';
+    button.textContent = button.dataset.copyFile ? "Couldn't copy" : 'Select it and copy';
   }
   clearTimeout(button.timer);
   button.timer = setTimeout(() => (button.textContent = words), 1400);

@@ -33,6 +33,7 @@ second one under it.
 - pictures: after a change someone can see, `node scripts/pictures.mjs` draws the README's screens again and `node film/film.mjs` the film and
   its GIF. The film takes about a quarter of an hour without a graphics card, so look at `DRAFT=1 node film/film.mjs` first
 - spec: `npx --yes @fission-ai/openspec@1.14.3 validate --specs --strict`
+- DESIGN.md: `npx --yes @google/design.md@0.5.0 lint DESIGN.md` checks the format
 - release: raise `version`, give it an entry in `docs/CHANGELOG.md`, change the badge and the install line in `README.md` and the one in
   `docs/START.md`, run `pnpm fidelity --write` and the bench, then push a tag `vX.Y.Z`. `.github/workflows/publish.yml` makes the GitHub
   release from that entry. It publishes to npm only while the repository's variable `NPM_PUBLISH` is `yes`, which waits for Andreas's go
@@ -44,6 +45,9 @@ second one under it.
 - `src/components/*.ts` holds the elements. The comment above an attribute is its documentation everywhere: `scripts/meta.mjs` reads the
   source and `docs/components/*.md` and writes `dist/meta.json`, `custom-elements.json`, `react.d.ts` and `llms.txt`. The build fails when a
   page and the source disagree
+- `DESIGN.md` at the root is for an agent without the package. `pnpm build` writes it with `scripts/design.mjs`, from the tokens, the rules in `docs/`
+  and `scripts/design/plain.css`, so never edit it by hand. `docs/DESIGN.md` is the rules for the elements. When an element changes its look, change
+  `plain.css` with it: `design-md.spec.ts` compares the two
 - An HTML block in a component's page is a story. The site draws it live and writes its React and its Vue, and the browser tests run every
   one and compile both. A `js live` block under it runs on the page. `html right` and
   `html wrong` are the pair near the end of a page; wrong ones are drawn and never tested

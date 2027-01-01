@@ -987,3 +987,10 @@ button.draw { width: 100%; cursor: pointer; }
   *, *::before, *::after, ::backdrop { transition: none !important; animation: none !important; }
   .shaken.on { text-shadow: 0 1.2mm color-mix(in srgb, currentColor 45%, transparent), 0 -1.2mm color-mix(in srgb, currentColor 45%, transparent); }
 }
+
+/* It says "Copied" for a moment, and the button beside it stays where it is. */
+[data-copy-file] { min-width: 128px; }
+/* DESIGN.md, drawn from itself. Its colors and sizes come from the file, inside a shadow tree. */
+.built { margin-block: 32px 0; }
+.built img { display: block; width: 100%; height: auto; border-radius: var(--round); }
+.specimen { container-type: inline-size; margin-top: 24px; border-radius: var(--round); overflow: hidden; }

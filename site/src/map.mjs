@@ -10,7 +10,7 @@ export const siteMap = ({ meta, groups, patterns, screens, tokens, vehicles }) =
     groups: [
       { label: 'Start', pages: [['developing/introduction', 'Get started'], ['developing/html', 'HTML'], ['developing/bundler', 'Bundler'], ['developing/react', 'React'], ['developing/vue', 'Vue'], ['developing/tailwind', 'Tailwind CSS'], ['developing/speed', 'Loading speed']] },
       { label: 'Design', pages: [['designing/introduction', 'Design rules'], ['designing/color', 'Color'], ['designing/type', 'Type'], ['designing/layout', 'Layout'], ['designing/commands', 'Commands'], ['designing/motion', 'Motion'], ['designing/words', 'Words']] },
-      { label: 'Agents', pages: [['agents/introduction', 'For agents'], ['agents/tools', 'Tools'], ['agents/markdown', 'Markdown']] },
+      { label: 'Agents', pages: [['agents/introduction', 'For agents'], ['agents/design-md', 'DESIGN.md'], ['agents/tools', 'Tools'], ['agents/markdown', 'Markdown']] },
       { label: 'Project', pages: [['news/changelog', 'Changelog'], ['news/limits', "What it doesn't do"], ['help/questions', 'Questions'], ['help/support', 'Getting help'], ['help/contributing', 'Contributing'], ['must-know/accessibility', 'Accessibility'], ['must-know/trademarks', 'License and trademarks'], ['must-know/security', 'Security']] },
     ],
   },

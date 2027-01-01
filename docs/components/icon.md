@@ -32,6 +32,14 @@ One glyph from the set, in the color of the text around it.
 <spx-icon name="orbit" style="--spx-icon-size: calc(64 * var(--spx-u))"></spx-icon>
 ```
 
+### One of your own
+
+Draw it on a grid of 32 px, filled or with 2 px lines, in `currentColor`.
+
+```html
+<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 4V28M4 16H28"/></svg>
+```
+
 ## Right and wrong
 
 ```html right

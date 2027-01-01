@@ -150,7 +150,10 @@ test.describe('cockpit', () => {
       const most = canvas.width;
       // The frames come from here, so that a machine with much to do can't add a slow one of its own.
       const waiting: FrameRequestCallback[] = [];
+      const real = window.requestAnimationFrame.bind(window);
       window.requestAnimationFrame = (run) => waiting.push(run);
+      // A frame asked for before this line still comes from the browser, and the move would hang on that one.
+      for (let i = 0; i < 2; i++) await new Promise(real);
       const start = performance.now();
       let [now, least] = [start, most];
       element.setAttribute('look', 'center');

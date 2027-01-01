@@ -85,6 +85,8 @@ src/cabin.html:4:7  kind="danger" doesn't exist on <spx-button>. It takes outlin
 1 problem in 1 file.
 ```
 
+Without the package, give your agent [DESIGN.md](DESIGN.md). It has the look in plain HTML and CSS.
+
 <details>
 <summary>The seven tools, and agents without MCP</summary>
 

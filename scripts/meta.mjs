@@ -3,6 +3,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { create, ts } from '@custom-elements-manifest/analyzer/index.js';
 import { litPlugin } from '@custom-elements-manifest/analyzer/src/features/framework-plugins/lit/lit.js';
+import { designMd } from './design.mjs';
 import { examples, page } from './examples.mjs';
 import { GROUPS, pages, readPatterns } from './pages.mjs';
 
@@ -132,7 +133,7 @@ Rules that hold on every screen:
 - Sizes are display px times \`var(--spx-u)\`: \`calc(var(--spx-space-row) * var(--spx-u))\`. Colors are \`var(--spx-color-*)\`, never a hex.
 - Everything is dark, as on the craft. \`class="spx spx-white"\` turns a page white for reading in daylight, \`class="spx spx-system"\` follows the light or dark of the reader's system, and \`class="spx-dark"\` keeps a screen inside it dark.
 
-Read next: [the design rules](${base}DESIGN.md), [tokens](${base}TOKENS.md), [where the values come from](${base}EVIDENCE.md).
+Read next: [the design rules](${base}DESIGN.md), [DESIGN.md for plain HTML and CSS, without the package](https://spacexdesign.dev/DESIGN.md), [tokens](${base}TOKENS.md), [where the values come from](${base}EVIDENCE.md).
 
 ## Patterns
 
@@ -206,6 +207,7 @@ export const writeMeta = async ({ root, dist, parts }) => {
   writeFileSync(`${dist}react.d.ts`, reactTypes(elements));
   writeFileSync(`${dist}llms.txt`, llms(found));
   writeFileSync(`${root}docs/TOKENS.md`, tokensDoc(parts));
+  writeFileSync(`${root}DESIGN.md`, designMd({ root, tokens: parts.tokens, icons: (await import(`${root}dist/icons/icons.js`)).icons }));
   const evidence = readFileSync(`${root}docs/EVIDENCE.md`, 'utf8');
   writeFileSync(`${root}docs/EVIDENCE.md`, evidence.replace(/(<!-- basis -->\n)[\s\S]*?(<!-- \/basis -->)/, `$1\n${basisTable(parts)}\n\n$2`));
   const homeless = elements.filter((element) => !element.page).map((element) => element.tag);

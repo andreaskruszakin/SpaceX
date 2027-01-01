@@ -186,10 +186,11 @@ test.describe('on a desk', () => {
     await open(page, '/components/gauge/');
     await page.locator('.pager .next').click();
     await expect(page.locator('h1')).toHaveText('Level');
-    // In Firefox a click while a page still loads fails the test: https://github.com/andreaskruszakin/Bonker/issues/98
+    // In Firefox a click, or the end of the test, while a page still loads fails it: https://github.com/andreaskruszakin/Bonker/issues/98
     await page.waitForSelector('html[data-drawn]');
     await page.locator('.pager .previous').click();
     await expect(page.locator('h1')).toHaveText('Gauge');
+    await page.waitForSelector('html[data-drawn]');
   });
 
   test('a page at rest runs nothing: no frame is asked for while no display and no Earth is in the window', async ({ page }) => {

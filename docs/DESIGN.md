@@ -1,9 +1,10 @@
 # Design rules
 
-While all is well, a screen is dark gray, white and nearly still.
+Rules for the package. [DESIGN.md without it](https://spacexdesign.dev/DESIGN.md).
 
 ## Color
 
+- While all is well, a screen is dark gray, white and nearly still.
 - White is a healthy value, blue a rate, green an error inside its limit.
 - Yellow asks for a look, red for action. Put a word or glyph beside each.
 - Write `var(--spx-color-*)`, no hex.
@@ -72,8 +73,6 @@ What are you showing?
 </details>
 
 ## A whole screen
-
-Replace the middle, then run the check.
 
 ```html
 <link rel="stylesheet" href="node_modules/spacex-unofficial-design-system/dist/spacex.css">
