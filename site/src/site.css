@@ -907,6 +907,8 @@ button.draw { width: 100%; cursor: pointer; }
   .stage { padding: 24px 16px; gap: 24px; }
   /* A step hangs its number in the margin of the panel it is made for. */
   .stage:has(spx-step) { padding-inline: 32px; --spx-u: 0.85px; }
+  :is(.config .stage:not(.wide), .stage):has(spx-check:not(spx-step *)) { --spx-u: 0.8px; }
+  :is(.config .stage:not(.wide), .stage):has(spx-dialog) { --spx-u: 0.7px; }
   .spots button::after { inset: 6px; border-width: 1px; }
   .table { padding: 0 6px 3px; }
   :is(.swatches, .tokens) { padding: 6px; }
