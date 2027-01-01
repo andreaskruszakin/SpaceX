@@ -1,48 +1,47 @@
 # Words
 
-The reader is wearing a helmet, has two other things to watch, and may read your sentence aloud over a radio.
+The reader wears a helmet, watches two other things, and may read your words over a radio.
 
-## Labels
+## Labels name the quantity
 
-- Name the quantity: "Altitude", "Splashdown time". Never "Value" or "Info".
-- One to three words. A label that wraps is a sentence.
-- Write it in ordinary case. The component sets the capitals.
+Use one to three words in ordinary case. The component sets the capitals.
 
-## Buttons
+## Buttons start with the verb
 
-The verb, then what it acts on: "Initiate suit leak check", "Halt suit leak check". A pair keeps the same words after the verb, so the difference is the first thing read. Never "OK", "Submit" or "Yes".
+Then name what it acts on. A pair keeps the same words after the verb: "Halt suit leak check".
 
-```html
-<!-- Correct -->
-<spx-button kind="halt">Halt suit leak check</spx-button>
+Never write "OK", "Submit" or "Yes".
 
-<!-- Incorrect: stop what? -->
-<spx-button kind="halt">Stop</spx-button>
-```
+## One action per step
 
-## Steps
-
-- One action per step. "And" in a step usually means two steps.
 - Start with the verb: Verify, Monitor, Close, Report.
-- Name the thing exactly as it is written on the screen or the key: "Select FAR FIELD POINTING".
-- When a step depends on something, the condition comes first: "After ground GO for deorbit, verify entry is enabled".
+- Name a thing as the screen or the key does: "Select FAR FIELD POINTING".
+- Put a condition first: "After ground GO, verify entry is enabled".
 
-## Notes
+## Notes say what to do and why
 
-`caution` can damage something or spoil a result, `warning` can hurt someone, `note` helps. Say what to do and what happens otherwise: "Keep still for the last 15 seconds, or the pressure reading is wrong and the check starts over."
+`caution` can damage something or spoil a result, `warning` can hurt someone, `note` helps.
 
-## Alerts
+## Alerts name the system first
 
-The system, then what it is doing: "Loop A flow low", "Cabin temperature high". Four words are enough. No "error", no "please", no exclamation mark. The color and the glyph already say how bad it is.
+Then say what it does, in about four words. Leave out "error", "please" and exclamation marks.
 
-## Numbers
+## Numbers keep their shape
 
-- A unit on every number, a zero before a decimal point: 0.6°, never .6.
-- The same count of decimals for one quantity everywhere. 393.3 on one screen and 393 on another looks like two readings.
-- `T−` before an event, `T+` after it.
-- A value that stopped updating gets `stale`. Never leave the last number standing as if it were live.
-- Attitude is P, Y, R in degrees. Rates are degrees a minute in the Forward View, `°/m`.
+- Give each one a unit, and a zero before the decimal point.
+- Keep the same decimals for one quantity everywhere.
+
+| Number | Write |
+| --- | --- |
+| Before an event | `T−` |
+| After an event | `T+` |
+| Attitude | P, Y, R in degrees |
+| A rate in the Forward View | Degrees a minute, `°/m` |
+
+## An old number says so
+
+Set `stale` on a value that stopped updating.
 
 ## Borrowed words
 
-The example screens use words from the photographs, with "ground" and "the craft" where the originals name SpaceX and Dragon. Do the same in anything you publish. The names are trademarks, and this project has no right to lend them to you.
+Write "ground" and "the craft". SpaceX and Dragon are trademarks that this project can't lend you.
