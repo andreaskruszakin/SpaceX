@@ -31,7 +31,7 @@ They were read from 35 strings in the photographs. Some parts of an element sit 
 
 </details>
 
-## Bold is the answer
+## Bold for commands and answers
 
 | Weight | For | Example |
 | --- | --- | --- |

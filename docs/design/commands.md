@@ -10,6 +10,10 @@ A command to the craft takes two actions: a press on the screen, then a press on
 
 Cancel, a second press or 30 seconds without an answer lets it go.
 
+```html
+<spx-button id="leak-check" kind="command">Suit leak check</spx-button>
+```
+
 ```js
 document.querySelector('#leak-check').addEventListener('execute', () => craft.send('suit-leak-check'));
 ```
@@ -20,7 +24,7 @@ Put both keys on every screen that has a command, or on the console under it. Wi
 <summary>Events, and what else lets a command go</summary>
 
 - The button emits `arm`, which you can refuse, and `disarm` when it lets go. `spx-armed` goes out on `document` with `detail.armed`.
-- One command waits at a time. Arming a second one releases the first.
+- One command is armed at a time. Arming a second one releases the first.
 - A command also lets go when it gets `disabled`, turns into another kind or leaves the page.
 - Set `armed` to false yourself when what it is about has changed, such as the valve someone picked.
 - Escape doesn't cancel, because people press it by reflex.

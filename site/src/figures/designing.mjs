@@ -16,7 +16,9 @@ const shown = (cells, { ground = 'spx-dark', ...more } = {}) => `<figure class="
 /** What to do and what not to, as on the page of a component. `tall` is the room both hold until they have drawn. */
 const pair = (right, wrong, { tall = 130, size = 0.75, mark = '' } = {}) =>
   `<figure class="figure"${mark}><div class="pair" style="margin:0">${[['right', right], ['wrong', wrong]].map(([kind, html]) => `<div class="case ${kind}"><p class="verdict">${verdict(kind)}${kind === 'right' ? 'Do this' : 'Not this'}</p><div class="stage spx spx-dark"${kind === 'wrong' ? ' inert' : ''}><div style="display:flex;flex-wrap:wrap;place-content:center;align-items:center;gap:20px 36px;min-height:${tall}px;--spx-u:${size}px">${html}</div></div></div>`).join('')}</div></figure>`;
-const wide = (px, html, more = '') => `<div style="width:min(100%,${px}px);${more}">${html}</div>`;
+/** Numbered steps, as wide as their words, so they stand in the middle and off the edge of a phone. */
+const steps = (...list) => `<div style="display:grid;gap:24px;width:fit-content;max-width:min(320px,100% - 32px)">${list.map(([number, text]) => `<spx-step number="${number}">${text}</spx-step>`).join('')}</div>`;
+const wide = (px, html) => `<div style="width:min(100%,${px}px)">${html}</div>`;
 
 /** A function that runs on the page, on the figure with that mark. It starts when the figure is in view, goes through its steps once, and does
  *  nothing where a reader asked for less motion. Whoever presses something has the figure to themselves. */
@@ -68,7 +70,7 @@ const SUBJECTS = [
   ['button', 'A command', '<spx-button kind="command">Far field pointing</spx-button>'],
   ['options', 'One of a few', option(LIGHT, 'high')],
   ['stepper', 'A level to set', '<spx-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></spx-stepper>'],
-  ['globe', 'Where the craft is', '<div style="width:calc(300*var(--spx-u))"><spx-globe latitude="21" longitude="18" along="75" node="-82"></spx-globe></div>'],
+  ['globe', 'Where the craft is', '<div style="width:calc(900*var(--spx-u));height:calc(760*var(--spx-u))"><spx-globe latitude="21" longitude="18" along="75" node="-82"></spx-globe></div>'],
 ];
 const elements = `<ul class="cards faces">${SUBJECTS.map(([slug, when, html]) => `<li><div class="face small spx spx-dark" inert aria-hidden="true" data-demo="${slug}"><div>${html}</div></div><a href="${base}/components/${slug}/"><b>${when}</b><span>${slug[0].toUpperCase()}${slug.slice(1)}</span></a></li>`).join('')}</ul>`;
 
@@ -141,8 +143,8 @@ export default {
   },
   'designing/type': {
     'seven-sizes': `<figure class="figure"><div class="stage spx spx-dark"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:18px 20px;${unit(1, 0.24)};max-inline-size:620px">${SIZES.map(([name, text, weight]) => `${words(name, weight, text)}<p style="font-size:15px;color:var(--spx-color-text-soft);text-align:right">${name} ${PX[name]}</p>`).join('')}</div></div></figure>`,
-    'bold-is-the-answer': shown([[wide(560, `<spx-panel kind="interrupt" heading="Crew Interrupt Conditions">${row1('30° sustained attitude error', 'FAR FIELD POINTING')}${row1('600°/m attitude rate', 'FAR FIELD POINTING')}</spx-panel>`)]], { tall: 150, size: 0.8 }),
-    'capitals-for-a-label-never-for-a-sentence': pair(wide(300, '<spx-step number="2.1">Close and lock visors.</spx-step>'), wide(300, '<spx-step number="2.1">CLOSE AND LOCK VISORS.</spx-step>'), { tall: 60 }),
+    'bold-for-commands-and-answers': shown([[wide(560, `<spx-panel kind="interrupt" heading="Crew Interrupt Conditions">${row1('30° sustained attitude error', 'FAR FIELD POINTING')}${row1('600°/m attitude rate', 'FAR FIELD POINTING')}</spx-panel>`)]], { tall: 150, size: 0.8 }),
+    'capitals-for-a-label-never-for-a-sentence': pair(steps(['2.1', 'Close and lock visors.']), steps(['2.1', 'CLOSE AND LOCK VISORS.']), { tall: 60 }),
     'the-unit-is-part-of-the-number': pair(readout('393.3', '', 'Altitude', 'km'), '<spx-readout label="Altitude" value="393.3 km"></spx-readout>', { tall: 70, size: 1 }),
     'a-minus-as-wide-as-a-digit': pair(...['−', '-'].map((minus) => `<div style="display:grid;gap:6px;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums"><p>+12.0</p><p>${minus}12.0</p><p>${minus}30.0</p></div>`), { tall: 150 }),
     'a-small-screen-is-a-picture': shown([
@@ -167,9 +169,9 @@ export default {
       ['<spx-button kind="command" running>Suit leak check</spx-button>', '3. Under way'],
     ], { least: 210, tall: 220 }).replace('class="stage', 'inert class="stage'),
     'one-action-or-two': shown([
-      ['<spx-button kind="halt">Halt leak check</spx-button>', 'The craft, two'],
-      ['<spx-stepper label="Alerts" value="50" step="5"></spx-stepper>', 'The cabin, one'],
-      ['<spx-button kind="pill" icon="minus">Settings</spx-button>', 'The view, one'],
+      ['<spx-button kind="halt">Halt leak check</spx-button>', 'The craft: two actions'],
+      ['<spx-stepper label="Alerts" value="50" step="5"></spx-stepper>', 'The cabin: one action'],
+      ['<spx-button kind="pill" icon="minus">Settings</spx-button>', 'The view: one action'],
     ], { tall: 150 }),
     'name-the-action-and-ask-nothing': pair('<spx-button kind="command">Initiate suit leak check</spx-button>', wide(300, '<div style="position:relative;height:200px"><spx-dialog open heading="Are you sure?" state="Start"><spx-button slot="actions">Yes</spx-button></spx-dialog></div>'), { tall: 200, size: 0.6 }),
     'keys-for-when-no-screen-works': shown([
@@ -194,7 +196,7 @@ export default {
   'designing/words': {
     'labels-name-the-quantity': pair(readout('393.3', '', 'Altitude', 'km'), readout('393.3', '', 'Value', 'km'), { tall: 70, size: 1 }),
     'buttons-start-with-the-verb': pair('<spx-button kind="command">Initiate suit leak check</spx-button><spx-button kind="halt">Halt suit leak check</spx-button>', '<spx-button kind="command">OK</spx-button><spx-button kind="halt">Stop</spx-button>', { tall: 130 }),
-    'one-action-per-step': pair(wide(320, '<spx-step number="2.1">Close and lock visors.</spx-step><spx-step number="2.2">Confirm all four visors are locked.</spx-step>', 'display:grid;gap:24px'), wide(320, '<spx-step number="2.1">Visors should be closed and locked, and then all four can be confirmed.</spx-step>'), { tall: 110 }),
+    'one-action-per-step': pair(steps(['2.1', 'Close and lock visors.'], ['2.2', 'Confirm all four visors are locked.']), steps(['2.1', 'Visors should be closed and locked, and then all four can be confirmed.']), { tall: 110 }),
     'notes-say-what-to-do-and-why': pair('<spx-note>Keep still for the last 15 seconds, or the pressure reading is wrong and the check starts over.</spx-note>', '<spx-note>Please note that care should be taken.</spx-note>', { tall: 110 }),
     'alerts-name-the-system-first': pair('<spx-alert status="caution" time="14:22:40" acknowledged>Loop A flow low</spx-alert>', '<spx-alert status="caution" time="14:22:40" acknowledged>Oops! Something went wrong</spx-alert>', { tall: 70 }),
     'numbers-keep-their-shape': pair(`${readout('0.6', ' status="nominal"', 'Roll error', '°')}${readout('393.3', '', 'Altitude', 'km')}`, `<spx-readout label="Roll error" value=".6" status="nominal"></spx-readout><spx-readout label="Altitude" value="393"></spx-readout>`, { tall: 70 }),

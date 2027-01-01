@@ -28,7 +28,7 @@ The needle never passes the new value, so it never crosses a limit by mistake.
 | An alert | Fades in and rises 8 px | in `arrive` 220 ms, out `leave` 140 ms |
 | A tray | Fades in and rises 24 px | in `enter` 260 ms, out `leave` 140 ms |
 | A dialog | Grows out of what opened it, and goes back there | in `enter` 260 ms, out `leave` 140 ms |
-| An armed command | Its edge fills once while it waits | 30 s, the time it has |
+| An armed command | Its edge fills once, then the command lets go | 30 s |
 
 Each time is a variable, such as `--spx-motion-glide`. Set it on a page or a box. At `0ms` shapes jump.
 
