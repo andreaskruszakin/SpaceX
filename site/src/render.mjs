@@ -1,6 +1,7 @@
 // Markdown to the site's HTML: live examples, decision trees as lists, code in color.
 import { marked } from 'marked';
 import { code, copy, escape, verdict } from './code.mjs';
+import { ICONS } from './shell.mjs';
 import { table } from './table.mjs';
 
 export { code, escape, verdict };
@@ -109,5 +110,7 @@ export const render = (source, { live = false, link = (href) => href, wide = '',
     else if (token.type === 'table') html += photographs(table(token, wide));
     else html += photographs(marked.parser([token]));
   }
+  // A `<details>` of the Markdown looks like every other part that is folded.
+  html = html.replace(/<details>\s*<summary>([\s\S]*?)<\/summary>/g, (_, words) => `<details class="fold part"><summary><span>${marked.parseInline(words.trim())}</span>${ICONS.down}</summary><div>`).replace(/<\/details>/g, '</div></details>');
   return { html: html.replace(/<!--[\s\S]*?-->/g, ''), heads };
 };

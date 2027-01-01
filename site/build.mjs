@@ -100,6 +100,14 @@ const describe = (markdown) => {
   return whole.length <= 160 ? whole : `${whole.slice(0, 156).replace(/\s+\S*$/, '')} …`;
 };
 
+/** Puts the pictures of a page right under the headings they belong to. */
+const pictured = (path, words) =>
+  Object.entries(FIGURES[path] ?? {}).reduce((all, [id, drawing]) => {
+    const at = new RegExp(`<h[2-4] id="${id}">.*?</h[2-4]>`);
+    if (!at.test(all)) throw new Error(`${path} has no heading #${id} for its picture`);
+    return all.replace(at, (head) => head + drawing);
+  }, words);
+
 /** A Markdown file, or some of its sections, as one page. */
 const fromFile = (path, title, file, { sections, live = false, change = (html) => html, before = '', after = '', markdown = file.startsWith('docs/') ? file : undefined, lead = true, ...more } = {}) => {
   const whole = read(file).replace(/^---\n[\s\S]*?\n---\n/, '').replace(/^# .*\n+/, '');
@@ -111,14 +119,8 @@ const fromFile = (path, title, file, { sections, live = false, change = (html) =
   // A second one belongs to it, when the list of what is on the page would come between the two.
   const leads = opens ? [first, ...(prose(rest[0]) && /^## /.test(rest[1] ?? '') ? rest.splice(0, 1) : [])].join('\n\n') : '';
   const { html: words, heads } = render((opens ? rest : [first, ...rest]).join('\n\n'), { live, link: linkFrom(file) });
-  // A picture stands right under the heading it belongs to.
-  const drawings = Object.entries(FIGURES[path] ?? {});
-  const html = drawings.reduce((all, [id, drawing]) => {
-    const at = new RegExp(`<h[2-4] id="${id}">.*?</h[2-4]>`);
-    if (!at.test(all)) throw new Error(`${path} has no heading #${id} for its picture`);
-    return all.replace(at, (head) => head + drawing);
-  }, words);
-  put(path, { title, description: describe(source), heads, scripts: live || drawings.some(([, drawing]) => drawing.includes('<spx-')) ? ['docs'] : [], ...more, source: file, markdown, body: `<h1>${title}</h1>${opens ? `<div class="lead">${render(leads, { link: linkFrom(file) }).html}</div>` : ''}<!-- toc -->${before}${change(html)}${after}` });
+  const html = pictured(path, words);
+  put(path, { title, description: describe(source), heads, scripts: live || Object.values(FIGURES[path] ?? {}).some((drawing) => drawing.includes('<spx-')) ? ['docs'] : [], ...more, source: file, markdown, body: `<h1>${title}</h1>${opens ? `<div class="lead">${render(leads, { link: linkFrom(file) }).html}</div>` : ''}<!-- toc -->${before}${change(html)}${after}` });
   if (markdown) write(markdown, read(markdown));
 };
 /** A card is a picture and a name. Where the picture can't say when to take it, a few words do. */
@@ -316,7 +318,7 @@ const CRAFT = 'docs/VEHICLES.md';
 const drawing = render(['How sure each number is', 'The light', 'The cockpit', 'The docking port', 'The seat', 'If you know better'].map((name) => section(read(CRAFT), name, true)).join('\n\n'), { link: linkFrom(CRAFT) });
 put('vehicles/introduction', {
   title: 'Vehicles', name: 'SpaceX vehicles in 3D', description: 'Dragon, Falcon 9, Super Heavy and Starship as 3D models for the web, side by side at one scale and drawn from published measurements.', heads: drawing.heads, source: CRAFT, markdown: CRAFT, scripts: ['vehicles'],
-  body: `<h1>Vehicles</h1><p class="lead">Four vehicles at one scale.</p>${lineUp(base)}<!-- toc -->${drawing.html}`,
+  body: `<h1>Vehicles</h1><p class="lead">Four vehicles at one scale.</p>${lineUp(base)}<!-- toc -->${pictured('vehicles/introduction', drawing.html)}`,
 });
 for (const vehicle of VEHICLES) {
   const { name, title, lead, height } = vehicle;
