@@ -9,7 +9,7 @@ import { ANSWER, examples, page as screenPage } from '../scripts/examples.mjs';
 import { llms } from '../scripts/meta.mjs';
 import { GROUPS, readPatterns } from '../scripts/pages.mjs';
 import { bundle } from './src/assets.mjs';
-import { bare, home, INSTALL } from './src/home.mjs';
+import { ASKED, bare, home, INSTALL } from './src/home.mjs';
 import { siteMap, whereIs } from './src/map.mjs';
 import { code, configurable, escape, render, section, slug } from './src/render.mjs';
 import { MAKER, NAME, REPO, shell } from './src/shell.mjs';
@@ -352,7 +352,7 @@ put('', {
   data: [
     { '@type': 'WebSite', name: NAME, alternateName: ['SpaceX Design System', 'Crew Dragon UI'], url: `${site}${base}/`, author: person },
     { '@type': 'SoftwareSourceCode', name: 'spacex-unofficial-design-system', description: read('package.json').match(/"description": "([^"]+)"/)[1], codeRepository: REPO, programmingLanguage: 'TypeScript', license: 'https://www.apache.org/licenses/LICENSE-2.0', version: meta.version, author: person },
-    { '@type': 'FAQPage', mainEntity: questions.map(({ title, html }) => ({ '@type': 'Question', name: title, acceptedAnswer: { '@type': 'Answer', text: text(html) } })) },
+    { '@type': 'FAQPage', mainEntity: questions.slice(0, ASKED).map(({ title, html }) => ({ '@type': 'Question', name: title, acceptedAnswer: { '@type': 'Answer', text: text(html) } })) },
   ],
   body: home({ base, meta, results, screens, questions, cabin: `${base}/${cabin}` }),
 });

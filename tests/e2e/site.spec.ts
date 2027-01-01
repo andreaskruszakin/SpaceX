@@ -89,7 +89,7 @@ test('every table and every list with names and values is strips on the tinted g
   });
   expect(bare).toEqual([]);
   // One of each kind, as it is drawn: the table of a component, its tree, its links, the table in the changelog, the key of the tokens and the measures on the home page.
-  for (const [path, ground, strip] of [['/components/button/', '.table', '.table tbody td'], ['/components/button/', '.tree', '.tree > .leaf'], ['/components/button/', '.links', '.links > div'], ['/news/changelog/', 'li .table', 'li .table tbody td'], ['/tokens/introduction/', '.key', '.key > li'], ['/', '.spec', '.spec > div']] as const) {
+  for (const [path, ground, strip] of [['/components/button/', '.table', '.table tbody td'], ['/components/button/', '.tree', '.tree > .leaf'], ['/components/button/', '.links', '.links > div'], ['/news/changelog/', 'li .table', 'li .table tbody td'], ['/tokens/introduction/', '.key', '.key > li']] as const) {
     await open(page, path);
     const [under, on, wanted] = await page.evaluate((names) => {
       const color = (name: string) => getComputedStyle(document.querySelector(name)!).backgroundColor;
@@ -248,9 +248,72 @@ test('the drawing on the home page shows all of its measures, on a low window to
         const box = document.querySelector('.draft > div')!;
         const { top, bottom } = box.getBoundingClientRect();
         if (getComputedStyle(box).position !== 'sticky') return [];
-        return [...box.querySelectorAll('h2, .spec > div, .sheet')].filter((part) => part.getBoundingClientRect().top < top || part.getBoundingClientRect().bottom > bottom).map((part) => part.textContent!.trim().slice(0, 30));
+        return [...box.querySelectorAll('h2, .sheet')].filter((part) => part.getBoundingClientRect().top < top || part.getBoundingClientRect().bottom > bottom).map((part) => part.textContent!.trim().slice(0, 30));
       });
     await expect.poll(hidden, `${width} by ${height}`).toEqual([]);
+  }
+});
+
+test('the home page shows, and says little: a section has a name and no paragraph under it', async ({ page }) => {
+  await page.goto('/');
+  const sections = await page.locator('main > section').evaluateAll((all) =>
+    all.map((section) => {
+      const said = section.cloneNode(true) as HTMLElement;
+      // What a screen, a piece of code and a closed answer say isn't the page talking.
+      said.querySelectorAll('.spx-dark, style, script, svg, .code, .hush, .skip, details > div').forEach((part) => part.remove());
+      return { name: section.className, words: said.textContent!.split(/\s+/).filter((word) => /[\p{L}\d]/u.test(word)).length, paragraphs: [...said.querySelectorAll('p')].filter((p) => p.textContent!.split(/\s+/).length > 8).map((p) => p.textContent) };
+    }),
+  );
+  expect(sections.length).toBeGreaterThan(8);
+  for (const { name, words, paragraphs } of sections) {
+    expect(words, `words in .${name}`).toBeLessThanOrEqual(32);
+    expect(paragraphs, `in .${name}`).toEqual([]);
+  }
+  expect(sections.reduce((sum, { words }) => sum + words, 0)).toBeLessThan(190);
+});
+
+test('what lies on a wide card works, and the card still leads to its page', async ({ page }) => {
+  await open(page, '/');
+  const card = page.locator('.use .tile').first();
+  await card.scrollIntoViewIfNeeded();
+  const value = () => card.locator('spx-gauge').evaluate((node) => (node as unknown as { value?: number }).value);
+  // The elements below the first screen arrive with the first sign of a visitor.
+  await expect.poll(value).toBe(14.7);
+  await card.getByRole('button', { name: 'Raise Pressure' }).click();
+  await expect.poll(value).toBeGreaterThan(14.7);
+  expect(new URL(page.url()).pathname).toBe('/');
+  await page.locator('.frameworks').getByRole('link', { name: 'Vue' }).click();
+  await expect(page).toHaveURL(/\/developing\/vue\/$/);
+  await page.goBack();
+  await page.locator('.use .tile > a', { hasText: 'Gauge' }).click();
+  await expect(page).toHaveURL(/\/components\/gauge\/$/);
+});
+
+test('a control is a solid fill: no line round it, no capitals, and it stands out from what it lies on', async ({ page }) => {
+  for (const [path, before] of [['/', ''], ['/components/button/', ''], ['/templates/ascent/', ''], ['/patterns/space/', ''], ['/vehicles/dragon/', ''], ['/components/gauge/', 'search']] as const) {
+    await open(page, path);
+    if (before) await page.locator('[data-search]').click();
+    const wrong = await page.evaluate(() => {
+      const ground = (node: Element | null): string => {
+        for (let at = node; at; at = at.parentElement) {
+          const color = getComputedStyle(at).backgroundColor;
+          if (!/, 0\)$/.test(color)) return color;
+        }
+        return 'rgb(255, 255, 255)';
+      };
+      return [...document.querySelectorAll('.tool, .button, .pick, .switch, .entry, .field')].filter((node) => node.getClientRects().length && !node.closest('spx-display, .flown, .last')).flatMap((node) => {
+        const style = getComputedStyle(node);
+        const name = `${node.className} ${node.textContent!.trim().slice(0, 20)}`;
+        // A row of the settings is the field itself, so the one in it has no fill of its own.
+        const bare = node.closest('.row') && node.matches('.entry, .field');
+        return [
+          style.borderTopWidth !== '0px' && `${name} has a line`,
+          style.textTransform !== 'none' && `${name} is in capitals`,
+          !bare && ground(node) === ground(node.parentElement) && `${name} can't be seen on its ground`,
+        ].filter(Boolean);
+      });
+    });
+    expect(wrong, path).toEqual([]);
   }
 });
 

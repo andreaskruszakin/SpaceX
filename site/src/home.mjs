@@ -1,9 +1,8 @@
-// The home page. What it holds follows Porsche Design System's: the name, where to start, what is inside, why use it, and the questions
-// people ask. How it tells it follows spacex.com: one thing to a screen with the words low on the left, large numbers with a small label
-// under each, and a drawing that turns into the real thing while the page moves. The order is a visit: sit down in the cockpit, live through
-// an air leak on its screen, see how close that screen is to the photographs, and take it home.
+// The home page. One thing to a screen, as on spacex.com: the picture does the telling, and the words over it are its name. The order is a
+// visit: the cockpit, an air leak on its screen, the drawing that screen came from, how close it is, and what there is to take home.
+// A section has a name and no sentence under it. `site.spec.ts` counts the words, so a paragraph that creeps back in fails.
 import { readFileSync } from 'node:fs';
-import { code } from './code.mjs';
+import { code, verdict } from './code.mjs';
 import { ICONS, NAME } from './shell.mjs';
 import { lineUp } from './vehicles.mjs';
 
@@ -14,7 +13,7 @@ const MARKS = {
   'Vue': 'M24,1.61H14.06L12,5.16,9.94,1.61H0L12,22.39ZM12,14.08,5.16,2.23H9.59L12,6.41l2.41-4.18h4.43Z',
   'Tailwind CSS': 'M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z',
 };
-const go = (words) => `<span class="go">${ICONS.right}</span>${words ? `<span class="hush">${words}</span>` : ''}`;
+const go = () => `<span class="go">${ICONS.right}</span>`;
 
 const DRAFT = readFileSync(new URL('draft.svg', import.meta.url), 'utf8').trim();
 
@@ -29,21 +28,24 @@ const PICK = `document.currentScript.parentElement.addEventListener('click',({ta
 /** The HTML of a screen without its styles. Those stand on the page once, under the first screen, so its words don't wait for them. */
 export const bare = (html) => html.replace(/<style>[\s\S]*?<\/style>/g, '').trim();
 
+/** What the pressure is at each part of the air leak, and what the crew calls it. The line under a number runs from 13 to 15 psia, with a tick at each limit. */
+const LEAK = [['14.7', 'Normal'], ['14.0', 'Caution'], ['13.5', 'Warning'], ['13.3', 'Depress response', 'Warning'], ['14.7', 'Normal']];
+/** The questions that stand on this page. The rest are on theirs. */
+export const ASKED = 4;
+
 export const home = ({ base, meta, results, screens, questions, cabin }) => {
   const plain = (name) => bare(screens.find((item) => item.name === name).html);
   const styles = [...new Set(screens.flatMap(({ html }) => [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1])))].join('');
-  const tile = ({ href, title, words, picture }) => `<li class="tile"><div class="picture" aria-hidden="true">${picture}</div><a href="${base}/${href}/"><b>${title}</b><span>${words}</span>${go()}</a></li>`;
-  const benefit = (label, words, picture, [href, more]) => `<li class="benefit"><div class="picture">${picture}</div><div><h3>${label}</h3><p>${words}</p><p><a href="${base}/${href}/">${more}</a></p></div></li>`;
+  const tile = ({ href, title, count = '', picture, wide = false }) => `<li class="tile${wide ? ' wider' : ''}"><div class="picture"${wide ? '' : ' aria-hidden="true"'}>${picture}</div><a href="${base}/${href}/"><b>${title}</b>${count ? `<span>${count}</span>` : ''}${go()}</a></li>`;
   const swatches = ['rate', 'nominal', 'caution', 'warning', 'text', 'line-strong', 'raised', 'surface', 'canvas'].map((key) => `<i style="background:${meta.tokens.color[key].value}"></i>`).join('');
   const number = (value, words, unit = '') => `<li><b>${value}${unit ? `<small>${unit}</small>` : ''}</b><p>${words}</p></li>`;
-  const { size, shape } = meta.tokens;
-  const spec = [['screen', 'Screen', '1920 × 1080'], ['strip', 'Strip on top', `${shape.top.value} px`], ['readout', 'Readouts', `${size.readout.value} px`], ['rail', 'Phase rail', `${shape.rail.value} px`], ['earth', 'Radius of the Earth', '379 px'], ['corner', 'Cut corner', `${shape.chamfer.value} px`], ['bar', 'Bar', `${shape.bar.value} px`]];
+  const pressure = ([value, words, level = words]) => `<li data-level="${level.toLowerCase()}"><h3><b>${value}<small>psia</small></b><span class="limits spx-dark" aria-hidden="true" style="--at:${((value - 13) * 50).toFixed(0)}%"></span><span>${words}</span></h3></li>`;
 
   return `<section class="intro wide">
   <div class="earth" data-earth><spx-globe turnable latitude="24" longitude="-38" tilt="-13.9" inclination="51.64" node="-96" along="40" near="120" ahead="360" sun-latitude="8" sun-longitude="-70" tag="A2"></spx-globe></div>
   <div>
     <h1>${NAME}</h1>
-    <p>Crew Dragon's flight displays, rebuilt from photographs as web components. A fan project, not made by SpaceX.</p>
+    <p>Crew Dragon's flight displays as web components</p>
     <div class="acts"><a class="button first" href="${base}/developing/introduction/">Get started</a><a class="button" href="${base}/components/introduction/">Components</a></div>
   </div>
 </section>
@@ -52,7 +54,7 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
 <section class="flight wide" data-cabin="${cabin}" aria-labelledby="cockpit">
   <a class="skip" href="#leak">Skip the cockpit</a>
   <div class="flight-top">
-    <div><h2 id="cockpit">Sit in the cockpit</h2><p>Three displays over one row of keys, where they are in the capsule. Every one of them works, and a command on a screen waits for a key under it.</p></div>
+    <h2 id="cockpit">Cockpit</h2>
     <div class="picks"><div class="pick" role="group" aria-label="What the craft is doing"><button type="button" data-phase="launch" aria-pressed="false">Launch</button><button type="button" data-phase="coast" aria-pressed="true">In orbit</button><button type="button" data-phase="docking" aria-pressed="false">Docking</button></div><div class="pick" role="group" aria-label="Colors of the displays"><button type="button" data-mode-to="" aria-pressed="true">Dark</button><button type="button" data-mode-to="white" aria-pressed="false">White</button></div></div>
   </div>
   <script>${PICK}</script>
@@ -60,24 +62,14 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
 </section>
 
 <section class="leak wide" data-leak aria-labelledby="leak">
-  <div class="opening"><h2 id="leak">An air leak, as the crew would see it</h2><p>A screen in the cabin is quiet until something is wrong. Here the cabin slowly loses its air.</p></div>
+  <div class="opening"><h2 id="leak">Simulated air leak</h2></div>
   <div class="scene spx-dark" role="group" aria-label="The vehicle screen, and the keys under it"></div>
-  <ol>
-    <li><h3>All is quiet</h3><p>The cabin holds 14.7 psia, the pressure at sea level. The arcs are blue, and nothing on the screen asks for anybody.</p></li>
-    <li><h3>The pressure drops</h3><p>Under 14.1 the arc turns yellow. The number stays white, so it is as easy to read as before.</p></li>
-    <li><h3>Three places turn red</h3><p>The gauge, the tabs that lead to it, and a line that says it in words. Whoever is looking elsewhere still catches one of them.</p><p><a href="${base}/patterns/alerts/">How an alert works</a></p></li>
-    <li><h3>The answer is under a cover</h3><p>Depress response is a key on the panel under the screens. Its clear cover keeps a loose hand off it.</p><p><a href="${base}/patterns/command/">How a command works</a></p></li>
-    <li><h3>Quiet again</h3><p>The pressure is back, and the screen asks for nothing.</p><p class="aside">The leak and its end are made up. The screen and the keys are drawn from photographs.</p></li>
-  </ol>
+  <ol>${LEAK.map(pressure).join('')}</ol>
 </section>
 
 <section class="draft wide" data-draft aria-labelledby="draft">
   <div>
-    <div>
-      <h2 id="draft">Measured before it was drawn</h2>
-      <p>The strip, the rail, the cut corners and the Earth stand where they stand in the photographs of the cabin.</p>
-      <dl class="spec strips">${spec.map(([key, words, value]) => `<div data-row="${key}"><dt>${words}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    </div>
+    <h2 id="draft">Measured from photographs</h2>
     <div class="sheet">${DRAFT}<div class="real spx-dark" role="img" aria-label="The orbit screen of Crew Dragon"></div></div>
   </div>
 </section>
@@ -85,44 +77,40 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
 <section class="flown wide" aria-labelledby="flown">
   <picture><source media="(max-width: 700px)" srcset="${base}/photos/crew-dragon-resilience-phone.webp" width="900" height="1227"><img src="${base}/photos/crew-dragon-resilience.webp" width="1920" height="1078" loading="lazy" alt="Crew Dragon Resilience over white clouds with its nose open, a few minutes from the space station"></picture>
   <div>
-    <h2 id="flown">Every value names its photograph</h2>
-    <p>Each color, size and line says which picture it was read from. A guess says that it is one.</p>
-    ${results ? `<ul class="numbers">${number(results.all.parts, 'parts compared')}${number(results.all.mean, 'off on average', 'px')}${number(results.all.worst, 'off at the worst', 'px')}</ul>` : ''}
-    <a class="button first" href="${base}/evidence/closeness/">See the evidence</a>
+    <h2 id="flown">How close it is</h2>
+    ${results ? `<ul class="numbers">${number(results.all.mean, 'off on average', 'px')}${number(results.all.worst, 'off at the worst', 'px')}${number(results.all.parts, 'parts compared')}</ul>` : ''}
+    <a class="button first" href="${base}/evidence/closeness/">Evidence</a>
   </div>
-  <p class="credit"><a href="https://images.nasa.gov/details/iss064e004635">Crew Dragon Resilience, 17 November 2020. Photo: NASA</a></p>
+  <p class="credit"><a href="https://images.nasa.gov/details/iss064e004635">Photo: NASA</a></p>
 </section>
 
 <section class="fleet" data-fleet aria-labelledby="fleet">
-  <div><div><h2 id="fleet">The vehicles in 3D</h2><p>Drawn from published measurements and shown at one scale. Each is a single element to put on a page.</p></div><a class="button" href="${base}/vehicles/introduction/">See the vehicles</a></div>
+  <div><h2 id="fleet">Vehicles</h2><a class="button" href="${base}/vehicles/introduction/">All vehicles</a></div>
   ${lineUp(base)}
 </section>
 
-<section class="inside" aria-labelledby="inside"><h2 id="inside">What is inside</h2><ul class="tiles">
-  ${tile({ href: 'components/introduction', title: 'Components', words: `${meta.elements.length} elements, from a gauge to a globe`, picture: `<div class="some spx spx-dark" inert><spx-attitude-ball pitch="12" yaw="-48" roll="14" pitch-error="-1" yaw-error="8"></spx-attitude-ball><spx-gauge label="PPO2" unit="psia" value="2.69" max="5" caution-low="2.8" warning-low="2.4"></spx-gauge><spx-docking-ring state="latched" hooks="7"></spx-docking-ring><spx-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></spx-stepper></div>` })}
-  ${tile({ href: 'templates/introduction', title: 'Templates', words: `${screens.length} finished screens to start from`, picture: `<div class="face whole spx-dark" inert>${plain('vehicle')}</div>` })}
-  ${tile({ href: 'patterns/introduction', title: 'Patterns', words: 'Commands, alerts, and what space changes', picture: `<div class="some two spx spx-dark" inert><spx-button kind="command">Far field pointing</spx-button><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel"></spx-key><spx-key label="Execute" icon="execute"></spx-key></spx-keys></div>` })}
-  ${tile({ href: 'tokens/introduction', title: 'Tokens', words: `${Object.values(meta.tokens).reduce((sum, group) => sum + Object.keys(group).length, 0)} values and where each was read`, picture: `<div class="swatchboard">${swatches}</div>` })}
-  ${tile({ href: 'must-know/accessibility', title: 'Accessibility', words: 'A state has a shape and a word as well', picture: `<div class="some states spx spx-dark" inert><spx-status state="running" seconds="1377"></spx-status><spx-alert status="caution" acknowledged>Cabin temperature high</spx-alert><spx-alert status="warning" acknowledged>Cabin pressure low</spx-alert></div>` })}
-  ${tile({ href: 'news/changelog', title: 'Release notes', words: 'What changed, and why', picture: `<p class="huge">${meta.version.split('.').slice(0, 2).join('.')}</p>` })}
+<section class="inside" aria-labelledby="inside"><h2 id="inside">What's inside</h2><ul class="tiles">
+  ${tile({ href: 'components/introduction', title: 'Components', count: meta.elements.length, picture: `<div class="some spx spx-dark" inert><spx-attitude-ball pitch="12" yaw="-48" roll="14" pitch-error="-1" yaw-error="8"></spx-attitude-ball><spx-gauge label="PPO2" unit="psia" value="2.69" max="5" caution-low="2.8" warning-low="2.4"></spx-gauge><spx-docking-ring state="latched" hooks="7"></spx-docking-ring><spx-stepper label="Intercom" value="9" min="-30" max="12" unit="dB" signed></spx-stepper></div>` })}
+  ${tile({ href: 'templates/introduction', title: 'Templates', count: screens.length, picture: `<div class="face whole spx-dark" inert>${plain('vehicle')}</div>` })}
+  ${tile({ href: 'patterns/introduction', title: 'Patterns', picture: `<div class="some two spx spx-dark" inert><spx-button kind="command">Far field pointing</spx-button><spx-keys label="Answer" columns="2" lip="red"><spx-key label="Cancel" icon="cancel"></spx-key><spx-key label="Execute" icon="execute"></spx-key></spx-keys></div>` })}
+  ${tile({ href: 'tokens/introduction', title: 'Tokens', count: Object.values(meta.tokens).reduce((sum, group) => sum + Object.keys(group).length, 0), picture: `<div class="swatchboard">${swatches}</div>` })}
+  ${tile({ href: 'must-know/accessibility', title: 'Accessibility', picture: `<div class="some states spx spx-dark" inert><spx-status state="running" seconds="1377"></spx-status><spx-alert status="caution" acknowledged>Cabin temperature high</spx-alert><spx-alert status="warning" acknowledged>Cabin pressure low</spx-alert></div>` })}
+  ${tile({ href: 'news/changelog', title: 'Release notes', picture: `<p class="huge">${meta.version.split('.').slice(0, 2).join('.')}</p>` })}
 </ul></section>
 
-<section class="benefits" aria-labelledby="benefits">
-  <h2 id="benefits">Put it on your page</h2>
-  <ul>
-    ${benefit('The gauge from the leak is one element', 'Give it the numbers where it should worry, and it changes color by itself.', `<div class="stage spx spx-dark" data-trial>${GAUGE}<spx-stepper label="Pressure" value="14.7" min="13.3" max="16.1" step="0.35" unit="psia"></spx-stepper></div>${code(GAUGE, 'html')}`, ['components/gauge', 'Everything a gauge can do'])}
-    ${benefit('Your agent can read all of it', 'One command tells the agents in a project how the system works. They look an element up before they write it, and a checker catches an attribute that doesn\'t exist.', `<div class="talk">${code('npx spacex-unofficial-design-system check src', 'sh')}<p>src/cabin.html:4:8 kind="danger" doesn't exist on &lt;spx-button&gt;. It takes outline, command, halt, pill.</p></div>`, ['agents/introduction', 'Set it up'])}
-    ${benefit('Works where you already work', 'Web components run in plain HTML, React 19, Vue and every other framework. TypeScript knows each attribute, and Tailwind gets the tokens as a theme.', `<ul class="frameworks">${[['developing/html', 'HTML'], ['developing/react', 'React'], ['developing/vue', 'Vue'], ['developing/tailwind', 'Tailwind CSS']].map(([href, words]) => `<li><a href="${base}/${href}/"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[words]}"/></svg>${words}</a></li>`).join('')}</ul>`, ['developing/speed', 'How fast it loads'])}
-  </ul>
-</section>
+<section class="use" aria-labelledby="use"><h2 id="use">Put it on your page</h2><ul class="tiles">
+  ${tile({ href: 'components/gauge', title: 'Gauge', wide: true, picture: `<div class="trial"><div class="stage spx spx-dark" data-trial>${GAUGE}<spx-stepper label="Pressure" value="14.7" min="13.3" max="16.1" step="0.35" unit="psia"></spx-stepper></div>${code(GAUGE, 'html')}</div>` })}
+  ${tile({ href: 'agents/introduction', title: 'Agents', wide: true, picture: `<div class="talk">${code('npx spacex-unofficial-design-system check src', 'sh')}<ul>${[['wrong', 'danger'], ['right', 'halt']].map(([kind, value]) => `<li class="${kind}"><span class="verdict">${verdict(kind)}<span class="hush">${kind}:</span></span>${code(`<spx-button kind="${value}">`, 'html', '')}</li>`).join('')}</ul></div>` })}
+  ${tile({ href: 'developing/introduction', title: 'Frameworks', wide: true, picture: `<ul class="frameworks">${[['developing/html', 'HTML'], ['developing/react', 'React'], ['developing/vue', 'Vue'], ['developing/tailwind', 'Tailwind CSS']].map(([href, words]) => `<li><a href="${base}/${href}/"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[words]}"/></svg>${words}</a></li>`).join('')}</ul>` })}
+</ul></section>
 
 <section class="faq" aria-labelledby="faq">
-  <h2 id="faq">Questions people ask</h2>
-  ${questions.map(({ title, html }) => `<details name="faq"><summary>${title}${ICONS.down}</summary><div>${html}</div></details>`).join('')}
+  <div><h2 id="faq">Questions</h2><a class="button" href="${base}/help/questions/">All questions</a></div>
+  ${questions.slice(0, ASKED).map(({ title, html }) => `<details name="faq"><summary>${title}${ICONS.down}</summary><div>${html}</div></details>`).join('')}
 </section>
 
 <section class="last wide spx-dark" aria-labelledby="last">
   <div class="earth" data-below></div>
-  <div><h2 id="last">Build your first screen</h2><p class="line">${INSTALL.replace(/\S+$/, '<span>$&</span>')}</p><div class="acts"><button class="button first" type="button" data-copy="${INSTALL}">Copy</button><a class="button" href="${base}/developing/introduction/">Get started</a></div></div>
+  <div><h2 class="line" id="last">${INSTALL.replace(/\S+$/, '<span>$&</span>')}</h2><div class="acts"><button class="button first" type="button" data-copy="${INSTALL}">Copy</button><a class="button" href="${base}/developing/introduction/">Get started</a></div></div>
 </section>`;
 };

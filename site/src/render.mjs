@@ -1,6 +1,6 @@
 // Markdown to the site's HTML: live examples, decision trees as lists, code in color.
 import { marked } from 'marked';
-import { code, copy, escape } from './code.mjs';
+import { code, copy, escape, verdict } from './code.mjs';
 import { table } from './table.mjs';
 
 export { code, escape };
@@ -72,7 +72,7 @@ const pair = (tokens, at) => {
       if (tokens[next].type === 'paragraph') words += marked.parser([tokens[next]]);
       next++;
     }
-    cells.push(`<div class="case ${kind}"><p class="verdict"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="${kind === 'right' ? 'M4.6 8.3l2.3 2.3 4.6-5' : 'M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2'}"/></svg>${kind === 'right' ? 'Do this' : 'Not this'}</p>${stage(text)}${code(text, 'html')}<div class="why">${words}</div></div>`);
+    cells.push(`<div class="case ${kind}"><p class="verdict">${verdict(kind)}${kind === 'right' ? 'Do this' : 'Not this'}</p>${stage(text)}${code(text, 'html')}<div class="why">${words}</div></div>`);
   }
   return { html: `<div class="pair">${cells.join('')}</div>`, next };
 };

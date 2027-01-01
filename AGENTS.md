@@ -61,6 +61,10 @@ second one under it.
   on one without it
 - `draft.js` turns the drawing on the home page into the live screen. `node site/draft.mjs` writes that drawing again from the live orbit
   screen, so run it when that screen changes
+- The home page shows and says little: a section has a name, a picture and at most 32 words. `site.spec.ts` counts them. Draw a new fact
+  before you write it
+- A control of the site is a solid fill from the tokens (`.tool`, `.button`, `.pick`, `.switch`, `.field` in `site.css`), in sentence case, with
+  no line round it. The outlined ones in capitals are the displays' own and stay on the screens
 - `leak.js` is the air leak on the home page: `AIR` is the pressure for each place in the story and `shots` is what the camera shows there.
   Change a line of the story in `home.mjs` and look at what the camera shows beside it, on a phone too. `leak.spec.ts` checks the pairs
 - `traffic.js` turns the Earth on the home page and draws what flies round it, on a canvas over `spx-globe` with the camera of `src/ground.ts`.

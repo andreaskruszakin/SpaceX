@@ -276,17 +276,45 @@ The home page SHALL draw the orbit screen as lines with its measurements, and tu
 #### Scenario: Someone scrolls through it
 
 - **WHEN** the section reaches the top of the window and the reader scrolls on
-- **THEN** the measurements light up one after the other, and the live screen fades in over the drawing at the same size and place
+- **THEN** the parts of the drawing light up one after the other, and the live screen fades in over it at the same size and place
 
 #### Scenario: The window is low
 
 - **WHEN** the window is 640 px high or more
-- **THEN** every measurement is in view while the section stands still, and in a lower window the section scrolls with the page
+- **THEN** the whole drawing is in view while the section stands still, and in a lower window the section scrolls with the page
 
 #### Scenario: Nothing may move
 
 - **WHEN** the reader asked for less motion or has a narrow window
-- **THEN** the finished screen stands beside its measurements from the start, and without a script the drawing does
+- **THEN** the finished screen is there from the start, and without a script the drawing is
+
+### Requirement: The home page shows more than it says
+
+A section of the home page SHALL have a name and something to look at, and MUST have no more than 32 words outside of screens, code and closed answers. No paragraph on it is longer than eight words.
+
+#### Scenario: Someone wants to know what is in the system
+
+- **WHEN** they read the home page from top to bottom
+- **THEN** each part shows the thing itself, with a link to the page that explains it
+
+#### Scenario: Someone uses what is on a card
+
+- **WHEN** they press the stepper beside the gauge, a copy button or the mark of a framework
+- **THEN** that control answers, and the rest of the card leads to its page
+
+### Requirement: A control of the site is a solid fill
+
+A button, a field and a switch of the site SHALL be a solid fill in sentence case that stands out from what it lies on. It MUST have no line round it, except for the focus ring.
+
+#### Scenario: A control lies on a gray ground
+
+- **WHEN** a button or a switch is in a caption, a panel or a menu
+- **THEN** its fill differs from that ground
+
+#### Scenario: Someone uses the keyboard
+
+- **WHEN** a control has the focus
+- **THEN** a ring shows it
 
 ### Requirement: The home page has a cockpit you can use
 

@@ -107,7 +107,7 @@ test.describe('on the website', () => {
       await open(page, '/');
       await page.locator('.flown').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => document.querySelector<HTMLImageElement>('.flown img')!.complete);
-      const words = page.locator('.flown h2, .flown > div > p, .flown .numbers :is(b, p), .flown .credit a');
+      const words = page.locator('.flown h2, .flown .numbers :is(b, p), .flown .credit a');
       expect(new Set(await words.evaluateAll((all) => all.map((one) => getComputedStyle(one).color)))).toEqual(new Set(['rgb(255, 255, 255)']));
       const boxes = await words.evaluateAll((all) =>
         all.map((one) => {
@@ -148,7 +148,7 @@ test.describe('on the website', () => {
     const section = page.locator('[data-draft]');
     const go = (share: number) => section.evaluate((node, at) => scrollTo({ top: node.getBoundingClientRect().top + scrollY + at * (node.clientHeight - innerHeight), behavior: 'instant' }), share);
     const shown = () => page.locator('.real').evaluate((node) => Number(getComputedStyle(node).opacity));
-    const lit = () => section.locator('[data-row][data-on]').count();
+    const lit = () => section.locator('[data-dim][data-on]').count();
     await go(0);
     await expect.poll(shown).toBe(0);
     expect(await lit()).toBeLessThan(4);
@@ -168,7 +168,7 @@ test.describe('on the website', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/');
     await page.locator('[data-draft]').scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-draft] [data-row][data-on]')).toHaveCount(7);
+    await expect(page.locator('[data-draft] [data-dim][data-on]')).toHaveCount(7);
     await expect.poll(() => page.locator('.real').evaluate((node) => getComputedStyle(node).opacity)).toBe('1');
     expect(await page.locator('[data-draft]').evaluate((node) => node.clientHeight), 'nothing to scroll through').toBeLessThan(1000);
   });
