@@ -39,6 +39,6 @@ export default {
     'the-light': both(craft, 340),
     'the-cockpit': full(cockpit),
     'the-docking-port': full('<spx-docking-camera range="4.44" marks="guides"></spx-docking-camera>'),
-    'the-seat': live(seats, { height: 400, unit: 0.55 }),
+    'the-seat': live(seats, { height: 400 }),
   },
 };
