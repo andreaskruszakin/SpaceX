@@ -253,7 +253,7 @@ The ground is NASA's Blue Marble in gray, 64 KB.
   <img src="docs/images/vehicles-white.webp" alt="Dragon, Falcon 9, Super Heavy, Starship and Starship on Super Heavy side by side at one scale, from 8.1 to 124.4 meters">
 </picture>
 
-`spx-model` draws them from published sizes. You can turn them, open the nose or put the legs out. [Each has a page](https://spacex-unofficial-design-system.vercel.app/vehicles/introduction/).
+`spx-model` draws the four vehicles from published sizes. You can turn them, open the nose or put the legs out. [Each has a page](https://spacex-unofficial-design-system.vercel.app/vehicles/introduction/).
 
 They are an import of their own. [How each vehicle was drawn](docs/VEHICLES.md) has the source of every number, and says which are a guess.
 

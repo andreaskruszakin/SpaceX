@@ -1,5 +1,7 @@
 # License and trademarks
 
+## Who owns what
+
 This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren't connected to it.
 
 | What | Whose it is | What holds |
