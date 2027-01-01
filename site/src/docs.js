@@ -29,10 +29,10 @@ if (moments) {
   });
 }
 
-/** The smallest a bar and a row of seats are drawn on a phone. Under that nobody can tell their glyphs, so the rest scrolls into view. On a desk
- *  they always fit. */
+/** The smallest a bar and a row of seats are drawn on a phone. Under that nobody can tell their glyphs, so the rest scrolls into view. On a
+ *  wider page they always fit. */
 const LEAST = { 'spx-bar': 0.4, 'spx-seats': 0.46 };
-const desk = matchMedia('(min-width: 1000px)');
+const phone = matchMedia('(max-width: 600px)');
 // A bar is made for a screen 1920 wide. In a preview it is drawn smaller, the way a display would draw it, until it fits.
 const fit = (stage) => {
   stage.style.removeProperty('--spx-u');
@@ -47,7 +47,7 @@ const fit = (stage) => {
   };
   const widest = Math.max(0, ...[...stage.children].map(wide));
   if (widest <= room + 1) return;
-  const least = desk.matches ? 0 : Math.max(0, ...[...stage.children].map(({ localName }) => LEAST[localName] ?? 0));
+  const least = phone.matches ? Math.max(0, ...[...stage.children].map(({ localName }) => LEAST[localName] ?? 0)) : 0;
   stage.style.setProperty('--spx-u', `${Math.max(Math.min(least, unit), (unit * room) / widest)}px`);
   stage.style.setProperty('--spx-type-floor', '0px');
 };
