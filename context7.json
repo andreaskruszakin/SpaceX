@@ -1,0 +1,17 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "SpaceX Unofficial Design System",
+  "description": "Crew Dragon's flight displays as web components, tokens and finished screens, read from photographs. For mission control, telemetry, cockpit and dashboard screens in HTML, React or Vue. Unofficial: not made by SpaceX.",
+  "excludeFolders": [".github", "assets", "bench", "dist", "docs/images", "exports", "fidelity", "film", "node_modules", "openspec", "scripts", "site", "src", "tests"],
+  "excludeFiles": ["AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "DECISIONS.md", "SECURITY.md", "SUPPORT.md"],
+  "rules": [
+    "Look an element up with `npx spacex-unofficial-design-system component <tag>` before you write it. A wrong attribute value fails without a message.",
+    "Start from a finished screen when one is close: `npx spacex-unofficial-design-system screen` lists them.",
+    "Run `npx spacex-unofficial-design-system check <files>` after every change.",
+    "Colors are var(--spx-color-*) and lengths are calc(n * var(--spx-u)). Never a hex or a px.",
+    "A value that is fine is white. Yellow is a caution and red a warning, so a healthy screen has neither.",
+    "A command that changes the real world is <spx-button kind=\"command\"> answered by <spx-key action=\"execute\">. Listen for execute, never for click.",
+    "A unit never goes in the value: value=\"393.3\" unit=\"km\".",
+    "A public page says that it isn't made by SpaceX or NASA."
+  ]
+}
