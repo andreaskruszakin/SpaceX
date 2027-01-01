@@ -6,13 +6,11 @@ elements: spx-note
 related: step, alert
 ---
 
-Something to know before acting, beside the step it belongs to.
+Something to know before a step, shown beside that step.
 
 ## Use it for
 
-- `caution`: this can damage something or spoil a result.
-- `warning`: this can hurt someone.
-- `note`: this helps, and nothing breaks without it.
+- A danger, a risk or a tip for one step.
 
 ## Use something else when
 
@@ -41,7 +39,7 @@ Say what to do and why.
 <spx-note kind="important">Please note that care should be taken.</spx-note>
 ```
 
-`important` is no kind, and the sentence names no action.
+There is no `important` kind, and the sentence names no action.
 
 ## Accessibility
 

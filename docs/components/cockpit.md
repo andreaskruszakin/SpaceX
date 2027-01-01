@@ -6,30 +6,23 @@ elements: spx-cockpit
 related: display, keys, guard, handle, model
 ---
 
-The front of the cabin in three dimensions, with your own displays and keys in the places they have in the capsule. They stay elements, so a finger, the keyboard and a screen reader work on them as on any page.
-
-It needs the import of the vehicles, `spacex-unofficial-design-system/models`, and a box with a height.
-
-```js
-import 'spacex-unofficial-design-system/models';
-```
+The front of the cabin in three dimensions, with your own live displays and keys.
 
 ## Use it for
 
-- Showing what a screen is like where it is used, at the size and the angle a crew has it at.
-- A whole console somebody can sit down at: three displays, and the keys that answer them.
+- Showing a screen or a whole console where a crew uses it.
 
 ## Use something else when
 
-- People work with one screen all day. Put the `spx-display` on the page alone, where every pixel of it is theirs.
-- The window is a phone. The camera goes to a display there too, but what is on it is too small for a finger.
+- People work with one screen all day. Put a `spx-display` on the page alone.
 - You want the craft from outside. Use `spx-model`.
+- It has to work on a phone. The displays are too small for a finger.
 
 ## Examples
 
 ### Three displays and the keys under them
 
-Each slot takes one element. The row of keys is 6200 display px wide, the same px the displays use.
+Each slot takes one element. Give the box a height.
 
 ```html
 <div style="width: 100%; aspect-ratio: 16 / 10">
@@ -52,11 +45,19 @@ Each slot takes one element. The row of keys is 6200 display px wide, the same p
 </div>
 ```
 
-`look` says where the camera is, and a press changes it. Listen for `update` to follow, or cancel it to keep the camera where it is. The round buttons that go back and along a row are `::part(ways)`.
+Import the vehicles too:
+
+```js
+import 'spacex-unofficial-design-system/models';
+```
+
+### Move the camera
+
+A press changes `look` and sends `update`. Cancel `update` to keep the camera where it is. `::part(ways)` styles the round buttons that lead back.
 
 ### From the side
 
-`yaw` and `pitch` are how far you have moved round and up. A drag adds to them.
+A drag changes `yaw` and `pitch`.
 
 ```html
 <div style="width: 100%; aspect-ratio: 16 / 10">
@@ -68,7 +69,7 @@ Each slot takes one element. The row of keys is 6200 display px wide, the same p
 </div>
 ```
 
-A display that is `asleep` gives no light, so the panel round it is darker.
+The display on the right is `asleep`.
 
 ## Right and wrong
 
@@ -76,17 +77,17 @@ A display that is `asleep` gives no light, so the panel round it is darker.
 <div style="width: 100%; aspect-ratio: 16 / 10"><spx-cockpit><spx-display slot="center" label="Orbit"><spx-globe></spx-globe></spx-display></spx-cockpit></div>
 ```
 
-A place you leave empty is a dark opening.
+An empty place is a dark opening.
 
 ```html wrong
 <div style="width: 100%; aspect-ratio: 16 / 10"><spx-cockpit><spx-display label="Orbit"><spx-globe></spx-globe></spx-display></spx-cockpit></div>
 ```
 
-Without `slot` the display has no place in the cabin and isn't drawn.
+Without `slot` the display isn't drawn.
 
 ## Accessibility
 
-A group named by `label`. From the whole cabin the three displays and three parts of the row of keys are buttons, "Go to the left display", and what is on them is `inert` until the camera is there. The focus goes with the camera: to the display, and on the way back to the button for it. Under reduced motion the camera is in its new place at once. Where there is no WebGL the cabin is a dark ground, and the displays and the keys are in the same places.
+A group named by `label`. The displays and the keys stay elements, so a finger, the keyboard and a screen reader work on them as on any page. From the whole cabin the three displays and three parts of the row of keys are buttons, "Go to the left display", and what is on them is `inert` until the camera is there. The focus goes with the camera: to the display, and on the way back to the button for it. Under reduced motion the camera is in its new place at once. Where there is no WebGL the cabin is a dark ground, and the displays and the keys are in the same places.
 
 ### Keyboard
 
