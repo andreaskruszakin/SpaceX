@@ -63,6 +63,8 @@ second one under it.
   write `What | Size | Basis | Source` for sizes and `Key | What it does` for keys, and put only the number and its unit in a column of numbers
 - A list with names and values that isn't Markdown (`dl`, a key, a tree) gets the class `strips`, which draws it like a table. `site.spec.ts` fails
   on one without it
+- `evidence/font` draws a reader's words in D-DIN and Lato (`font.js`, `figures/font.mjs`). `site/fonts/` holds D-DIN as its makers published it: its
+  license reserves the name, so never cut, convert or rename a file there, and load it on no other page
 - `site/src/titles.mjs` has what a page is called in search results, when its heading is too short to stand there alone. The build stops at a name over 52
   characters, a description over 160, and one that two pages share. `site/indexnow.mjs` tells search engines which pages a merge changed
 - `draft.js` turns the drawing on the home page into the live screen. `node site/draft.mjs` writes that drawing again from the live orbit

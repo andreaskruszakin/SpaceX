@@ -11,6 +11,7 @@ This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren
 | The photographs we measured | Whoever took them | Linked, never copied here |
 | The photograph on the front page | NASA | Free to use with credit, outside the license |
 | Lato and Barlow | Their makers | SIL Open Font License |
+| D-DIN, on [the page about the font](FONT.md) only | Datto | SIL Open Font License, with its name reserved |
 
 ## The code
 
@@ -54,4 +55,4 @@ It was taken from the International Space Station on 17 November 2020. NASA's pi
 
 ## The typefaces
 
-Lato and Barlow come with the package under the SIL Open Font License.
+Lato and Barlow come with the package under the SIL Open Font License. D-DIN isn't in it.

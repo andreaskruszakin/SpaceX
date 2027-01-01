@@ -1,6 +1,6 @@
 # Type
 
-One family, Lato, in three weights. All digits are equally wide, so a running clock stands still.
+One family, [Lato](../FONT.md), in three weights. All digits are equally wide, so a running clock stands still.
 
 ## Seven sizes
 

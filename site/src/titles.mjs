@@ -51,6 +51,7 @@ export const TITLES = {
   'tokens/introduction': ["Design tokens of Crew Dragon's displays"],
   'tokens/color': ["SpaceX colors: Crew Dragon's displays as hex codes", "Every color on Crew Dragon's flight displays as a hex code, with its contrast, its use and the photograph it was read from."],
   'evidence/closeness': ["How close it is to Crew Dragon's displays"],
+  'evidence/font': ['SpaceX font: D-DIN on the web, likely Lato in Dragon', "SpaceX's website is set in D-DIN, and Crew Dragon's displays most likely in Lato. Type your own words in both, and get both fonts free."],
   'evidence/photographs': ["Photographs of Crew Dragon's displays"],
   'evidence/color': ["Why Crew Dragon's screens look blue"],
   'evidence/geometry': ["The geometry of Crew Dragon's displays", 'The camera behind the forward view, the orbit on the globe and the map, and the vehicle on its screen, as far as photographs show them.'],

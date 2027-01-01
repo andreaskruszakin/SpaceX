@@ -27,7 +27,7 @@ export const siteMap = ({ meta, groups, patterns, screens, tokens, vehicles }) =
   { key: 'templates', name: 'Templates', icon: 'screen', groups: [{ pages: [['templates/introduction', 'All templates']] }, { label: 'Screens', pages: screens.map(({ name, title: words }) => [`templates/${name}`, words]) }] },
   { key: 'vehicles', name: 'Vehicles', icon: 'vehicle', groups: [{ pages: [['vehicles/introduction', 'All vehicles'], ...vehicles.map(({ name, title: words }) => [`vehicles/${name}`, words])] }] },
   { key: 'tokens', name: 'Tokens', icon: 'settings', groups: [{ pages: [['tokens/introduction', 'All tokens']] }, { label: 'Kinds', pages: Object.keys(tokens).map((key) => [`tokens/${key}`, title(key)]) }] },
-  { key: 'evidence', name: 'Evidence', icon: 'attitude', groups: [{ pages: [['evidence/closeness', 'How close it is'], ['evidence/photographs', 'The photographs'], ['evidence/color', 'Where the blue comes from'], ['evidence/geometry', 'Cameras and orbits'], ['evidence/engineers', "What SpaceX's engineers said"], ['evidence/guesses', 'Guesses']] }] },
+  { key: 'evidence', name: 'Evidence', icon: 'attitude', groups: [{ pages: [['evidence/closeness', 'How close it is'], ['evidence/font', 'The font'], ['evidence/photographs', 'The photographs'], ['evidence/color', 'Where the blue comes from'], ['evidence/geometry', 'Cameras and orbits'], ['evidence/engineers', "What SpaceX's engineers said"], ['evidence/guesses', 'Guesses']] }] },
 ];
 
 /** The place a page belongs to, and the pages before and after it there. */
