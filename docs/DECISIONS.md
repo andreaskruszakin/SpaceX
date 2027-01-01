@@ -88,6 +88,12 @@ What this system does a certain way, and why. Several of these had a wrong versi
 - **The font files are not cut down any further.** Fewer letters would save a few KB on the first visit. Lato's license reserves its name for the font as it is, and a cut one would have to be called something else.
 - **The site has an address of its own.** GitHub Pages can't set a header, so a browser asked for every file again after ten minutes. On Vercel a file with its content in its name is kept for a year, and an old address leads on with a real redirect. The name is `spacexdesign.dev` since 1 January 2027. The `vercel.app` address and the one on GitHub Pages both lead there, page by page.
 
+## Search
+
+- **A page has a second name for search results.** In the menu "Docking" is enough, because everything round it says the rest. In a list of results it stands alone, so there it is "Crew Dragon docking simulator". `site/src/titles.mjs` has these names in the words people type, and the build stops at one that is missing, too long or used twice. A title promises nothing the page doesn't have. The docking page says simulator because you can fly it by hand.
+- **The questions on the home page carry no markup of their own.** They had some, as a list of questions and answers for search engines. The same words stand on the page, where a search engine and an assistant both read them, and two copies can come to differ.
+- **Search engines are told which pages changed.** After a merge `site/indexnow.mjs` compares the new search index with the one that was live, and sends the pages that differ. Bing and five others take part. Sending every page each time is what their rules ask people not to do.
+
 ## For agents
 
 - **The checker is strict about names and quiet about taste.** It fails on a tag, an attribute, a value or a variable that doesn't exist, on a hex and on a number with its unit inside. It never says how a screen should look, because it can't see one.

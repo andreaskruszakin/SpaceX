@@ -8,9 +8,11 @@ import { tools as toolList } from '../dist/cli/mcp.js';
 import { ANSWER, examples, page as screenPage } from '../scripts/examples.mjs';
 import { llms } from '../scripts/meta.mjs';
 import { GROUPS, readPatterns } from '../scripts/pages.mjs';
+import { KEY } from './indexnow.mjs';
 import { bundle } from './src/assets.mjs';
-import { ASKED, bare, home, INSTALL, MARKS } from './src/home.mjs';
+import { bare, home, INSTALL, MARKS } from './src/home.mjs';
 import { siteMap, whereIs } from './src/map.mjs';
+import { TITLES } from './src/titles.mjs';
 import { code, configurable, escape, render, section, slug, verdict } from './src/render.mjs';
 import { FIGURES } from './src/figures.mjs';
 import fontPage from './src/figures/font.mjs';
@@ -42,6 +44,8 @@ const assets = await bundle({ root, out: `${out}assets/`, base, elements: meta.e
 const stars = process.env.VERCEL ? await fetch(`https://api.github.com/repos/${REPO.split('/').slice(-2).join('/')}`, { signal: AbortSignal.timeout(4000) }).then((answer) => answer.json()).then((repo) => repo.stargazers_count || undefined, () => undefined) : undefined;
 const draw = shell({ base, site, version: meta.version, map, ground: meta.tokens.color.canvas, assets, stars });
 const found = [];
+/** Every page with its name and its description, as a list of search results shows them. */
+const listed = new Map();
 const drawn = [];
 const text = (html) => html.replace(/<(style|script|template)[\s\S]*?<\/\1>/g, ' ').replace(/<button[\s\S]*?<\/button>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').replace(/ (?=[.,;:)?])/g, '').trim();
 /** How tall each live example will be, for the page to hold until it has drawn. */
@@ -60,6 +64,8 @@ const named = (html) => html.replace(/<a href="([^"#]+)([^"]*)">[\w/]+\.md<\/a>/
 /** One page, and its line in the list that the search reads. */
 const put = (path, { words, ...page }) => {
   page.body = named(page.body);
+  [page.name = page.title, page.description] = [TITLES[path]?.[0] ?? page.name, TITLES[path]?.[1] ?? page.description];
+  listed.set(path, page);
   drawn.push(draw({ path, ...page, body: held(path, page.body) }).then((html) => write(`${path ? `${path}/` : ''}index.html`, html)));
   const { place } = whereIs(map, path);
   if (place) found.push({ u: `${path}/`, t: page.title, c: place.name, h: (page.heads ?? []).map((head) => [head.id, text(head.words)]), x: (words ?? text(page.body.replace(/<h1[\s\S]*?<\/h1>/, '').replace(/<div class="stage[\s\S]*?<\/pre>|<pre>[\s\S]*?<\/pre>/g, ' '))).slice(0, 2400) });
@@ -225,13 +231,13 @@ for (const page of meta.pages) {
     fold('Where it comes from', md(part('Where it comes from')).html),
   ];
   put(`components/${page.slug}`, {
-    title: page.title, name: `${page.title} component`, description: describe(page.summary), heads: sections.flatMap(({ heads }) => heads), source: file, markdown: file, scripts: ['docs'],
+    title: page.title, name: `${page.title} web component${page.elements.length > 1 ? 's' : ''}`, description: describe(page.summary), heads: sections.flatMap(({ heads }) => heads), source: file, markdown: file, scripts: ['docs'],
     body: `<h1>${page.title}</h1><div class="lead">${render(page.summary, { link }).html}</div>${configurable(first, parts, WIDE.test(first))}<!-- toc -->${sections.map(({ html }) => html).join('')}`,
   });
   write(file, `# ${page.title}\n\n${page.body}\n\n## API\n\n${elements.map(api).join('\n')}`);
 }
 put('components/introduction', {
-  title: 'Components', description: `${meta.elements.length} web components in ${GROUPS.length} groups, from gauges and clocks to a globe and a panel of physical keys.`,
+  title: 'Components', description: `${meta.elements.length} web components for flight displays in ${GROUPS.length} groups, from gauges, clocks and telemetry to a globe, an attitude ball and a cockpit in 3D.`,
   heads: GROUPS.map((group) => ({ id: slug(group), words: group })),
   body: `<h1>Components</h1><p class="lead">${meta.elements.length} elements, each live on its own page.</p><!-- toc -->${GROUPS.map((group) => `<h2 id="${slug(group)}">${group}</h2>${cards(meta.pages.filter((page) => page.group === group).map((page) => ({ href: `components/${page.slug}`, title: page.title, face: picture(page) })), 'faces')}`).join('')}`, scripts: ['docs'],
 });
@@ -253,7 +259,7 @@ const SAID = {
   map: 'The same orbit laid flat.',
   'forward-view': 'Out of the front window, with attitude and rates.',
   ascent: 'From the pad to orbit, second by second, as Crew-2 flew it.',
-  docking: 'The last twenty meters to the station, by itself or by hand.',
+  docking: 'A small docking simulator: the last twenty meters to the station, by itself or by hand.',
   procedure: 'A suit leak check with its commands and one caution.',
   audio: 'Sound for one seat at a time.',
   cabin: 'Light, and which displays are asleep.',
@@ -261,7 +267,7 @@ const SAID = {
   mechanisms: 'The hooks and latches that hold the craft to the station.',
   propulsion: 'Helium, six tanks and the valves between them.',
   console: 'Three displays over their keys, laid flat.',
-  cockpit: 'The cabin in three dimensions, with every display and key at work.',
+  cockpit: 'The interior of Crew Dragon in three dimensions, with every display and key at work.',
 };
 /** What stands under a screen on its page, on the same dark ground. */
 const UNDER = { 'forward-view': ANSWER, docking: ANSWER, procedure: ANSWER, propulsion: ANSWER, ascent: '<div class="answer"><spx-handle></spx-handle></div>' };
@@ -295,13 +301,13 @@ const origin = (name) => {
 /** Turns the screen into the one of the photograph, with a ring on every part that was measured. */
 const measured = (name) => (results?.rows.some(([screen]) => screen === name) ? `<span class="pick" role="group" aria-label="Show the screen" data-measured='${data(spots(name))}'><button type="button" aria-pressed="true">Live</button><button type="button" aria-pressed="false">Measured</button></span>` : '');
 put('templates/introduction', {
-  title: 'Templates', description: 'Thirteen finished flight displays to start from.', scripts: ['docs'],
-  body: `<h1>Templates</h1><p class="lead">Thirteen finished screens, all of them live.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? LEADS : screen.html}</div>` })), 'faces screens')}`,
+  title: 'Templates', scripts: ['docs'],
+  body: `<h1>Templates</h1><p class="lead">Thirteen finished spacecraft dashboards, all of them live.</p>${cards(screens.map((screen) => ({ href: `templates/${screen.name}`, title: screen.title, face: `<div class="face whole spx-dark" inert aria-hidden="true">${screen.whole ? LEADS : screen.html}</div>` })), 'faces screens')}`,
 });
 for (const screen of screens) {
   const source = screenPage(screen, { css: 'node_modules/spacex-unofficial-design-system/dist/spacex.css', js: 'node_modules/spacex-unofficial-design-system/dist/spacex.js', models: 'node_modules/spacex-unofficial-design-system/dist/models.js', start: true });
   put(`templates/${screen.name}`, {
-    title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name], name: `Crew Dragon ${screen.title.toLowerCase()} display`, picture: SHOTS[screen.name] && { file: SHOTS[screen.name], says: `The ${screen.title.toLowerCase()} display of SpaceX's Crew Dragon, rebuilt as web components` }, scripts: ['docs'],
+    title: screen.title, description: `${SAID[screen.name]} A whole flight display in HTML, to copy and change.`, source: `examples/${screen.name}.html`, words: SAID[screen.name], picture: SHOTS[screen.name] && { file: SHOTS[screen.name], says: `${TITLES[`templates/${screen.name}`][0]}, rebuilt in ${NAME}` }, scripts: ['docs'],
     body: `<h1>${screen.title}</h1><p class="lead">${SAID[screen.name]}</p><div class="show framed spx-dark">${screen.html}${UNDER[screen.name] ?? ''}</div><p class="acts">${measured(screen.name)}${MOMENTS[screen.name] ?? ''}<a class="button first" href="${base}/examples/${screen.name}">Open it alone</a></p>${origin(screen.name)}<h2 id="start-from-it">Start from it</h2><p>With the package <a href="${base}/developing/introduction/">installed</a>, this writes the screen into a file of your own.</p>${code(`npx spacex-unofficial-design-system screen ${screen.name} > ${screen.name}.html`, 'sh')}<h2 id="its-code">Its code</h2><div class="long">${code(source, 'html')}</div>`,
   });
   write(`examples/${screen.name}.html`, screenPage(screen, { css: `${base}/dist/spacex.css`, js: `${base}/dist/spacex.js`, models: `${base}/dist/models.js` }));
@@ -319,7 +325,7 @@ for (const vehicle of VEHICLES) {
   const sizes = section(read(CRAFT), title);
   const page = render(`## Sizes\n\n${sizes}\n\n## Put it in a page\n\n\`\`\`js\nimport 'spacex-unofficial-design-system/models';\n\`\`\`\n\n[Vehicle models](components/model.md) has every attribute, and what shows without WebGL.`, { link: linkFrom(CRAFT) });
   put(`vehicles/${name}`, {
-    title, name: `${title} 3D model`, description: `${title} in three dimensions, ${height} m tall and drawn from published measurements. ${lead}`, heads: page.heads, source: CRAFT, markdown: CRAFT, scripts: ['vehicles'], picture: { file: `photos/vehicles/${name}-3d-model-white.webp`, says: `${title} in three dimensions` },
+    title, name: `${title} 3D model for the web`, description: `${title} as a 3D model to turn in a page, ${height} m tall and drawn from published measurements. An open-source web component.`, heads: page.heads, source: CRAFT, markdown: CRAFT, scripts: ['vehicles'], picture: { file: `photos/vehicles/${name}-3d-model-white.webp`, says: `${title} in three dimensions` },
     body: `${hero(vehicle, { base, sizes })}<!-- toc -->${page.html}`,
   });
 }
@@ -343,7 +349,7 @@ const overlay = () => {
 };
 const RESULT = results ? `<p class="lead">${results.all.parts} parts sit ${results.all.mean} px from the photographs on average. The worst is ${results.all.worst} px off.</p>` : '';
 fromFile('evidence/closeness', 'How close it is', EVIDENCE, { sections: ['How close it is'], lead: false, before: `${RESULT}${overlay()}`, scripts: ['docs'] });
-fromFile('evidence/font', 'The SpaceX font', 'docs/FONT.md', { name: 'SpaceX font: D-DIN on the web, likely Lato in Dragon', ...fontPage });
+fromFile('evidence/font', 'The SpaceX font', 'docs/FONT.md', fontPage);
 // What was read for a screen stands on its own page, so here a screen is its picture and the photographs it was read from.
 const readFrom = () => `<h2 id="the-screens">The screens</h2>${cards(screens.filter(({ name }) => origins[name]).map(({ name, title }) => ({ href: `templates/${name}`, title, words: origins[name][0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'), face: thumbnail(name) })), 'faces shots')}`;
 fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'The screens', 'How a number was read'], lead: false, change: (html) => html.replace(/<h2 id="the-screens">[\s\S]*?(?=<h2 )/, readFrom) });
@@ -371,7 +377,6 @@ put('', {
   data: [
     { '@type': 'WebSite', name: NAME, alternateName: ['SpaceX Design System', 'Crew Dragon UI'], url: `${site}${base}/`, author: person },
     { '@type': 'SoftwareSourceCode', name: 'spacex-unofficial-design-system', description: read('package.json').match(/"description": "([^"]+)"/)[1], codeRepository: REPO, programmingLanguage: 'TypeScript', license: 'https://www.apache.org/licenses/LICENSE-2.0', version: meta.version, author: person },
-    { '@type': 'FAQPage', mainEntity: questions.slice(0, ASKED).map(({ title, html }) => ({ '@type': 'Question', name: title, acceptedAnswer: { '@type': 'Answer', text: text(html) } })) },
   ],
   body: home({ base, meta, results, screens, questions, cabin: `${base}/${cabin}` }),
 });
@@ -382,6 +387,7 @@ write('search.json', JSON.stringify(found));
 write('llms.txt', llms({ version: meta.version, pageList: meta.pages, elements: meta.elements }, `${site}${base}/docs/`));
 write('icon.svg', read('assets/spacex-x.svg'));
 write('.nojekyll', '');
+write(`${KEY}.txt`, KEY);
 const pages = ['', ...map.flatMap(({ groups }) => groups.flatMap(({ pages: list }) => list.map(([page]) => `${page}/`)))];
 /** The pictures a search for images can find. The displays on the pages are live elements, which it doesn't draw. */
 const PICTURES = { '': ['photos/crew-dragon-resilience.webp'], ...Object.fromEntries(Object.keys(SHOTS).map((name) => [`templates/${name}/`, [SHOTS[name]]])), ...Object.fromEntries(VEHICLES.map(({ name }) => [`vehicles/${name}/`, [`photos/vehicles/${name}-3d-model-white.webp`]])) };
@@ -394,6 +400,17 @@ cpSync(`${root}site/fonts`, `${out}assets`, { recursive: true });
 for (const [name, to] of Object.entries(SHOTS)) cpSync(`${root}docs/images/${name}.webp`, `${out}${to}`);
 // A screen that is opened alone loads the package the way anybody's page would.
 for (const file of ['spacex.css', 'spacex.js', 'models.js', 'models', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });
+
+// A name or a description fails the build when a list of search results can't use it: when it is missing, too long or the same on two pages.
+const unlisted = [
+  ...Object.keys(TITLES).filter((path) => !listed.has(path)).map((path) => `${path} has a name and no page`),
+  ...[...listed].flatMap(([path, page]) => ['name', 'description'].flatMap((part) => [
+    !page[part] && `${path} has no ${part}`,
+    page[part]?.length > { name: 52, description: 160 }[part] && `${path} has a ${part} of ${page[part].length} characters`,
+    [...listed].some(([other, { [part]: words }]) => other !== path && words === page[part]) && `${path} shares its ${part}`,
+  ])).filter(Boolean),
+];
+if (unlisted.length) throw new Error(unlisted.join('\n'));
 
 // A link that leads nowhere fails the build: to a page, to a file, or to a heading on a page.
 const html = readdirSync(out, { recursive: true }).filter((file) => file.endsWith('.html'));

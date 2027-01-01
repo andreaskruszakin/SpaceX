@@ -61,6 +61,8 @@ second one under it.
   on one without it
 - `evidence/font` draws a reader's words in D-DIN and Lato (`font.js`, `figures/font.mjs`). `site/fonts/` holds D-DIN as its makers published it: its
   license reserves the name, so never cut, convert or rename a file there, and load it on no other page
+- `site/src/titles.mjs` has what a page is called in search results, when its heading is too short to stand there alone. The build stops at a name over 52
+  characters, a description over 160, and one that two pages share. `site/indexnow.mjs` tells search engines which pages a merge changed
 - `draft.js` turns the drawing on the home page into the live screen. `node site/draft.mjs` writes that drawing again from the live orbit
   screen, so run it when that screen changes
 - The home page shows and says little: a section has a name, a picture and at most 32 words. `site.spec.ts` counts them. Draw a new fact
