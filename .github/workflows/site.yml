@@ -21,19 +21,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
-      # What the site says now. Vercel puts the new one in its place about a minute from here.
-      - run: curl -sf "$(node -p "require('./package.json').homepage")/search.json" -o "$RUNNER_TEMP/before.json"
-        continue-on-error: true
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm site && node site/moved.mjs
+      # This leaves the list of what it sent in out/moved. The old addresses still go out when a search engine doesn't answer.
+      - run: node site/indexnow.mjs
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
         with: { path: out/moved }
-      # The old addresses still have to go out when a search engine doesn't answer.
-      - run: node site/indexnow.mjs "$RUNNER_TEMP/before.json"
-        continue-on-error: true
   publish:
     needs: build
     runs-on: ubuntu-latest
