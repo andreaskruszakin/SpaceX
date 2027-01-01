@@ -24,7 +24,7 @@ While all is well, a screen is dark gray, white and nearly still.
 
 ## Commands
 
-- `<spx-button kind="command">` arms a command, `<spx-key action="execute">` answers it.
+- A command takes two actions: `<spx-button kind="command">` arms it, `<spx-key action="execute">` answers it.
 - Your listener for `execute` sends it. Never ask "Are you sure?".
 - Read [design/commands.md](design/commands.md).
 
