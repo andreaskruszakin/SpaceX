@@ -1,20 +1,25 @@
 # How each vehicle was drawn
 
-`spx-model` draws six things: Dragon, Falcon 9, Super Heavy, Starship, the last two stacked, and a crew seat. `spx-docking-camera` draws a seventh, the station's docking port, and `spx-cockpit` an eighth, the cabin round the displays. SpaceX has published the large measurements and nothing else. NASA's library has no model of any of them. So every shape here is made in code (`src/model/craft.ts`), in meters, from the numbers in the tables below. We copied nobody's model, and no photograph is in the repository.
+`spx-model` draws Dragon, Falcon 9, Super Heavy, Starship, the last two stacked, and a crew seat. `spx-docking-camera` draws the station's docking port, and `spx-cockpit` the cabin round the displays.
+
+SpaceX has published the large measurements and nothing else, and NASA's library has no model of any of them. So every shape is made in code (`src/model/craft.ts`), in meters, from the numbers below. We copied nobody's model, and no photograph is in the repository.
 
 ## How sure each number is
-
-Each number says how we know it.
 
 | Basis | Means |
 | --- | --- |
 | `published` | SpaceX or NASA wrote the number down |
 | `measured` | Read off a photograph, against a published length in the same picture |
-| `judged` | Nobody published it and no photograph shows it squarely. We chose what looks right beside the pictures |
+| `judged` | No photograph shows it squarely, so we chose what looks right beside the pictures |
 
-A camera on the ground is further from the top of a rocket than from its foot, so a height read off a photograph can be a few tenths of a meter out.
+No craft carries a name, a logo, a flag or a mission patch. Those on the real ones belong to other people.
 
-**No craft carries a name, a logo, a flag or a mission patch.** The real ones do. Those are other people's marks, and this is a fan project.
+<details>
+<summary>How far a measured height can be off</summary>
+
+A few tenths of a meter. A camera on the ground is further from the top of a rocket than from its foot.
+
+</details>
 
 ## Dragon
 
@@ -35,11 +40,22 @@ Crew Dragon as it flies now, with its trunk. `capsule` takes the trunk away, and
 | Four fins, 0.7 m deep | | measured | `ui1` |
 | Hinge of the cap, 115° at most | | judged | |
 
-**Where it differs from the real one.** On the vehicle screen the dark half of the trunk is to the right of the claw, and our drawing and this model follow the screen. In NASA's photographs the cells are on the half away from the hatch, about a quarter turn further round. The screen may have its own reason. We kept to it, because this system is about the screens. The screen also draws that half in mid gray, where a photograph shows it nearly black. Ours is in between.
+<details>
+<summary>Where it differs from the real one</summary>
+
+The model follows the vehicle screen, where the dark half of the trunk is to the right of the claw. In NASA's photographs the solar cells are on the half away from the hatch, about a quarter turn further round.
+
+The screen draws that half in mid gray, and a photograph shows it nearly black. Ours is in between.
+
+</details>
 
 ## Falcon 9
 
-Block 5, the version that has flown since 2018. `payload="dragon"` puts Dragon on top in place of the fairing. `payload="none"` leaves the first stage alone, 47 m tall and open at the top, the way it lands. `legs` and `fins` fold out.
+Block 5, the version that has flown since 2018.
+
+- `payload="dragon"` puts Dragon on top in place of the fairing.
+- `payload="none"` leaves the first stage alone, 47 m tall and open at the top, as it lands.
+- `legs` and `fins` fold out.
 
 | What | Size | Basis | Source |
 | --- | --- | --- | --- |
@@ -101,6 +117,11 @@ Block 3, the ship that flies now. `flaps="0"` folds all four back.
 
 ## The seat
 
+It stands upright, as on the audio screen. In the craft the seats lean back.
+
+<details>
+<summary>The sizes of the seat, and how each was found</summary>
+
 Nobody has published its size. It follows the drawing in `spx-seat`, which was set to the photographs of the audio screen.
 
 | What | Size | Basis | Source |
@@ -110,11 +131,16 @@ Nobody has published its size. It follows the drawing in `spx-seat`, which was s
 | What is black leather and what is white shell | | measured | NASA's [jsc2022e068616](https://images.nasa.gov/details/jsc2022e068616) and [jsc2026e034342](https://images.nasa.gov/details/jsc2026e034342) |
 | The back and the underside | | judged | No photograph shows them |
 
-It stands upright, as on the audio screen. In the craft the seats lean back.
+</details>
 
 ## The docking port
 
-What a craft sees in front of it at the station, which `spx-docking-camera` draws. The ring and the parts that touch it follow the drawings of the standard. What stands round them follows [Mielke's film of a docking](https://shanemielke.com/media/spacex-crew-dragon-displays/iss_docking.mp4), where the camera is 19.82 m away and then 4.44 m.
+The station from the nose of the craft, drawn by `spx-docking-camera`. The real port has serial numbers and labels. Ours has none.
+
+<details>
+<summary>The sizes of the port, and how each was found</summary>
+
+The ring and the parts that touch it follow the drawings of the standard. What stands round them follows [Mielke's film of a docking](https://shanemielke.com/media/spacex-crew-dragon-displays/iss_docking.mp4), where the camera is 19.82 m away and then 4.44 m.
 
 | What | Size | Basis | Source |
 | --- | --- | --- | --- |
@@ -130,11 +156,16 @@ What a craft sees in front of it at the station, which `spx-docking-camera` draw
 | Adapter between the ring and the module | 2.5 m long | judged | |
 | Marks on the target | | judged | Placed by eye over a frame of the film at 4.59 m |
 
-Nothing on it is written. The real port has serial numbers and labels, and ours has none.
+</details>
 
 ## The cockpit
 
-What stands round the displays, which `spx-cockpit` draws. Nobody has published a size of it. The scale comes from a tablet strapped beside a display in a photograph, and the rest is counted in widths of that display.
+The cabin round the displays, drawn by `spx-cockpit`. The two signs on the covers are ours.
+
+<details>
+<summary>The sizes of the cockpit, and how each was found</summary>
+
+Nobody has published a size of it. The scale comes from a tablet strapped beside a display in a photograph. The rest is counted in widths of that display. The signs on the covers are too small to read in the photographs, apart from the numbers.
 
 | What | Size | Basis | Source |
 | --- | --- | --- | --- |
@@ -147,11 +178,11 @@ What stands round the displays, which `spx-cockpit` draws. Nobody has published 
 | Grilles, the two dark patches, the sockets on the wings | | judged | Placed by eye against the photographs |
 | The white room behind it and the roof over it | | judged | Only their edges are in a photograph |
 
-The two signs on the covers are ours. In the photographs they are too small to read, apart from the numbers.
+</details>
 
 ## The skin
 
-Every surface has wear and joints, and all of it is worked out on the graphics card. The page loads no picture for it. The card paints one square of grain once, 512 dots wide, and each material takes what it needs from that: clouds in the paint, runs in the soot, a dent here and there.
+The graphics card draws all wear and joints, so a page loads no picture for them. It paints one square of grain, 512 dots wide. Each material takes its clouds, runs and dents from that.
 
 | What | Size | Basis | Source |
 | --- | --- | --- | --- |
@@ -160,12 +191,19 @@ Every surface has wear and joints, and all of it is worked out on the graphics c
 | Hatch, parachute cover and engine lids on Dragon | | judged | Placed by eye against photographs |
 | Solar cells, rivets, taped welds, weave of the belts | | judged | |
 
-The dark in a scoop or between the engines is measured on the model itself. Right after the first picture the card looks at it from 32 sides, and keeps for each corner how much of the sky it sees.
+The dark in a scoop or between the engines is measured on the model. The card looks at it from 32 sides after the first picture, and stores how much sky each corner sees.
 
 ## The light
 
-The gray model on the vehicle screen is lit softly from the upper left, with a bright rim. Ours is too: five soft boxes, worked out in the shader, that steel and paint reflect. On a white page the boxes change places with a pale sky. The first box also throws a shadow, so a fin darkens the tank behind it. Colors and roughness are judged.
+Soft, from the upper left, with a bright rim, as on the vehicle screen.
+
+<details>
+<summary>How the light is made</summary>
+
+Steel and paint reflect five soft boxes, which the shader works out. On a white page a pale sky takes their place. The first box also throws a shadow, so a fin darkens the tank behind it. Colors and roughness are judged.
+
+</details>
 
 ## If you know better
 
-Every number above is one line in `src/model/craft.ts`, `src/model/port.ts` or `src/model/cabin.ts`. If you have a better source and may share it, [open an issue](https://github.com/andreaskruszakin/SpaceX/issues).
+If you have a better source and may share it, [open an issue](https://github.com/andreaskruszakin/SpaceX/issues). The numbers are in `src/model/craft.ts`, `port.ts` and `cabin.ts`.
