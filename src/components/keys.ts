@@ -16,8 +16,7 @@ const legend = css`
 `;
 
 /**
- * A physical key: a word that glows, a lamp over it, and travel you can see. It is for the few things that have to work
- * when a screen doesn't.
+ * A physical key: a word that glows and a lamp over it. It works when a screen doesn't.
  *
  * @element spx-key
  * @fires {CustomEvent<null>} press - Emitted when the key goes down, or when it has been held for `hold` milliseconds.
@@ -206,8 +205,7 @@ export class SpxKey extends SpxElement {
 define('spx-key', SpxKey);
 
 /**
- * The black plate a set of keys sits in, over the lip that its cover is hinged on. The label on the lip is red when a key in
- * it can't be taken back, and Execute is one of those.
+ * The black plate that holds a set of keys, with a lip under it.
  *
  * @element spx-keys
  * @slot - `spx-key` elements in rows, or one `spx-guard` with the keys in it.

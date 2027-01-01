@@ -6,14 +6,11 @@ elements: spx-button
 related: keys, options, dialog
 ---
 
-Something to press. A command to the craft is a kind of its own: pressing it only arms it, and nothing is sent until someone presses Execute.
+Something to press. A command to the craft takes a second press, on the Execute key.
 
 ## Use it for
 
-- `outline`, the default: works on the screen itself, such as reset, back or close.
-- `command`: anything that reaches the craft. Four dots, and it waits for Execute.
-- `halt`: stops something that is running. Red outline, and it waits for Execute.
-- `pill`: opens the settings of what is on the screen.
+- Anything pressed on a screen.
 
 ## Use something else when
 
@@ -43,7 +40,7 @@ Does it change what the craft does?
 
 ### A command and the keys that answer it
 
-Arm it, then press Execute. Cancel, a second press on the button or 30 seconds without an answer lets it go. So does hiding the button, or whatever it stands in: nobody sends what they can't see.
+Cancel, a second press or 30 seconds without an answer disarms the button.
 
 ```html
 <spx-button kind="command">Far field pointing</spx-button>
@@ -55,7 +52,7 @@ Arm it, then press Execute. Cancel, a second press on the button or 30 seconds w
 
 ### While the craft carries it out
 
-Set `running` once you have sent the command. The four dots become a blue ring, and the button takes no press. When the craft reports back, take it off, or put the next command there: on the film of a docking HOLD turns into RESUME.
+Set `running` after you send the command, until the craft reports back.
 
 ```html
 <spx-button kind="command" running>Hold</spx-button>
@@ -75,17 +72,15 @@ Set `running` once you have sent the command. The four dots become a blue ring, 
 <spx-button kind="command">Initiate suit leak check</spx-button>
 ```
 
-The words say what happens.
-
 ```html wrong
 <spx-button kind="danger">OK</spx-button>
 ```
 
-`danger` is no kind, and "OK" agrees to something nobody can read on the button.
+There is no `danger` kind, and "OK" doesn't say what happens.
 
 ## Accessibility
 
-A native button. `label` names one that has only a glyph. When a command arms, a live region says "Armed. Press Execute to send, or Cancel." While it is `running` the region says "Being carried out", and the button keeps its focus. Enter held down counts as one press.
+A native button. `label` names one that has only a glyph. A button that is hidden, or stands in something hidden, disarms too, so nobody sends what they can't see. When a command arms, a live region says "Armed. Press Execute to send, or Cancel." While it is `running` the region says "Being carried out", and the button keeps its focus. Enter held down counts as one press.
 
 ### Keyboard
 
@@ -96,4 +91,4 @@ A native button. `label` names one that has only a glyph. When a command arms, a
 
 ## Where it comes from
 
-`discovery1` for the command and the halt, `discovery7` for the pill and the square ones. Jeff Dexter of SpaceX, in 2020: "we have physical Execute and Cancel buttons on the control panel for most commands that you can initiate from the displays". How an armed button looks is ours, because no frame shows one. The blue ring of a running one is in Mielke's film of a docking.
+`discovery1` for the command and the halt, `discovery7` for the pill and the square ones. Jeff Dexter of SpaceX, in 2020: "we have physical Execute and Cancel buttons on the control panel for most commands that you can initiate from the displays". How an armed button looks is ours, because no frame shows one. The blue ring of a running one is in Mielke's film of a docking, where HOLD turns into RESUME.

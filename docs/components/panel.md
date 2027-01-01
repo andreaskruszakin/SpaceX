@@ -6,24 +6,24 @@ elements: spx-panel, spx-row
 related: column, step, section
 ---
 
-A lighter ground for rows that belong together. A row joins a condition to its answer with a dotted leader, so the eye doesn't slip a line.
+Rows that belong together, on a lighter ground. Dots lead from each condition to its answer.
 
 ## Use it for
 
-- Conditions and what the craft does about each.
-- A short list of things to get ready, with when to do each.
+- Conditions, and what the craft does about each.
+- Things to get ready, and when.
 
 ## Use something else when
 
 - The rows are instructions in order. Use `spx-step`.
-- The rows compare an expected value with a live one. Use `spx-check`.
-- The group sits in the narrow column beside the Forward View. Use `spx-section`, which has no ground.
+- Each row checks a live value. Use `spx-check`.
+- The group sits in a narrow side column. Use `spx-section`, which has no ground.
 
 ## Examples
 
 ### The three kinds
 
-`kind` picks the color of the glyph. The glyph is the same in all three, so the title has to say what the panel is about.
+`kind` colors the glyph. Say in the heading what the panel is about.
 
 ```html
 <spx-panel kind="interrupt" heading="Crew Interrupt Conditions">
@@ -39,7 +39,7 @@ A lighter ground for rows that belong together. A row joins a condition to its a
 
 ### The same heading, more urgent
 
-`status` overrides the color. The interrupt conditions are yellow while coasting and red right before the burn.
+`status` overrides the color.
 
 ```html
 <spx-panel kind="interrupt" status="warning" heading="Crew Interrupt Conditions">
@@ -48,8 +48,6 @@ A lighter ground for rows that belong together. A row joins a condition to its a
 ```
 
 ### An answer longer than the row
-
-It takes the line under the dots, still against the right edge.
 
 ```html
 <div style="width: calc(668 * var(--spx-u))">
@@ -61,7 +59,7 @@ It takes the line under the dots, still against the right edge.
 
 ### Something other than rows
 
-A row brings its own space. Anything else starts right under the line, so give it room of its own.
+Rows bring their own space. Give anything else a `padding-top`.
 
 ```html
 <spx-panel heading="Tank 3">
@@ -78,18 +76,18 @@ A row brings its own space. Anything else starts right under the line, so give i
 <spx-panel heading="Slew for Deorbit Burn"><spx-row label="Maximum attitude rate" value="150°/m"></spx-row></spx-panel>
 ```
 
-Leave `kind` off when the heading announces nothing special.
+Leave `kind` off an ordinary panel.
 
 ```html wrong
 <spx-panel kind="info" heading="Slew for Deorbit Burn"><spx-row label="Maximum attitude rate" value="150°/m"></spx-row></spx-panel>
 ```
 
-The kinds are `interrupt`, `preparation` and `emergency`. There are no others.
+The kinds are `interrupt`, `preparation` and `emergency`.
 
 ## Accessibility
 
-The heading is announced at level 3. Set `heading-level` when your page needs another. The glyph beside it is decoration, because the heading already says what it announces.
+The heading is announced at level 3. Set `heading-level` when your page needs another. The glyph beside it is decoration.
 
 ## Where it comes from
 
-`discovery7`: panels 668 px wide, 16 px apart, rows 40 px apart at 20 px type, a 2 px rule under a 24 px title. `discovery10` shows the same interrupt heading in red.
+`discovery7`: panels 668 px wide, 16 px apart, rows 40 px apart at 20 px type, a 2 px rule under a 24 px title. The interrupt conditions are yellow while coasting and red right before the burn. `discovery10` shows them in red.

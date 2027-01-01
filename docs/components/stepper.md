@@ -6,16 +6,16 @@ elements: spx-stepper
 related: options, tray, seat
 ---
 
-A level with a minus and a plus under it. The number moves one step per press and keeps moving while the finger stays down.
+A level with a minus and a plus. A press is one step, and holding repeats it.
 
 ## Use it for
 
-- A level someone sets by ear or by eye: volume, brightness, a trim in dB.
+- Volume, brightness, or another level set by ear or by eye.
 
 ## Use something else when
 
 - There are two to six fixed levels. Use `spx-options`.
-- Someone only reads it. Set `readonly`, or use `spx-readout`.
+- Someone only reads it. Use `spx-readout`, or set `readonly`.
 
 ## Examples
 
@@ -39,13 +39,13 @@ A level with a minus and a plus under it. The number moves one step per press an
 <input type="range" min="-30" max="12" value="9">
 ```
 
-A slider needs a finger that can stop on the spot. A pressurized glove can't.
+A finger in a pressurized glove can't stop a slider on the spot.
 
 ## Accessibility
 
 A `spinbutton`. Arrow keys move one step, Page Up and Page Down move ten, Home and End go to the limits. The two buttons are left out of the tab order because the number does the same job.
 
-An app can keep the value itself: cancel `update` and set `value` once the craft has answered. While the finger stays down, the next step waits for that answer.
+An app can keep the value itself: cancel `update` and set `value` once the craft has answered. While the finger stays down, the next step comes after that answer.
 
 ### Keyboard
 
