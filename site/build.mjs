@@ -13,6 +13,7 @@ import { ASKED, bare, home, INSTALL, MARKS } from './src/home.mjs';
 import { siteMap, whereIs } from './src/map.mjs';
 import { code, configurable, escape, render, section, slug, verdict } from './src/render.mjs';
 import { FIGURES } from './src/figures.mjs';
+import fontPage from './src/figures/font.mjs';
 import { ICONS, MAKER, NAME, REPO, shell } from './src/shell.mjs';
 import { tokensIntroduction, tokensPage } from './src/tokens.mjs';
 import { hero, lineUp, VEHICLES } from './src/vehicles.mjs';
@@ -72,7 +73,7 @@ const PARTS = {
   'docs/TOKENS.md': { '': 'tokens/introduction', ...Object.fromEntries(Object.keys(meta.tokens).map((key) => [key, `tokens/${key}`])) },
 };
 const FILES = {
-  'README.md': '', 'docs/DESIGN.md': 'designing/introduction', 'docs/CHANGELOG.md': 'news/changelog', 'docs/QUESTIONS.md': 'help/questions', 'docs/ACCESSIBILITY.md': 'must-know/accessibility', 'docs/TRADEMARKS.md': 'must-know/trademarks',
+  'README.md': '', 'docs/DESIGN.md': 'designing/introduction', 'docs/CHANGELOG.md': 'news/changelog', 'docs/QUESTIONS.md': 'help/questions', 'docs/FONT.md': 'evidence/font', 'docs/ACCESSIBILITY.md': 'must-know/accessibility', 'docs/TRADEMARKS.md': 'must-know/trademarks',
   'SECURITY.md': 'must-know/security', 'SUPPORT.md': 'help/support', 'CONTRIBUTING.md': 'help/contributing', 'docs/components': 'components/introduction', examples: 'templates/introduction',
 };
 /** Links between Markdown files on GitHub become links between pages here. What has no page here leads to GitHub. */
@@ -342,6 +343,7 @@ const overlay = () => {
 };
 const RESULT = results ? `<p class="lead">${results.all.parts} parts sit ${results.all.mean} px from the photographs on average. The worst is ${results.all.worst} px off.</p>` : '';
 fromFile('evidence/closeness', 'How close it is', EVIDENCE, { sections: ['How close it is'], lead: false, before: `${RESULT}${overlay()}`, scripts: ['docs'] });
+fromFile('evidence/font', 'The SpaceX font', 'docs/FONT.md', { name: 'SpaceX font: D-DIN on the web, likely Lato in Dragon', ...fontPage });
 // What was read for a screen stands on its own page, so here a screen is its picture and the photographs it was read from.
 const readFrom = () => `<h2 id="the-screens">The screens</h2>${cards(screens.filter(({ name }) => origins[name]).map(({ name, title }) => ({ href: `templates/${name}`, title, words: origins[name][0].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'), face: thumbnail(name) })), 'faces shots')}`;
 fromFile('evidence/photographs', 'The photographs', EVIDENCE, { sections: ['The frames', 'The screens', 'How a number was read'], lead: false, change: (html) => html.replace(/<h2 id="the-screens">[\s\S]*?(?=<h2 )/, readFrom) });
@@ -387,6 +389,8 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}${base}/sitemap.xml\n`);
 cpSync(`${root}assets/social.png`, `${out}social.png`);
 cpSync(`${root}site/photos`, `${out}photos`, { recursive: true });
+// D-DIN keeps the names and the bytes its makers gave it. Its version is in the folder, so a browser can keep it for good like the rest in here.
+cpSync(`${root}site/fonts`, `${out}assets`, { recursive: true });
 for (const [name, to] of Object.entries(SHOTS)) cpSync(`${root}docs/images/${name}.webp`, `${out}${to}`);
 // A screen that is opened alone loads the package the way anybody's page would.
 for (const file of ['spacex.css', 'spacex.js', 'models.js', 'models', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });

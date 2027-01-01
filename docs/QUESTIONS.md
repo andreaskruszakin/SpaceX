@@ -8,8 +8,10 @@ SpaceX has never published its design system. Every value here was read from pho
 
 ## What font does SpaceX use?
 
-Most likely Lato, on Crew Dragon's flight displays. SpaceX has never named it, and its website uses another typeface.
+D-DIN on its website, and most likely Lato on Crew Dragon's flight displays. [Both are free](FONT.md).
 
+- The logo is custom lettering, with no font.
+- SpaceX has never named its fonts. Its website's stylesheet loads D-DIN.
 - Lato fits the letters in the photographs better than the nine others we tried.
 - SpaceX's own [docking simulator](https://iss-sim.spacex.com) loads it.
 - Someone who says they used to work there [names it](https://news.ycombinator.com/item?id=28157696).

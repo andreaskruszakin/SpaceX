@@ -326,6 +326,30 @@ A docs page SHALL keep to the number of words its place allows, and MUST NOT hav
 - **WHEN** the code under an example has more than nine lines
 - **THEN** it is cut in the ninth and scrolls, by touch, wheel and keys, and Copy takes all of it
 
+### Requirement: The page about the font draws a reader's own words in both fonts
+
+The site SHALL have a page that names the font of SpaceX's website and the most likely font of Crew Dragon's displays, and shows both. Its field MUST draw the same words in both at one size. No other page SHALL load D-DIN, and its files MUST be the ones its makers published.
+
+#### Scenario: Someone writes in the field
+
+- **WHEN** a letter is added or taken away
+- **THEN** both lines show the new words at once, as large as they fit on one line, and the address keeps them
+
+#### Scenario: The field is empty
+
+- **WHEN** nothing is in the field
+- **THEN** both lines show a phase and a clock that stood on a real display
+
+#### Scenario: A font lacks a letter
+
+- **WHEN** the words hold an emoji, or a letter that D-DIN doesn't have
+- **THEN** the line still shows it, and names it as drawn in another font
+
+#### Scenario: One word of 200 letters
+
+- **WHEN** it is written on a window 390 px wide
+- **THEN** it breaks inside both lines, and nothing is wider than the window
+
 ### Requirement: A control of the site is a solid fill
 
 A button, a field and a switch of the site SHALL be a solid fill in sentence case that stands out from what it lies on. It MUST have no line round it, except for the focus ring.

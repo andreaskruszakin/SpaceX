@@ -59,6 +59,8 @@ second one under it.
   write `What | Size | Basis | Source` for sizes and `Key | What it does` for keys, and put only the number and its unit in a column of numbers
 - A list with names and values that isn't Markdown (`dl`, a key, a tree) gets the class `strips`, which draws it like a table. `site.spec.ts` fails
   on one without it
+- `evidence/font` draws a reader's words in D-DIN and Lato (`font.js`, `figures/font.mjs`). `site/fonts/` holds D-DIN as its makers published it: its
+  license reserves the name, so never cut, convert or rename a file there, and load it on no other page
 - `draft.js` turns the drawing on the home page into the live screen. `node site/draft.mjs` writes that drawing again from the live orbit
   screen, so run it when that screen changes
 - The home page shows and says little: a section has a name, a picture and at most 32 words. `site.spec.ts` counts them. Draw a new fact
