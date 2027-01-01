@@ -77,6 +77,7 @@ second one under it.
   rules like `:has([value])` make it look at the whole page again
 - `site/src/flight.js` moves the screens on the site, while one is in the window. The package itself has no simulation in it
 - `src/cli/` reads `dist/meta.json` only, so a new element needs no change there
+- `context7.json` tells https://context7.com, an index coding agents search for docs, which folders to read and the rules to give with them
 
 ## Rules that are easy to break
 
