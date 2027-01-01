@@ -4,11 +4,9 @@ order: 6
 elements: spx-bar, spx-tab, spx-dock, spx-dock-item, spx-timeline
 ---
 
-The same five places at the bottom of every screen, in the same order. People find them without looking.
+Keep the same places at the bottom of every screen, in the same order.
 
-## Between places
-
-SpaceX put the bar at the bottom because the crew has to lift their arms to reach a display. It holds five places at most.
+## Put up to five places in the bar
 
 ```html
 <spx-bar value="orbit">
@@ -20,9 +18,14 @@ SpaceX put the bar at the bottom because the crew has to lift their arms to reac
 </spx-bar>
 ```
 
-## Inside a place
+<details>
+<summary>Why the bar is at the bottom</summary>
 
-A dock down the side for the sections of one place.
+The crew has to lift their arms to reach a display. SpaceX put the main navigation at the bottom [for that reason](../EVIDENCE.md#what-spacex-has-said).
+
+</details>
+
+## Put the sections of a place in a dock
 
 ```html
 <spx-dock value="air" label="Systems">
@@ -34,7 +37,7 @@ A dock down the side for the sections of one place.
 
 ## Change the screen yourself
 
-Both send `update` before they move. Cancel it when there is something to finish first.
+The bar and the dock send `update` before they move. Cancel it when there is something to finish first.
 
 ```js
 bar.addEventListener('update', (event) => {
@@ -43,7 +46,10 @@ bar.addEventListener('update', (event) => {
 });
 ```
 
-## Get it right
+## Give each display its own bar
 
-- Never hide a place that doesn't apply right now. An empty place that says why is easier to learn than one that comes and goes.
-- With three displays, each has its own bar, because each person moves on their own.
+Each person in the crew moves between screens on their own.
+
+## Keep a place that is empty
+
+Say on its screen why it doesn't apply right now.

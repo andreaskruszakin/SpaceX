@@ -4,20 +4,20 @@ order: 5
 elements: spx-clock, spx-timeline, spx-bar
 ---
 
-Three questions: how long until it happens, what comes after that, and what the craft will do by itself.
+Show how long is left, what comes next and what the craft will do by itself.
 
-## How long
+## Count to the event
 
-`T−` before the event and `T+` after it. The clock counts by itself once it is `running`.
+`T−` is before it and `T+` after it. With `running`, the clock counts by itself.
 
 ```html
 <spx-clock label="Splashdown time" seconds="-5091" running></spx-clock>
 <spx-clock label="Time in phase" seconds="1377" mode="duration" size="body"></spx-clock>
 ```
 
-## What comes next
+## Show what comes next
 
-The timeline folds to a rail beside the screen and opens over it. Each phase carries its own share of time.
+Without `expanded`, the timeline is a narrow rail beside the screen.
 
 ```html
 <div style="width: calc(520 * var(--spx-u))">
@@ -31,9 +31,9 @@ The timeline folds to a rail beside the screen and opens over it. Each phase car
 </div>
 ```
 
-## What happens by itself
+## Announce what happens by itself
 
-`next` lights up the middle of the bar before the craft changes state on its own, and a screen reader hears it.
+Set `next` before the craft changes state. It lights up the middle of the bar, and a screen reader says it.
 
 ```html
 <spx-bar value="orbit" next="Trunk Jettison and Deorbit Burn Enabled">
@@ -42,7 +42,6 @@ The timeline folds to a rail beside the screen and opens over it. Each phase car
 </spx-bar>
 ```
 
-## Get it right
+## Make one clock the largest
 
-- One clock per screen counts to the event everybody waits for. The rest are small.
-- Announce a change in words first, then let it happen.
+It counts to the main event. Give the others `size="body"`.

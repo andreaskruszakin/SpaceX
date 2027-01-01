@@ -4,9 +4,9 @@ order: 4
 elements: spx-strip, spx-readout, spx-gauge, spx-level, spx-tray, spx-section
 ---
 
-Numbers that change while people do something else. They stay where they are, keep their width and say when they have stopped arriving.
+Each number keeps its place and its width, and turns gray when it is old.
 
-## Pick by what the number means
+## Pick the element by the number
 
 ```text
 What is the number?
@@ -25,9 +25,9 @@ What is the number?
 <spx-readout label="Altitude" value="393.3" unit="km"></spx-readout>
 ```
 
-## The three to five that matter
+## Put the main three to five on top
 
-They go in the strip across the top, in the same order on every screen.
+Keep them in the same order on every screen.
 
 ```html
 <spx-strip>
@@ -37,9 +37,9 @@ They go in the strip across the top, in the same order on every screen.
 </spx-strip>
 ```
 
-## When the link drops
+## Mark an old number
 
-The last number stays, goes faint and says that it is old. Never leave it standing as if it were live.
+When the link drops, leave the last number there and set `stale`.
 
 ```html
 <spx-readout label="Altitude" value="393.3" unit="km" stale></spx-readout>
@@ -48,6 +48,6 @@ The last number stays, goes faint and says that it is old. Never leave it standi
 
 ## Get it right
 
-- A unit on every number, in `unit`.
-- The same count of decimals for one quantity on every screen.
-- Write a value four times a second at most. Nobody reads faster than that.
+- Give every number its `unit`.
+- Use the same count of decimals for one quantity on every screen.
+- Write a value four times a second at most. Nobody reads faster.
