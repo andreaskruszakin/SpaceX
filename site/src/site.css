@@ -772,13 +772,21 @@ button.draw { width: 100%; cursor: pointer; }
 :is(.faq details, .fold) > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; font-size: 1.125rem; cursor: pointer; list-style: none; border-radius: var(--round); }
 :is(.faq, .fold) summary svg { flex: none; width: 20px; height: 20px; transition: rotate 220ms var(--ease); }
 :is(.faq details, .fold)[open] > summary svg { rotate: 180deg; }
-:is(.faq details, .fold) > div { max-width: 70ch; padding-bottom: 24px; color: var(--soft); }
+:is(.faq details, .fold) > div { padding-bottom: 24px; color: var(--soft); }
+:is(.faq details, .fold) > div > :not(.table, .strips, .figure) { max-width: 70ch; }
 :is(.faq details, .fold)[open] > div { animation: sharpen 180ms ease-out; }
 @keyframes sharpen { from { opacity: 0; filter: blur(2px); } }
 /* What somebody opens when they need it, at the foot of a page. */
 .pair + .fold, .strips + .fold, .cards + .fold, .table + .fold { margin-top: var(--section); }
 .fold h2:not(spx-display *) { font-size: 1.125rem; font-weight: 400; line-height: 1.55; letter-spacing: 0; }
 .fold > div > * + * { margin-top: 12px; }
+/* One inside a section, for how something was measured. It is as quiet as the text around it. */
+.fold.part { margin-top: 16px; }
+.fold.part + .part { margin-top: 3px; }
+.fold.part > summary { padding-block: 11px; font-size: 1rem; }
+.fold.part > div { padding-bottom: 20px; font-size: 0.9375rem; }
+.fold > div > :is(.table, .strips) { margin-block: 0; margin-inline: -10px; }
+.fold .fold.part { padding-inline: 0; }
 .fold > div :is(ul, ol):not([class]) > li { margin-top: 6px; padding-left: 20px; text-indent: -20px; }
 .fold > div ul:not([class]) > li::before { content: ''; display: inline-block; width: 10px; height: 1.5px; margin-right: 10px; vertical-align: 0.3em; background: currentColor; }
 
