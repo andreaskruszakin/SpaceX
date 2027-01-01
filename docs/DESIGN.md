@@ -5,26 +5,26 @@ While all is well, a screen is dark gray, white and nearly still.
 ## Color
 
 - White is a healthy value, blue a rate, green an error inside its limit.
-- Yellow asks for a look, red for action. Put a word or a glyph beside each.
+- Yellow asks for a look, red for action. Put a word or glyph beside each.
 - Write `var(--spx-color-*)`, no hex.
 - Read [design/color.md](design/color.md).
 
 ## Words
 
-- Give every number its unit in `unit`: `value="393.3" unit="km"`.
+- Give every number its unit: `value="393.3" unit="km"`.
 - Read [design/words.md](design/words.md) and [design/type.md](design/type.md).
 
 ## Layout
 
-- Write a length as a number times `var(--spx-u)`.
-- What you press is 64 display px, and never under 60.
+- Write lengths as a number times `var(--spx-u)`.
+- What you press is 64 display px, never under 60.
 - The bar stays at the bottom, in the same order.
 - A screen is dark. The page around it can be white.
 - Read [design/layout.md](design/layout.md).
 
 ## Commands
 
-- A command takes two actions: `<spx-button kind="command">` arms it, `<spx-key action="execute">` answers it.
+- A command to the craft takes two actions: `<spx-button kind="command">` arms it, `<spx-key action="execute">` answers it.
 - Your listener for `execute` sends it. Never ask "Are you sure?".
 - Read [design/commands.md](design/commands.md).
 
