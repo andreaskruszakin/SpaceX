@@ -6,17 +6,16 @@ elements: spx-display
 related: strip, bar, dialog
 ---
 
-One whole screen: the 16 to 9 ground, the frame with two cut corners, and a place for the strip on top and the bar below. Everything inside is sized in display px, so the screen scales like a picture.
+One whole flight screen at 16 to 9. Everything on it scales together, like a picture.
 
 ## Use it for
 
-- A full flight screen at any width, from a wall to a card in an article.
-- The boundary of a dialog. A `spx-dialog` inside a display covers that display and nothing else.
+- A full flight screen, or the area that a `spx-dialog` covers.
 
 ## Use something else when
 
-- You want one component on an ordinary page. Put the page in `class="spx"` and use the component alone.
-- The screen has to reflow on a phone. A display never reflows; at 390 px wide its text is 4 px high.
+- You want one component on an ordinary page. Put the page in `class="spx"`.
+- It has to reflow on a phone. At 390 px wide its text is 4 px high.
 
 ## Examples
 
@@ -35,11 +34,11 @@ One whole screen: the 16 to 9 ground, the frame with two cut corners, and a plac
 </spx-display>
 ```
 
-Add `enter` and the instruments on it come up from empty once, in 600 ms. Their numbers and their colors are right from the first frame.
+Add `enter` and the instruments come up from empty once, in 600 ms.
 
 ### With light on the floor
 
-`floor` lights the foot of the ground, for a cabin or a craft that stands on it.
+Set `floor` under a cabin or a craft.
 
 ```html
 <spx-display label="Cabin" floor></spx-display>
@@ -47,7 +46,7 @@ Add `enter` and the instruments on it come up from empty once, in 600 ms. Their 
 
 ### Asleep
 
-A dark screen still answers. One tap anywhere wakes it.
+One tap anywhere wakes it.
 
 ```html
 <spx-display label="Display 3" asleep></spx-display>
@@ -59,13 +58,13 @@ A dark screen still answers. One tap anywhere wakes it.
 <spx-display label="Orbit"><spx-globe></spx-globe></spx-display>
 ```
 
-Name the screen. Three screens side by side sound the same without it.
+`label` tells a screen reader which screen this is.
 
 ```html wrong
 <spx-display title="Orbit"><spx-globe></spx-globe></spx-display>
 ```
 
-`title` is a tooltip, and the display has no such attribute.
+`title` makes a tooltip, and the screen has no name.
 
 ## Accessibility
 
@@ -73,4 +72,4 @@ The display is a region named by `label`. A sleeping display is one button that 
 
 ## Where it comes from
 
-The frame line, the 28 px corner, the 100 px strip and the 72 px bar were measured in `discovery4`, `discovery6` and `discovery7`. Only the lower corners are cut. "Tap a disabled display to bring it out of sleep" is written on the cabin screen in the same frame.
+The ground is 16 to 9, with the strip on top and the bar below. The frame line, the 28 px corner, the 100 px strip and the 72 px bar were measured in `discovery4`, `discovery6` and `discovery7`. Only the lower corners are cut. "Tap a disabled display to bring it out of sleep" is written on the cabin screen in the same frame.

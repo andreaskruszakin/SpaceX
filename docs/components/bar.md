@@ -7,11 +7,11 @@ children: spx-bar > spx-tab 1-5
 related: dock, signal, readout
 ---
 
-The bar along the bottom of a screen: where you can go, what the craft is doing, what it will do next, and who can hear you.
+The bottom of every screen: the places to go, the craft's state, its radio links and the time.
 
 ## Use it for
 
-- The five places of the system, on every screen, always in the same order.
+- The same five places, in the same order, on every screen.
 
 ## Use something else when
 
@@ -37,8 +37,6 @@ The bar along the bottom of a screen: where you can go, what the craft is doing,
 ```
 
 ### With the time since liftoff
-
-A second element in `clock` stands under the first.
 
 ```html
 <spx-bar value="vehicle">
@@ -66,13 +64,13 @@ A second element in `clock` stands under the first.
 <spx-bar value="vehicle"><spx-tab value="vehicle" icon="vehicle" label="Vehicle"></spx-tab></spx-bar>
 ```
 
-Set `value` on the bar. It writes `selected` on the tab for you.
+Set `value` on the bar. It selects the tab.
 
 ```html wrong
 <spx-bar><spx-tab value="vehicle" icon="rocket" label="Vehicle" selected></spx-tab></spx-bar>
 ```
 
-There is no `rocket` glyph, and the bar overwrites `selected` when it draws.
+There is no `rocket` glyph, and the bar overwrites `selected`.
 
 ## Accessibility
 

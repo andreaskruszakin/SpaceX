@@ -6,16 +6,16 @@ elements: spx-column
 related: scroll, panel, step, timeline
 ---
 
-A column of panels with its title on top. The title stays while the panels scroll, and a thick thumb shows how much is below.
+Panels that scroll under a fixed title. A thick thumb shows how much is below.
 
 ## Use it for
 
-- The steps, conditions and preparations of one phase, beside the globe.
+- The steps, conditions and preparations of one phase.
 
 ## Use something else when
 
-- The content fits without scrolling and has no title. Stack `spx-panel` elements.
-- It is a procedure with notes beside its steps. Lay out `spx-step` and `spx-note` on a grid, as `examples/procedure.html` does.
+- Everything fits and needs no title. Stack `spx-panel` elements.
+- Notes stand beside the steps. Lay out `spx-step` and `spx-note` on a grid, as `examples/procedure.html` does.
 
 ## Examples
 
@@ -45,13 +45,13 @@ A column of panels with its title on top. The title stays while the panels scrol
 <div style="height: calc(200 * var(--spx-u))"><spx-column heading="Deorbit Burn"><spx-panel>Burn in 8 min</spx-panel></spx-column></div>
 ```
 
-The column fills the height of its box and scrolls inside it, so the box needs a height.
+Give the box a height. The column fills it and scrolls inside.
 
 ```html wrong
 <spx-column title="Deorbit Burn"><spx-panel>Burn in 8 min</spx-panel></spx-column>
 ```
 
-The name goes in `heading`. `title` would leave the top of the column empty.
+`title` leaves the top of the column empty. Use `heading`.
 
 ## Accessibility
 
