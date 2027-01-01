@@ -6,7 +6,7 @@ elements: spx-chip
 related: forward-view, readout
 ---
 
-A setting shown on top of a picture, on a dark ground of its own so it reads over anything.
+A setting shown over a picture, on a dark ground that keeps it readable.
 
 ## Use it for
 
@@ -14,7 +14,7 @@ A setting shown on top of a picture, on a dark ground of its own so it reads ove
 
 ## Use something else when
 
-- The value sits on the plain ground of a screen. Use `spx-readout`.
+- The ground under it is plain. Use `spx-readout`.
 - Someone can press it. Use `spx-button`.
 
 ## Examples
@@ -37,7 +37,7 @@ A setting shown on top of a picture, on a dark ground of its own so it reads ove
 <spx-chip status="warning">Attitude rate high</spx-chip>
 ```
 
-A chip has no states. Something wrong is a `spx-alert`.
+A chip has no states. Use `spx-alert`.
 
 ## Accessibility
 

@@ -8,8 +8,7 @@ import { line, shape } from '../tokens/index.ts';
 import './icon.ts';
 
 /**
- * The flight from top to bottom: what has happened, what is happening, what comes next. Folded it is a rail beside the
- * screen, open it shows the times.
+ * The flight from top to bottom. Folded, it is a rail beside the screen. Open, it shows the times.
  *
  * @element spx-timeline
  * @slot - `spx-phase-group` elements, or `spx-phase` elements when there is one group.
