@@ -277,6 +277,10 @@ The tokens come as [CSS variables, JSON, TypeScript and a Tailwind theme](docs/T
 
 ## How fast it loads
 
+A button, four tabs and a warning, on a cheap phone with one bar. [How it was measured](bench/README.md), and [every round](bench/rows.jsonl).
+
+![Seconds until the page is drawn and kilobytes downloaded, for four design systems](assets/weight.svg)
+
 <!-- bench/report.mjs writes everything between these two lines -->
 <!-- bench -->
 | Library | Drawn after | Downloaded | Files | Typeface |
@@ -295,10 +299,6 @@ The middle of 9 rounds, in turns, in Chromium 161 on AMD Ryzen 5 5600X, 12 threa
 
 </details>
 <!-- /bench -->
-
-![Seconds until the page is drawn and kilobytes downloaded, for four design systems](assets/weight.svg)
-
-A button, four tabs and a warning, on a cheap phone with one bar. [How it was measured](bench/README.md), and [every round](bench/rows.jsonl).
 
 <details>
 <summary>The phone and the line</summary>
