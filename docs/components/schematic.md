@@ -103,11 +103,11 @@ Orange marks the part that failed. The [alert](alert.md) about it is a `caution`
 
 ```html
 <spx-schematic label="Four pipes" width="560" height="160">
-  <spx-pipe points="127,20 540,20; 127,60 540,60; 127,100 540,100; 127,140 540,140" flow="2" empty="3" unknown="4"></spx-pipe>
-  <spx-fitting kind="outlet" x="110" y="20" caption="Full" side="left"></spx-fitting>
-  <spx-fitting kind="outlet" x="110" y="60" caption="Flowing" side="left"></spx-fitting>
-  <spx-fitting kind="outlet" x="110" y="100" caption="Empty" side="left"></spx-fitting>
-  <spx-fitting kind="outlet" x="110" y="140" caption="Unknown" side="left"></spx-fitting>
+  <spx-pipe points="215,20 480,20; 215,60 480,60; 215,100 480,100; 215,140 480,140" flow="2" empty="3" unknown="4"></spx-pipe>
+  <spx-fitting kind="outlet" x="198" y="20" caption="Full" side="left"></spx-fitting>
+  <spx-fitting kind="outlet" x="198" y="60" caption="Flowing" side="left"></spx-fitting>
+  <spx-fitting kind="outlet" x="198" y="100" caption="Empty" side="left"></spx-fitting>
+  <spx-fitting kind="outlet" x="198" y="140" caption="Unknown" side="left"></spx-fitting>
 </spx-schematic>
 ```
 
