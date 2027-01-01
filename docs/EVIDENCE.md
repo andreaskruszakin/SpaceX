@@ -196,7 +196,7 @@ A photograph says how light a color is. [Other sources](#where-the-blue-comes-fr
 
 A photograph of a lit screen is blurred, brighter than the screen, and has a haze of stray light over it. We fitted those three things on words whose color is known to be white, one color channel at a time, and then ran them backwards. That takes the haze out. It also shows our own screen as the same camera would, so the two can be compared side by side.
 
-What is left still depends on the camera's exposure and on where it stood. Most colors are marked `inferred`: trust which one is lighter than which, and don't trust the last digit.
+What is left still depends on the camera's exposure and on where it stood. Most colors are marked `inferred`: which of two is lighter is sure, and the last digit is uncertain.
 
 There are two blues. The path, the live links and the rates are a cyan, `rate`. The arc of a gauge and the bar of a level are deeper, `fill`.
 
@@ -428,7 +428,7 @@ What moves takes seconds there and minutes in the craft. The rest has a source.
 
 ### At the pipes
 
-The Prop screen, in demo1_3 only. Its shapes and colors can be read, and its words can't.
+The Prop screen, in demo1_3 only. None of its words can be read.
 
 | What | Measure |
 | --- | --- |

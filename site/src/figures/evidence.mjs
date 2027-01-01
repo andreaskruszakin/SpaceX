@@ -102,7 +102,7 @@ const hooks = sheet(
   { w: 700, h: 512, size: 30, alt: 'Twelve hooks on a ring, 30° apart. Six of them are closed', style: INSIDE },
 );
 const signs = sheet(
-  ['', ' state="yes"'].map((state, i) => `<spx-state-tile${state} style="position:absolute;left:calc(${23 + i * 74} * var(--spx-u));top:calc(28 * var(--spx-u))"></spx-state-tile>`).join(''),
+  ['', ' state="yes"'].map((state, i) => `<spx-state-tile${state} style="position:absolute;gap:0;left:calc(${23 + i * 74} * var(--spx-u));top:calc(28 * var(--spx-u))"></spx-state-tile>`).join(''),
   { words: word(45, 92, 'No') + word(119, 92, 'Yes') },
   { w: 164, h: 120, most: 4, size: 9, alt: 'A ring means no and a square means yes', style: INSIDE },
 );
@@ -116,7 +116,7 @@ const pipes = sheet(
 const tank = sheet(
   '<spx-schematic label="A tank" width="200" height="150"><spx-tank value="1" x="100" y="75" label="Tank" level="94"></spx-tank></spx-schematic>',
   { lines: span([88, 36], [112, 36], 4), words: word(100, 28, '24 px') },
-  { w: 200, h: 151, size: 10, alt: 'A tank is two brackets with a gap of 24 px between them', style: INSIDE },
+  { w: 200, h: 151, most: 4, size: 10, alt: 'A tank is two brackets with a gap of 24 px between them', style: INSIDE },
 );
 
 // The Earth.
@@ -223,7 +223,7 @@ const tile = (html, says) => sheet(
 const unseen = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:16px 0 24px">${[
   tile('<spx-docking-ring state="latched" hooks="12"></spx-docking-ring>', 'Ring latched'),
   tile('<spx-engines firing="all" out="3"></spx-engines>', 'Engine lost'),
-  tile('<div style="zoom:2.4"><spx-state-tile state="moving"></spx-state-tile></div>', 'Hook moving'),
+  tile('<div style="zoom:2.4"><spx-state-tile state="moving" style="gap:0"></spx-state-tile></div>', 'Hook moving'),
   tile('<div style="zoom:2.4"><spx-schematic label="A pump" width="90" height="60"><spx-pipe points="0,30 22,30; 68,30 90,30"></spx-pipe><spx-fitting kind="pump" x="45" y="30" state="open" label="Pump"></spx-fitting></spx-schematic></div>', 'Pump'),
 ].join('')}</div>`;
 
