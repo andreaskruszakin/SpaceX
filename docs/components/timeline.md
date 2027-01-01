@@ -7,11 +7,11 @@ children: spx-timeline > spx-phase-group, spx-phase-group > spx-phase
 related: column, status, clock
 ---
 
-The flight from top to bottom: what has happened, what is happening, what comes next. Folded it is a rail beside the screen. Open it shows the times.
+The phases of a flight from top to bottom: done, running and next.
 
 ## Use it for
 
-- Phases that follow each other, with the procedures the crew runs alongside.
+- Phases in order, with the procedures the crew runs alongside.
 
 ## Use something else when
 
@@ -36,6 +36,8 @@ The flight from top to bottom: what has happened, what is happening, what comes 
 
 ### Open
 
+`expanded` shows the times.
+
 ```html
 <div style="width: calc(520 * var(--spx-u))">
   <spx-timeline value="coast" expanded>
@@ -57,7 +59,7 @@ The flight from top to bottom: what has happened, what is happening, what comes 
 <spx-timeline value="chute"><spx-phase-group label="Crew Actions for Entry"><spx-phase value="chute" label="Manual Chute Deploy" state="manual"></spx-phase></spx-phase-group></spx-timeline>
 ```
 
-`manual` marks something a person starts. It has no clock, so it has no `progress`.
+`manual` marks a phase that a person starts. Leave `progress` off.
 
 ```html wrong
 <spx-timeline value="chute"><spx-phase-group label="Crew Actions for Entry"><spx-phase value="chute" label="Manual Chute Deploy" state="skipped"></spx-phase></spx-phase-group></spx-timeline>

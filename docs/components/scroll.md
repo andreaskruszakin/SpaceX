@@ -6,22 +6,22 @@ elements: spx-scroll
 related: column, step
 ---
 
-A part of a screen that scrolls, with a thick thumb beside it that shows how much is left. Someone strapped into a seat won't scroll to find out.
+A part of a screen that scrolls, with a thick thumb that shows how much is left.
 
 ## Use it for
 
-- A procedure longer than the screen, or a list beside something that stays.
+- A procedure longer than the screen, or a list beside something fixed.
 
 ## Use something else when
 
-- The part has a title that should stay on top. Use `spx-column`, which has a scroll inside.
+- It has a title that should stay. Use `spx-column`, which has a scroll inside.
 - The whole page scrolls. Leave that to the browser.
 
 ## Examples
 
 ### Open at the step the crew has reached
 
-`opens-on` takes the id of a child. `scroll-margin-top` on that child keeps some of what came before in view.
+`opens-on` takes the `id` of a child. `scroll-margin-top` on that child keeps the step before it in view.
 
 ```html
 <div style="height: calc(260 * var(--spx-u)); width: calc(700 * var(--spx-u)); max-width: 100%">
@@ -38,9 +38,9 @@ A part of a screen that scrolls, with a thick thumb beside it that shows how muc
 </div>
 ```
 
-### A button that waits until everything has been read
+### Turn on a button at the end
 
-`end` is sent once, the first time the foot is reached. It comes straight away when nothing has to be scrolled.
+`end` is sent once, when the foot is first reached. If everything fits, it is sent right away.
 
 ```html
 <div style="display: grid; gap: calc(var(--spx-space-row) * var(--spx-u)); justify-items: start; width: calc(700 * var(--spx-u)); max-width: 100%">
@@ -69,17 +69,17 @@ document.querySelector('#after-check').addEventListener('end', () => {
 <div style="height: calc(120 * var(--spx-u)); width: 100%"><spx-scroll label="Rates"><spx-panel><spx-row label="Pitch" value="0.1°/m"></spx-row><spx-row label="Yaw" value="0.2°/m"></spx-row><spx-row label="Roll" value="0.0°/m"></spx-row></spx-panel></spx-scroll></div>
 ```
 
-It fills the height of its box, so the box needs one.
+Give the box a height. The list fills it.
 
 ```html wrong
 <div style="width: 100%"><spx-scroll title="Rates"><spx-panel><spx-row label="Pitch" value="0.1°/m"></spx-row><spx-row label="Yaw" value="0.2°/m"></spx-row><spx-row label="Roll" value="0.0°/m"></spx-row></spx-panel></spx-scroll></div>
 ```
 
-The name goes in `label`. Without a box of a set height nothing ever scrolls, and the thumb never shows.
+Without a height nothing scrolls. The name goes in `label`.
 
 ## Accessibility
 
-A region named by `label`. It takes focus only when there is something to scroll, and then the arrow keys, Page Down and End move it. The thumb is a picture of how far you are and can't be dragged: with a finger you move the content itself.
+A region named by `label`. It takes focus only when there is something to scroll, and then the arrow keys, Page Down and End move it. The thumb can't be dragged. With a finger you move the content itself.
 
 ### Keyboard
 

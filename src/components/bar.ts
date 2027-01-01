@@ -4,8 +4,7 @@ import { c, define, SpxPicker, type, u } from '../base.ts';
 import { line, shape } from '../tokens/index.ts';
 
 /**
- * The bar along the bottom of a screen: where you can go, what the craft is doing, what it will do next, and who can hear you.
- * It sits at the bottom because a crew member lifts an arm to reach the screen, and the bottom is the shortest lift.
+ * The bar along the bottom, with places to go and the craft's state.
  *
  * @element spx-bar
  * @slot - `spx-tab` elements, five at most.
