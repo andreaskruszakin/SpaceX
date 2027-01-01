@@ -59,6 +59,8 @@ second one under it.
   write `What | Size | Basis | Source` for sizes and `Key | What it does` for keys, and put only the number and its unit in a column of numbers
 - A list with names and values that isn't Markdown (`dl`, a key, a tree) gets the class `strips`, which draws it like a table. `site.spec.ts` fails
   on one without it
+- `site/src/titles.mjs` has what a page is called in search results, when its heading is too short to stand there alone. The build stops at a name over 52
+  characters, a description over 160, and one that two pages share. `site/indexnow.mjs` tells search engines which pages a merge changed
 - `draft.js` turns the drawing on the home page into the live screen. `node site/draft.mjs` writes that drawing again from the live orbit
   screen, so run it when that screen changes
 - The home page shows and says little: a section has a name, a picture and at most 32 words. `site.spec.ts` counts them. Draw a new fact
