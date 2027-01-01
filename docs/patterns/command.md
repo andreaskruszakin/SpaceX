@@ -4,7 +4,7 @@ order: 1
 elements: spx-button, spx-keys, spx-key, spx-dialog
 ---
 
-The first press arms the command. A second press, on the Execute key, sends it.
+One press arms the command. A second press, on the Execute key, sends it.
 
 ## Put the button and the keys apart
 
