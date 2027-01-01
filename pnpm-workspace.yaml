@@ -5,3 +5,5 @@ allowBuilds:
   rs-module-lexer: false
 minimumReleaseAgeExclude:
   - bonker-browser
+patchedDependencies:
+  bonker-browser@0.4.13: patches/bonker-browser@0.4.13.patch
