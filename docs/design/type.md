@@ -1,10 +1,8 @@
 # Type
 
-One family, Lato, in three weights. Digits are always tabular, so a clock doesn't shake.
+One family, Lato, in three weights. All digits are equally wide, so a running clock stands still.
 
-## Sizes
-
-Seven, read from 35 strings in the photographs. Use no other. Some parts of an element sit between two of them, such as the 14 px of the next state in the bar, and the element sets those itself.
+## Seven sizes
 
 | Token | Display px | Use | How many |
 | --- | --- | --- | --- |
@@ -16,6 +14,8 @@ Seven, read from 35 strings in the photographs. Use no other. Some parts of an e
 | `label` | 16 | Capital labels over a value, chips | As needed |
 | `fine` | 11 | Labels in the bar and on chips | Never a sentence |
 
+Use no other size in your own parts.
+
 ```css
 /* Correct */
 .mode { font-size: calc(var(--spx-size-body) * var(--spx-u)); }
@@ -24,28 +24,39 @@ Seven, read from 35 strings in the photographs. Use no other. Some parts of an e
 .mode { font-size: 18px; }
 ```
 
-## Which weight
+<details>
+<summary>Where the sizes come from</summary>
 
-```text
-Will someone say it, press it or read it back?
-├── Yes → 700. FAR FIELD POINTING, step 2, RUNNING
-└── No
-    ├── Is it at 72, or the T− in front of a clock? → 300
-    └── Otherwise                                   → 400. Labels, telemetry, titles
-```
+They were read from 35 strings in the photographs. Some parts of an element sit between two sizes, such as the next state in the bar at 14 px. The element sets those itself.
 
-Bold means "this is the answer". A row is a condition in 400 and its answer in 700, so the eye can run down the answers alone. Telemetry stays at 400 because size already sets it apart.
+</details>
 
-## Capitals
+## Bold is the answer
 
-- Labels over a value, commands, and states: ACTIVE PHASE, INITIATE SUIT LEAK CHECK, RUNNING. The components set them, so write the attribute in ordinary case: `label="Active phase"`.
-- Titles, steps, notes and every sentence: ordinary case. A sentence in capitals takes longer to read, and a crew reads steps aloud.
-- Letter spacing on capitals is 0.02em. Nothing else is spaced.
+| Weight | For | Example |
+| --- | --- | --- |
+| `bold`, 700 | What someone says, presses or reads back | FAR FIELD POINTING, step 2, RUNNING |
+| `regular`, 400 | Everything else: labels, telemetry, titles, conditions | 30° sustained attitude error |
+| `light`, 300 | Numbers at 72, and the T− in front of a clock | T− |
 
-## Units
+Telemetry stays at 400, because its size already sets it apart.
 
-The unit follows the number with no gap, at three quarters of its size: 393.3km, 14.7psia. Set it with `unit`. A minus is `−` (U+2212), as wide as a digit; a hyphen makes the column jump.
+## Capitals for a label, never for a sentence
 
-## The floor
+Labels over a value, commands and states are in capitals. Titles, steps, notes and sentences are not.
 
-On a page, text never goes under 11px whatever `--spx-u` says. Inside `spx-display` the floor is off, because the screen is a scaled picture and 11px words in a 400px picture would overlap. If people have to read it at that size, show one component at full size instead of the whole display.
+Write the attribute in ordinary case: `label="Active phase"`. The component sets the capitals, 0.02em apart. Space no other text.
+
+## The unit is part of the number
+
+Set it with `unit`. It follows without a gap at three quarters of the size: 393.3km, 14.7psia.
+
+## A minus as wide as a digit
+
+Write `−` (U+2212). A hyphen makes the column jump.
+
+## A small screen is a picture
+
+Inside `spx-display` text shrinks with the screen. When people have to read it, show one component at full size.
+
+On a page, text never goes under 11px, whatever `--spx-u` says.
