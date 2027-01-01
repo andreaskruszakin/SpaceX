@@ -6,7 +6,7 @@ elements: spx-level
 related: gauge, readout
 ---
 
-How full something is: its name, a bar under it, and the value at the end.
+How full something is, as a bar and a percentage.
 
 ## Use it for
 
@@ -14,14 +14,14 @@ How full something is: its name, a bar under it, and the value at the end.
 
 ## Use something else when
 
-- Both too much and too little are a problem. Use `spx-gauge`.
+- Too much is a problem too. Use `spx-gauge`.
 - It is how far a phase has got. Use `progress` on `spx-phase`.
 
 ## Examples
 
 ### Full, low and nearly out
 
-Below 30% a level turns yellow and below 15% red, unless you set other limits.
+Below 30% a level turns yellow, and below 15% red. You can set other limits.
 
 ```html
 <spx-level label="Battery 1 charge" value="98"></spx-level>
@@ -31,7 +31,7 @@ Below 30% a level turns yellow and below 15% red, unless you set other limits.
 
 ### With one decimal
 
-`digits` sets how many. Bars with the same `digits` end at the same place, whatever their values are.
+Bars with the same `digits` end at the same place.
 
 ```html
 <spx-level label="Fuel" value="99.7" digits="1"></spx-level>
@@ -48,7 +48,7 @@ Below 30% a level turns yellow and below 15% red, unless you set other limits.
 <spx-level label="Battery 1 charge" value="0.98"></spx-level>
 ```
 
-`value` runs from 0 to 100, so this battery reads as empty and turns red.
+`value` runs from 0 to 100, so this battery reads as empty.
 
 ## Accessibility
 

@@ -6,11 +6,11 @@ elements: spx-readout
 related: clock, gauge, strip
 ---
 
-A label over a value. The value is a number with its unit, or a few words.
+A label over a value: a number with its unit, or a few words.
 
 ## Use it for
 
-- Any single value someone reads: altitude, a phase, a mode.
+- Any single value: an altitude, a phase, a mode.
 
 ## Use something else when
 
@@ -21,8 +21,6 @@ A label over a value. The value is a number with its unit, or a few words.
 ## Examples
 
 ### The six sizes
-
-`fine` is for the bar and for chips, `label` for a chip whose value is no larger than its name, `readout` is telemetry, and `display` is for the numbers a whole screen is about.
 
 ```html
 <spx-readout size="fine" label="Pointing mode" value="Sun + GEO"></spx-readout>
@@ -46,17 +44,17 @@ A label over a value. The value is a number with its unit, or a few words.
 <spx-readout label="Altitude" value="393.3" unit="km"></spx-readout>
 ```
 
-A value that is fine is white, and its unit is set by `unit`.
+Put the unit in `unit`. A normal value is white.
 
 ```html wrong
 <spx-readout label="Altitude" value="393.3 km" status="good"></spx-readout>
 ```
 
-`good` is no status, and a unit typed into the value is set too large. Green means an error inside its limit, so a healthy number keeps the color of the text.
+`good` isn't a status, and a unit typed into the value is too large.
 
 ## Accessibility
 
-Label, value and unit are read as one phrase. A caution, a degraded system or a warning adds that word, and a stale value adds "not updating", so color never carries the state alone.
+Label, value and unit are read as one phrase. A caution, a degraded system or a warning adds that word, and a stale value adds "not updating".
 
 ## Where it comes from
 

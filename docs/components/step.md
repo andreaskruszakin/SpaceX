@@ -6,11 +6,11 @@ elements: spx-step
 related: check, note, button
 ---
 
-One numbered instruction, with the checks or the command it needs underneath.
+One numbered instruction, with its checks or its command under it.
 
 ## Use it for
 
-- A procedure that people read out over the radio, one step at a time.
+- A procedure that people read out over the radio.
 
 ## Use something else when
 
@@ -34,8 +34,10 @@ One numbered instruction, with the checks or the command it needs underneath.
 ### Finished
 
 ```html
-<spx-step number="2.1" done>Close and lock visors.</spx-step>
-<spx-step number="2.2">Confirm all four visors are locked.</spx-step>
+<div style="width: fit-content">
+  <spx-step number="2.1" done>Close and lock visors.</spx-step>
+  <spx-step number="2.2">Confirm all four visors are locked.</spx-step>
+</div>
 ```
 
 ## Right and wrong
@@ -44,13 +46,13 @@ One numbered instruction, with the checks or the command it needs underneath.
 <spx-step number="2.4">Monitor suit delta pressures.</spx-step>
 ```
 
-The number is the one the crew says: "two point four".
+The crew reads the number out: "two point four".
 
 ```html wrong
 <spx-step number="2.4" state="done">Monitor suit delta pressures.</spx-step>
 ```
 
-A finished step takes `done`. It has no `state`.
+Write `done` for a finished step. There is no `state`.
 
 ## Accessibility
 

@@ -4,7 +4,7 @@ import { c, caps, define, focusRing, grippable, m, type PickItem, SpxElement, Sp
 import { line, shape } from '../tokens/index.ts';
 
 /**
- * Pick one of a few, all of them in view. The one that is on turns white, so the setting reads from across the cabin.
+ * One setting with all its choices in view. The chosen one is white.
  *
  * @element spx-options
  * @slot - `spx-option` elements, two to six.

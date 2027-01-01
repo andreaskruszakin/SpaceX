@@ -6,22 +6,22 @@ elements: spx-tray
 related: options, stepper, section
 ---
 
-A tray over the lower part of a screen, with its name in a raised tab. Every control in it is about one thing.
+Controls for one thing, in a tray over the lower part of a screen.
 
 ## Use it for
 
-- Settings with a picture above them: the light levels of the cabin, the sound for one seat.
+- Settings under a picture: cabin lights, or the sound for one seat.
 
 ## Use something else when
 
-- The group holds facts and no controls. Use `spx-panel`.
-- It is a set of places to go to. Use `spx-dock`.
+- It only shows facts. Use `spx-panel`.
+- It leads to other places. Use `spx-dock`.
 
 ## Examples
 
 ### Levels for one seat
 
-`divided` gives every level a column of its own with a faint line between them.
+`divided` draws a faint line between the levels.
 
 ```html
 <spx-tray heading="Seat 2 audio" divided>
@@ -32,7 +32,7 @@ A tray over the lower part of a screen, with its name in a raised tab. Every con
 
 ### Opening and closing it
 
-Set `hidden`. The tray rises into place in 260 ms and leaves in 140 ms.
+Set `hidden`. The tray rises in 260 ms and leaves in 140 ms.
 
 ```js
 tray.hidden = !tray.hidden;
@@ -44,7 +44,7 @@ tray.hidden = !tray.hidden;
 <spx-tray heading="Seat 2 audio"><spx-stepper label="Alerts" value="50"></spx-stepper></spx-tray>
 ```
 
-The heading names the thing the controls change. When the picked seat changes, so does the heading.
+Name what the controls change. When another seat is picked, change the heading too.
 
 ```html wrong
 <spx-tray heading="Settings"><spx-stepper label="Alerts" value="50"></spx-stepper></spx-tray>
