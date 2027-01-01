@@ -34,7 +34,7 @@ One numbered instruction, with its checks or its command under it.
 ### Finished
 
 ```html
-<div>
+<div style="width: fit-content">
   <spx-step number="2.1" done>Close and lock visors.</spx-step>
   <spx-step number="2.2">Confirm all four visors are locked.</spx-step>
 </div>
