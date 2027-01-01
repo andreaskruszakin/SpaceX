@@ -26,6 +26,9 @@ const LANGUAGES = { html: 'html', js: 'js', tsx: 'js', ts: 'js', css: 'css', sh:
 
 export const copy = (source) => `<button class="copy" type="button" data-copy="${escape(source)}">Copy</button>`;
 
+/** The mark in front of something that is right, or wrong. */
+export const verdict = (kind) => `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="${kind === 'right' ? 'M4.6 8.3l2.3 2.3 4.6-5' : 'M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2'}"/></svg>`;
+
 /** What a command answers has no language, and nothing to copy. Lines are blocks with real indents, because the page sets code in Lato and a space there is narrow. */
 export const code = (source, language, button = copy(source)) => {
   const rules = RULES[LANGUAGES[language]] ?? [];

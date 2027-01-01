@@ -42,6 +42,8 @@ near(cockpit, () => Promise.all([screens(), import('./cabin.js'), elements(), cr
 near(story, () => Promise.all([screens(), elements(), craft()]), ([all]) => leak(story, all));
 near(sheet, () => Promise.all([screens(), elements()]), ([{ orbit }]) => draft(sheet, drawn(orbit)));
 lineUp();
+// The cards hold elements too, and somebody can jump past everything above them.
+for (const cards of document.querySelectorAll('.tiles')) near(cards, elements, () => {});
 // The Earth the page ends over.
 near(foot, elements, async () => {
   const globe = el('spx-globe', { latitude: 8, longitude: 5, 'sun-latitude': 20, 'sun-longitude': -60, inclination: 51.64, node: -60, along: 75, near: 0 });
