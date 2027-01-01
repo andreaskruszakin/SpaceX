@@ -134,7 +134,8 @@ export const designMd = ({ root, tokens, icons }) => {
       if (!left.includes(`| ${row}`)) throw new Error(`No row about "${row}" any more. Change scripts/design.mjs with it`);
       return left.split('\n').filter((line) => !line.startsWith(`| ${row}`)).join('\n');
     }, text);
-  const lead = (file) => read(file).split('\n\n')[1];
+  /** The first line of a page. A link to a file beside it leads nowhere from here, so its words stay and the link goes. */
+  const lead = (file) => read(file).split('\n\n')[1].replace(/\[([^\]]+)\]\((?!https:|#)[^)]*\)/g, '$1');
   const under = (title, file, swap) => `### ${title}\n\n${rule(file, title, swap)}`;
 
   // The stylesheet, cut by the comments on top of each part, with the lengths as numbers.
@@ -319,7 +320,7 @@ ${block('html', html.alert)}
 
 ### The package
 
-These parts and the rest are finished as web components, with keyboard support, a globe, thirteen whole screens and a checker for agents:
+These parts and the rest are finished as web components, with keyboard support, a globe, whole screens and a checker for agents:
 
 ${block('sh', 'npm install spacex-unofficial-design-system')}
 

@@ -259,7 +259,7 @@ Fill it with `text` and set its words in `text-invert`. Blue already means a cha
 
 ## Typography
 
-One family, [Lato](../FONT.md), in three weights. All digits are equally wide, so a running clock stands still.
+One family, Lato, in three weights. All digits are equally wide, so a running clock stands still.
 
 ### Seven sizes
 
@@ -710,7 +710,7 @@ One thing that is wrong, and since when. Its glyph flashes until someone presses
 
 ### The package
 
-These parts and the rest are finished as web components, with keyboard support, a globe, thirteen whole screens and a checker for agents:
+These parts and the rest are finished as web components, with keyboard support, a globe, whole screens and a checker for agents:
 
 ```sh
 npm install spacex-unofficial-design-system
