@@ -1,7 +1,8 @@
 // The home page: the Earth that turns, the cockpit, the air leak, the drawing that becomes a screen, and the gauge to try.
 import { craft, lineUp } from './craft.js';
-import { drawn, el } from './dom.js';
+import { drawn } from './dom.js';
 import { draft } from './draft.js';
+import { horizon } from './horizon.js';
 import { leak } from './leak.js';
 import { fly } from './traffic.js';
 
@@ -44,13 +45,8 @@ near(sheet, () => Promise.all([screens(), elements()]), ([{ orbit }]) => draft(s
 lineUp();
 // The cards hold elements too, and somebody can jump past everything above them.
 for (const cards of document.querySelectorAll('.tiles')) near(cards, elements, () => {});
-// The Earth the page ends over.
-near(foot, elements, async () => {
-  const globe = el('spx-globe', { latitude: 8, longitude: 5, 'sun-latitude': 20, 'sun-longitude': -60, inclination: 51.64, node: -60, along: 75, near: 0 });
-  foot.append(globe);
-  await customElements.whenDefined('spx-globe');
-  fly(globe);
-});
+// The edge of the Earth the page ends over. It is drawn with what the one on the first screen brought along.
+near(foot, async () => horizon, (draw) => draw(foot));
 
 // The gauge to try. It has its limits, so a new number is all it needs.
 const trial = document.querySelector('[data-trial]');

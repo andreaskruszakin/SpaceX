@@ -2,6 +2,19 @@
 
 What changed for people who use `spacex-unofficial-design-system`, newest first. Each version's entry is also its GitHub release: the date, a sentence on what it is about, then the lists.
 
+## Unreleased
+
+A large Earth is sharp.
+
+### Changed
+
+- `spx-globe` draws every coast as sharp as the screen. Before, it was as soft as the picture of the ground.
+- A globe with a radius of more than 700 dots loads a finer picture of the ground after the first one, 179 KB, with its coasts and the large lakes cut along real outlines. A smaller one never asks for it. Your bundler copies it on its own, like the first.
+
+### Corrected
+
+- A path on `spx-globe` with no length drew its round ends. With `ahead="360"` or `near="0"` that was a stray dot that flew along the orbit.
+
 ## 0.5.0
 
 30 December 2026

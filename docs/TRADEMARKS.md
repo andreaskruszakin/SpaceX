@@ -6,7 +6,8 @@ This is a fan project. SpaceX and NASA didn't make it, don't endorse it and aren
 
 | What | Whose it is | What holds |
 | --- | --- | --- |
-| The code | Andreas Kruszakin | Apache License 2.0 |
+| The code | Andreas Kruszakin-Liboska | Apache License 2.0 |
+| The layout of the site and the repo | After [Porsche Design System](https://designsystem.porsche.com) | Apache License 2.0, named in [the notice](../NOTICE) |
 | SpaceX's name, logo and vehicle names | Space Exploration Technologies Corp. | Trademarks, which the license doesn't cover |
 | The photographs we measured | Whoever took them | Linked, never copied here |
 | The photograph on the front page | NASA | Free to use with credit, outside the license |

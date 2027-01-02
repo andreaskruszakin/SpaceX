@@ -408,7 +408,7 @@ cpSync(`${root}site/photos`, `${out}photos`, { recursive: true });
 cpSync(`${root}site/fonts`, `${out}assets`, { recursive: true });
 for (const [name, to] of Object.entries(SHOTS)) cpSync(`${root}docs/images/${name}.webp`, `${out}${to}`);
 // A screen that is opened alone loads the package the way anybody's page would.
-for (const file of ['spacex.css', 'spacex.js', 'models.js', 'models', 'earth.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });
+for (const file of ['spacex.css', 'spacex.js', 'models.js', 'models', 'earth.webp', 'earth-fine.webp', 'fonts']) cpSync(`${root}dist/${file}`, `${out}dist/${file}`, { recursive: true });
 
 // A name or a description fails the build when a list of search results can't use it: when it is missing, too long or the same on two pages.
 const unlisted = [

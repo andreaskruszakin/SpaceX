@@ -110,7 +110,6 @@ export const home = ({ base, meta, results, screens, questions, cabin }) => {
 </section>
 
 <section class="last wide spx-dark" aria-labelledby="last">
-  <div class="earth" data-below></div>
   <div><h2 class="line" id="last">${INSTALL.replace(/\S+$/, '<span>$&</span>')}</h2><div class="acts"><button class="button first" type="button" data-copy="${INSTALL}">Copy</button><a class="button" href="${base}/developing/introduction/">Get started</a></div></div>
 </section>`;
 };

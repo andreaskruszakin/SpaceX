@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, open, test } from './helpers.ts';
+import { expect, mount, open, test } from './helpers.ts';
 
 type Globe = HTMLElement & { longitude: number; latitude: number; along: number };
 const GLOBE = '[data-earth] spx-globe';
@@ -62,7 +62,7 @@ const every = (page: Page, gap: number) =>
     window.cancelAnimationFrame = (id) => void waiting.delete(id);
   }, gap);
 
-test('the Earth turns to the east, with a sky full of craft going round it', async ({ page }) => {
+test('the Earth turns to the east, with the craft going round it', async ({ page }) => {
   await card(page);
   await open(page, '/');
   const [first, before] = [await place(page), await picture(page)];
@@ -190,7 +190,7 @@ test('the words on the first screen are clear of the Earth on a wide window', as
         return Math.max(...[...range.getClientRects()].map(({ right }) => right));
       });
       const { left, width: wide } = document.querySelector('[data-earth]')!.getBoundingClientRect();
-      // Starlink flies furthest out: 1.086 Earth radii, and the globe's own radius is 0.44 of its box.
+      // Fram2 flies furthest out: 1.067 Earth radii, and the globe's own radius is 0.44 of its box.
       return left + wide / 2 - 0.47 * wide - Math.max(...words);
     });
     expect(gap, `at ${width} by ${height}`).toBeGreaterThan(0);
@@ -198,11 +198,59 @@ test('the words on the first screen are clear of the Earth on a wide window', as
   }
 });
 
-test('the Earth at the foot of the page has the same craft round it', async ({ page }) => {
+/** The edge of the Earth under the last words, once it is drawn. */
+const atTheFoot = async (page: Page) => {
   await open(page, '/');
-  await page.locator('.last').scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector('.last .earth > canvas'));
-  const along = () => page.evaluate(() => document.querySelector<Globe>('.last spx-globe')!.along);
+  await page.locator('.c-foot').scrollIntoViewIfNeeded();
+  await page.waitForSelector('[data-below][data-ready]', { state: 'attached' });
+};
+
+test('the Earth at the foot of the page has craft flying round it too', async ({ page }) => {
+  await atTheFoot(page);
+  const along = () => page.evaluate(() => document.querySelector<Globe>('[data-below] canvas')!.along);
   const first = await along();
   await expect.poll(along).toBeGreaterThan(first);
+});
+
+test('the Earth at the foot of the page is as sharp as the screen', async ({ browser }) => {
+  for (const [width, height, deviceScaleFactor] of [[1440, 900, 1], [1440, 900, 2], [390, 844, 3], [2560, 1300, 1]] as const) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor });
+    const page = await context.newPage();
+    await atTheFoot(page);
+    const sizes = await page.evaluate(() => [...document.querySelectorAll<HTMLCanvasElement>('[data-below] canvas')].map(({ width, clientWidth }) => width / clientWidth));
+    expect(sizes, 'the ground, and what flies over it').toHaveLength(2);
+    expect(sizes[0], `dots to a px at ${width}, on a screen with ${deviceScaleFactor}`).toBeCloseTo(deviceScaleFactor, 1);
+    const cut = await page.evaluate(() => {
+      const sky = [...document.querySelectorAll<HTMLCanvasElement>('[data-below] canvas')].at(-1)!;
+      return sky.getContext('2d')!.getImageData(0, 0, sky.width, 2).data.some(Boolean);
+    });
+    expect(cut, `the orbit is whole at ${width}`).toBe(false);
+    await context.close();
+  }
+});
+
+test('the finer ground comes only for an Earth that is drawn large', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  test.skip(await page.evaluate(() => !document.createElement('canvas').getContext('webgl')), 'this browser draws lines');
+  const asked: string[] = [];
+  page.on('request', (request) => request.url().includes('earth') && asked.push(request.url().split('/').pop()!));
+  const draw = async (size: number) => {
+    await mount(page, `<div style="width:${size}px;height:${size}px"><spx-globe></spx-globe></div>`);
+    await expect(page.locator('spx-globe')).toBeVisible();
+  };
+  await draw(600);
+  await expect.poll(() => asked).toEqual(['earth.webp']);
+  await page.waitForTimeout(300);
+  expect(asked).toEqual(['earth.webp']);
+  await draw(900);
+  await expect.poll(() => asked, 'after the first one, which a page asks for once').toEqual(['earth.webp', 'earth-fine.webp']);
+  await context.close();
+});
+
+test('a path that ends where it starts draws nothing', async ({ page }) => {
+  // It drew its two round ends, a dot that flew along with the craft.
+  await mount(page, '<div style="width:600px;height:600px"><spx-globe inclination="51.6" along="40" ahead="360" behind="0" near="0"></spx-globe></div>');
+  const dots = await page.locator('spx-globe .path').evaluateAll((all) => (all as SVGPathElement[]).filter((path) => path.getAttribute('d') && path.getTotalLength() < 1).length);
+  expect(dots).toBe(0);
 });
