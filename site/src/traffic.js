@@ -1,6 +1,6 @@
-// The Earth on the home page, turning, and what flies round it. Everything keeps its real speed against the turn of the Earth, 360 times as
-// fast: a day takes four minutes, and a craft goes round in 15 seconds. The globe draws the ground and its own Dragon. A canvas over it draws
-// the rest, seen by the same camera.
+// The two Earths on the home page, turning, and what flies round them. Everything keeps its real speed against the turn of the Earth, 360
+// times as fast: a day takes four minutes, and a craft goes round in 15 seconds. On the first screen a globe draws the ground and its own
+// Dragon. At the foot `horizon.js` draws the ground. A canvas over either draws the rest, seen by the same camera.
 import { facing } from '../../dist/flight/geometry.js';
 import { EYE, F } from '../../dist/ground.js';
 
@@ -17,8 +17,6 @@ const up = (km) => 1 + km / 6371;
 /** Degrees a craft at this height flies in a second here, from Kepler's third law. */
 const pace = (km) => (360 / (84.35 * up(km) ** 1.5)) * MINUTES;
 
-/** Starlink's first shell, as SpaceX has it with the FCC: 72 planes of 22. */
-const SHELL = { inclination: 53, km: 550, planes: 72, each: 22 };
 /** The station is on the path of the globe's own Dragon, this many degrees in front of it. `slips` is how far west each degree of that path ends up. */
 const STATION = { km: 427, ahead: 48, slips: 92.5 / 1436 };
 /** Fram2, the first crew that flew over the poles, at the height it was planned for. It comes into sight as Dragon and the station leave it. */
@@ -50,7 +48,14 @@ const software = () => {
   return /swiftshader|llvmpipe|basic render|software/i.test(name);
 };
 
-export const fly = (earth) => {
+/** Where the middle of the Earth is in its box, how long its radius is, and how large a craft is drawn, all in px. A globe is in the middle of its box. */
+const middling = (wide, high) => ({ x: wide / 2, y: high / 2, radius: Math.min(379, 390.7 * (wide / high)) * (high / 888), size: Math.min(1.4, Math.max(0.8, high / 888)) });
+
+/**
+ * `earth` is a globe, which draws its own ground and its own Dragon. Or it is anything that holds the same numbers: then `paint` draws the
+ * ground, `stands` says where it is, and Dragon is drawn here.
+ */
+export const fly = (earth, { stands = middling, paint } = {}) => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = Object.assign(document.createElement('canvas'), { ariaHidden: 'true' });
   const paper = canvas.getContext('2d');
@@ -68,8 +73,7 @@ export const fly = (earth) => {
     const turned = TURN * (time - owed);
     const see = facing(earth.latitude, earth.longitude + turned, earth.tilt);
     const [right, above, front] = [see([1, 0, 0]), see([0, 1, 0]), see([0, 0, 1])];
-    const scale = Math.min(379, 390.7 * (wide / high)) * (high / 888);
-    const size = Math.min(1.4, Math.max(0.8, high / 888));
+    const { x: middle, y: level, radius, size } = stands(wide, high);
 
     /** An orbit, given by the longitude where it goes north over the equator. Asked for a point along it, it says where that is on the canvas. */
     const orbit = (inclination, node, km) => {
@@ -83,8 +87,8 @@ export const fly = (earth) => {
         const deep = z - EYE;
         const [p, q] = [x * x + y * y + deep * deep, 2 * EYE * deep];
         const root = q * q - 4 * p * (EYE * EYE - 1);
-        const k = (F / -deep) * scale;
-        return { x: wide / 2 + x * k, y: high / 2 - y * k, z, hidden: root > 0 && (-q - Math.sqrt(root)) / (2 * p) < 0.998 };
+        const k = (F / -deep) * radius;
+        return { x: middle + x * k, y: level - y * k, hidden: root > 0 && (-q - Math.sqrt(root)) / (2 * p) < 0.998 };
       };
     };
     const line = (points, color, width) => {
@@ -115,31 +119,27 @@ export const fly = (earth) => {
 
     paper.clearRect(0, 0, wide, high);
     paper.font = `700 12.5px ${ink.font}`;
+    // Or the letters snap to whole dots, and a name gets holes in it while it moves.
+    paper.textRendering = 'geometricPrecision';
 
-    // Past the edge of the Earth they are further away, and fainter.
-    const dot = 1.8 * size;
-    const shell = Array.from({ length: SHELL.planes }, (_, i) => orbit(SHELL.inclination, (i * 360) / SHELL.planes, SHELL.km)).flatMap((plane, i) =>
-      Array.from({ length: SHELL.each }, (_, j) => plane((j * 360) / SHELL.each + i * 7.4 + pace(SHELL.km) * time)).filter(({ hidden }) => !hidden),
-    );
-    paper.fillStyle = ink.soft;
-    for (const near of [false, true]) {
-      paper.globalAlpha = near ? 0.7 : 0.3;
-      paper.beginPath();
-      for (const { x, y, z } of shell) if (z > 0.2 === near) paper.rect(x - dot / 2, y - dot / 2, dot, dot);
-      paper.fill();
-    }
-    paper.globalAlpha = 1;
-
+    // Dragon and the station share one path. A globe draws it as the line over the ground, which slips west. Seen from here alone it is a ring.
     const along = earth.along + STATION.ahead;
-    const path = orbit(earth.inclination, earth.node + turned - along * STATION.slips, STATION.km);
+    const path = orbit(earth.inclination, earth.node + turned - (paint ? earth.along : along) * STATION.slips, STATION.km);
+    if (paint) {
+      line(Array.from({ length: 241 }, (_, i) => path(i * 1.5)), ink.rate, 3.5);
+      craft('Crew Dragon', path(earth.along), path(earth.along + 1));
+    }
     craft('Space station', path(along), path(along + 1), PANELS);
 
-    const pole = orbit(POLAR.inclination, POLAR.node, POLAR.km);
-    const over = POLAR.from + pace(POLAR.km) * time;
-    paper.globalAlpha = 0.7;
-    line(Array.from({ length: 121 }, (_, i) => pole(i * 3)), ink.line, 1.5);
-    paper.globalAlpha = 1;
-    craft('Fram2', pole(over), pole(over + 1));
+    // Its path would run through Dragon's name at the foot of the page, where only the edge of the Earth shows.
+    if (!paint) {
+      const pole = orbit(POLAR.inclination, POLAR.node, POLAR.km);
+      const over = POLAR.from + pace(POLAR.km) * time;
+      paper.globalAlpha = 0.7;
+      line(Array.from({ length: 241 }, (_, i) => pole(i * 1.5)), ink.line, 1.5);
+      paper.globalAlpha = 1;
+      craft('Fram2', pole(over), pole(over + 1));
+    }
 
     const minute = (time - SHIP.first) * MINUTES;
     const since = minute % (SHIP.minutes + SHIP.wait);
@@ -189,6 +189,7 @@ export const fly = (earth) => {
       left -= come;
       earth.longitude -= come + TURN * owed;
       owed = 0;
+      paint?.();
     }
     earth.along += pace(420) * gone;
     draw();
@@ -207,7 +208,7 @@ export const fly = (earth) => {
     paper.scale(dots, dots);
     const style = getComputedStyle(earth);
     const color = (name) => style.getPropertyValue(`--spx-color-${name}`);
-    ink = { text: color('text'), soft: color('text-soft'), line: color('line-strong'), ground: color('canvas'), font: style.fontFamily };
+    ink = { text: color('text'), rate: color('rate'), line: color('line-strong'), ground: color('canvas'), font: style.fontFamily };
     draw();
   }).observe(canvas);
   earth.addEventListener('update', () => frame || draw());

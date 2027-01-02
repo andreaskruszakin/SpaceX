@@ -1,9 +1,9 @@
 import { css, html, nothing, svg } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { c, define, grippable, SpxElement, u } from '../base.ts';
-import { facing, groundTrack, onSphere, type Vec3 } from '../flight/geometry.ts';
+import { facing, groundTrack, onSphere } from '../flight/geometry.ts';
 import { Glide } from '../glide.ts';
-import { drawGround, EYE, F, ground, watchGround } from '../ground.ts';
+import { drawGround, edition, EYE, F, ground, seen, watchGround } from '../ground.ts';
 import './button.ts';
 
 /** Overlays are drawn on a canvas this many display px high, whatever the size on the page. */
@@ -43,16 +43,6 @@ const n = (value: number) => Number(value.toFixed(1));
 const trace = (points: readonly (readonly [number, number])[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join('');
 /** Any longitude, as −180 to 180. */
 const around = (longitude: number) => ((((longitude + 180) % 360) + 360) % 360) - 180;
-
-/** An `--spx-color` as three numbers for the shader. */
-const rgb = (hex: string): Vec3 => {
-  const v = Number.parseInt(hex.trim().replace('#', ''), 16);
-  return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
-};
-
-/** The land in each mode. It fades into the sea on the night side, so by day it is the lighter or the darker of the two. */
-const SCREEN = { shore: [0.42, 0.45, 0.49], ice: [0.78, 0.8, 0.81], night: [0.08, 0.1, 0.13], rise: [0.13, 0.13, 0.13] };
-const DAYLIGHT = { shore: [0.49, 0.53, 0.56], ice: [0.77, 0.79, 0.81], night: [0.87, 0.89, 0.91], rise: [-0.05, -0.05, -0.05] };
 
 /**
  * The Earth under the craft, as a ball or as a flat map: where the craft is, the path ahead of it, and who can see it.
@@ -296,7 +286,7 @@ export class SpxGlobe extends SpxElement {
 
   private sizes?: ResizeObserver;
   /** The color of the sea in this mode, read once and again when the mode changes. */
-  private water?: Vec3;
+  private water?: string;
   private readonly glide = new Glide<'along'>(this, {});
   /** Where the craft is drawn, on its way to `along`. What a screen reader hears is `along` itself. */
   private at = 0;
@@ -356,22 +346,18 @@ export class SpxGlobe extends SpxElement {
     // Three million dots at most, so a globe over a whole window still turns on a small machine.
     const dots = Math.min(2, devicePixelRatio || 1, Math.sqrt(3e6 / Math.max(1, clientWidth * clientHeight)));
     const [across, down] = [clientWidth, clientHeight].map((side) => Math.max(1, Math.round(side * dots))) as [number, number];
-    // The shader needs the turn the other way, from the screen to the ground: the transpose, which is what column order gives.
     const { latitude, longitude } = this.middle;
-    const go = facing(latitude, longitude, this.tilt);
-    const [x, y, z] = [go([1, 0, 0]), go([0, 1, 0]), go([0, 0, 1])];
-    const water = (this.water ??= rgb(getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#060a0e'));
+    const { tilt, sunLatitude, sunLongitude } = this;
+    const water = (this.water ??= getComputedStyle(this).getPropertyValue('--spx-color-canvas') || '#060a0e');
     const view = {
-      turn: [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]],
-      sun: onSphere(this.sunLatitude, this.sunLongitude),
+      ...seen({ latitude, longitude, tilt, sunLatitude, sunLongitude }, water),
       half_: [this.wide / 2 / this.scale, HIGH / 2 / this.scale],
+      off: [0, 0],
       mid: [longitude, latitude],
       level: [this.flat ? 1 : 0],
       px: [HIGH / this.scale / down],
-      water,
-      ...(water[1]! > 0.5 ? DAYLIGHT : SCREEN),
     };
-    const drawn = `${ground} ${across} ${down} ${Object.values(view)}`;
+    const drawn = `${edition} ${across} ${down} ${Object.values(view)}`;
     if (drawn === this.drawn) return;
     this.drawn = drawn;
     const picture = drawGround(across, down, view);
@@ -402,7 +388,8 @@ export class SpxGlobe extends SpxElement {
   /** The orbit between two points along it, as one path with a gap wherever the Earth hides it. */
   private run([from, to]: Span, high = UP): string {
     const { inclination, node } = this;
-    if (inclination === undefined) return '';
+    // A stretch with no length would still draw its two round ends, a dot that flies along.
+    if (inclination === undefined || from === to) return '';
     const steps = Math.max(2, Math.ceil(Math.abs(to - from) / 1.5));
     let d = '';
     let last: number | undefined;

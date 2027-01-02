@@ -11,10 +11,10 @@ import { names } from './names.mjs';
 /** What the elements share. None of them imports another, so everything else in a page's file is used there alone. */
 const CORE = ['lit', 'lit/decorators.js', 'lit/directives/unsafe-svg.js', ...['base', 'glide', 'tokens/index', 'flight/command', 'flight/format', 'flight/geometry', 'flight/projection'].map((name) => `./dist/${name}.js`)];
 
-/** The picture of the Earth gets a name of its own as well, where the package looks for it beside itself. */
+/** The two pictures of the Earth get a name of their own as well, where the package looks for them beside itself. */
 const earth = {
   name: 'earth',
-  setup: (pass) => pass.onLoad({ filter: /dist\/assets\.js$/ }, () => ({ contents: "import EARTH from './earth.webp'; export { EARTH };", loader: 'js' })),
+  setup: (pass) => pass.onLoad({ filter: /dist\/assets\.js$/ }, () => ({ contents: "import EARTH from './earth.webp'; import EARTH_FINE from './earth-fine.webp'; export { EARTH, EARTH_FINE };", loader: 'js' })),
 };
 
 export const bundle = async ({ root, out, base, elements }) => {
@@ -54,8 +54,9 @@ export const bundle = async ({ root, out, base, elements }) => {
 
   /** The displays on a page are dark until somebody asks for white. One attribute on the page does it, with the values of the tokens the
    *  other way round, so nothing flashes and no element changes its class. */
+  // The foot of the home page is the sky, and that stays black.
   const [darkColors, whiteColors] = [/\n:root,\n[^{]+\{([^}]+)\}/, /\n\.spx-white \{([^}]+)\}/].map((block) => readFileSync(`${root}dist/tokens.css`, 'utf8').match(block)[1]);
-  const white = `html[data-mode='white'] .spx-dark {${whiteColors}}\nhtml[data-mode='white'] .spx-dark :is(${HARDWARE.join(', ')}) {${darkColors}}`;
+  const white = `html[data-mode='white'] .spx-dark:not(.c-foot) {${whiteColors}}\nhtml[data-mode='white'] .spx-dark :is(${HARDWARE.join(', ')}) {${darkColors}}`;
   mkdirSync(out, { recursive: true });
   const styles = await build({ ...shared, stdin: { contents: `@import './dist/spacex.css';\n@import './site/src/site.css';\n${white}`, resolveDir: root, loader: 'css', sourcefile: 'site.css' }, write: false });
   for (const { path, contents } of styles.outputFiles) if (!path.endsWith('.css')) writeFileSync(path, contents);

@@ -33,7 +33,12 @@ const save = async (name, png, { wide, quality = 0.92 } = {}) => {
 const open = async (screen, width = 1920, height = 1080) => {
   await page.setViewportSize({ width, height });
   await page.goto(`http://127.0.0.1:${server.port}/examples/${screen}`);
-  await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.querySelectorAll('spx-globe, spx-docking-camera, spx-cockpit')].every((globe) => globe.hasAttribute('ready')));
+  await page.waitForFunction(() => {
+    const drawn = [...document.querySelectorAll('spx-globe, spx-docking-camera, spx-cockpit')];
+    // A seat holds its model, which gets its cloth last.
+    const seats = [...document.querySelectorAll('spx-seat:not([kind="speakers"])')].map((seat) => seat.shadowRoot.querySelector('spx-model'));
+    return document.fonts.status === 'loaded' && [...drawn, ...seats].every((node) => node?.hasAttribute('ready'));
+  });
   await page.waitForTimeout(400);
 };
 

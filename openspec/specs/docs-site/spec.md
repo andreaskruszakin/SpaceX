@@ -142,6 +142,11 @@ The site SHALL use this system for its own pages: its typeface, the strip on top
 - **WHEN** they read the header, the title of the tab or the foot of any page
 - **THEN** each says that it is unofficial, and the foot names the person who made it with a link to their site
 
+#### Scenario: Someone got to the end of a page
+
+- **WHEN** they look for what comes next
+- **THEN** the foot of every page leads to the frameworks, the pages for agents, the project and help, and above it a page has its own source, its Markdown and the pages beside it
+
 ### Requirement: A table is drawn for what it holds
 
 A table SHALL be drawn by its columns: sizes in groups by how sure they are with the number largest, numbers to compare with a bar on one scale per unit, keys as key caps. It MUST have the same words as the docs, and stay a table to a screen reader at every width.
@@ -233,7 +238,7 @@ The home page SHALL tell of a cabin that loses its air in five parts: a quiet sc
 
 ### Requirement: The Earth on the home page turns, with craft round it
 
-The Earth on the first screen and the one at the foot of the page SHALL turn by themselves, with a Dragon, the space station, Fram2, a Starship on its way and the first shell of Starlink round them. The ground and the craft MUST run at one speed, so that each keeps its real pace against the others. The ground is drawn 30 times a second, whatever the screen can show.
+The Earth on the first screen SHALL turn by itself, with a Dragon, the space station, Fram2 and a Starship on its way round it. The page SHALL end over the edge of one that turns the same way, with a Dragon and the space station. The ground and the craft MUST run at one speed, so that each keeps its real pace against the others. The ground is drawn 30 times a second, whatever the screen can show.
 
 #### Scenario: Someone takes hold of it
 
@@ -244,6 +249,11 @@ The Earth on the first screen and the one at the foot of the page SHALL turn by 
 
 - **WHEN** the page opens
 - **THEN** one still picture shows the Earth with the craft in their places
+
+#### Scenario: The screen has two or three dots to a px
+
+- **WHEN** somebody gets to the end of the page
+- **THEN** the edge of the Earth is drawn with every dot the screen has, and its coast is a sharp line
 
 #### Scenario: Nobody can see it, or the machine is slow
 

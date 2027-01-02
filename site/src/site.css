@@ -193,7 +193,7 @@ code { font-family: inherit; padding: 1px 3px; border-radius: 2px; background: v
 code.short { white-space: nowrap; }
 a code, b code, strong code { font-weight: inherit; }
 .doc a:not([class]):not(li > a), .home p a, .faq a { transition: background-color 140ms; }
-@media (hover: hover) { :is(.doc p, .doc td, .home p, .faq, .c-foot, .links, .text > ul:not([class]), .text > ol) a:not(.button, .pager a):hover { background: color-mix(in srgb, var(--accent) 12%, transparent); } }
+@media (hover: hover) { :is(.doc p, .doc td, .home p, .faq, .who, .links, .text > ul:not([class]), .text > ol) a:not(.button, .pager a):hover { background: color-mix(in srgb, var(--accent) 12%, transparent); } }
 
 /* What is on this page. The mark is one box of one px, moved and stretched to the row it is for. */
 .toc { grid-area: 1 / 2 / span 2; position: sticky; top: calc(var(--top) + 48px); align-self: start; margin-top: 12px; font-size: 0.875rem; }
@@ -224,11 +224,21 @@ a code, b code, strong code { font-weight: inherit; }
 :is(.toc ul, .pick, .table)[data-more~='after'] { --r: 28px; }
 :is(.toc ul, .pick, .table):is([data-more~='before'], [data-more~='after']) { mask: linear-gradient(to right, transparent, #000 var(--l, 0px), #000 calc(100% - var(--r, 0px)), transparent); }
 
-/* The foot of every page: the pages beside this one, then what this is and who made it */
-.c-foot { padding-bottom: calc(var(--foot) + 40px + env(safe-area-inset-bottom)); color: var(--soft); font-size: 0.875rem; line-height: 1.55; }
-.c-foot > ul { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-top: 24px; border-top: 1px solid var(--line); }
-.c-foot > ul a { color: var(--ink); font-weight: 400; }
-.c-foot > p { max-width: 92ch; margin-top: 16px; }
+/* The foot of every page: the page's own file, the pages beside it, and then who made this and where to go from here */
+.c-foot { padding-bottom: calc(var(--foot) + 40px + env(safe-area-inset-bottom)); }
+.own { display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 12px; font-size: 15px; line-height: 22px; }
+.end { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 48px clamp(40px, 9cqi, 144px); padding-top: var(--section); border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; line-height: 22px; }
+.who { display: grid; align-content: start; gap: 20px; }
+.sign { display: grid; justify-items: start; gap: 8px; color: var(--ink); font-size: 17px; line-height: 24px; }
+.sign svg { width: 208px; height: auto; overflow: visible; }
+.who a { color: var(--ink); }
+.who small { font-size: 13px; line-height: 20px; text-wrap: pretty; }
+.ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
+.ways b { color: var(--ink); }
+.ways ul { margin-top: 10px; }
+:is(.own, .ways) a { display: block; padding-block: 5px; color: var(--soft); font-weight: 400; transition: color 140ms; }
+.ways i { margin-left: 4px; font-style: normal; color: var(--faint); }
+@media (hover: hover) { :is(.own, .ways) a:hover { color: var(--ink); transition-duration: 90ms; } }
 .pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 40px; }
 .pager a { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; column-gap: 16px; padding: 16px 20px; background: var(--panel); color: var(--ink); font-size: 1rem; transition: background-color 140ms; }
 .pager .next { grid-column: 2; grid-template-columns: minmax(0, 1fr) 20px; text-align: right; }
@@ -517,7 +527,7 @@ tbody th:not(.group)::before { content: ''; position: absolute; inset: 0 auto 0 
 :is(.cards.shots, .cards.marks) a { padding-block: 12px 14px; }
 .cards.marks { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
 .face.mark { height: 128px; padding-bottom: 0; }
-.face.mark svg { width: 48px; height: 48px; fill: var(--ink); }
+.face.sign svg { width: 48px; height: 48px; fill: var(--ink); }
 /* When to take an element: itself first, then what to take instead, each with its case. */
 .cards.choice { grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); }
 .choice .this > div:last-child { display: grid; align-content: start; gap: 4px; padding: 16px 20px 20px; }
@@ -607,7 +617,13 @@ button.draw { width: 100%; cursor: pointer; }
 .home { --gap: 16px; --from: max(clamp(20px, 4.4cqi, 72px), (100cqi - 1560px) / 2); }
 .home > section { margin-top: calc(1.35 * var(--section)); }
 .home > section:not(.wide) { padding-inline: var(--from); }
-.home + .c-foot { max-width: none; margin-inline: 0; padding-inline: max(clamp(20px, 4.4cqi, 72px), (100cqi - 1560px) / 2); }
+/* The page ends high over the Earth, with the one line that starts it and the foot of the page in the same sky. */
+.home + .c-foot { --accent: var(--spx-color-rate); --ink: var(--spx-color-text); --soft: var(--spx-color-text-soft); --faint: var(--spx-color-text-faint); max-width: none; margin-inline: 0; padding: 0; background: var(--rack); }
+.home + .c-foot .end { padding: 0 max(clamp(20px, 4.4cqi, 72px), (100cqi - 1560px) / 2); border: 0; }
+/* What shows of the Earth. The bar stands on its lower edge. */
+.c-foot .earth { position: relative; height: calc(clamp(240px, 23cqi, 420px) + var(--foot)); }
+.c-foot .earth > canvas { opacity: 0; transition: opacity 420ms var(--ease); }
+.c-foot .earth[data-ready] > canvas { opacity: 1; }
 .home h2:not(spx-display *) { font-size: clamp(30px, 4.2cqi, 52px); line-height: 1.06; }
 /* The name low on the left and the Earth on the right, on the whole of the first screen. */
 .home > .intro { position: relative; display: grid; align-content: end; min-height: max(640px, 100svh); margin-top: calc(-1 * var(--top)); padding: calc(var(--top) + 24px) var(--from) calc(var(--foot) + clamp(24px, 4cqi, 56px)); overflow: hidden; }
@@ -803,13 +819,10 @@ button.draw { width: 100%; cursor: pointer; }
 .figure.drawn svg { display: block; width: 100%; height: auto; font: 400 15px var(--spx-font-family); fill: var(--ink); }
 .figure figcaption { padding-top: 10px; color: var(--soft); font-size: 0.9375rem; }
 
-/* The page ends high over the Earth, with the one line that starts it. */
-.home > .last { position: relative; min-height: min(100svh, max(640px, 74cqi)); overflow: hidden; background: var(--rack); color: var(--ink); }
-.last > div:not(.earth) { position: relative; display: grid; justify-items: start; gap: 24px; padding: clamp(48px, 7cqi, 104px) var(--from); pointer-events: none; }
-.last > div:not(.earth) > * { pointer-events: auto; }
+.home > .last { padding: clamp(56px, 7cqi, 112px) var(--from) clamp(56px, 5.5cqi, 96px); background: var(--rack); color: var(--ink); }
 .home > .last .line { font-size: clamp(26px, 4.2cqi, 60px); font-weight: 300; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .last .line span { display: inline-block; max-width: 100%; }
-.last .earth { position: absolute; left: 50%; top: clamp(250px, 17cqi, 300px); width: max(150cqi, 900px); translate: -50%; aspect-ratio: 1; }
+.last .acts { margin-top: 28px; }
 
 /* Fields, switches and lists */
 .entry { width: 100%; min-width: 0; height: 40px; padding-inline: 12px; border: 0; border-radius: var(--round); background: var(--panel); font: inherit; font-size: 16px; color: inherit; }
@@ -877,6 +890,9 @@ button.draw { width: 100%; cursor: pointer; }
   .flown { min-height: 47.5rem; }
   .flown picture::after { background: linear-gradient(to top, rgb(6 10 14 / 0.86), rgb(6 10 14 / 0.7) 48%, transparent 88%); }
 }
+@container (max-width: 980px) {
+  .end { grid-template-columns: minmax(0, 1fr); }
+}
 @container (max-width: 860px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -904,6 +920,7 @@ button.draw { width: 100%; cursor: pointer; }
   .doc { padding-top: 24px; }
   .links > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .intro .earth { right: -34cqi; top: min(33%, 100% - 520px); width: 134cqi; }
+  .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tiles { grid-template-columns: minmax(0, 1fr); }
   .flown .credit { inset-inline: 20px; }
   .flown > div { padding-bottom: 64px; }
@@ -963,7 +980,7 @@ button.draw { width: 100%; cursor: pointer; }
   .show .answer:has(> spx-handle) { min-height: 380px; --spx-u: 0.53px; }
   .pages a { padding-block: 11px; }
   .toc a { padding-block: 12px; }
-  .c-foot > ul a { padding-block: 14px; }
+  :is(.own, .ways) a { padding-block: 11px; }
   .c-name { min-height: 44px; }
   .links dd { row-gap: 0; }
   .links a { padding-block: 11px; }

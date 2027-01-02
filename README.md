@@ -244,7 +244,7 @@ The simulations of the launch, the docking, the hooks and the pipes are on the w
 
 `spx-globe` draws the craft, the path ahead and where a ground station can see it.
 
-The ground is NASA's Blue Marble in gray, 64 KB.
+The ground is NASA's Blue Marble in gray, 64 KB. An Earth that is drawn large loads a finer one too, 179 KB.
 
 ![The flat map of the world with the craft's path going round it more than once](docs/images/map.webp)
 
@@ -383,7 +383,7 @@ A better photograph is the most useful thing you can send. [Contributing](CONTRI
 
 ## Who made this
 
-[Andreas Kruszakin](https://andreas.vision), a design engineer and a fan. I don't work for SpaceX.
+[Andreas Kruszakin-Liboska](https://andreas.vision), a design engineer and a fan. I don't work for SpaceX.
 
 ## Thanks
 

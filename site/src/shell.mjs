@@ -7,7 +7,7 @@ import { escape } from './code.mjs';
 
 export const NAME = 'SpaceX Unofficial Design System';
 /** Who made this. The foot of every page names them. */
-export const MAKER = { name: 'Andreas Kruszakin', at: 'https://andreas.vision' };
+export const MAKER = { name: 'Andreas Kruszakin-Liboska', at: 'https://andreas.vision' };
 export const REPO = 'https://github.com/andreaskruszakin/SpaceX';
 
 const stroke = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -32,6 +32,14 @@ const EARLY = `try{const m=localStorage.getItem('mode');if(m)document.documentEl
 const STARS = `try{const s=localStorage.getItem('stars');if(s)document.currentScript.previousElementSibling.lastElementChild.textContent=s.split(' ')[0]}catch{}`;
 const PLACE = `(()=>{const m=document.currentScript.parentElement,n=m.querySelector('[aria-current=page]');try{const s=sessionStorage.getItem('menu')?.split(' ');if(s?.[0]==m.dataset.place)m.scrollTop=s[1]}catch{}const r=n?.getBoundingClientRect();if(r&&(r.top<100||r.bottom>innerHeight-110))m.scrollTop+=r.top-innerHeight/2})()`;
 
+/** Where the foot of a page leads: what somebody who got to the end may want next, and isn't in the bar below it. An address with no `:` is a page of ours. */
+const WAYS = (version) => [
+  ['Frameworks', [['developing/html', 'HTML'], ['developing/react', 'React'], ['developing/vue', 'Vue'], ['developing/tailwind', 'Tailwind CSS']]],
+  ['Agents', [['agents/introduction', 'Introduction'], ['agents/design-md', 'DESIGN.md'], ['agents/tools', 'Tools'], ['agents/markdown', 'Markdown']]],
+  ['Project', [[REPO, 'GitHub'], ['https://www.npmjs.com/package/spacex-unofficial-design-system', 'npm'], ['news/changelog', `Changelog <i>${version}</i>`], ['help/contributing', 'Contributing']]],
+  ['Help', [['help/questions', 'Questions'], ['help/support', 'Getting help'], ['must-know/accessibility', 'Accessibility'], ['must-know/trademarks', 'License']]],
+];
+
 /** `site` is the address of the live site, `assets` finds a built file, and `stars` is the count while the site was built. */
 export const shell = ({ base, site, version, map, ground, assets, stars }) => {
   const href = (path) => `${base}/${path ? `${path}/` : ''}`;
@@ -55,10 +63,16 @@ export const shell = ({ base, site, version, map, ground, assets, stars }) => {
     const [first, second] = body.includes('<!-- toc -->') ? body.split('<!-- toc -->') : ['', body];
     const toc = heads.length > 1 ? `<nav class="toc" aria-label="On this page"><p>On this page</p><ul>${heads.map((head) => `<li><a href="#${head.id}">${head.words}</a></li>`).join('')}<li class="mark" aria-hidden="true"></li></ul></nav>` : '';
     const turn = (to, words, icon) => (to ? `<a class="${words.toLowerCase()}" href="${href(to.at)}" rel="${words === 'Previous' ? 'prev' : 'next'}">${icon}<span>${words}</span><b>${escape(to.words)}</b></a>` : '');
-    const foot = `<footer class="c-foot">
+    // The pages beside this one and its own file belong to the page. The foot under them is the same everywhere, and on the home page it stands over the edge of the Earth.
+    const own = [source && [`${REPO}/edit/main/${source}`, 'Edit this page'], markdown && [`${base}/${markdown}`, 'Read it as Markdown']].filter(Boolean);
+    const foot = `<footer class="c-foot${home ? ' spx-dark' : ''}">
+    ${own.length ? `<ul class="own">${own.map(([to, words]) => `<li><a href="${to}">${words}</a></li>`).join('')}</ul>` : ''}
     ${before || after ? `<nav class="pager" aria-label="Pages beside this one">${turn(before, 'Previous', ICONS.left)}${turn(after, 'Next', ICONS.right)}</nav>` : ''}
-    <ul><li><a href="${href('news/changelog')}">Version ${version}</a></li><li><a href="${href('must-know/trademarks')}">Apache 2.0</a></li><li><a href="${REPO}">GitHub</a></li>${source ? `<li><a href="${REPO}/edit/main/${source}">Edit this page</a></li>` : ''}${markdown ? `<li><a href="${base}/${markdown}">Read it as Markdown</a></li>` : ''}</ul>
-    <p>Made by <a href="${MAKER.at}">${MAKER.name}</a>, a fan. Not made or endorsed by SpaceX or NASA. SpaceX, its logo and the names of its vehicles belong to Space Exploration Technologies Corp. Structure after <a href="https://designsystem.porsche.com">Porsche Design System</a>.</p>
+    <div class="end">
+      <div class="who"><p class="sign">${logo} <span>Unofficial Design System</span></p><p>Made by <a href="${MAKER.at}">${MAKER.name}</a>, a fan.</p><small>Not made or endorsed by SpaceX or NASA. SpaceX, its logo and the names of its vehicles belong to Space Exploration Technologies Corp.</small></div>
+      <nav class="ways" aria-label="More pages">${WAYS(version).map(([words, links]) => `<div><b>${words}</b><ul>${links.map(([to, name]) => `<li><a href="${to.includes(':') ? to : href(to)}">${name}</a></li>`).join('')}</ul></div>`).join('')}</nav>
+    </div>
+    ${home ? '<div class="earth" data-below></div>' : ''}
   </footer>`;
     return `<!doctype html>
 <html lang="en" class="spx-white"${scripts.length ? '' : ' data-drawn'}>

@@ -26,7 +26,7 @@ write('css.d.ts', 'export {};\n');
 write('tokens.json', tokensJson(parts));
 for (const font of FONTS) cpSync(require.resolve(font.from), `${dist}fonts/${font.file}.woff2`);
 for (const family of ['lato', 'barlow']) cpSync(require.resolve(`@fontsource/${family}/LICENSE`), `${dist}fonts/${family}-license.txt`);
-cpSync(`${root}assets/earth.webp`, `${dist}earth.webp`);
+for (const file of ['earth.webp', 'earth-fine.webp']) cpSync(`${root}assets/${file}`, `${dist}${file}`);
 cpSync(`${root}assets/models`, `${dist}models`, { recursive: true });
 
 /** `models.js` is a file of its own, with what it shares with `spacex.js` in it, so a page that shows no vehicle never loads one. */

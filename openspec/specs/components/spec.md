@@ -256,6 +256,11 @@ A `spx-globe` SHALL show the Earth's edge, a grid, the craft and its path when t
 - **WHEN** a page with a `spx-globe` opens in a browser without WebGL
 - **THEN** the Earth is a dark ball with lines every 30 degrees, the craft and its path are in the right place, and dragging still turns it
 
+#### Scenario: The globe is large on a sharp screen
+
+- **WHEN** a globe is drawn with a radius of more than 700 dots
+- **THEN** it asks for a finer picture of the ground, shows the first one until that has come, and keeps the first when it doesn't come
+
 #### Scenario: Screens come and go all day
 
 - **WHEN** an app has shown and removed forty globes while one stayed on the page

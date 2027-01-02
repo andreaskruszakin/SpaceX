@@ -89,7 +89,7 @@ test.describe('on a desk', () => {
     await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
     await page.locator(menu).evaluate((node) => (node.scrollTop = 1e6));
     const top = (await page.locator(bar).boundingBox())!.y;
-    for (const last of ['.c-foot > p', `${menu} .pages li:last-child a >> nth=-1`]) {
+    for (const last of ['.c-foot .who small', '.c-foot .ways', `${menu} .pages li:last-child a >> nth=-1`]) {
       const box = (await page.locator(last).boundingBox())!;
       expect(box.y + box.height, last).toBeLessThanOrEqual(top);
     }

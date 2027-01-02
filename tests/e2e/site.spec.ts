@@ -410,7 +410,7 @@ test('a key under the displays puts one of them to sleep and wakes it', async ({
 });
 
 test('every page says who made it', () => {
-  const silent = pages.filter((file) => !/<footer[\s\S]*href="https:\/\/andreas\.vision">Andreas Kruszakin<\/a>/.test(readFileSync(new URL(file, out), 'utf8')));
+  const silent = pages.filter((file) => !/<footer[\s\S]*href="https:\/\/andreas\.vision">Andreas Kruszakin-Liboska<\/a>/.test(readFileSync(new URL(file, out), 'utf8')));
   expect(silent).toEqual([]);
 });
 

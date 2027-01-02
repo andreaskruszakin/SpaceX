@@ -1,5 +1,5 @@
 SpaceX Unofficial Design System (spacex-unofficial-design-system)
-Copyright 2026 Andreas Kruszakin
+Copyright 2026 Andreas Kruszakin-Liboska
 
 This is a fan project. SpaceX and NASA did not make it, did not endorse it and are not connected with it. SpaceX, the SpaceX
 logo and the names of its vehicles belong to Space Exploration Technologies Corp. They are used here only to say whose displays the
@@ -20,9 +20,9 @@ Project Authors, both under the SIL Open Font License 1.1. The files in dist/fon
 (https://fontsource.org), and each license lies beside them.
 
 The Blue Marble, NASA Goddard Space Flight Center, image by Reto Stöckli (https://visibleearth.nasa.gov/images/57752). The ground
-of the globe and the map in dist/earth.webp, turned gray here. NASA imagery is in the public domain. Its sea ice was taken out
-with the outlines of land and ice shelves from Natural Earth (https://www.naturalearthdata.com), which are in the public domain
-too.
+of the globe and the map in dist/earth.webp and dist/earth-fine.webp, turned gray here. NASA imagery is in the public domain. Its sea ice
+was taken out, and the coasts and lakes of the finer one cut, with the outlines of Natural Earth (https://www.naturalearthdata.com),
+which are in the public domain too.
 
 These are in the repository and not in the package:
 

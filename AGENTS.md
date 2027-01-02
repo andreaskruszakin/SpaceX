@@ -82,7 +82,9 @@ second one under it.
 - `traffic.js` turns the Earth on the home page and draws what flies round it, on a canvas over `spx-globe` with the camera of `src/ground.ts`.
   Its comments say which numbers of a flight are published and which are judged. The ground is most of the work: it is drawn 30 times a
   second and stands still where a processor has to draw it. A test machine has no graphics card, so a test that needs the ground to turn
-  calls `card(page)` first (`orbit.spec.ts`)
+  calls `card(page)` first (`orbit.spec.ts`). `horizon.js` draws the edge of the Earth that the home page ends over, and hands it to `traffic.js`
+- `assets/earth.webp` is the ground of every globe, and `earth-fine.webp` the one a large globe loads after it. `scripts/earth.py` and
+  `scripts/earth-fine.py` make them, and name the pictures and outlines to download first
 - Write a number that changes with the scroll as a property (`gauge.value = 14`). As an attribute it costs Chromium 10 ms each time, because
   rules like `:has([value])` make it look at the whole page again
 - `site/src/flight.js` moves the screens on the site, while one is in the window. The package itself has no simulation in it
